@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -24,7 +26,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The shipped mission Flykten (docs/adr/0104 and its addendum, the idea table of chapter 9): out
  * over the system's edge before the world wave of the exploding star Novan comes there. The star
- * goes five and a half seconds in, before any ship can be out, and its wave chases every flight.
+ * goes six and a half seconds in, before any ship can be out, and its wave chases every flight.
  * Novan stands between the ship and the edge; only a run past its flank, where its pull and its
  * sling bonus give speed, stays ahead of the wave, and the way round outside its pull is caught.
  */
@@ -137,7 +139,7 @@ class FlyktenTest {
     assertTrue(result.won(), result.told());
     assertEquals("Flykten: uppdraget klart", result.title());
     assertEquals(GoalStatus.State.DONE, result.goal("ut"));
-    // The scripted pilot's run: 3 stars (8.4 s, no damage), after the star exploded at 5.5 s.
+    // The scripted pilot's run: 3 stars (8.4 s, no damage), after the star exploded at 6.5 s.
     assertEquals(3, result.stars(), result.told());
     assertEquals(3, result.kept());
     assertTrue(result.seconds() > NOVA, result.told());
@@ -177,9 +179,10 @@ class FlyktenTest {
             .orElseThrow()
             .tick();
     assertTrue(script.match().mission().won(), script.told());
-    // The ship was out ahead of the wave's front, which was coming: within the camera's widest
-    // view behind it.
-    assertTrue(script.ahead() > 0 && script.ahead() < 2400, script.told());
+    // The ship was out ahead of the wave's front, which was coming behind it. Whether the front
+    // is in the picture is measured against the pane, as a person sees it, in
+    // everyWinSeesTheStarExplodeAndItsWaveCrossThePicture.
+    assertTrue(script.ahead() > 0, script.told());
     // A ship the wave takes inside the edge, with a full shield and hull, is destroyed: so none
     // is thrown out over the edge by the wave that took it.
     ZoneDef edge = MissionScripts.zone(level, "systemgränsen");
@@ -353,6 +356,112 @@ class FlyktenTest {
     assertTrue(counted.find(), row);
     assertEquals("0", counted.group(1), "no loss: " + row);
     assertEquals("0", counted.group(2), "no crash: " + row);
+  }
+
+  /** The shortest time the wave's ring must stand in the picture in a win, in seconds. */
+  private static final double SEEN = 1.0;
+
+  /** What a run from the menu showed of the wave, and when the board had typed the warning. */
+  private record Seen(MissionRun.Result result, double ringSeconds, double warned) {}
+
+  /**
+   * Plays a pilot from the menu, as a person sees it in a window of 1280 × 720: for how long a
+   * wave's ring crosses the picture, from the start to the results, and when the board has typed
+   * the whole warning, on the mission's clock.
+   */
+  private static Seen seen(MissionPilot pilot) {
+    String warning = text(MissionRun.mission(FILE), "varning");
+    double[] ring = {0};
+    double[] warned = {Double.NaN};
+    MissionRun.Result result =
+        MissionRun.fromMenu(
+            FILE,
+            pilot,
+            60,
+            session -> {
+              if (Double.isNaN(warned[0]) && MissionRun.board(session).equals(warning)) {
+                warned[0] = session.view().mission().seconds();
+              }
+              boolean shown = false;
+              for (GamePane pane : session.panes(1280, 720)) {
+                for (Ring r : pane.rings()) {
+                  shown |= crosses(r, pane.width(), pane.height());
+                }
+              }
+              if (shown) {
+                ring[0] += MissionRun.FRAME;
+              }
+            });
+    return new Seen(result, ring[0], warned[0]);
+  }
+
+  /** Whether a ring's front passes through a pane of that size: some of it is in the picture. */
+  private static boolean crosses(Ring ring, int width, int height) {
+    double nearX = Math.max(0, Math.max(-ring.centerX(), ring.centerX() - width));
+    double nearY = Math.max(0, Math.max(-ring.centerY(), ring.centerY() - height));
+    double farX = Math.max(Math.abs(ring.centerX()), Math.abs(ring.centerX() - width));
+    double farY = Math.max(Math.abs(ring.centerY()), Math.abs(ring.centerY() - height));
+    return Math.hypot(nearX, nearY) <= ring.radius() && ring.radius() <= Math.hypot(farX, farY);
+  }
+
+  /** A text of the mission by its id. */
+  private static String text(MissionDef mission, String id) {
+    return mission.texts().stream().filter(t -> t.id().equals(id)).findFirst().orElseThrow().text();
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R14.20"})
+  void everyWinSeesTheStarExplodeAndItsWaveCrossThePicture() {
+    // The W9 gate's levels review, round 2, D1 (docs/adr/0104, addendum 2026-12-11, the wave
+    // seen): with the star going at 6.5 s, the fastest wins were some 2 200 e ahead of it, and the
+    // ring never crossed the 1 280 × 720 pane in the script's run and in held runs started at once
+    // aimed 400-800 e out. Played from the menu, as a person sees it: the script, those runs, and
+    // later ones. In each win the ring stands in the picture for a second or more.
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    List<String> runs = new ArrayList<>();
+    int wins = 0;
+    List<double[]> flights = new ArrayList<>();
+    flights.add(null);
+    for (double out : new double[] {400, 600, 800}) {
+      flights.add(new double[] {0, out});
+    }
+    flights.add(new double[] {2, 600});
+    flights.add(new double[] {LATE_WIN, 500});
+    for (double[] flight : flights) {
+      String name = flight == null ? "the script" : "held " + flight[0] + " s, " + flight[1] + " e";
+      Seen seen =
+          seen(
+              flight == null
+                  ? MissionRun.script(FILE)
+                  : held(flight[0], new Point(star.x(), star.y() + flight[1])));
+      String told =
+          String.format(
+              Locale.ROOT,
+              "%s: %s at %.2f s, the ring in the picture %.2f s",
+              name,
+              seen.result().won() ? "won" : "lost",
+              seen.result().seconds(),
+              seen.ringSeconds());
+      runs.add(told);
+      if (!seen.result().won()) {
+        continue;
+      }
+      wins++;
+      assertTrue(seen.ringSeconds() >= SEEN, told + "; all: " + runs);
+    }
+    assertEquals(flights.size(), wins, "every one of these runs wins: " + runs);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theWholeWarningIsTypedBeforeTheLastStartThatWins() {
+    // The W9 gate's levels review, round 2, N2: "Starta nu!" was on the board by 2.23 s, but the
+    // whole warning was typed only at 3.60 s, after the last held start that wins (about 3.2 s
+    // turning first, 3.3 s held). Played from the menu: the board has typed it all before that.
+    Seen seen = seen(MissionRun.script(FILE));
+    assertTrue(seen.warned() < LATE_WIN, "the whole warning typed at " + seen.warned() + " s");
+    assertTrue(seen.warned() > WARNING, "after it came: " + seen.warned() + " s");
   }
 
   @Test

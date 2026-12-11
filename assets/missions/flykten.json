@@ -18,7 +18,7 @@
     "text" : "Novan exploderar strax! Full gas mot dess norra flank!"
   }, {
     "id" : "varning",
-    "text" : "Starta nu! Full gas tätt förbi Novans norra flank, sedan österut."
+    "text" : "Starta nu! Tätt norr om Novan, sedan österut!"
   }, {
     "id" : "vågen",
     "text" : "Novan exploderade! Vågen jagar dig: ut över gränsen!"
@@ -129,6 +129,15 @@
       "x" : 3000.0,
       "y" : 4500.0,
       "value" : 20000.0,
+      "reach" : 0.0
+    }, {
+      "type" : "camera",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 3000.0,
+      "y" : 4500.0,
+      "value" : 1.5,
       "reach" : 0.0
     }, {
       "type" : "text",
