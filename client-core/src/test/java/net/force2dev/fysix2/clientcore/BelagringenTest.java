@@ -318,6 +318,113 @@ class BelagringenTest {
     assertEquals(shelters, level.description().contains("ett skydd"), told);
   }
 
+  /** What a pilot that held a spot as Härskaren went by met there. */
+  private record Held(double seconds, double exposed, double hurt, double x, double y) {
+    String told() {
+      return String.format(
+          java.util.Locale.ROOT,
+          "held from %.1f s at %.0f, %.0f; a standing turret within reach for %.1f s (summed over"
+              + " the turrets); its fire took %.0f there",
+          seconds,
+          x,
+          y,
+          exposed,
+          hurt);
+    }
+  }
+
+  /**
+   * A pilot that takes out the hangar first, so that no fighter hunts it, and then holds a spot
+   * while Härskaren goes by: landed on the moon Klippan's side away from the path, or hovering at a
+   * given place. Counts the time a standing turret is within its reach while it is there, and what
+   * the turrets' fire takes from it there.
+   */
+  private static Held hold(
+      net.force2dev.fysix2.clientcore.internal.GameData data, boolean land, double x, double y) {
+    MissionRun.Match match = new MissionRun.Match(data, FILE);
+    LevelDef level = MissionRun.level(FILE);
+    WeaponDef spreader = MissionRun.weapon("spreader");
+    double reach = spreader.muzzleSpeed() * spreader.life();
+    Siege hangar = new Siege(MissionRun.weapon("cannon"), List.of("hangar"), List.of(-100.0));
+    BodyDef moon = level.bodies().get(0);
+    // The side of the moon away from the path.
+    double away = moon.y() < level.paths().get(0).points().get(0).y() ? -Math.PI / 2 : Math.PI / 2;
+    double[] held = {Double.NaN, 0, 0, 0, 0};
+    boolean[] there = {false};
+    int[] seen = {0};
+    match.fly(
+        flight -> {
+          for (int k = seen[0]; k < match.events.size(); k++) {
+            // The turrets' shots are no ship's: their damage is booked on no one.
+            if (there[0]
+                && match.events.get(k) instanceof SimEvent.Damaged hit
+                && hit.slot() == 0
+                && hit.by() < 0
+                && hit.cause() == SimEvent.DamageCause.SHOT) {
+              held[2] += hit.shieldLoss() + hit.hullLoss();
+            }
+          }
+          seen[0] = match.events.size();
+          MotherShipState mother = flight.view().motherShips().get(0);
+          if (Siege.standing(mother, "hangar")) {
+            hangar.fly(flight);
+            return;
+          }
+          if (!flight.flying()) {
+            there[0] = false;
+            return;
+          }
+          if (land) {
+            there[0] = flight.land(moon.id(), away);
+          } else {
+            flight.flyTo(x, y, 250, 0);
+            there[0] = Math.hypot(flight.ship().x() - x, flight.ship().y() - y) < 20;
+          }
+          if (!there[0]) {
+            return;
+          }
+          if (Double.isNaN(held[0])) {
+            held[0] = flight.view().mission().seconds();
+            held[3] = flight.ship().x();
+            held[4] = flight.ship().y();
+          }
+          for (MotherShipState.Part part : mother.parts()) {
+            if (part.kind().equals(PartDef.TURRET)
+                && !part.destroyed()
+                && Math.hypot(part.x() - flight.ship().x(), part.y() - flight.ship().y()) < reach) {
+              held[1] += 1.0 / 60;
+            }
+          }
+        },
+        200,
+        () -> match.mission().over());
+    return new Held(held[0], held[1], held[2], held[3], held[4]);
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void aShipLandedInTheLeeOfTheMoonIsWithinTheTurretsReachAndNotFiredAtWhereInTheOpenItIs() {
+    // The customer's answer of 2026-12-11 (docs/adr/0091, addendum 2026-12-11): Belägringen gets a
+    // body whose role is real. Härskaren goes close by the moon Klippan; a ship landed on its far
+    // side from the path stays within the turrets' reach as Härskaren goes by, and is not fired
+    // at, since a turret fires through no body. Held at the very same place on the level without
+    // the moon, the same pilot is fired at.
+    assertEquals(1, MissionRun.level(FILE).bodies().size(), "the level has a body, the moon");
+    Held landed = hold(MissionRun.shipped(), true, 0, 0);
+    assertFalse(Double.isNaN(landed.seconds()), "it landed: " + landed.told());
+    assertTrue(landed.exposed() > 20, "within the turrets' reach: " + landed.told());
+    assertEquals(0, landed.hurt(), "in the lee: " + landed.told());
+    String path = MissionRun.mission(FILE).level();
+    String text = new String(MissionRun.bytes(path), java.nio.charset.StandardCharsets.UTF_8);
+    String bare = text.replaceFirst("(?s)\"bodies\" : \\[ \\{.*?\\} \\],", "\"bodies\" : [ ],");
+    java.util.Map<String, byte[]> replaced =
+        new java.util.LinkedHashMap<>(GameSessionTest.shipped());
+    replaced.put(path, bare.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    Held open = hold(GameSessionTest.data(replaced), false, landed.x(), landed.y());
+    assertTrue(open.exposed() > 5, "the open place is within the turrets' reach: " + open.told());
+    assertTrue(open.hurt() > 100, "and fired at: " + open.told());
+  }
+
   /** How far a point lies from a segment. */
   private static double toSegment(double x, double y, double x0, double y0, double x1, double y1) {
     double dx = x1 - x0;

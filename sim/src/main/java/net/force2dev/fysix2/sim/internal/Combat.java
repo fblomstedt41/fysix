@@ -641,7 +641,8 @@ final class Combat {
 
   /**
    * Hurts a ship: the shield takes the damage first and the hull what is left (FX_R06.05). When the
-   * hull runs out the ship is destroyed.
+   * hull runs out the ship is destroyed. A player's ship of a mission that is won is not hurt (see
+   * {@link Mission#spares}).
    */
   void hurt(
       int i,
@@ -656,6 +657,7 @@ final class Combat {
     if (ships.classes[i] == null
         || ships.destroyed[i]
         || ships.invulnerable[i] > 0
+        || spared(i)
         || !(amount > 0)) {
       return;
     }
@@ -693,9 +695,12 @@ final class Combat {
     }
   }
 
-  /** Destroys a ship outright, whatever is left of its shield and hull (FX_R02.09). */
+  /**
+   * Destroys a ship outright, whatever is left of its shield and hull (FX_R02.09); not a player's
+   * ship of a mission that is won.
+   */
   void destroy(int i, int by, SimEvent.DamageCause cause, long now, List<SimEvent> out) {
-    if (ships.classes[i] == null || ships.destroyed[i] || ships.invulnerable[i] > 0) {
+    if (ships.classes[i] == null || ships.destroyed[i] || ships.invulnerable[i] > 0 || spared(i)) {
       return;
     }
     out.add(
@@ -705,6 +710,18 @@ final class Combat {
     ships.hull[i] = 0;
     ships.sinceHurt[i] = 0;
     wreck(i, by, cause, now, out);
+  }
+
+  /** The match's mission, which spares the players' ships once it is won; set once it is made. */
+  private Mission mission;
+
+  /** Gives the combat the mission, which needs the combat. */
+  void judgeWith(Mission mission) {
+    this.mission = mission;
+  }
+
+  private boolean spared(int i) {
+    return mission != null && mission.spares(i);
   }
 
   /** The slot a shot's owner books what it does on: the ship that fired it, or no one (-1). */

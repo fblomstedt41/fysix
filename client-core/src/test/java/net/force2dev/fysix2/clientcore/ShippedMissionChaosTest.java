@@ -110,7 +110,7 @@ class ShippedMissionChaosTest {
     assertTrue(ownWorldWave(MissionRun.mission(file)), "Flykten as it ships");
     int novan = text.indexOf("\"id\" : \"novan\"");
     int when = text.indexOf("\"type\" : \"time\"", novan);
-    int value = text.indexOf("\"value\" : 5.5", when);
+    int value = text.indexOf("\"value\" : 6.5", when);
     String atStart =
         text.substring(0, when)
             + "\"type\" : \"start\""

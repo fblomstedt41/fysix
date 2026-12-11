@@ -1506,6 +1506,19 @@ final class Mission {
     return over;
   }
 
+  /**
+   * Tells whether a ship is a player's of a mission that is won: nothing hurts it any more (the W9
+   * gate's levels review, D1; docs/adr/0104, addendum 2026-12-11). The world goes on while the game
+   * shows the end, and a wave the mission set off, or anything else, would otherwise take a ship
+   * that has won and count a loss against it. A lost mission spares nothing, and the computer's
+   * ships are hurt as before.
+   *
+   * @param ship the ship's slot
+   */
+  boolean spares(int ship) {
+    return on && over && won && ship < players;
+  }
+
   /** The winning team: the players' when it was won; -1 while it runs or when it was lost. */
   int winner() {
     return over && won ? ships.team[FIRST] : Duel.NO_TEAM;

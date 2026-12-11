@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Flykten",
   "level" : "levels/novan.json",
-  "briefing" : "Novan, stjärnan du står intill, exploderar om fem och en halv sekund. Tryckvågen far då ut genom hela systemet och förstör allt den hinner ikapp innanför systemgränsen i öster. Novan står mellan dig och gränsen, och vägen runt utanför dess drag är för lång: vågen tar dig där. Ge i stället full gas genast, mot en punkt strax norr om Novan. Nära stjärnan drar den hårt, och där ger motorn mer fart än i öppen rymd. Passera tätt förbi, men inte så tätt att hettan bränner dig, och låt draget slunga dig österut. Vågen kommer bakom dig; håll farten tills du är över gränsen. Vapnen är låsta här.",
+  "briefing" : "Novan, stjärnan du står intill, exploderar om sex och en halv sekund. Tryckvågen far då ut genom hela systemet och förstör allt den hinner ikapp innanför systemgränsen i öster. Novan står mellan dig och gränsen, och vägen runt utanför dess drag är för lång: vågen tar dig där. Ge i stället full gas genast, mot en punkt strax norr om Novan. Nära stjärnan drar den hårt, och där ger motorn mer fart än i öppen rymd. Passera tätt förbi, men inte så tätt att hettan bränner dig, och låt draget slunga dig österut. Vågen kommer bakom dig; håll farten tills du är över gränsen. Vapnen är låsta här.",
   "start" : {
     "ship" : "fighter",
     "ability" : "",
@@ -18,7 +18,7 @@
     "text" : "Novan exploderar strax! Full gas mot dess norra flank!"
   }, {
     "id" : "varning",
-    "text" : "Tre sekunder! Tätt förbi Novan, sedan österut."
+    "text" : "Starta nu! Full gas tätt förbi Novans norra flank, sedan österut."
   }, {
     "id" : "vågen",
     "text" : "Novan exploderade! Vågen jagar dig: ut över gränsen!"
@@ -85,7 +85,7 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 2.5,
+      "value" : 2.0,
       "option" : ""
     },
     "conditions" : [ ],
@@ -108,7 +108,7 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 5.5,
+      "value" : 6.5,
       "option" : ""
     },
     "conditions" : [ ],

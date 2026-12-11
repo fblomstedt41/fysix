@@ -496,8 +496,10 @@ class TestPlayPanelTest {
     // mission's own time, fuel and damage, which its stars judge (docs/adr/0070, 0071).
     // The mission is won at one second; the player goes on burning fuel in the end's two seconds,
     // which the stars do not judge and the panel does not count.
-    // The far blast is set off before the end and hurts the ship after it: the mission does not
-    // count that damage, and the panel does not either.
+    // The far blast is set off before the end and comes to the ship after it. Before the W9 gate
+    // it hurt the ship there, and neither the mission nor the panel counted it; since then a ship
+    // that has won is not hurt (docs/adr/0104, addendum 2026-12-11), and the panel shows the
+    // damage the mission judges.
     GameSessionTest.Game game = testPlayed("uppdrag/sekunden.json", wonAtOneSecond());
     game.press("F8");
     game.press("F7");
@@ -514,7 +516,7 @@ class TestPlayPanelTest {
     assertTrue(status.over() && status.won() && status.stars() == 1, status.toString());
     net.force2dev.fysix2.sim.api.ShipStatus later = game.session.view().status(0);
     double after = atTheEnd.hull() + atTheEnd.shield() - later.hull() - later.shield();
-    assertTrue(after > 5, "the far blast hurt the ship after the mission's end: " + after);
+    assertTrue(after <= 1e-9, "the far blast hurt the ship after the mission's end: " + after);
     assertEquals(countedAtTheEnd, status.damage(), 1e-9, "which the mission does not count");
     List<String> lines = panel(game);
     double seconds = Double.parseDouble(lines.get(1).split(" ", -1)[1]);

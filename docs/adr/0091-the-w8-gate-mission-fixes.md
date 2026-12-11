@@ -180,3 +180,42 @@ The architecture review of the gate, round 2 (`gate8/reports/arkitektur-runda-2.
 - `Condition.HAS`: a pickup lost with the ship that held it, destroyed before it brought the pickup home, is held no more and never comes back.
 
 `docs/arkitektur/granssnitt.md` already said this (the `MatchSetup` row); it is not changed for this.
+
+## Addendum, 2026-12-11: Belägringen gets a body whose role is real
+
+D4 above took the planet Skyddet away and left Belägringen's gravity without a role, and the note asked the customer (question 2). The customer answered on 2026-12-11 (recorded word for word in `0107`). The question: "Belägringen (the mother-ship mission) lost its planet in W8 because the planet sheltered nothing; the level's gravity now has no role, the only shipped level like that. Should it get a body with a real role?" The answer: "Yes, add a body (Recommended)", whose option read "E.g. a moon the mother ship's path bends round, used to shelter or sling; I design it, the levels reviewer checks it." What D4 says of Skyddet stands; the level is now as below.
+
+### The moon Klippan, a shelter
+
+- **The body** (`levels/belagringen.json`): the moon Klippan at (2 600, 1 708), radius 100, surface gravity 50, falloff 2, range 600, no sling bonus. Its centre is 292 e south of Härskaren's path (y 2 000, unchanged), on the mother ship's starboard side. Its surface is 110 e from the track of the starboard turrets (82 e out from the path) and 100 e from the nearest part of the mother ship as it passes, so the mother ship never has to stop for it (`MotherShips.fits`).
+- **The role is `shelter`** (FX_R01.08). A turret fires only with no wall or body between it and its target, and its shots stop at a body (`Turrets`, `Combat`). Klippan is small enough and near enough that a ship on its south side, landed in its lee, is within the starboard turrets' 450 e as Härskaren goes by and is hidden from them by the moon. The port turrets do not see that side (their fields of view). Its weak pull holds a landed ship there.
+- **The texts** (Swedish, as every mission's): the level's description says "Gravitationen är ett skydd: Klippan står så nära Härskarens väg att ett skepp på dess södra sida är inom styrbordstornens räckhåll men skyms av månen, och ett torn skjuter inte genom en kropp. Månens svaga drag håller ett landat skepp kvar där." The briefing adds, after the turrets' reach: "Månen Klippan, som Härskaren går tätt förbi, är ett skydd: landa på dess södra sida, så skyms du för tornen fast de är nära." The text told when the player's ship is lost (`igen`) now reads "Håll dig utom tornens räckhåll, 450 e, eller i lä bakom Klippan, och skjut jaktskeppen först."
+
+**Why a straight path and not a bend.** The customer's option named a moon the path bends round. I tried that first, with probes that played the mission's script and a pilot that hid behind the moon (scratch code, not in the repository):
+
+| Variant | The script (bare match) | The lee |
+|---|---|---|
+| No moon, as before | won, 93.0 s, damage 29.4, 3 stars | — |
+| Path bent 200 e south round a moon north of it at x 2 600 | won, 108.1 s, damage 134, **2 stars** | landed; 101 turret damage over the whole flight, not split by place |
+| Bent round a moon north of it at x 1 700 / 1 900 | won, 99.9 s / 109.5 s, damage 104 / 87, **2 stars** | 0 turret damage landed |
+| Bent 120 e north round a moon south of it at x 2 600 / 3 000 | won, 107.2 s / 103.5 s, damage 30.5 / 29.6, 3 stars | 0 landed; 439 / 412 at the same spot without the moon |
+| Straight, a moon north of the path at x 1 700 | won, 100.3 s, damage 44.7, 3 stars | 0 landed, 9 s within reach |
+| **Straight, a moon south of the path at x 2 600 (chosen)** | **won, 89.5 s, damage 0, 3 stars** | **0 landed, 51 s within reach; 439 at the same spot without the moon** |
+
+A bend turns the mother ship while the script, and a person, is firing at it from a stand that turns with it; every bend tried cost the script time and damage, and the mission's own check (`ShippedMissionsTest`: the run takes at most 1/1.25 of the third star's 140 s and half of its 60 damage) failed for all but one, which kept 0.4 damage of margin. A moon north of the path lies where the script fights the port turret, the second goal. The chosen moon stands south, beside a straight path, where the script passes only on its way. The shelter is the same either way: a ship landed in the lee is never fired at. Whether the bend the customer named would play better for a person is the play test's question; it is a change of the path's points, and the tests below would judge it.
+
+**The test** (`BelagringenTest.aShipLandedInTheLeeOfTheMoonIsWithinTheTurretsReachAndNotFiredAtWhereInTheOpenItIs`, FX_R01.08): a pilot takes out the hangar first, so that no fighter hunts it, then lands on Klippan's side away from the path and stays while Härskaren goes by. It landed at 36.3 s at (2 600, 1 602); a standing turret was within its reach for 51.2 s (summed over the turrets), and the turrets' fire took nothing from it there. The same pilot hovering at the same place on the level with the moon taken out (the file changed in the test) was within reach for 14.5 s, and the fire took 439 there. It was run before the moon was added and failed (no body).
+
+`theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack` (D4's test) now finds a body whose surface is 110 e from a turret's track, and asks that the role is `shelter` and that the briefing and the description say "ett skydd": they do. `ShippedLevelsTest`'s FX_R01.08 checks read the level: it says "skydd", names no other role, and something pulls. `ShippedMissionsTest` opens it in the editor with no problem and saves it back byte for byte.
+
+**The script** (`Siege`, unchanged) wins with three stars: in a bare match at 89.5 s with no damage (93.0 s and 29.4 before), from the menu at 98.5 s with damage 15 (94.5 s and 14.6 at the gate). Every other test of `BelagringenTest` passes as it stands: the core blown up first still loses (`för tidigt`), the text after the engine still sends the player astern, the engine before the turret still sends the player to the turret.
+
+**Faults planted**, one at a time, each caught and taken out again:
+- the moon moved 608 e farther south, to y 1 100: the lee test ("within the turrets' reach": 0.0 s) and D4's test (the surface 718 e from the track, but the role is `shelter`);
+- turrets that fire through bodies and shots that pass through them (`Turrets.clear` and `Combat`'s shots blind to bodies): the lee test (the fire took 275 there).
+
+**A reference image moves.** `editor-mother.png` (`GameRenderTest.theEditorDrawsAMotherShipWhereTheLevelPlacesItWithItsPanel`) opens this level in the editor and now shows the moon on the canvas, on the small map and in the list of objects. It is replaced in a `golden` commit of its own after the image review.
+
+**What only a person can judge.** Whether a player sees Klippan as a place to hide and uses it; whether a shelter on the starboard side, while the goals ask for the port turret and the engine astern, is any use in play, or only a rest; whether the bend the customer named would be better; and how the moon looks beside the mother ship.
+
+**The slow chaos run** (`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, alone under `nice`, 5 min 11 s, on `45d320b8`) passes: no mission locked. Belägringen: after 60 s of chaos, 68 of 100 runs were over during the chaos (all on lives), and the script won 17 of the 32 it was handed (8 lost on lives, 7 at the station); before the moon the same run gave 64 over and 24 of 36 won (7 on lives, 5 at the station). After 5 s of chaos the script won all 40, as before.
