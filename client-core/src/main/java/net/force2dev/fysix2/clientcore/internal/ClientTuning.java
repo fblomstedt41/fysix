@@ -100,6 +100,9 @@ public final class ClientTuning {
   /** How much of the ground the backdrop under text over the world lays (FX_R16.20). */
   private double backdropStrength;
 
+  /** How long a ship's display tells that it was brought back for running dry (docs/adr/0090). */
+  private double dryNoticeSeconds;
+
   /**
    * The names of the values the client uses.
    *
@@ -194,7 +197,8 @@ public final class ClientTuning {
         "speedLines.count",
         "speedLines.strength",
         "speedLines.length",
-        "backdrop.strength");
+        "backdrop.strength",
+        "dry.noticeSeconds");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -227,7 +231,8 @@ public final class ClientTuning {
           "particle.wakeReach",
           "dust.size",
           "glow.tightSpread",
-          "glow.wideSpread");
+          "glow.wideSpread",
+          "dry.noticeSeconds");
 
   /** The values that are shares of a whole and so may not be more than 1 (FX_R19.05). */
   private static final List<String> AT_MOST_WHOLE =
@@ -462,6 +467,7 @@ public final class ClientTuning {
     speedLinesStrength = set.value("speedLines.strength");
     speedLinesLength = set.value("speedLines.length");
     backdropStrength = set.value("backdrop.strength");
+    dryNoticeSeconds = set.value("dry.noticeSeconds");
   }
 
   /**
@@ -561,6 +567,7 @@ public final class ClientTuning {
       case "speedLines.strength" -> speedLinesStrength = value;
       case "speedLines.length" -> speedLinesLength = value;
       case "backdrop.strength" -> backdropStrength = value;
+      case "dry.noticeSeconds" -> dryNoticeSeconds = value;
       default -> {
         return false;
       }
@@ -1131,6 +1138,16 @@ public final class ClientTuning {
    */
   public double backdropStrength() {
     return backdropStrength;
+  }
+
+  /**
+   * How long the display of a ship of a team match tells that it was brought back to its start for
+   * running dry (docs/adr/0090, addendum 2026-12-11; the customer's answer 12 in docs/adr/0107).
+   *
+   * @return seconds
+   */
+  public double dryNoticeSeconds() {
+    return dryNoticeSeconds;
   }
 
   /**

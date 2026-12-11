@@ -276,6 +276,7 @@
     "hud.waveComing" : "Våg {0} av {1} om {2} s",
     "hud.waveBegan" : "Våg {0} av {1} är här!   Fiender {2}",
     "hud.outside" : "Utanför banan – vänd tillbaka",
+    "hud.backDry" : "Tom tank, tillbaka till start",
     "hud.protected" : "Skyddad {0} s",
     "hud.stuntPoints" : "Flygkonst {0} p",
     "hud.stunt" : "{0}! +{1}",

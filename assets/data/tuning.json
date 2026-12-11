@@ -170,6 +170,7 @@
     "speedLines.count" : 8,
     "speedLines.strength" : 0.55,
     "speedLines.length" : 46,
-    "backdrop.strength" : 0.9
+    "backdrop.strength" : 0.9,
+    "dry.noticeSeconds" : 4
   }
 }

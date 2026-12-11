@@ -276,6 +276,7 @@
     "hud.waveComing" : "Wave {0} of {1} in {2} s",
     "hud.waveBegan" : "Wave {0} of {1} is here!   Enemies {2}",
     "hud.outside" : "Out of bounds – turn back",
+    "hud.backDry" : "Tank empty, back to start",
     "hud.protected" : "Protected {0} s",
     "hud.stuntPoints" : "Aerobatics {0} pts",
     "hud.stunt" : "{0}! +{1}",
