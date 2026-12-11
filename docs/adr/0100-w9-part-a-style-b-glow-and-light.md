@@ -343,3 +343,11 @@ The arrow test and every other test of `FlightLabRenderTest` passed, apart from 
 
 - **FX_R14.12** ("Linjegrafiken ska ha glöd, och ljuskällor … ska lysa upp det som är nära") is `klar`. `LightsTest` and the render tests `GlowAndLightRenderTest` (5 of 5) and `RenderChainTest` (11 of 11) passed in that run, and they show its whole text, as the audit judged. How the glow and the light look in motion, which this note leaves to a person above, is a question for the play test. It is not a condition of the requirement's text.
 - **FX_R14.19** gets `manuell: docs/waves/W9/grindrapport.md` and stays `pågår`. Telling players and teams apart by colour and shape at play zoom under the glow is B's named risk. The gate report asks it, and its decor questions belong to it.
+
+## Addendum, 2026-12-11: the teams told apart by shape (the gate's image review, B1)
+
+The W9 gate's image review, run again after the computer restarted (`docs/waves/W9/bilder.md`, B1, on `w9` at `f37d628`), found that the two teams differed by colour only: each ship had a ring of the same shape in its team's red or blue, and at play zoom that ring lay 1–2 px inside the ring a small ship's player gets (`game-flag.png`, `game-battle.png`). FX_R14.19 asks for players and teams to be told apart by colour *and* shape. This note's "the teams are told apart by their rings as well" did not meet that.
+
+**Decided (builder's choice; the customer has not been asked).** A team's mark is a circle for the red team and a square for the blue (`TeamMarks.teamMark`). Its radius, or the square's half side, is at least 4 px (at the reference height) outside the player's ring of 10 px, so the two read as two marks; a large ship's mark stays at 1.8 times its radius. Teams beyond two, which no team mode has, keep the circle.
+
+**Shown by.** `GameViewTest.theTwoTeamsMarksDifferInShapeAsWellAsColourAndStandClearOfThePlayersRing`, tagged FX_R14.19 for that part: it fails if the blue mark is a circle, and fails with the gap set to 0. FX_R14.19 stays `pågår`: whether the marks can be told apart at play zoom under the glow is still the gate report's question for a person. The team scenes' references change and go back to the image review before they are installed.

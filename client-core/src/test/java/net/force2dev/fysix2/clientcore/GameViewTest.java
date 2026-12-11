@@ -1642,11 +1642,91 @@ class GameViewTest {
     assertDrawnAfterEffects(
         flag,
         shape ->
-            shape instanceof DrawList.Disc disc
-                && !disc.filled()
-                && disc.strength() == 0.6f
-                && (disc.colour() == Palette.RED || disc.colour() == Palette.SOLID),
-        "a team's ring");
+            (shape instanceof DrawList.Disc disc
+                    && !disc.filled()
+                    && disc.strength() == 0.6f
+                    && disc.colour() == Palette.RED)
+                || (shape instanceof DrawList.Polyline line
+                    && line.closed()
+                    && line.size() == 4
+                    && line.strength() == 0.6f
+                    && line.colour() == Palette.SOLID),
+        "a team's mark");
+  }
+
+  @Test
+  @Krav("FX_R14.19")
+  void theTwoTeamsMarksDifferInShapeAsWellAsColourAndStandClearOfThePlayersRing() {
+    // A flag match, zoomed out by hand until each ship is small enough to get its player's ring
+    // (FX_R08.10), as at play zoom on a wide level; round it the mark of its team, a circle for
+    // red and a square for blue.
+    Duel flag = new Duel(flagMatch());
+    flag.frames(2);
+    flag.input.keyDown("K");
+    flag.frames(90);
+    flag.input.keyUp("K");
+    List<DrawList.Shape> shapes = flag.panes().get(0).scene().shapes();
+    List<DrawList.Disc> red = new ArrayList<>();
+    List<DrawList.Polyline> blue = new ArrayList<>();
+    List<DrawList.Disc> rings = new ArrayList<>();
+    for (DrawList.Shape shape : shapes) {
+      if (shape instanceof DrawList.Disc disc && !disc.filled() && disc.strength() == 0.6f) {
+        rings.add(disc);
+        if (disc.colour() == Palette.RED) {
+          red.add(disc);
+        }
+        assertFalse(disc.colour() == Palette.SOLID, "the blue team's mark is not a circle");
+      } else if (shape instanceof DrawList.Polyline line
+          && line.closed()
+          && line.size() == 4
+          && line.colour() == Palette.SOLID
+          && line.strength() == 0.6f) {
+        blue.add(line);
+      }
+    }
+    assertFalse(red.isEmpty(), "the red team's circle");
+    assertEquals(1, blue.size(), "the blue team's square");
+    DrawList.Polyline square = blue.get(0);
+    float cx = 0;
+    float cy = 0;
+    for (int i = 0; i < 4; i++) {
+      cx += square.x(i) / 4;
+      cy += square.y(i) / 4;
+    }
+    float side = (float) Math.hypot(square.x(1) - square.x(0), square.y(1) - square.y(0));
+    for (int i = 0; i < 4; i++) {
+      int j = (i + 1) % 4;
+      float length = (float) Math.hypot(square.x(j) - square.x(i), square.y(j) - square.y(i));
+      assertEquals(side, length, 0.01f, "a square's sides are equal");
+      assertEquals(
+          side / Math.sqrt(2),
+          Math.hypot(square.x(i) - cx, square.y(i) - cy),
+          0.01f,
+          "a square's corners are as far from its middle");
+    }
+    // Each team's mark stands clear outside the ring of the player under it, so the two read as
+    // two marks and not as one thick ring.
+    float halfSide = side / 2;
+    boolean playerRingInside = false;
+    for (DrawList.Disc ring : rings) {
+      if (Math.hypot(ring.x() - cx, ring.y() - cy) < 3) {
+        playerRingInside = true;
+        assertTrue(
+            halfSide - ring.radius() >= 3, "the square at " + halfSide + " round " + ring.radius());
+      }
+    }
+    assertTrue(playerRingInside, "the blue ship is small enough to have its player's ring");
+    for (DrawList.Disc circle : red) {
+      int at = rings.indexOf(circle);
+      for (int k = 0; k < rings.size(); k++) {
+        DrawList.Disc ring = rings.get(k);
+        if (k != at && Math.hypot(ring.x() - circle.x(), ring.y() - circle.y()) < 3) {
+          assertTrue(
+              Math.abs(circle.radius() - ring.radius()) >= 3,
+              "two rings on one ship at " + circle.radius() + " and " + ring.radius());
+        }
+      }
+    }
   }
 
   @Test

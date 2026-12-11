@@ -21,13 +21,19 @@ import net.force2dev.fysix2.sim.api.ZoneStatus;
  * flag is a pole with a pennant in its team's colour, at home, where it lies, or over the ship that
  * carries it; the ball a heavy white disc with a ring round it; a crystal a white diamond, and a
  * carrier's crystals small diamonds beside it; a zone to hold two white rings, filled faintly in
- * the colour of the team that holds it. In a match of two teams a ring under each ship shows its
- * team.
+ * the colour of the team that holds it. In a match of two teams a mark round each ship shows its
+ * team by colour and shape: a circle for red, a square for blue (FX_R14.19).
  */
 final class TeamMarks {
 
   /** The fewest pixels an object is drawn across, at the reference height. */
   private static final double SMALLEST = 4;
+
+  /**
+   * How far, in pixels at the reference height, a team's mark stands outside the ring a small
+   * ship's player gets, so that the two read as two marks.
+   */
+  private static final double TEAM_GAP = 4;
 
   private TeamMarks() {}
 
@@ -116,16 +122,35 @@ final class TeamMarks {
           continue;
         }
         ShipState ship = view.ship(slot);
-        float r = (float) Math.max(2 * SMALLEST * scale, 1.8 * ship.radius() * camera.zoom());
-        out.add(
-            new DrawList.Disc(
-                camera.screenX(ship.x(), width),
-                camera.screenY(ship.y(), height),
-                r,
-                false,
-                colour(view.status(slot).team()),
-                0.6f));
+        float r =
+            (float)
+                Math.max(
+                    (SceneBuilder.RING_RADIUS + TEAM_GAP) * scale,
+                    1.8 * ship.radius() * camera.zoom());
+        teamMark(
+            camera.screenX(ship.x(), width),
+            camera.screenY(ship.y(), height),
+            r,
+            view.status(slot).team(),
+            out);
       }
+    }
+  }
+
+  /**
+   * The mark of a ship's team, told by shape as well as colour (FX_R14.19): a circle for the red
+   * team, a square for the blue, {@code r} the circle's radius and the square's half side.
+   */
+  private static void teamMark(float x, float y, float r, int team, DrawList out) {
+    if (team == 1) {
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r},
+              true,
+              colour(team),
+              0.6f));
+    } else {
+      out.add(new DrawList.Disc(x, y, r, false, colour(team), 0.6f));
     }
   }
 
