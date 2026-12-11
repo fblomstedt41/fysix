@@ -1917,7 +1917,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R14.13
     text: "En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa."
     prio: Ska
@@ -1961,6 +1961,7 @@ krav:
     vag: W1
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.20
     text: "En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag."
     prio: Ska

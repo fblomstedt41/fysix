@@ -124,7 +124,7 @@ class LooksTest {
 
   @Test
   @Krav("FX_R13.12")
-  void theMatchsAerobaticsAreCountedForTheProfile() {
+  void theMatchsAerobaticsAreCountedInTheMatch() {
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 1);
     duel.view.update(
         duel.sim.view(),

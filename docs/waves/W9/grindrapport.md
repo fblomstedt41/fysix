@@ -26,6 +26,7 @@ FX_R16.10 is `pågår` until a person has answered here. The tests show that the
 
 - **FX_R16.10, colour vision.** With "Färgseende" set to *rött-grönt* or *blått-gult*, can a player with that colour vision tell the four players and the computer's red apart, in play and on the radar?
 - **FX_R16.10, fewer flashes.** With "Färre blixtar" on, does anything in play still flash in a way that troubles a player who is sensitive to it?
+- **FX_R14.19, players and teams told apart.** At play zoom, under the glow, can the four players and the two teams be told apart by both colour and shape: each player's mark, and the team's ring? Can a planet be told from a wall, by shape alone, as style B draws them? This is style B's named risk (`docs/adr/0099`, `0100`); the decor questions of part E below also belong here. FX_R14.19 stays `pågår` until this is signed.
 
 ## The menu and text pass: what only a person can judge
 
@@ -63,7 +64,7 @@ Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. The
 
 Part E (`docs/adr/0106`) leaves these questions to W9's human check and play test. The tests show the decor's layers, speeds, order, place and strength, the ghost's place, and the looks' lines and colours. They cannot show how any of it looks or feels.
 
-- **Decor, under FX_R14.19 and the play test.** FX_R07.03.18, FX_R07.11 and FX_R11.18 are `klar`: their texts are shown whole by tests (the requirements audit, `w9-reports/krav-del-e.md`, N1). What is left is a question for FX_R14.19, the picture's colours and shapes, which is `pågår`, and for the play test.
+- **Decor, under FX_R14.19 and the play test.** FX_R07.03.18, FX_R07.11 and FX_R11.18 are `klar`: their texts are shown whole by tests (the requirements audit of part E, `docs/waves/W9/krav-del-e.md`, N1). What is left is a question for FX_R14.19, the picture's colours and shapes, which is `pågår`, and for the play test.
   - In a level with decor behind and in front of the field, does the decor read as far behind and near in front as the camera moves?
   - Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow?
   - Does decor in front of the field hide a ship or a shot too much?

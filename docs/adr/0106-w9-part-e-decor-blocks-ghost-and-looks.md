@@ -351,3 +351,9 @@ Records format 2 came with W9 and is not frozen (the addendum above on which pro
 ### Status
 
 FX_R09.06 stays `klar`. With the customer's reading, "det egna bästa varvet" is the profile's own, and the tests show it kept, stored, shown and drawn per profile. Whether a ghost is ever taken for a ship is still the play test's.
+
+## Addendum, 2026-12-11: the decor's status in the first step is withdrawn (the gate's requirements audit, D2)
+
+The paragraph "Statuses after this step" says that FX_R07.03.18, FX_R07.11 and FX_R11.18 stay `pågår`, with `manuell: docs/waves/W9/grindrapport.md`. That paragraph is withdrawn. The addendum "the requirements audit's fixes" (its N1) replaced it: the three are `klar` on their tests, without a human check, which is what `krav.yaml` says. The questions on how decor reads belong to FX_R14.19 and the play test, in `grindrapport.md`. Nothing else changes.
+
+**The requirements audit's N6:** `LooksTest.theMatchsAerobaticsAreCountedForTheProfile` checked the points the match's picture counts (`GameView.stuntPoints`), not the profile. It is renamed `theMatchsAerobaticsAreCountedInTheMatch`. Where this note names the old name, the new one is meant. That the points reach the profile (`GameFlow.keepProfileStats`) is still untested, as the gate report says.
