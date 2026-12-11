@@ -310,3 +310,11 @@ A player who reads the start text first and starts at 1.5 s now wins aimed 500‚Ä
 **Faults planted** in the mission's file, one at a time, each caught and taken out again: the explosion back at 5.5 s with the warning at 2 s (the run started at 3 s, aimed 500 e out, is taken by the wave at 5.95 s); the explosion at 8 s (a run started at 4 s wins, and the sweep's way round by (3 000, 6 500) wins).
 
 **What only a person can judge.** Whether 6.5 s and a warning to start at 2 s feel fair for a first try; whether "Starta nu!" is read in time; whether a run that wins late, with the wave throwing the ship past the edge after the win, looks like an escape; and whether two stars for a late or wide win is right.
+
+### The slow chaos run
+
+`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, alone under `nice` (5 min 11 s, on `45d320b8`, with the rule of D1, the later star and Bel√§gringen's moon): passes, no mission locked. Flykten: after 60 s of chaos all 100 runs were over during the chaos (lost on its one life); after 5 s, 38 of 40 were handed to the script and it won none (38 lost on lives), as before this addendum: 5 s of random flight still leave no flight that beats the wave, and the narrowed exception carries the rule for Flykten. Every other mission ended or was won by the script; their counts are in `client-core/build/chaos/uppdrag.md` of that run.
+
+### A note on the render tests
+
+`./gradlew :client-gdx:renderTest` on these commits failed three tests before the new reference: `editor-mother.png` (this round's moon; replaced in its own `golden` commit after the image review approved it), and two that this round does not touch and that fail the same way without it: `game-mission-together.png`, whose reference is still W8's look (it was not among the 49 references W9 installed in `644e0d53`), and `FlightLabRenderTest.theFirstViewShowsTheShipStandingOnThePlanetWithReadableText` ("the gravity arrow points down into the planet: 6 pixels"). Neither level, mission nor rule of this round is in those two pictures. They are left to the image review.
