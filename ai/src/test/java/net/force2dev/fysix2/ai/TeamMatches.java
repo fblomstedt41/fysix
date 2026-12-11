@@ -10,6 +10,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.function.Consumer;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.format.api.Formats;
@@ -26,6 +27,7 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.sim.api.ZoneStatus;
 
 /** Bot matches of the team modes on the shipped levels made for them (docs/adr/0081). */
@@ -202,7 +204,9 @@ final class TeamMatches {
   /**
    * Plays a match of the game's bots ({@link GameBots}) to its end: each slot's class, team and
    * named personality given, at a difficulty level, a second of controls drawn from the seed first.
-   * As the soak does, it fails when a ship in play is not at a number or lies inside a wall.
+   * A slot whose personality is null stands for a person: a neutral bot flies it, and the other
+   * bots know no personality for it, as in the game (docs/adr/0109). As the soak does, it fails
+   * when a ship in play is not at a number or lies inside a wall.
    */
   static Played playGame(
       LevelDef level,
@@ -214,6 +218,21 @@ final class TeamMatches {
       List<ShipDef> classes,
       int[] teams,
       List<PersonalitiesDef.Personality> who) {
+    return playGame(level, mode, seconds, limit, seed, difficulty, classes, teams, who, v -> {});
+  }
+
+  /** As {@link #playGame}, showing the world after every step to a watcher. */
+  static Played playGame(
+      LevelDef level,
+      String mode,
+      double seconds,
+      int limit,
+      long seed,
+      String difficulty,
+      List<ShipDef> classes,
+      int[] teams,
+      List<PersonalitiesDef.Personality> who,
+      Consumer<WorldView> watcher) {
     List<Pilot> pilots = new ArrayList<>();
     for (int i = 0; i < teams.length; i++) {
       pilots.add(GameBots.pilot(classes.get(i), teams[i], 3));
@@ -233,8 +252,10 @@ final class TeamMatches {
                 MissionDef.MEDIUM,
                 limit));
     Rival[] bots = new Rival[teams.length];
+    List<PersonalitiesDef.Personality> crew = new ArrayList<>(who);
     for (int i = 0; i < teams.length; i++) {
-      bots[i] = GameBots.bot(difficulty, classes.get(i), who.get(i), seed * 16 + i);
+      PersonalitiesDef.Personality p = who.get(i) == null ? PersonalitiesDef.NEUTRAL : who.get(i);
+      bots[i] = GameBots.bot(difficulty, classes.get(i), p, seed * 16 + i, crew);
     }
     SplittableRandom random = new SplittableRandom(seed);
     Map<SimEvent.Score, Integer> byKind = new EnumMap<>(SimEvent.Score.class);
@@ -288,6 +309,7 @@ final class TeamMatches {
               default -> {}
             }
           });
+      watcher.accept(sim.view());
       for (int i = 0; i < n; i++) {
         boolean burns = !sim.view().status(i).destroyed() && sim.view().status(i).afterburner();
         counts[5] += burns && !burning[i] ? 1 : 0;

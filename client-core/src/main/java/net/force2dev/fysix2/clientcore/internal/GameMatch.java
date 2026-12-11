@@ -166,6 +166,19 @@ public final class GameMatch {
     List<ShipDef> flies = new ArrayList<>();
     // In the mode Waves the players fly together, on one team (FX_R09.01.04).
     boolean together = MatchSetup.WAVES.equals(mode);
+    // The personality of each slot's fighting bot, null for a person's or a racer's: every bot
+    // knows them all, for a team's bots share the tasks of a team mode by them (docs/adr/0109).
+    List<PersonalitiesDef.Personality> crew = new ArrayList<>();
+    for (int player : players) {
+      String name = setup.botNameOf(player);
+      crew.add(
+          setup.botLevelOf(player) == null
+              ? null
+              // A setup that names no bots, as a test's, has neutral ones.
+              : name == null
+                  ? PersonalitiesDef.NEUTRAL
+                  : character(data.personalities, setup.botPersonalityOf(player), name));
+    }
     for (int slot = 0; slot < players.size(); slot++) {
       int player = players.get(slot);
       // The class the player chose (FX_R03.04); a mission's player flies the fighter.
@@ -207,10 +220,8 @@ public final class GameMatch {
                   data.weapons(),
                   slot,
                   data.personalities,
-                  // A setup that names no bots, as a test's, has neutral ones.
-                  name == null
-                      ? PersonalitiesDef.NEUTRAL
-                      : character(data.personalities, setup.botPersonalityOf(player), name))
+                  crew.get(slot),
+                  crew)
               : null;
       if (rival != null) {
         rivals.add(rival);

@@ -1,3 +1,5 @@
+import java.time.Duration
+
 // Bots: they read the world and give controls, like a player at the keyboard (FX_R12.01).
 plugins { id("fysix.pure-module") }
 
@@ -19,4 +21,8 @@ val soakTest =
       System.getProperty("fysix.soak.w8seeds")?.let { systemProperty("fysix.soak.w8seeds", it) }
       System.getProperty("fysix.soak.threads")?.let { systemProperty("fysix.soak.threads", it) }
       outputs.upToDateWhen { false }
+      // The team modes are played to the setup's limits of points since docs/adr/0109, which makes
+      // the run longer: a run that stands still stops with a failure that names the task, as
+      // slowTest does (docs/adr/0087, addendum of 2026-12-10).
+      timeout = Duration.ofMinutes(90)
     }

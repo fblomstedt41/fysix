@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai.internal;
 
+import java.util.List;
 import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -36,9 +37,29 @@ public final class RivalBot implements Rival {
    * @param bot the duel bot it flies as, with the values of its personality
    */
   public RivalBot(PersonalitiesDef.Personality who, double keepAway, DuelBot bot) {
+    this(who, keepAway, bot, List.of());
+  }
+
+  /**
+   * Creates the opponent, knowing the personality of the bot of each slot of the match, by which
+   * the ships of a team share the tasks of Håll zonen and Samlarkamp (docs/adr/0109).
+   *
+   * @param who its personality, under its name
+   * @param keepAway how near it lets the ship it attacks come, as a share of the distance it closes
+   *     in to; 0 for as near as the duel bot does
+   * @param bot the duel bot it flies as, with the values of its personality
+   * @param crew each slot's personality, null where none is known, as for a person's slot; empty
+   *     when none is known
+   */
+  public RivalBot(
+      PersonalitiesDef.Personality who,
+      double keepAway,
+      DuelBot bot,
+      List<PersonalitiesDef.Personality> crew) {
     this.who = who;
     this.bot = bot;
     bot.keepAway(keepAway);
+    bot.crew(crew);
   }
 
   @Override

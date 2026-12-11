@@ -85,6 +85,19 @@ final class GameBots {
     return Bots.rival(BotWorlds.bots(), level, ship, weapons(), seed, PERSONALITIES, who);
   }
 
+  /**
+   * A bot of the game in a team mode, as the game makes it: knowing the personality of the bot of
+   * each slot, null for a person's (docs/adr/0109).
+   */
+  static Rival bot(
+      String level,
+      ShipDef ship,
+      PersonalitiesDef.Personality who,
+      long seed,
+      List<PersonalitiesDef.Personality> crew) {
+    return Bots.rival(BotWorlds.bots(), level, ship, weapons(), seed, PERSONALITIES, who, crew);
+  }
+
   /** What a duel came to: the winner or -1, whether on the clock, and each slot's crashes. */
   record Duel(int winner, boolean timeUp, List<Integer> crashes, long ticks) {}
 
