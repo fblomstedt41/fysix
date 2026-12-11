@@ -1705,14 +1705,15 @@ class GameViewTest {
           "a square's corners are as far from its middle");
     }
     // Each team's mark stands clear outside the ring of the player under it, so the two read as
-    // two marks and not as one thick ring.
+    // two marks and not as one thick ring: 4 px at the reference height, as docs/adr/0100 says.
     float halfSide = side / 2;
     boolean playerRingInside = false;
     for (DrawList.Disc ring : rings) {
       if (Math.hypot(ring.x() - cx, ring.y() - cy) < 3) {
         playerRingInside = true;
         assertTrue(
-            halfSide - ring.radius() >= 3, "the square at " + halfSide + " round " + ring.radius());
+            halfSide - ring.radius() >= 3.99f,
+            "the square at " + halfSide + " round " + ring.radius());
       }
     }
     assertTrue(playerRingInside, "the blue ship is small enough to have its player's ring");
@@ -1722,7 +1723,7 @@ class GameViewTest {
         DrawList.Disc ring = rings.get(k);
         if (k != at && Math.hypot(ring.x() - circle.x(), ring.y() - circle.y()) < 3) {
           assertTrue(
-              Math.abs(circle.radius() - ring.radius()) >= 3,
+              Math.abs(circle.radius() - ring.radius()) >= 3.99f,
               "two rings on one ship at " + circle.radius() + " and " + ring.radius());
         }
       }
