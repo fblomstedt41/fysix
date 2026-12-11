@@ -1,0 +1,523 @@
+# Playtest W9: sound, feel, the package and Flykten
+
+You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silicon and no Java installed. Part 8 D needs **a second person** for five minutes. The first half of part 9 needs **a person with impaired colour vision**. The core takes about an hour and a half and is all the gate needs. Everything takes about two and a half hours. It splits into two sittings (see "On one page").
+
+**All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you do. Answer in the chat whenever you like, for example "1: 4, 2: yes 3, 3: 4/3/4, 6: yes yes yes yes no pad". Or write in `docs/waves/W9/spelprov-anteckningar.md`. A form to copy is in section 16, and the signature line is in section 17.
+
+**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-11 in the files and code of commit `f37d628`, the tip of branch `w9`. I did not start the game, build the package or run Gradle. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers.
+
+**Already settled, so not asked again** (`docs/adr/0107`, your answers of 2026-12-11): the five menu and text requirements are yours; Titillium Web stays; the ghost is kept per profile; the slowdown happens with one person at the screen and never with fewer flashes; Flykten was made a little easier; Belägringen got a body. This protocol asks only what those answers left open: how each thing sounds, looks and feels.
+
+## On one page
+
+| Part | Time | Who | |
+|---|---|---|---|
+| 1 Start | 5 min | you | |
+| 2 **Sound and music** | 20 min | you | **decides the gate** |
+| 3 **Flykten** | 15 min | you | **decides the gate** |
+| 4 **The picture in motion** | 15 min | you | **decides the gate** |
+| 5 **The package on another Mac** | 20 min | you, a second Mac | **decides the gate** |
+| 6 Menus and text | 15 min | you | requirements |
+| 7 Belägringen's moon | 12 min | you | optional |
+| 8 Decor, looks, the ghost, panes joining | 25 min | you; a second person for D | optional |
+| 9 Colour vision and fewer flashes | 10 min | a person with impaired colour vision, for A | optional |
+| 10 Questions | 10 min | you | |
+
+**Sitting 1 (about 80 min, at the builder's computer):** parts 1, 2, 3, 4, 6 and the questions for them.
+**Sitting 2 (about 70 min):** part 5 on the second Mac, then parts 7, 8 and 9 on either computer.
+
+**The core (about 85 min):** parts 1–5 and questions 1–8.
+
+**Short version (55 min).** Part 1, part 2 A (the duel only), part 3, part 5, then questions 1–4, 6 and 7. That answers the plan's check, but not the picture (question 5).
+
+**What is new in W9, in a sentence each.** Style B, made for the glow: eight colours, glow in two steps, light from engines, explosions and suns. Sound: a gravity tone, a thump when a pressure wave passes, a rising tone for a sling and for speed, and music in three pieces of three layers each. The picture: star dust that falls toward bodies, a background grid that bends, starlight bent near heavy bodies, speed lines, particles that bounce off walls, and a short slowdown at a huge explosion. A new font and a pass over every menu in Swedish and English, with backdrops behind text over the world. A new mission, Flykten, with a world wave. Decor, building blocks, looks to unlock, the ghost of the best lap. Settings for colour vision, fewer flashes, hold or toggle, the ghost and the grid. A package with its own Java.
+
+## Decided in advance
+
+- **Questions 1–7 decide the check, and nothing else does.** They are the plan's human check for W9 (`docs/genomforandeplan.md`, "W9 Finslipning och paket"), word for word: *"Ljud och känsla. Paketet går på en annan dator. Uppdraget "Flykten" ser ut och känns som tänkt."*
+- **The scale.** Where a question asks for a number: **1** must be changed before the game is handed over; **2** poor, should be changed; **3** acceptable; **4** good; **5** as I wished.
+- **The check is passed if all three hold:**
+  1. **Ljud och känsla.** Each sound of questions 1–4 was heard, on the speakers you play on, and is rated 3 or higher. No sound had a fault: a click, a sound cut off, distortion, or a sound you turned down because you could not stand it. The picture in motion (question 5) is rated 3 or higher, and nothing in it is named "must change before the game is handed over".
+  2. **Paketet går på en annan dator.** Question 6 a–d are all yes: on a Mac with Apple silicon and no Java, `Fysix2.app` started after the Gatekeeper step, reached the main menu, played a duel, and was heard.
+  3. **Flykten ser ut och känns som tänkt.** You won Flykten within ten minutes of trying, from its briefing alone, without reading part 3's "after your tries" box first (question 7 a). You knew what to do (7 b). The chase, the fairness and the look are each rated 3 or higher (7 c–e).
+- **My reading, to change before you start if you want.** "Känsla" is read as the feel of the picture and the sound in motion, not as whether the game is fun overall. Fun was asked in earlier waves. Colour vision, the menus and text, Belägringen and part E do **not** decide the gate. They decide the statuses of their own requirements (section 11). If you want any of them to decide the gate, say so before you start. A rule changed afterwards does not count.
+- **The gamepad in the package** (question 6 e) does not decide the gate. FX_R19.08 is set to `klar` only when 6 a–d **and** 6 e are yes, or when you say the pad need not be checked for it. If you have no gamepad at the second Mac, answer "no pad".
+- **What a "no" means:**
+  - **A sound or a picture rated 1 or 2:** it becomes a value to try (every one is in `assets/data/audio.json`, `assets/data/tuning.json`, or the parameter files under `assets/sounds/` and `assets/music/`), and that item is asked again on a later build.
+  - **The package did not start or play:** it becomes a fix, and part 5 is repeated with the new package.
+  - **Flykten not won in ten minutes, or rated 1–2:** its timing or texts are changed (one number or one line in `assets/missions/flykten.json`), and part 3 is played again, if possible by someone who has not seen it.
+  - **A fault:** it becomes a fix, with a test that shows it.
+- **The rest decides nothing** for the gate. Questions R1–R16 and the decisions in section 12 become fixes, values to try, or proposed changes to requirements. They also move statuses: a requirement whose `manuell:` points to `docs/waves/W9/grindrapport.md` becomes `klar` only when you have answered its question and signed. **FX_R13.12 stays `pågår` whatever you answer.** It lacks a test (gate report, part E).
+- **No answer stops the build.** The W9 gate is passed only when you have answered questions 1–7 and signed section 17.
+
+## What to note while you play
+
+- **For each part:** a box to fill in stands under it. One word per line is enough.
+- **Anything that clicked, stuttered, cut off, droned, flashed or looked wrong:** where, and what you had just done.
+- **Your speakers or headphones,** and the volume you played at. The sound judgement belongs to them.
+
+The log goes to `flygningar/spelprov-w9.log`. Every match is saved in `flygningar/` as a recording. A recording plays back only in the build that made it. **The package (part 5) saves no recordings.** The launcher saves them only when `./gradlew run` says where (`desktop/.../DesktopLauncher.java:55`). The package writes its log only if you start it from Terminal (part 5).
+
+**The screen text is in Swedish.** Below, what you see on screen is written `like this`. Distances are in the game's unit e. A fighter is 12 e across.
+
+| On screen | Means |
+|---|---|
+| `Spela`, `Turnering`, `Flyglabb`, `Editor`, `Inställningar`, `Profiler`, `Eftertexter`, `Avsluta` | the main menu's eight rows. `Eftertexter` (credits) is new, seventh |
+| `Läge`: `Duell`, `Lopp`, `Lopp, först i mål`, `Vågor`, `Uppdrag`, `Strid` … | the modes. From `Duell`, Right once is `Lopp`, four times `Uppdrag` |
+| `Uppdrag` (the row under `Läge`) | which mission: starts at `Övningen` |
+| `Spelare 2`: `människa`, `bot …, medel` | who flies the seat |
+| `Ljud: allt`, `Ljud: effekter`, `Ljud: musik`, `Ljud: gränssnitt` | the four volumes, the first rows of `Inställningar` |
+| `Textstorlek`, `Färgseende`, `Färre blixtar`, `Gas`, `Förmåga`, `Skugga i lopp`, `Bakgrundsnät` | settings rows 15–21, in that order. `Färgseende` is `normalt`, `rött-grönt` or `blått-gult`; `Gas` and `Förmåga` are `håll` or `växla`; the rest `på` or `av` |
+| `Språk`: `svenska` | the language, near the bottom, just above `Tillbaka` |
+| `Upp/ned: välj rad  ·  Enter: välj` | the new form of the help line at the bottom |
+| `(3 rader nedanför)`, `(2 rader ovanför)` | more lines below or above; Down or Up reads on |
+| `Paus`: `Fortsätt`, `Börja om uppdraget`, `Avbryt matchen` | pause in a mission |
+| `Tom tank, tillbaka till start` | a ship brought back after running dry, in a team match (new since W8) |
+
+## 1. Start (5 min)
+
+1. Make sure the screen is awake, and the sound is on at the level you normally play at.
+2. In the folder `fysix2`, run:
+
+   ```
+   mkdir -p flygningar && ./gradlew run 2>&1 | tee -a flygningar/spelprov-w9.log
+   ```
+
+3. The window opens at 1280 × 720. It can be made larger, and no smaller than 1024 × 640.
+4. In the menus, Up and Down choose a row, Enter picks it, and Esc goes back. Left and Right change a row's value.
+5. **Check the settings once** (`Inställningar`, Down four times from `Spela`). As shipped, `Ljud: allt` is 80 % and `Ljud: musik` 60 %. `Färgseende` should say `normalt`, `Färre blixtar` `av`, and `Bakgrundsnät` `på`. If they do not, someone has played before: note what they say, and set them so for parts 2–4.
+6. **Open every mission** (needed for parts 3 and 7). Leave the game (`Avsluta`). In a terminal, in the folder `fysix2`:
+
+   ```
+   mkdir -p ~/.fysix2
+   [ -f ~/.fysix2/framsteg.json ] && cp ~/.fysix2/framsteg.json ~/.fysix2/framsteg-fore-w9.json
+   cp tools/playtest/framsteg-alla-oppna.json ~/.fysix2/framsteg.json
+   ```
+
+   Start the game again with the command in step 2. The tester's file holds one win, with one star, of each of the thirteen missions, Flykten among them, for the player without a profile. Keep `Spelare 1` as `människa` in missions. When you are done with everything, put your own file back with the game closed: `mv ~/.fysix2/framsteg-fore-w9.json ~/.fysix2/framsteg.json`, or `rm ~/.fysix2/framsteg.json` if you had none.
+
+## 2. Sound and music (20 min)
+
+**This part decides the check:** questions 1–4. The builders cannot hear. The tests show which sound plays, when, how loud and how high, nothing more (`docs/adr/0101`).
+
+**What each sound is (read in the files):**
+- **The gravity tone:** a low hum that grows louder and a little higher as the pull where your ship is grows. It is silent below 10 e/s² and full at 200 e/s². With several players, one tone follows the strongest pull on any living player's ship.
+- **The thump:** when the front of a pressure wave passes the camera, a short low thump. For about a second the rest of the sound dips in volume and pitch, then comes back.
+- **The sling tone:** a rising tone when your ship gets a sling's bonus.
+- **The speed tone:** a hum that rises while your ship is over the soft limit of 450 e/s (rules `Modern`).
+- **The music:** three pieces. Each level chooses one. Each piece has three layers that play together:
+  - **calm**, always;
+  - **tension**, while an enemy ship is within 900 e of yours, and for 4 s after;
+  - **battle**, while a shot or an explosion is within 700 e, or your ship is hit, and for 6 s after.
+
+  Each layer fades in and out over 1.5 s.
+
+| Piece | Character (the builder's words) | Where you hear it |
+|---|---|---|
+| `drift` | A minor, 76 beats a minute, slow and open | every mission but Flykten and Belägringen |
+| `orbit` | D minor, 100 a minute, the standard | the duels, the races, Vågor |
+| `pursuit` | E minor, 132 a minute, fast | the five team levels, Belägringen, Flykten |
+
+### A. A duel against a bot: Orbit, the gravity tone, the thump (10 min)
+
+`Spela` (Enter). `Läge` stays `Duell`, `Bana` `Tvillingarna` (the first). On `Spelare 2` press Right until it reads `bot …, medel`. `Starta`.
+
+1. **The gravity tone.** Fly slowly down toward one of the two planets until you nearly touch it, then away into open space. Then hover close to the small moon. Does the hum come and grow as you near a planet? Does it tell you anything? Is it felt, or does it drone?
+2. **The music.** At first, far from the bot, you should hear calm alone. Fly toward the bot: tension comes in within 900 e. Fire at it: battle comes in. Then fly far away and wait about ten seconds: the layers should go out again. Do they sound calm, tense and like battle? Do they sit together as they come in?
+3. **The thump.** Destroy the bot, or let it destroy you, close by. Bombs give explosions too. Is a thump heard as the ring passes you? Does the rest of the sound dipping feel like a wave passing, or like a fault?
+4. **The sling tone.** Dive past a planet close and fast with the engine on. If the sling counts, you hear a rising tone and see short white lines stream past the ship. Try three or four times.
+
+```
+Speakers / headphones: …   volume: …
+Gravity tone: heard (yes / no)   grows with the pull (yes / no)   1-5: …   drones? …
+Orbit: 1-5 …   calm / tension / battle recognised: … / … / …   layers together: …   came in at the right moment: …
+Thump: heard (yes / no)   1-5 …   dip felt like (a wave / a fault / not noticed)
+Sling tone: heard (yes / no)   1-5 …   welcome or tiring: …
+```
+
+### B. A mission without enemies: Drift (3 min)
+
+`Spela`, `Läge` Right four times: `Uppdrag`. The row `Uppdrag` says `Övningen`. `Starta`, read the briefing, Enter. Fly for two or three minutes. With no enemy, you should hear only the calm layer. Leave with Esc, `Avbryt matchen`.
+
+```
+Drift: 1-5 …   would you keep it on for a long mission? …
+```
+
+### C. Pursuit (in parts 3 and 7)
+
+You hear Pursuit in Flykten (part 3), with no enemies, so the calm layer only. You hear all of its layers in Belägringen (part 7). If you skip part 7, play one Strid on Dubbelstjärnan against bots for two minutes: `Läge` Right five times from `Duell`, `Skepp 4`, with `Spelare 2` to `4` as `ingen`. Answer for Pursuit after those.
+
+```
+Pursuit: 1-5 …   battle layer like battle: …
+```
+
+## 3. Flykten (15 min)
+
+**This part decides the check:** question 7.
+
+**Before your first try, read only this.** `Spela`, `Läge` `Uppdrag`, then on the row `Uppdrag` press Right **eight** times from `Övningen`: `Flykten`. `Starta`. Read the briefing as a player would, then Enter. Play. After a loss, `Försök igen` in the results, or Esc and `Börja om uppdraget`, starts again. **Note the time you start and each try's end** (won, or how it was lost) until your first win, or until ten minutes have passed.
+
+```
+Started at: …   tries until the first win: …   minutes: …   (or: not won in ten minutes)
+Each try, one word (won / star / wave / edge): …
+Stars of the first win: …
+```
+
+**After your tries, read this box.**
+
+> **What the files say.** Novan explodes 6.5 s after the start. Its wave goes out through the whole level, and it destroys a ship it catches before the system's edge, 3 500 e east of the star. The way round outside the star's pull is too long; the way out is a dive past the star's north flank with the engine on. The engine gives more speed close to a body, and the star gives a sling bonus. The warning `Starta nu! Tätt norr om Novan, sedan österut!` comes at 2 s and is typed whole by 3.1 s. When the star explodes, the camera goes to it for 1.5 s, then back to your ship. A huge explosion slows the game for a moment (to 0.35, back to full over 0.6 s); with one person at the screen it should happen here (its push is 20 000, against the 7 350 needed: read, not seen).
+>
+> **What the probes measured** (the builder's flights, not a person's): a run with the throttle held and the nose at a point just north of the star wins if it starts by about 3.3 s. A run started at 1.5 s, after reading the start text, wins aimed 500–1 200 e from the star's centre (250–950 e above its surface). 51 of 72 held flights won. Two stars rather than three come from grazing the star's heat.
+
+Now fly it **three more times**, trying different things: start late (after the warning), pass wide, pass close. Then answer:
+
+- **Understanding.** Did the briefing and the start text tell you what to do? Was `Starta nu!` read in time? Was the short warning clear without "Full gas"?
+- **The chase.** Did you see the wave coming behind you? Did it feel like being chased? Did the 1.5 s cut to the star read as "the star exploded, the wave is coming"? Was the jump back to your ship clear, or jarring? In a fast run your ship is off the picture during the cut: did that make you feel less in control?
+- **A late win.** A ship that wins late is thrown on by the wave after the end, unhurt. Did that look like an escape?
+- **Fairness.** Is it fair that the wave destroys a ship it catches inside the edge? Fair for a first try, or right for the end of a branch?
+- **The look.** Did the explosion and the wave sweeping the whole level look as meant? Was the star's heat near the pass clear enough to avoid?
+- **The slowdown** (FX_R14.18). Did the moment of slowdown at the explosion feel like weight, or like the game stuttering? Did you notice it at all, among the cut, the thump and the flash?
+
+```
+Understood from briefing and texts: (yes / partly / no)   warning read in time: …
+Chase seen: …   felt chased 1-5: …   cut to the star: (helps / jars / not noticed)
+Late win looked like an escape: …   fair 1-5: …   looks as meant 1-5: …   heat clear: …
+Slowdown: (weight / stutter / not noticed)
+```
+
+## 4. The picture in motion (15 min)
+
+**This part decides the check:** question 5. Answer the R questions on the way (section 10).
+
+1. **The glow, light and dust: a duel on Tvillingarna** (as in part 2 A). Fly round for three minutes. Does the glow pulse or smear as things move? Does an engine's light, or an explosion's, read as light? Does the star dust (faint grains, drawn as short streaks when they move) read as dust falling toward the planets, or as noise? Can the dust be told from the speed lines? Does any of it tire the eye?
+2. **The grid** (FX_R14.10). The faint blue square grid behind the field bends toward the bodies and ripples as a wave passes. Does it make gravity seen? Is it too busy, or too faint? Then set `Bakgrundsnät` to `av` in `Inställningar`, play a minute, and set it back to `på`. Which do you prefer?
+3. **Bent starlight** (FX_R14.11). `Bana` Right twice from `Tvillingarna`: `Månringen`, whose middle body is large. Fly past it and watch the stars behind its edge. They are pushed out from it, as through a lens. Do you notice it at all? Does it read as light bent by gravity, or as a fault in the picture?
+4. **Particles at walls.** `Bana` `Grottan` (Right once from `Tvillingarna`). Fire at a wall and thrust along one. Do the sparks and exhaust bounce naturally? Do they swirl aside as a ship passes through them?
+5. **Players told apart** (FX_R14.19, style B's named risk). With a bot or a second person at play zoom, under the glow: can you tell the ships apart by colour and by the mark (none, a dot, a bar across, a tail behind)? Can you tell a planet from a wall by shape alone? In style B they share one colour.
+6. **Things that turn.** Since W9 every loose object that is not anchored turns by the friction of its contacts. Asteroids are drawn turned; cargo, mines, the ball, flags and crystals turn but are not drawn turned. If you play Budet or Boll later, does a cargo or the ball that rolls look and play right?
+7. **Smoothness.** Did anything stutter or jerk?
+
+```
+Glow and light 1-5: …   dust 1-5: …   tiring: …
+Grid: shows gravity (yes / no)   busy / right / faint   on or off: …
+Bent stars: (noticed / not noticed)   reads as (bending / a fault)
+Sparks at walls: …   told apart by colour and mark: …   planet from wall by shape: …
+Stutter: …   must change before the game is handed over: …
+```
+
+## 5. The package on another Mac (20 min)
+
+**This part decides the check:** question 6. `./gradlew :desktop:packageCheck` already starts the package on the builder's Mac from an empty folder and fails unless the menu comes within 5 s (`docs/adr/0102`). A computer that already has Java cannot show that a player needs none.
+
+**The builder prepares it** (ask for it before the sitting): `./gradlew :desktop:appImage` on the commit you play, then `ditto -c -k --keepParent desktop/build/package/image/Fysix2.app Fysix2.zip`. It is about 67 MB, for Apple silicon only; it does not run on an Intel Mac. It is not signed by a developer account.
+
+**On the second Mac:**
+1. **Check that it has no Java.** In Terminal: `/usr/libexec/java_home -V`. It should say it cannot find any Java (macOS words this in its own way). If a Java is listed, the Mac does not show the point: use another, or note it.
+2. **Move the zip there** by AirDrop, a USB stick or a download, and double-click it to unpack. Move `Fysix2.app` to `Program` (Applications) or leave it where it is.
+3. **Open it.** A Mac that got it by AirDrop or a download will refuse it at first ("Apple could not verify 'Fysix 2' is free of malware"). Then once: System Settings, Privacy & Security, "Open Anyway" for Fysix 2, and confirm. Or in Terminal: `xattr -dr com.apple.quarantine Fysix2.app`. Note which you did, and whether the steps were clear.
+4. **Does the main menu come?** Note roughly how many seconds after the double-click.
+5. **Play a duel** against a bot on `Tvillingarna`, two minutes, with the sound on. Is the sound heard, music and effects?
+6. **A gamepad, if you have one.** Plug it in before the game starts. As shipped, player 3 has the first gamepad (`Inställningar`, `Styrning, spelare 3`, `Enhet`). In a duel's setup, set `Spelare 3` to `människa` and play a minute on the pad. Do the stick, thrust (RT) and fire (A) work? Whether the pad's native library works from the package has not been shown (`0102`, addendum).
+7. **If something fails,** start it from Terminal to see its log: `Fysix2.app/Contents/MacOS/Fysix2 2>&1 | tee ~/fysix2-paket.log`, and send the file.
+
+```
+Second Mac (model, macOS version): …   Java found before: (none / …)
+a started after the Gatekeeper step: (yes / no)   which step: …   steps clear: …
+b main menu came: (yes / no)   after about … s
+c a duel played: (yes / no)
+d sound heard: (yes / no)   music: …   effects: …
+e gamepad: (yes / no / no pad)   which pad: …
+```
+
+## 6. Menus and text (15 min)
+
+Informs R4–R9. Sample sheets of the font are `docs/waves/W9/font-samples/fonts-plain.png` and `fonts-glow.png`.
+
+1. **The font and the glow** (FX_R16.17, FX_R16.16). Walk the main menu, `Spela`'s setup, `Inställningar`, `Profiler` and `Eftertexter`. Then a duel's display and its pause (Esc). Does Titillium Web read well at this size? Is it sharp at every size you see? Does the halo round the text tire the eye?
+2. **Backdrops** (FX_R16.20). In a duel near a sun-bright explosion, and in the pause and the results over the world: does the text stay readable over bright things? Is the panel's edge welcome, or too hard? A display's backdrop fades while a ship is under it. Did that bother you?
+3. **The editor's panel** (FX_R16.16). Main menu, `Editor` (Down three times). Its panel is in B's colours but keeps VisUI's grey shapes, and is not drawn through the glow. Does it belong with the rest? Leave with Esc.
+4. **Swedish and English** (FX_R16.18). Read the help lines at the bottom (`Upp/ned: välj rad  ·  Enter: välj`). Then in `Inställningar` set `Språk` to English and walk the same screens. The levels have English names (Tvillingarna is "The Twins", Novan "The Nova", rules `Modern` and "Classic"). The missions' names and briefings stay Swedish in both languages. Do the texts read well and consistently in both? Set the language back.
+5. **A small window at 200 %** (FX_R16.15, FX_R16.18). Drag the window to its smallest, 1024 × 640. In `Inställningar` set `Textstorlek` to 200 % (Right four times from 100 %). Open `Spela` and step `Läge` to `Strid`. The rows scroll, with `(… rader nedanför)`. Down on the last row reads on a line at a time to the level's description. Read a mission's results the same way: the results' table is split into two or three tables. Is reading on that way usable? Set `Textstorlek` back to 100 %. At 100 % in the small window, the team modes' setup shows the level's description **beside** the rows. Does it read well? The settings have 28 rows. In this window they scroll by one even at 100 %: acceptable?
+6. **The credits** (FX_R16.13). `Eftertexter` names libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, the font's OFL and FreeType's acknowledgement. Read them (Down reads on). Decision 12.8 asks whether they are complete.
+
+```
+Font reads well (standard / largest): … / …   sharp: …   halo tires: …
+Backdrops: readable over bright: …   edge (welcome / too hard)   fading under a ship: …
+Editor's panel belongs: …
+Swedish 1-5: …   English 1-5: …   English level names: …   help lines: …
+200 % in 1024 × 640 usable: …   description beside the rows: …   settings scrolling by one: …
+```
+
+## 7. Belägringen's moon (12 min, optional)
+
+`Spela`, `Uppdrag`, on the row `Uppdrag` press Left once from `Övningen`: `Belägringen`. `Starta`, read the briefing, Enter.
+
+**What changed (from the files).** The small moon Klippan stands south of Härskaren's path, on its starboard side. Its role is a shelter. A turret does not fire through a body. The briefing says: land due south or south-east of it, and you are hidden from the turrets though they are close. A test shows that a ship landed there is within the starboard turrets' reach for 51 s as Härskaren passes and is never hit, against 439 damage at the same spot without the moon. The path is straight, not bent round the moon as your option named: every bend tried cost the scripted pilot its third star or its margin.
+
+Play it once to a win or a loss. Once, land in the moon's lee while Härskaren passes. Listen to Pursuit's layers.
+
+- Do you see Klippan as a place to hide, and use it? Is a shelter on the starboard side any use while the goals ask for the port turret and the engine astern?
+- Would the path bending round the moon play better?
+- How does the moon look beside the mother ship?
+
+```
+Won: …   stars: …   hid behind Klippan: (yes / tried / no)   useful: …
+Bend instead: (yes / no / cannot say)   the moon's look: …
+```
+
+## 8. Decor, looks, the ghost, and panes joining (25 min, optional)
+
+### A. Decor in the editor (10 min)
+
+**No shipped level has decor** (read in the level files). You see it only in a level you draw on. The probe pictures `game-decor.png` and `editor-decor.png` (after `./gradlew :client-gdx:renderProbe`, in `client-gdx/build/render/`) show a test level's.
+
+1. `Editor`. Choose Tvillingarna's line in the list of files and click `Öppna`.
+2. Press **8** (`dekor bakom`) and click four or five points around a planet, then Enter: an open line behind the field. Press **9** (`dekor framför`), draw a line across the middle, and click its first point to close it.
+3. Choose each (V, click its line). In its panel, try `Parallax`, the colour (`vit`, `fast blå`) and the strength (at most 0.4).
+4. **F5** (`Provspela`) and fly through the level.
+5. Leave without saving: Ctrl+N twice. **Do not use `Spara`** on a shipped level.
+
+- Does the decor read as far behind and near in front as the camera moves?
+- Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow?
+- Does decor in front hide a ship or a shot too much?
+- Are the two tools and the decor's fields easy to use?
+
+### B. Looks (8 min)
+
+Looks are unlocked by a profile's stars and points of aerobatics (`assets/data/looks.json`): fins at 3 stars, the ring explosion at 6, the spine at 12; the white-hot flame at 1 500 points, embers at 6 stars and 3 000 points, the own-colour flame at 6 000.
+
+**A tester's shortcut.** Earning them by play takes hours.
+1. Make a profile named `Prov` (`Profiler`, `Ny profil`), then leave the game.
+2. With the game closed, in the folder `fysix2`:
+
+   ```
+   sed 's/"player" : ""/"player" : "Prov"/' tools/playtest/framsteg-alla-oppna.json > ~/.fysix2/framsteg.json
+   sed -i '' 's/"stuntPoints" : [0-9]*/"stuntPoints" : 6000/' ~/.fysix2/profiler.json
+   ```
+
+   This gives `Prov` 13 stars and 6 000 points. It also takes the open missions from the player without a profile, so do it after parts 3 and 7. I have not run these lines.
+3. Start the game. On `Prov`'s page, the rows `Skeppsform`, `Motorflamma` and `Explosion` step through the looks. Choose fins, the own-colour flame and embers. Play a duel as `Prov` against a bot, and get destroyed once.
+
+- Are the fins, the spine, the white-hot and own-colour flames, and the ring and embers explosions worth unlocking?
+- Are the players still told apart by colour and mark when they wear them?
+- Are the thresholds fair: 3, 6 and 12 stars; 1 500, 3 000 and 6 000 points?
+- *To note:* the profile's line `Flygkonst … poäng` before and after a duel in which you sling round a planet a few times. Did it grow? (No test shows this link. FX_R13.12 stays `pågår` whatever you answer.)
+
+### C. The ghost of the best lap (5 min)
+
+`Spela`, `Läge` Right once: `Lopp`. `Bana` `Runt planeten`. Set `Spelare 1` to your profile. Race once to the finish, then again. `Skugga i lopp` is `på` as shipped: your best lap is drawn as a faint outline in your colour.
+- Is the ghost (at 0.3 of the colour) ever taken for a ship?
+
+### D. Panes joining, with a second person (5 min)
+
+A duel of two people on `Månringen`. Fly far apart until the screen splits, then come together until it joins (below 0.8 of the widest view; `camera.joinShare`).
+- Is the cut between one pane and two too abrupt?
+
+```
+Decor: depth reads: …   taken for something solid: …   hides a ship: …   tools easy: …
+Looks worth unlocking: …   still told apart: …   thresholds: …   Flygkonst grew: (yes / no / not tried)
+Ghost taken for a ship: …   join/split cut: (fine / abrupt)
+```
+
+## 9. Colour vision and fewer flashes (10 min, optional)
+
+**A. Colour vision** (FX_R16.10). Only a person with impaired colour vision can answer this. If none is at hand, answer "not tested". FX_R16.10 then stays `pågår`. In `Inställningar`, set `Färgseende` to `rött-grönt` (for red-green weakness) or `blått-gult` (for blue-yellow). Play a Strid of four ships against bots on `Dubbelstjärnan` for two minutes, and look at the radar too.
+- Can the player tell the four players and the computer's red apart, in play and on the radar?
+
+**B. Fewer flashes** (FX_R16.10). Set `Färre blixtar` to `på`. Then the picture does not shake, the flash of an explosion and its light are 0.3 as bright, a protected ship does not blink, the grid's ripple is calmer, and there is no slowdown. Play a duel with many explosions, and fly Flykten once.
+- Does anything in play still flash in a way that would trouble a player sensitive to it?
+
+Set both back afterwards.
+
+```
+Colour vision: kind: …   setting: …   four players and red told apart (play / radar): … / …   (or: not tested)
+Fewer flashes: still flashing: …
+```
+
+## 10. Questions
+
+**The check.** Answer these first. Questions 1–7 decide it.
+
+1. **The gravity tone** (FX_R15.04). Heard near a planet, on your speakers, and growing with the pull? (yes / no) 1–5. Felt, or drones?
+2. **A passing wave** (FX_R15.05). Thump heard? (yes / no) 1–5. The dip of the rest: like a wave passing, or like a fault?
+3. **The music** (FX_R15.06). Drift, Orbit, Pursuit: 1–5 each. Do calm, tension and battle sound so, and sit together? Do they come in at the right moments (900 e, 700 e)?
+4. **Sling and speed** (FX_R14.15). The rising tone: welcome or tiring, 1–5. The speed lines: seen, and read as speed, 1–5.
+5. **The picture in motion.** The glow, light, dust, grid and particles together, 1–5. Anything tiring? Anything that must change before the game is handed over?
+6. **The package** (FX_R19.08). a started without Java after the Gatekeeper step; b reached the main menu; c played a duel; d sound heard; e a gamepad worked (yes / no / no pad).
+7. **Flykten.** a tries and minutes to the first win (or "not in ten minutes"); b understood from briefing and texts (yes / partly / no); c felt chased, 1–5; d fair, 1–5; e looks as meant, 1–5.
+8. **Open question.** What one thing about the sound or the look would you change first?
+
+**The requirements.** These move statuses, not the gate.
+
+- **R1 FX_R14.10 the grid** (4.2). Makes gravity seen? Busy, right or faint?
+- **R2 FX_R14.19 told apart** (4.5, 8 A, 8 B). Players and teams by colour and shape at play zoom; a planet from a wall by shape; decor never taken for something solid.
+- **R3 FX_R16.10** (9). Colour vision told apart; fewer flashes enough.
+- **R4 FX_R16.16** (6.1, 6.3). Menus, displays, results and radar read well through the glow? The editor's panel belongs?
+- **R5 FX_R16.17** (6.1). The font reads well at the standard size and at the largest, and is sharp at every size on your screen?
+- **R6 FX_R16.18** (6.4, 6.5). Swedish and English read well and consistently; English level names; reading on with Down usable; the description beside the rows.
+- **R7 FX_R16.20** (6.2). Text over the world readable; the panel's edge.
+- **R8 FX_R16.15** (6.5). 200 % usable in a small window.
+- **R9 FX_R16.13** (6.6). See decision 12.8.
+- **R10 FX_R14.18** (3). The slowdown: weight or stutter.
+- **R11 FX_R14.11** (4.3). Bent starlight noticed; bending or fault.
+- **R12 Things that turn** (4.6). A rolling ball or cargo looks and plays right.
+- **R13 Belägringen** (7). Klippan seen and used; the bend; the moon's look.
+- **R14 Decor** (8 A). Depth; never solid; hides too much; tools easy.
+- **R15 FX_R13.12 looks** (8 B). Worth unlocking; told apart; thresholds. Stays `pågår`.
+- **R16 The ghost and the panes** (8 C, 8 D). Ghost never taken for a ship; the join/split cut.
+
+## 11. Where each question of the gate report is met
+
+The gate report is `docs/waves/W9/grindrapport.md`.
+
+| Gate report section | The question | Part | Answer under |
+|---|---|---|---|
+| Ljud och känsla | FX_R15.04 gravity tone | 2 A | 1 |
+| | FX_R15.05 a passing wave | 2 A, 3 | 2 |
+| | FX_R15.06 the music | 2 A–C, 7 | 3 |
+| | FX_R14.15 sound half, visual half | 2 A, 3, 4.1 | 4 |
+| Paketet | FX_R19.08 | 5 | 6 |
+| Colour vision and fewer flashes | FX_R16.10 colour vision, fewer flashes | 9 | R3 |
+| | FX_R14.19 players and teams; planet and wall | 4.5 | R2 |
+| The menu and text pass | FX_R16.17 the font | 6.1 | R5 |
+| | FX_R16.16 one look through the glow; the editor's panel | 6.1, 6.3 | R4 |
+| | FX_R16.20 backdrops | 6.2 | R7 |
+| | FX_R16.18 wording; what does not fit | 6.4, 6.5 | R6 |
+| | FX_R16.13 the credits' licences | 6.6 | decision 12.8 |
+| | FX_R16.15 text size | 6.5 | R8 |
+| Part C2 | FX_R14.10 the grid | 4.2 | R1 |
+| | dust, speed lines, particles | 4.1, 4.4 | 5 |
+| | FX_R14.11 bent starlight | 4.3 | R11 |
+| | FX_R14.18 how the slowdown feels (its reading is settled, `0107` 4) | 3 | R10 |
+| Flykten | time and understanding; the chase; fairness; the look | 3 | 7 |
+| | things that turn | 4.6 | R12 |
+| Belägringen's moon | seen and used; the bend; the look | 7 | R13 |
+| Part E | decor (FX_R14.19 and play) | 8 A | R14, R2 |
+| | FX_R13.12 looks | 8 B | R15 |
+| | the ghost; the join | 8 C, 8 D | R16 |
+
+**Requirements with `manuell: docs/waves/W9/grindrapport.md`** (`docs/krav/krav.yaml`): FX_R13.12, FX_R14.10, FX_R14.15, FX_R14.19, FX_R15.04, FX_R15.05, FX_R15.06, FX_R16.10, FX_R16.16, FX_R16.17, FX_R16.18, FX_R16.20, FX_R19.08. FX_R16.15 and FX_R16.09 are `pågår` without such a line. Answering R6 and R8 informs them but does not by itself move them (section 15, N4).
+
+## 12. Decisions you can give at any time
+
+These are questions the decision notes leave to you, the customer, rather than to the play, and that `0107` did not settle. None stops the build. Answer any by its number.
+
+| No. | The question, in short |
+|---|---|
+| 12.1 | **One gravity tone for all players** (`0101`): with several players, one tone follows the strongest pull on any living ship, heard from no side. Keep, or one per pane? |
+| 12.2 | **What moves the music** (`0101`): only enemies near and fights. Should a race's position or a mission's clock move the layers too? |
+| 12.3 | **The builder's reading of style B** (`0099`, `0100`): planets and walls one colour, told apart by shape; profile colours named mint, yellow, rose, indigo; lines 1.6 px; loose rock, slack tethers and slowing zones in faint white; the teams' red, blue and white kept; light from engines, explosions and suns, falling on everything in the world, never on the interface. Accept? |
+| 12.4 | **An explosion's flash close up** (`0100`): for a moment it is a disc in the colour of its own light, covering what is under it. Too much? |
+| 12.5 | **Fewer flashes as one switch** (`0100`, `0105`): no shake, flash and light at 0.3, no blinking, a calmer grid ripple, no slowdown. Is that FX_R16.10's "möjlighet att minska blixtar", or should each be its own setting? |
+| 12.6 | **Hold or toggle for everyone** (`0103`): one setting for all players. Or one per player, when two at one computer need different things? |
+| 12.7 | **Missions in English** (`0103`): the missions' names and briefings stay Swedish in both languages. Translate them, and when? |
+| 12.8 | **The credits' licences** (`0103`; gate report): the package also carries, by the review's reading (assumed, not checked), OpenAL Soft (LGPL) and GLFW (zlib) through LWJGL, SDL through gdx-controllers, and the Java runtime (GPLv2 with the Classpath Exception). Is the list complete enough? Must those licences ship with the package? |
+| 12.9 | **The demo behind the main menu** (FX_R16.13, `0103`): not built. Build it later (which wave), or strike that half? |
+| 12.10 | **An unsigned package for Apple silicon only** (`0102`): it needs the Gatekeeper step, and it runs on no Intel Mac. Enough for handing the game over, or should signing and notarising (an Apple developer account) or an Intel package come later? |
+| 12.11 | **Windows and Linux** (FX_R18.26, `0102`): not built or run; the CI job has never run, as the repository has no remote. Leave it `pågår` until a Windows or Linux computer or a remote build is at hand? |
+| 12.12 | **The stress level ships in the game** (`0102`, 130 KB) so that the frame time can be measured on another computer. Keep, or move to the tests? |
+| 12.13 | **Flykten ends the tether branch** (`0104`, N4). Right place? |
+| 12.14 | **Rivningen's reactor** now throws the ship at about 40 % of before (top speed 1 265 to 776 e/s), since waves are damped behind walls (`0104`, N5). Accept? |
+| 12.15 | **Panes join all at once** (`0106`): three or four players' panes join into one together, not two of them while the others stay apart. Right reading of FX_R08.17? |
+| 12.16 | **Guests share one ghost** (`0106`, the builder's choice under `0107` answer 3). Keep? |
+| 12.17 | **The W9b plan** (`docs/genomforandeplan.md`, "W9b De åtta Kan-kraven"): its goal, deliveries, proofs and human check are the builder's proposal, which you have not seen (`0107`, answers 8 and 9). Approve, or change? |
+
+**Open from W8, not asked here.** `0107` leaves W8's gate questions 4 (the gamepad's layout, `0095`), 7 (the class values against chapter 3's table) and 9 (the builder's two choices in `0098`) open. So are a sound for a dry return and a dry ship in Håll zonen (`0107`, answer 12). They belong to W8's protocol: `docs/waves/W8/spelprov.md`, decisions 95.1, 80.1 and 93.2, 90.1 and 90.3.
+
+## 13. Earlier waves' checks this sitting could cover
+
+No gate from W2 to W8 is signed. These could be done in the same sitting, each with **its own protocol and its own signature**. Nothing here answers them. Each was written for an older build: W9 added the `Eftertexter` row, moved the settings rows and changed the help lines. So ask the builder to check a protocol against the build before you use it.
+
+- **W2** (`docs/waves/W2/spelprov-protokoll.md`, 5 min): the camera near a planet and in tight passages; whether a sling feels like a win. It fits after part 4. W9's speed lines and sling tone change how a sling feels, so this build is the right one to answer on.
+- **W4** (`docs/waves/W4/spelprov.md`, short version 15 min): whether a fight reads under explosions, and whether the game is as playable with every effect at zero. W9 added glow, light, dust and the grid, so the answer on this build is the one that counts. It fits after part 2 A.
+- **W6** (`docs/waves/W6/spelprov.md`, core 30 min): whether the bots feel fair; win against the easy one, lose against the hard one. It uses the same duel against a bot as part 2 A.
+- **W3** (`docs/waves/W3/spelprov-protokoll.md`): "Hur låter det?" overlaps part 2, but its core is ten matches by two people. It fits only if the second person of part 8 D stays about 20 minutes.
+- **W5** (`docs/waves/W5/spelprov.md`, core 20 min): build a playable level in a quarter of an hour. It fits before part 8 A, in the editor.
+- **W7 and W8** need a beginner and four people. They do not fit this sitting. When the four people of W8 meet, they could also note Pursuit in the team modes, the panes joining, and whether `Tom tank, tillbaka till start` is understood.
+
+## 14. What only a person can judge
+
+Said once, plainly. I have not started the game. Nothing in this protocol was seen, heard or flown by me. Every fact was read in the files and code at `f37d628`, or taken from the decision notes, whose figures are the builders' probes. The decision notes say the same of themselves: the builders cannot hear, and flew nothing by hand.
+
+- **How anything sounds:** the tone, the thump, the dip, the music and its layers, on real speakers.
+- **How the picture feels in motion:** glow, light, dust, grid, bent stars, speed lines, the slowdown, the cut to the star.
+- **Whether a person understands Flykten in time,** and whether it is fair.
+- **Whether text reads well,** in either language and at any size, through the glow.
+- **Whether people with impaired colour vision can tell the colours apart.** Only such people can say.
+- **Whether the package starts on a Mac that has never had Java,** and whether a gamepad works from it.
+
+## 15. For the builder: what was checked, and findings
+
+**Read, at `f37d628`, in the worktree `fysix2-w9`:**
+- `docs/genomforandeplan.md` (W1–W9b);
+- `docs/waves/W9/grindrapport.md`;
+- the decision notes `0099`–`0107` (`0099`, `0101`, `0102`, `0107` whole; the others by their decisions, addenda and sections on what a person must judge), and `0091`'s two addenda of 2026-12-11;
+- the protocols `docs/waves/W7/spelprov.md` and `docs/waves/W8/spelprov.md`, and the headings of W2–W6's;
+- `docs/krav/krav.yaml` (the W9 requirements with `manuell:`);
+- `assets/missions/flykten.json`, `assets/campaigns/stjarnvagen.json`, `tools/playtest/framsteg-alla-oppna.json`;
+- the shipped levels' names, modes, music, dust, decor, bodies and sling bonuses (by a script);
+- `assets/data/tuning.json` (`explosion.referenceImpulse`, `slowdown.*`, `camera.joinShare`, `ghost.strength`, `speed.softCap`), `assets/data/rules/*.json`;
+- `assets/text/sv.json` and `assets/text/names/en.json`;
+- in `client-core`: `SettingsEditor` (the rows' order), `GameFlow` (the main menu's rows), `DuelSetup` (the modes and the bot's label), `GameData` (the levels' and rules' order), `GameView.size` and `Slowdown`, `Progress` and `ProfileStore` (file names, profiles by name);
+- in `sim`: `Waves` (a world wave gives an `Exploded` event);
+- in `desktop`: `DesktopLauncher`, `HomeDirectory`, and `desktop/build.gradle.kts` (the package's name and launcher).
+
+**Not done:**
+- The game was not started, no Gradle task was run, and the package was not built.
+- No image was looked at; no sound was heard.
+- The menu counts ("Right eight times") are worked out from the code's lists, not pressed.
+- The two `sed` lines of part 8 B and the `java_home` check of part 5 were not run.
+
+**Findings:**
+
+- **N1. The package saves no recordings and shows no log unless started from Terminal.** **Notering.**
+  - *What:* `DesktopLauncher.java:55–67` makes `FlightFiles` only when the Gradle task `run` names a folder.
+  - *Why it matters:* a fault in part 5 leaves nothing to replay. The protocol asks for a Terminal start if something fails.
+- **N2. In Flykten five things happen at once at 6.5 s.** **Notering.**
+  - *What:* the camera cut, the thump and the dip, the flash, the slowdown and the board's text all come together (`flykten.json`, event `novan`; `Slowdown`).
+  - *Why it matters:* a person cannot judge the slowdown (R10) apart from the rest. Flykten's world wave is the only explosion I found that reaches `slowdown.size`: impulse 20 000 against the 7 350 needed. I did not work out ships', containers' or the mother ship's explosions. If the customer cannot tell, a scene of one huge explosion alone would separate them.
+- **N3. Colour vision needs people the customer may not have.** **Notering.** FX_R16.10's colour question can only be answered by players with that impairment. If none is at hand, FX_R16.10 stays `pågår` however the rest is answered.
+- **N4. FX_R16.15 and FX_R16.09 are asked in the gate report but have no `manuell:` line.** **Notering.**
+  - *What:* the gate report asks "FX_R16.15, text size" in its menu section. In `docs/krav/krav.yaml` both FX_R16.15 and FX_R16.09 are `pågår` without `manuell:`.
+  - *Why it matters:* a signature on R6 and R8 does not by itself move either. The builder should say what else each lacks. `0103` names the editor's and the flight lab's text size for FX_R16.15, and the missions in English for FX_R16.09.
+- **N5. No shipped level has decor.** **Notering.** Every shipped level's `decor` is empty (script). Part E's decor questions can be answered only on a level the person draws (part 8 A) or from the probe pictures. `0106` says so.
+
+## 16. Answers
+
+*No answer is written in.* Copy the form, fill in what you like, and give it in the chat or in `docs/waves/W9/spelprov-anteckningar.md`.
+
+```
+Date:              Build (commit):              Computer, screen, window size:
+Speakers or headphones, and volume:
+Second Mac for part 5 (model, macOS):            Gamepad (make):
+Reading of "känsla" (as in "Decided in advance", or changed to: …):
+
+1:   heard … grows … 1-5 …
+2:   heard … 1-5 … dip: …
+3:   Drift … Orbit … Pursuit …   layers: …   moments: …
+4:   tone 1-5 …   lines 1-5 …
+5:   1-5 …   tiring: …   must change: …
+6:   a …  b …  c …  d …  e …
+7:   a …  b …  c …  d …  e …
+8:
+R1:      R2:      R3:      R4:      R5:      R6:
+R7:      R8:      R10:     R11:     R12:     R13:
+R14:     R15:     R16:
+Decisions (the number, then the answer; leave out what you do not want to answer):
+  12.…
+Anything else:
+```
+
+## 17. Signature
+
+This is the human check for W9 in `docs/genomforandeplan.md`: *Ljud och känsla. Paketet går på en annan dator. Uppdraget "Flykten" ser ut och känns som tänkt.*
+
+**Not signed.** Nothing in this protocol is approved.
+
+```
+Answered and signed by the customer: ______________________________
+
+Date: ______________     Answers given in: (the chat / spelprov-anteckningar.md)
+```
+
+Only you sign. The gate report (`docs/waves/W9/grindrapport.md`, "Signatures") has the same line. If you answer in the chat, the builder copies your words into both places, as `docs/adr/0009` says, and tells you where.
