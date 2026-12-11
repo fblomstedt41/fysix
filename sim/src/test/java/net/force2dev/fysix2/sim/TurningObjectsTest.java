@@ -223,6 +223,57 @@ class TurningObjectsTest {
 
   @Test
   @Krav("FX_R04.25")
+  void aStoneDroppedTurningIntoACradleOfStonesStopsTurningWhenItComesToRest() {
+    // The W9 gate's flight-lab review, D1 (docs/adr/0104, addendum 2026-12-11): a stone that comes
+    // to rest touching only other stones kept the spin it had when it stopped, for ever. Here a
+    // small stone is thrown across two large ones lying on a floor, so that it bounces and rolls
+    // on them, turning, before it settles in the cradle between them.
+    // Each drop: gravity, where across the cradle it starts and how fast sideways. Each comes to
+    // rest in the cradle; it came in turning at 1 to 7 rad/s.
+    double[][] drops = {
+      {35, -40, 15}, {35, -20, 5}, {35, -16, -5}, {35, -12, 15}, {35, -8, 5}, {35, 16, 5},
+      {80, -36, 15}, {80, -28, 30}, {80, -24, -5}, {80, -4, -15}, {80, 0, 15}, {80, 24, 5},
+      {80, 32, -30}, {80, 40, -5}
+    };
+    int inCradle = 0;
+    double spunIn = 0;
+    StringBuilder told = new StringBuilder();
+    for (double[] drop : drops) {
+      double g = drop[0];
+      double x0 = drop[1];
+      double vx = drop[2];
+      LevelDef level =
+          TestWorlds.level(20_000, 4000)
+              .uniformGravity(0, -g)
+              .box("floor", 0, 0, 20_000, 40)
+              .spawn(500, 3500, 0)
+              .free("a", 9965, 70.01, 0, 0, 30, 200)
+              .free("b", 10_035, 70.01, 0, 0, 30, 200)
+              .free("c", 10_000 + x0, 250, vx, 0, 10, 5)
+              .build();
+      Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+      double spun = 0;
+      for (int t = 0; t < 120 * 20; t++) {
+        TestWorlds.step(sim);
+        spun = Math.max(spun, Math.abs(sim.view().freeBody(2).spin()));
+      }
+      double[] still = stillness(sim, 0, 120 * 30);
+      FreeBodyState c = sim.view().freeBody(2);
+      String run = String.format("g %.0f x0 %.0f vx %.0f", g, x0, vx);
+      told.append(run).append(String.format(": at %.1f, %.1f; ", c.x(), c.y()));
+      if (c.y() > 80 && Math.abs(c.x() - 10_000) < 5 && still[1] < 0.01) {
+        inCradle++;
+        spunIn = Math.max(spunIn, spun);
+        assertTrue(still[2] < 0.01, run + " turned " + still[2] + " rad while lying still");
+        assertEquals(0, c.spin(), run + " lies still in the cradle but turns");
+      }
+    }
+    assertTrue(inCradle >= 10, inCradle + " of 14 came to rest in the cradle: " + told);
+    assertTrue(spunIn > 1, "the stones came in turning, at most " + spunIn + " rad/s");
+  }
+
+  @Test
+  @Krav("FX_R04.25")
   void aStoneThatStrikesAPlanetAtASlantLeavesItTurning() {
     // The requirements audit's D2 (docs/adr/0104, addendum): a body's surface turns a stone as a
     // wall's does, by the body's friction. A planet of almost no pull; the stone comes down onto

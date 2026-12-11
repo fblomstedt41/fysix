@@ -260,6 +260,8 @@ final class LooseCollisions {
       // the impact without friction, as before W9: a heap comes to rest (docs/adr/0104, the
       // flight-lab review's D1).
       rub(a, b, nx, ny, ra, rb, impulse);
+    } else {
+      rest(a, b, nx, ny);
     }
     if (t > 0) {
       // They met during the step: from where they touched, each finishes the step with its new
@@ -327,6 +329,31 @@ final class LooseCollisions {
     velocity(b, vx(b) - push * inverseMass(b) * tx, vy(b) - push * inverseMass(b) * ty);
     turn(a, -ra * push * inverseInertia(a));
     turn(b, -rb * push * inverseInertia(b));
+  }
+
+  /**
+   * Two things that lie on each other, pressed together by no more than gravity in a step, and that
+   * all but do not slide along each other, are at rest there: whatever can turn of the two stops
+   * turning, as an object lying still on a wall or a body does (Mover's "still" rule). Without it a
+   * stone that came to rest touching only other stones kept the spin it had when it stopped, for
+   * ever (docs/adr/0104, addendum 2026-12-11; the W9 gate's flight-lab review, D1).
+   *
+   * @param nx the contact's normal, from b to a
+   */
+  private void rest(int a, int b, double nx, double ny) {
+    double along = (vx(a) - vx(b)) * -ny + (vy(a) - vy(b)) * nx;
+    if (StrictMath.abs(along) >= Mover.REPORT_SPEED) {
+      return;
+    }
+    stop(a);
+    stop(b);
+  }
+
+  /** Stops one turning, when it is a loose object that can turn. */
+  private void stop(int k) {
+    if (inverseInertia(k) > 0) {
+      free.spin[k - ships.count] = 0;
+    }
   }
 
   /** How hard gravity pulls at one, as much of it as it feels, in e/s². */

@@ -1,6 +1,6 @@
 # 0104 W9 part C1: the world wave, Flykten and objects that turn
 
-**Status:** in force since part C1 was merged into `w9` (`5e70def2`); changed by the addendum at the end, of 2026-12-10. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note was written in steps with the part's commits: the physics; and the mission Flykten, with a new level and its place in the campaign.
+**Status:** in force since part C1 was merged into `w9` (`5e70def2`); changed by the addenda at the end, of 2026-12-10 and 2026-12-11. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note was written in steps with the part's commits: the physics; and the mission Flykten, with a new level and its place in the campaign.
 
 ## Context
 
@@ -236,3 +236,46 @@ New or changed: `TurningObjectsTest` (the heap, a planet's turn, the most spin),
 - in Flykten's files: the star's range back to 7 000 e (`eachLossIsToldByWhatCausedIt`: the way round is lost at the edge, not taken by the wave; the sweep still loses); the wave's impulse 8 000 (the edge no longer deadly: `theStarExplodesBeforeAnyShip…`, `aShipThatWaitsForTheWave…` and `eachLossIsTold…`); and the texts of the star's loss and the wave's swapped (`eachLossIsTold…`).
 
 **The slow chaos run**, alone under `nice` (`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, 4.5 minutes; a first try was ended when its Gradle daemon was killed from outside and was run again): passes, no mission locked. Flykten: after 60 s of chaos all 100 runs were over during the chaos (lost with the ship); after 5 s, 38 of 40 were handed to the script and it won none. The script now flies from wherever the ship is, but 5 s of random flight leave 4.9 s before the wave comes to the edge, which no flight from there makes; the exception, narrowed, still carries the rule for Flykten. Every other mission's counts are as before this round.
+
+## Addendum, 2026-12-11: a stone at rest on stones stops turning (the W9 gate's flight-lab review, D1 and N4)
+
+The W9 gate's flight-lab review (`w9-reports/flyglabb-grind.md`, on `w9` at `644e0d53`) found one defect in the fix of C1's D1.
+
+**What was wrong (D1).** The fix had two parts:
+
+- (a) A contact between loose objects pressed together by no more than gravity in a step gets no friction (`LooseCollisions.collide`, the gate before `rub`).
+- (b) An object lying still on a wall or a body stops turning (`Mover.bounce`, the "still" rule).
+
+Part (a) took away the one thing that changed a spin in an object contact. Part (b) covers walls and bodies only. So a stone that came to rest touching only other stones kept the spin it had when it stopped, for ever. In the judge's probes:
+
+- all 45 of 45 stones that ended still in a cradle of two stones kept turning, at up to 0.075 rad/s;
+- in random bins, 11 of 458 still stones turned, the worst 33.7 rad in ten minutes.
+
+**What was done.** A gated contact between loose objects now has the still rule of walls and bodies (`LooseCollisions.rest`). When the two slide along each other at less than `Mover.REPORT_SPEED` (1 e/s), measured from their velocities without their spin, each of the two that can turn stops turning. This is the judge's second suggestion. A contact harder than the gate keeps its friction, as before. Like the wall's rule, it only takes spin away, so it adds no energy; the angular momentum of the spin it stops is lost, as at a wall.
+
+**Test.** `TurningObjectsTest.aStoneDroppedTurningIntoACradleOfStonesStopsTurningWhenItComesToRest` (FX_R04.25):
+
+- A small stone is thrown across two large ones lying on a floor, from fourteen places and speeds, under gravity 35 and 80.
+- It comes in turning, at up to 7 rad/s.
+- At least 10 of the 14 come to rest in the cradle (all 14 do), and each of them has a spin of exactly 0 and turns less than 0.01 rad in 30 s.
+- Without the change it fails: the first drop turned 0.69 rad in 30 s while lying still.
+
+**The judge's probes, run again on this build** (`PCradle`, `PBin`, `PPyr`, compiled against it in the session's folder, not in the repository):
+
+| Probe | Before | After |
+|---|---|---|
+| Cradle, 315 drops | 45 still in the cradle, 45 turning, up to 0.074 rad/s | 45 still in the cradle, 0 turning |
+| Bins of 24 stones, g 20/35/50/80, 5 seeds | 11 of 458 still stones turned more than 0.01 rad in 60 s | 2 of 451 |
+| Ten-stone pyramid, r 25, g 35 and 80 | one stone at 0.040 / 0.156 rad/s while the pyramid creeps | no stone turns; the creep of 0.4 to 2 e a minute is as before, and at g 80 the pyramid falls at minute 9 and then rests |
+
+Of the two bin stones that still count:
+
+- **g 20, seed 4:** a stone between two stones turned 0.031 rad and then stopped. Its spin is 0 at the end.
+- **g 35, seed 5:** a stone lying on the floor, pressed by two stones, turns at 0.0105 rad/s. A contact pressed by others' weight is not "resting" by `Mover`'s test, so this is the review's N1, not D1. N1 is left as the review left it.
+
+**The reference sums do not move:** `DeterminismTest` `0x3dc6b311882869e2`, `MatchDeterminismTest` `0x4ba26170f03cd841`, and the lab's flight after 120 s `0x2b919ad11f9020d8`. `./gradlew labb` gives 98 of 98 requirements and 6 of 6 guide values. None of the three scripts has loose objects lying still on each other.
+
+**N4: what `spin.most` is.** In the addendum of 2026-12-10, "Physics", 25 rad/s is said to be "about a quarter of a turn a frame at 60 frames a second". That is wrong. 25 / 60 = 0.417 rad a frame, which is 24°, or **1/15 of a turn a frame**. The value is unchanged.
+
+**What only a person can judge** is unchanged: whether 25 rad/s looks like spinning or like flicker, and whether a stone that stops turning at rest looks right.
+
