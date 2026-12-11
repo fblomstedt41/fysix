@@ -16,7 +16,7 @@ The customer gave no target for how often the person's side wins (`0108`). None 
 
 ### 1. A team's tasks are shared by how boldly its bots fly
 
-**The rank.** Of the ships of a team, ranked: first the ships whose bot's personality is not known (a person's), by slot; then the bots, the least cautious first; of the same caution, the more aggressive first; then by slot. This is `TeamTasks.boldRank`. A bot that knows no personality ranks the ships by slot, as before.
+**The rank.** Of the ships of a team, ranked: first the ships whose bot's personality is not known (a person's), by slot; then the bots, the least cautious first; of the same caution, the more aggressive first; then by slot. This is `TeamTasks.boldRank`. A bot that knows no personality ranks the ships by slot; it still takes the new count below and, in Samlarkamp, the chase, so `Bots.duel` and the old `Bots.rival` change too (four against four, ranks 0 and 1 keep where ranks 0 and 3 did).
 
 **Who keeps to the task and who contests.** Of a team of n ships, the first `ceil(n / defendEvery)` by that rank keep to their task, and the others contest (`TeamTasks.contests`). With the shipped `defendEvery` of 3: a team of one keeps to its task (as before); of two, the first keeps and the second contests (as before, by the new rank); of four, the first two keep and the other two contest. `0096` made every third ship by slot, counted from the first, hold (ranks 0 and 3 of four); now it is the boldest two. The number of each is unchanged.
 
@@ -26,7 +26,7 @@ The customer gave no target for how often the person's side wins (`0108`). None 
 
 **A person ranks first.** The bots cannot know what a person will do, so a person's ship counts as keeping to its task: in a team of the person and one bot, the bot contests, as it did. So the person's own bot teammate in two against two does what it did before. Only the bots of an all-bot team, and the bots after the person in a larger team, are ranked by personality.
 
-**How the bot knows.** A bot sees only the world, not its teammates' traits. The game now makes its named opponents with `Bots.rival(…, who, crew)`: `crew` is every slot's personality, its own among them, null for a slot no named opponent flies (a person's, a racer's). `GameMatch` builds the list once before it makes the bots. The old `Bots.rival` stays, with no crew, and ranks by slot; `Bots.duel` and the computer's ships know no crew either, so the proofs that fly them (`TeamBalanceTest`) rank by slot.
+**How the bot knows.** A bot sees only the world, not its teammates' traits. The game now makes its named opponents with `Bots.rival(…, who, crew)`: `crew` is every slot's personality, its own among them, null for a slot no named opponent flies (a person's, a racer's). `GameMatch` builds the list once before it makes the bots. The old `Bots.rival` stays, with no crew, and ranks by slot; the game no longer calls it, only tests do; `Bots.duel` and the computer's ships know no crew either, so the proofs that fly them (`TeamBalanceTest`) rank by slot.
 
 With the shipped seating of one person (`0096`, part 2) the teams' tasks become:
 
@@ -162,3 +162,7 @@ Whether a bot teammate that leaves its crystals to chase the other team's carrie
 ## Images
 
 The rendered team scenes (`RenderProbe.teamProbe`, `GameRenderTest`) were rendered by `check` with this change: `game-battle.png`, `game-flag.png`, `game-collect.png`, `game-ball.png` and `game-hold.png` are byte for byte the references. `game-collect.png` is twelve seconds into Samlarkamp on Månkarusellen, before a bot goes after a carrier; `game-hold.png` is on Vågskålen, which has one zone.
+
+## Addendum, 2026-12-11: the architecture review of the commit
+
+`arkitekturvakt` read the commit (no Gradle run) and found no Obstacle and one Defect: `docs/arkitektur/moduler.md`'s `ai` row still gave `0096`'s rule. It now gives this note's rank, count and chase. Of its notes, done here: the paragraph on the rank now says that a bot with no crew also takes the new count and the chase; this note says the old `Bots.rival` has only test callers; `Bots.rival`'s Javadoc says `crew` must not be null and should hold the bot's own personality at its own slot, and `BotsDef.Behaviour.defendEvery`'s Javadoc and the interface table give the tie-break. Not done, left open: the setup's limits are numbers in client-core's `DuelSetup`, so the soak keeps a copy that `SoakLimitsTest` reads from `SoakTest.java` by path, a read across modules that no build rule records (`SetupFitTest` and `ScreenWalkFitTest` read `tools/playtest` the same way). Moving the limits into a data file under `assets/` would remove the copy; that changes the game's data and was not done here.

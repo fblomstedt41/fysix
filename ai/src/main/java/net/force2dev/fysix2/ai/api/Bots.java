@@ -126,8 +126,9 @@ public final class Bots {
    * @param seed the seed of its aim error; the same seed gives the same bot
    * @param personalities the named opponents' data, whose effects say what each trait changes
    * @param who its name and traits: one of {@code personalities.bots()}, or another
-   * @param crew the personality of the bot of each slot of the match, by slot, its own among them;
-   *     null for a slot whose ship no named opponent flies, as a person's; the list is copied
+   * @param crew the personality of the bot of each slot of the match, by slot, with {@code who} at
+   *     the bot's own slot; null for a slot whose ship no named opponent flies, as a person's; the
+   *     list itself is not null, and is copied. A slot beyond its end counts as a person's
    * @return the bot
    * @throws IllegalArgumentException when the data has no such level
    */

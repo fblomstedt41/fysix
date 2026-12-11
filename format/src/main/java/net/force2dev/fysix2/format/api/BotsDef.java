@@ -111,8 +111,9 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    *     and Samlarkamp, of a team of n ships, the first {@code ceil(n / defendEvery)} keep to their
    *     task, holding the zone nearest them or collecting, and the others contest, going to a zone
    *     another team holds alone or after its crystals; first are the ships whose bots' personality
-   *     is not known, as a person's, by slot, then the least cautious bots (docs/adr/0109); a whole
-   *     number, 2 or more (docs/adr/0081, 0088, 0096)
+   *     is not known, as a person's, by slot, then the least cautious bots, of the same caution the
+   *     more aggressive, then by slot (docs/adr/0109); a whole number, 2 or more (docs/adr/0081,
+   *     0088, 0096)
    * @param ballWait in Boll, how far from the ball the ship of its team nearest it waits to hook
    *     it, as a share of the tether's length
    * @param ballGuard in Boll, how far from its own goal toward the ball a defender waits, as a
