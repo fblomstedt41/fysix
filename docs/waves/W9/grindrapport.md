@@ -14,6 +14,19 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
+## The human check "Paketet går på en annan dator": what it must answer
+
+FX_R19.08 is `pågår` until a person has answered here. `./gradlew :desktop:packageCheck` builds the package (`docs/adr/0102`) and starts it on the builder's own Mac, from an empty folder with a home folder of its own, and fails unless the main menu is drawn within 5 s with nothing logged as an error; since the gate's fix (`0102`, addendum 2026-12-11) it also fails if any jar in the package carries native code for another system or architecture. A computer that already has Java cannot show that a player needs none.
+
+- **FX_R19.08, the package on another computer.** Does `Fysix2.app`, moved to another Mac with Apple silicon and no Java installed, start after the Gatekeeper step `0102` describes, reach the main menu and play a duel with sound? Does a gamepad work in it?
+
+## Colour vision and fewer flashes: what only a person can judge
+
+FX_R16.10 is `pågår` until a person has answered here. The tests show that the colour choices keep the players' colours apart in simulated colour vision (CIEDE2000, `0100`), that fewer flashes softens the flash, its light and the blinking of a protected ship, and that thrust and the ability can be held or toggled (`0103`). Whether the colours work for people with impaired colour vision, and whether fewer flashes is enough for those it is for, only such people can say.
+
+- **FX_R16.10, colour vision.** With "Färgseende" set to *rött-grönt* or *blått-gult*, can a player with that colour vision tell the four players and the computer's red apart, in play and on the radar?
+- **FX_R16.10, fewer flashes.** With "Färre blixtar" on, does anything in play still flash in a way that troubles a player who is sensitive to it?
+
 ## The menu and text pass: what only a person can judge
 
 Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20 are proposals the customer has not confirmed (origin `Obekräftat`); whatever their status, the customer confirms, changes or strikes each.

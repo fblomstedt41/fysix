@@ -2103,6 +2103,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.11
     text: "I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden."
     prio: Ska
@@ -2497,6 +2498,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R19.09
     text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."
     prio: Ska
