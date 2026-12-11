@@ -36,14 +36,24 @@ final class FreeBodies {
   final double[] spin = new double[SimConstants.MAX_FREE_BODIES];
 
   /**
-   * Each object's drift: how fast it has moved against the body nearest it within that body's reach
-   * (or the level, when there is none), smoothed over the last half second or so, in e/s. It tells
-   * an object at rest in a heap, whose speed jitters from step to step though it goes nowhere
-   * (docs/adr/0104, addendum "a heap at rest stops turning"; {@link LooseCollisions}).
+   * Each object's drift: how fast it has moved against what it lies on ({@link #restsOn}), smoothed
+   * over the last half second or so, in e/s. It tells an object at rest in a heap, whose speed
+   * jitters from step to step though it goes nowhere (docs/adr/0104, addenda "a heap at rest stops
+   * turning" and "a heap near a moving moon"; {@link LooseCollisions}).
    */
   final double[] driftX = new double[SimConstants.MAX_FREE_BODIES];
 
   final double[] driftY = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** What {@link #restsOn} holds for an object that lies on a wall or on nothing found yet. */
+  static final int LEVEL = -1;
+
+  /**
+   * What each object lay on when its contacts last told: a body by its index, or {@link #LEVEL} for
+   * a wall or nothing yet. Its drift is measured against it (docs/adr/0104, addendum "a heap near a
+   * moving moon"; {@link LooseCollisions}).
+   */
+  final int[] restsOn = new int[SimConstants.MAX_FREE_BODIES];
 
   /** Whether each object was left inside a body at the end of the latest step. */
   final boolean[] crushed = new boolean[SimConstants.MAX_FREE_BODIES];
@@ -137,6 +147,7 @@ final class FreeBodies {
     spin[count] = 0;
     driftX[count] = 0;
     driftY[count] = 0;
+    restsOn[count] = LEVEL;
     crushed[count] = false;
     hull[count] = def.hull();
     waved[count] = 0;
@@ -359,6 +370,7 @@ final class FreeBodies {
     spin[i] = spin[count];
     driftX[i] = driftX[count];
     driftY[i] = driftY[count];
+    restsOn[i] = restsOn[count];
     crushed[i] = crushed[count];
     hull[i] = hull[count];
     waved[i] = waved[count];
@@ -449,6 +461,11 @@ final class FreeBodies {
         // it did (docs/adr/0104, addendum "a heap at rest stops turning").
         h = StateHash.mix(h, Double.doubleToLongBits(driftX[i]));
         h = StateHash.mix(h, Double.doubleToLongBits(driftY[i]));
+      }
+      if (restsOn[i] != LEVEL) {
+        // Only an object that has lain on a body adds it (docs/adr/0104, addendum "a heap near a
+        // moving moon").
+        h = StateHash.mix(h, restsOn[i]);
       }
       if (kind[i] == FreeBodyState.Kind.LOOSE && anchored[i]) {
         // Only an anchored stone adds it (FX_R07.15), so that a world of stones sums as it did.

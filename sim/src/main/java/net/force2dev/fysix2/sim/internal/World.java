@@ -924,7 +924,7 @@ public final class World implements Simulation {
           }
         });
     if (mover.touchedWall || mover.touchedBody != Mover.NONE) {
-      looseCollisions.touched(i);
+      looseCollisions.touched(i, mover.touchedBody);
     }
     free.x[i] = mover.x;
     free.y[i] = mover.y;

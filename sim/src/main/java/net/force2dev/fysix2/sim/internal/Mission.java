@@ -1389,6 +1389,7 @@ final class Mission {
     free.spin[f] = 0;
     free.driftX[f] = 0;
     free.driftY[f] = 0;
+    free.restsOn[f] = FreeBodies.LEVEL;
   }
 
   private String text(String id) {

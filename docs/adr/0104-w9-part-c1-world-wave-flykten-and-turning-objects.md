@@ -540,3 +540,104 @@ The addendum "a stone at rest on stones stops turning" (2026-12-11) counted the 
 
 - Whether a heap that has come to rest looks at rest: asteroids are drawn turned, so a turning one was visible.
 - Whether a stone that is struck and starts to turn a few steps late looks right.
+
+## Addendum 2026-12-11, last: a heap near a moving moon (the W9 gate's flight-lab review, round 2, R2-B1 and R2-N4)
+
+The second round of the flight-lab review (`docs/waves/W9/flyglabb-runda-2.md`, R2-B1) found that the addendum above does nothing for a heap on walls inside the reach of a moon in orbit. In a bin of walls under a moon going round at 60 e/s, 32 of 40 still stones turned, up to 25 rad a minute, bit for bit as before the fix. With a moon passing in and out of reach, 36 to 38 of 40 turned while it was in reach.
+
+### The cause
+
+The reviewer's reading holds. The drift was measured against "the body nearest the object within that body's reach" (`LooseCollisions.frame`). A stone lying on walls inside a moon's reach was measured against the moon, which it does not touch. So a stone lying still had the moon's speed as its drift, and the rule's `drift < Mover.REPORT_SPEED` never held. The addendum above checked the frame only on one layer of stones lying on a moon, and noted that it had built no heap near one.
+
+### What was done: the drift is measured against what an object lies on
+
+Each loose object now has what it lies on (`FreeBodies.restsOn`): a body by its index, or the level (`FreeBodies.LEVEL`). Its contacts in each step find it (`LooseCollisions.settle`):
+
+- an object that touched a body as it moved lies on that body;
+- one that touched a wall lies on the level, since walls do not move;
+- one that touched only other loose objects lies on what they lie on, found down through the heap by the pairs that met in the step;
+- one that touched nothing, or only objects for which nothing was found, keeps what it lay on before.
+
+The drift is then measured as before, against that body's speed, or against nothing for the level. `LooseCollisions.frame` is gone: a body's reach no longer matters to the drift. Nothing else changed. The rule, `DRIFT_TIME`, the still rules, the gate and the friction stay as the addendum above has them. `Mission`'s move of an object to a place sets what it lies on to the level, as it sets the drift to 0. A world's bodies are never removed or reordered, so a body's index stays valid.
+
+This is the reviewer's first direction ("the velocity of a touched body, 0 for a wall, or the frame its supports have").
+
+### Tests
+
+**In `quick`:** `TurningObjectsTest.aHeapManyStonesDeepComesToRestInTurningAsInPlace` (FX_R04.25) now takes three heaps, each settled two minutes and watched one (half a minute before):
+
+- the bin of 40 stones under gravity 80 with a moon going round above it at 60 e/s, 1 400 to 3 400 e away, whose reach (4 000 e) covers the bin all the way round (seed 5);
+- the same bin with the moon's reach 2 000 e, so that it covers the bin for 36 s of each 105 s turn. It comes into reach 4 s into the watched minute and leaves 32 s later (seed 8);
+- the planet heap of before (seed 2).
+
+The moons have surface gravity 1: their pull on the bin is at most 0.005 e/s². What the test is about is their reach, and a stronger pull stirs the heaps. With the passing moon at surface gravity 60, only 2 of 8 seeds settled in two minutes. The bins under gravity 35 and 80 without a moon left the quick test: the slow test below takes them over, and a bin under a moon covers the same rule. The test's checks are as before: three quarters of the heap lies still (moves less than 0.1 e), no still object turns 0.01 rad, and the heap is more than two stones high.
+
+Without the change, the quick test fails on its first heap: 17 of 40 lie still, and stones turn up to 16.9 rad in the minute.
+
+**Slow, for R2-N4:** `TurningObjectsTest.deepHeapsOfEverySeedInARangeThatComeToRestDoNotTurn` (FX_R04.25, tagged `slow`, in `check` by way of `slowTest`, `docs/adr/0008`). The quick test picks its seeds. This one takes seeds 1 to 8 of five kinds of heap, none picked: the bins under gravity 35 and 80, the bin under the covering moon, the bin under the passing moon, and the planet heap. Each settles two minutes and is watched one.
+
+A heap is **at rest** when three quarters of it lie still and no stone in it goes faster than 20 e/s while watched. In every heap at rest, no still stone may turn 0.01 rad. At least two heaps of each kind must be at rest, so that the test cannot pass by finding none. It takes about two minutes.
+
+**The 20 e/s is read off this range, not derived.** The reviewer's sweep found no still stone turning in a heap whose fastest stone stayed under 26 e/s. In this range one does:
+
+- In the bin under gravity 80 of seed 6, all 40 stones lie still. Even so, two of them (`s18`, `s38`) reach 22 to 25 e/s every second without moving 0.1 e in the minute. This is the stored speed of R2-N1.
+- The top stone `s38` turned 0.084 rad over two seconds of it.
+- The fastest heap at rest in which no still stone turns reaches 19.8 e/s (bin under gravity 35, seed 3).
+
+So the bound sits between the two, and a heap whose stones store more than 20 e/s is left to R2-N1. Without the change, the slow test fails: in the six moon heaps at rest, 33 to 40 still stones turn, up to 30 rad in the minute.
+
+### Before and after
+
+**The slow test's 40 heaps**, run on this build and on the build before it, as printed by the test. "Still" means moved less than 0.1 e in the watched minute; "turning" means still and turned 0.01 rad or more.
+
+| Heaps | Before: still, turning, worst | After: still, turning, worst |
+|---|---|---|
+| Bins under gravity 35 and 80, 16 seeds | the same figures, seed by seed, in both builds | |
+| Planet heaps, 8 seeds | the same figures, seed by seed, in both builds | |
+| Bin under the covering moon, 8 seeds | 255 still, 245 turning, worst 256 rad | 288 still, 6 turning, worst 0.20 rad |
+| Bin under the passing moon, 8 seeds | 189 still, 183 turning, worst 23.4 rad | 209 still, 4 turning, worst 0.42 rad |
+
+In the bins without a moon and the planet heaps, the drift was measured against the level or the still planet before, and it is now. After the change the 10 turning still stones all lie in moon heaps that are not at rest: their fastest stone goes 23 to 174 e/s. Those are the moon-over heap of seed 7 and the passing-moon heaps of seeds 3, 4 and 5. In the bins and planet heaps the turning stones are the same as before: bin g 35 seed 6, bin g 80 seeds 3, 4 and 6, and planet seed 5. Of those, only bin g 80 seed 6 counts as at rest by the reviewer's 26 e/s (see above), and its stone turned the same before the change.
+
+**The reviewer's kinds of moon**, in a scratch probe of my own (not committed): the bin under gravity 80, settled three minutes, then three minutes watched minute by minute. "Still" here is the reviewer's: moved less than 0.5 e in the minute. The figures are still stone-minutes that turned more than 0.01 rad.
+
+| Moon | Before: turning of still, worst | After: turning, worst |
+|---|---|---|
+| Covering (60 e/s, surface gravity 1, reach 4 000), seeds 1 to 4 | 102 of 102, 117 of 120, 105 of 119, 119 of 120; worst 33.8 rad | 0, 5, 0, 0; worst 0.18 rad |
+| Passing (60 e/s, surface gravity 60, reach 2 000), seeds 1 to 4 | 65 of 69, 105 of 105, 112 of 120, 43 of 52; worst 21.0 rad | 0, 0, 0, 24; worst 0.69 rad |
+| Passing (120 e/s, surface gravity 120, reach 2 000), seeds 1 to 4 | 112 of 117, 109 of 120, 117 of 120, 74 of 75; worst 48.9 rad | 0, 0, 0, 1; worst 0.03 rad |
+
+The reviewer's passing moon had reach 1 500; mine has 2 000, so that it covers the bin longer. I did not run 1 500.
+
+**The 24 stone-minutes of the passing moon's seed 4 are not this finding.** The same bin with no moon, watched in ten-second spans, has the same stone (`s21`, on the floor) reaching 125 to 165 e/s every ten seconds without leaving its place. The same neighbours (`s8`, `s20`, `s34`) turn up to 0.27 rad in ten seconds, with the moon and without it. That is R2-N1, a wedged stone that keeps firing.
+
+**A heap on a moon (R2-N3).** Three rings of 99 stones on a moon, settled three minutes and watched three, seeds 1 to 4:
+
+- **on a still moon:** no still stone turned, before or after;
+- **on a moon in orbit at 42 e/s:** the heaps still slide over the moon, as R2-N3 says, so few stone-minutes are still. Turning still stone-minutes before: 4 (worst 0.03 rad), 0, 7 (0.05 rad), 0. After: 0, 0, 7 (0.04 rad), 0.
+
+Stones lying on the moon are measured against it, as before. Those lying on them are now measured against the moon too, through their contacts, where before it was through the moon's reach. I did not try to make these heaps come to rest; R2-N3 is unchanged.
+
+### The reference sums
+
+What an object lies on is state, and it is summed when it is a body (`FreeBodies.hash`). An object that has lain only on walls, or on nothing, sums as before. No sum moved:
+
+| Sum | Value |
+|---|---|
+| `DeterminismTest` | `0xd6ecf9de551e44a8` (unchanged) |
+| `MatchDeterminismTest` | `0x4ba26170f03cd841` (unchanged) |
+| Replay v1 sample's end, `replay/v1/flight.replay` | `dd92c0fad2e95663` (unchanged; `ReplayTest`, 15 tests) |
+| The lab's flight after 120 s | `0x1e14f245d0ef8b0a` (unchanged) |
+
+Since what an object lies on is in the sum when it is a body, an unchanged sum says two things: no object lay on a body when the sum was taken, and every position, speed, spin and drift came out bit for bit as before. `./gradlew labb` gives 98 of 98 requirements and 6 of 6 guide values; the pendulum gives 6.93 s.
+
+### What was not checked
+
+- Heaps on a body that is itself moved by something other than its orbit, and objects that touch both a wall and a body in one step (the body is taken). No test has them.
+- An object that touches only a ship keeps what it lay on before.
+- R2-N1 (wedged stones store speed and throw it), R2-N2 (a struck stone at rest loses the hit's turn) and R2-N3 (deep heaps slide on a moon in orbit) are unchanged. The slow test leaves heaps with a stone faster than 20 e/s to R2-N1.
+- The sums on other machines than this one (macOS, aarch64).
+
+### What only a person can judge
+
+- Whether a heap near a moon's path looks at rest while the moon goes by.
