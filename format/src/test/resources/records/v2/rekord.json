@@ -5,8 +5,21 @@
     "mode" : "race",
     "rules" : "modern",
     "changedRules" : false,
+    "seconds" : 41.25
+  }, {
+    "level" : "levels/runt-planeten.json",
+    "mode" : "race",
+    "rules" : "klassisk",
+    "changedRules" : true,
+    "seconds" : 58.5
+  } ],
+  "ghosts" : [ {
+    "profile" : "Ada",
+    "level" : "levels/runt-planeten.json",
+    "mode" : "race",
+    "rules" : "modern",
     "seconds" : 41.25,
-    "ghost" : [ {
+    "lap" : [ {
       "t" : 0.0,
       "x" : 100.0,
       "y" : 200.0,
@@ -23,11 +36,16 @@
       "heading" : 1.4
     } ]
   }, {
+    "profile" : "",
     "level" : "levels/runt-planeten.json",
     "mode" : "race",
-    "rules" : "klassisk",
-    "changedRules" : true,
-    "seconds" : 58.5,
-    "ghost" : [ ]
+    "rules" : "modern",
+    "seconds" : 47.5,
+    "lap" : [ {
+      "t" : 0.0,
+      "x" : 100.0,
+      "y" : 200.0,
+      "heading" : 1.5
+    } ]
   } ]
 }

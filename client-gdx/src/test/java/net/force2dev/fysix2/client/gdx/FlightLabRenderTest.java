@@ -9,6 +9,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -247,19 +248,48 @@ class FlightLabRenderTest {
     }
     assertEquals(0, light, "light pixels in the planet beside the arrow");
     assertTrue(tinted > 7200, "the planet under the ship: " + tinted + " tinted pixels of 8000");
-    // The gravity arrow itself: the body's own colour, straight down from the ship.
+    // The gravity arrow itself, straight down from the ship into the planet. It is drawn in the
+    // colour of what is solid (Palette.SOLID, the bodies' blue since style B, docs/adr/0100) at the
+    // strength of an arrow (SceneBuilder.addArrow), over the planet's tint: so at least half the
+    // solid blue's green and blue, and blue over green over red as the solid blue is. Neither the
+    // tint nor the ship's mint is (the requirements audit at the W9 gate, O1).
+    int solid = Palette.SOLID.rgb();
+    int solidGreen = (solid >> 8) & 0xFF;
+    int solidBlue = solid & 0xFF;
     int arrow = 0;
-    for (int y = ship[3] + 8; y < ship[3] + 40; y++) {
-      boolean onRow = false;
-      for (int x = 637; x <= 642; x++) {
+    int first = -1;
+    int last = -1;
+    int widest = 0;
+    int widestAt = -1;
+    // From a little under the ship's ring, past the planet's outline on which the ship stands.
+    for (int y = ship[3] + 4; y < ship[3] + 60; y++) {
+      int across = 0;
+      for (int x = 632; x <= 647; x++) {
         int argb = start.getRGB(x, y);
-        // Drawn at part strength over the planet's tint: clearly lighter than the tint, and in the
-        // solid blue, which the bodies have since style B (docs/adr/0100).
-        onRow |= blue(argb) > 150 && green(argb) > 80 && red(argb) < green(argb);
+        across +=
+            blue(argb) >= solidBlue / 2
+                    && green(argb) >= solidGreen / 2
+                    && red(argb) < green(argb)
+                    && green(argb) < blue(argb)
+                ? 1
+                : 0;
       }
-      arrow += onRow ? 1 : 0;
+      if (across > 0) {
+        arrow++;
+        first = first < 0 ? y : first;
+        last = y;
+      }
+      if (across > widest) {
+        widest = across;
+        widestAt = y;
+      }
     }
-    assertTrue(arrow >= 15, "the gravity arrow points down into the planet: " + arrow + " pixels");
+    assertTrue(arrow >= 15, "the gravity arrow under the ship: " + arrow + " rows");
+    // Its head, the widest part, is at its far end: it points down, into the planet.
+    assertTrue(widest >= 4, "the arrow's head: " + widest + " pixels across");
+    assertTrue(
+        widestAt > (first + last) / 2,
+        "the arrow points down: its head at " + widestAt + ", from " + first + " to " + last);
     // The measurement lines and the key help are there, the help lying over the planet.
     assertTrue(bright(start, 0, 0, 340, 90) > 600, "measurement lines");
     assertTrue(count(start, FlightLabRenderTest::isLit, 0, 680, 640, 710) > 300, "key help");

@@ -2367,8 +2367,10 @@ public final class GameFlow {
   }
 
   /**
-   * Shows, in a race, the ghost of the best lap on its level under its rules, when the settings
-   * show it and the best time kept one (FX_R09.06, docs/adr/0106).
+   * Shows, in a race, each person the ghost of their own best lap on its level under its rules,
+   * when the settings show it (FX_R09.06, docs/adr/0106): a profile's own (docs/adr/0107, answer
+   * 3). The people who play without a profile share one ghost, shown once, in the colour of the
+   * first of them.
    */
   private void showGhost() {
     if (!settings.ghost()
@@ -2376,11 +2378,32 @@ public final class GameFlow {
         || !MatchSetup.RACE.equals(MatchSetup.levelMode(match.mode))) {
       return;
     }
-    RecordsDef.Entry best =
-        bestTimes.best(match.levelPath, MatchSetup.levelMode(match.mode), match.rules.id());
-    if (best != null) {
-      match.picture.ghost().show(best.ghost());
+    List<String> shown = new ArrayList<>();
+    List<String> profiles = slotProfiles();
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      String profile = profiles.get(slot);
+      if (match.bots.get(slot) || shown.contains(profile)) {
+        continue;
+      }
+      shown.add(profile);
+      match
+          .picture
+          .ghost()
+          .show(
+              slot,
+              bestTimes.ghost(
+                  profile, match.levelPath, MatchSetup.levelMode(match.mode), match.rules.id()));
     }
+  }
+
+  /** The name of each slot's profile in the match; empty for a guest or a bot. */
+  private List<String> slotProfiles() {
+    List<String> names = new ArrayList<>();
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      int chosen = setup.profileOf(match.players.get(slot));
+      names.add(chosen < 0 || match.bots.get(slot) ? "" : profiles.get(chosen).name());
+    }
+    return names;
   }
 
   /** Offers a race's times to the best times, and keeps what the results say of them. */
@@ -2403,6 +2426,7 @@ public final class GameFlow {
             match.rules,
             races,
             match.bots,
+            slotProfiles(),
             laps,
             texts()));
   }

@@ -13,8 +13,9 @@ import net.force2dev.fysix2.sim.api.RaceStatus;
 
 /**
  * The best time on each level, per mode and rule set, saved in the player's own directory
- * (FX_R09.05, FX_R13.04), with the ghost of its lap (FX_R09.06, docs/adr/0106). A file that cannot
- * be read is set aside, and the game starts without best times and says so (FX_R19.10).
+ * (FX_R09.05, FX_R13.04), and the ghost of each profile's best lap there (FX_R09.06, docs/adr/0106,
+ * 0107). A file that cannot be read is set aside, and the game starts without best times and says
+ * so (FX_R19.10).
  */
 final class BestTimes {
 
@@ -23,6 +24,7 @@ final class BestTimes {
 
   private final HomeFiles files;
   private final List<RecordsDef.Entry> records = new ArrayList<>();
+  private final List<RecordsDef.Ghost> ghosts = new ArrayList<>();
 
   /** The name a broken file was set aside under; null when nothing was. */
   private final String setAside;
@@ -33,7 +35,9 @@ final class BestTimes {
     try {
       byte[] content = files.read(FILE);
       if (content != null) {
-        records.addAll(Formats.readRecords(new ByteArrayInputStream(content), FILE).records());
+        RecordsDef read = Formats.readRecords(new ByteArrayInputStream(content), FILE);
+        records.addAll(read.records());
+        ghosts.addAll(read.ghosts());
       }
     } catch (RuntimeException e) {
       // A format error names the field; whatever else goes wrong with the player's file, the game
@@ -75,6 +79,33 @@ final class BestTimes {
   }
 
   /**
+   * The lap of a profile's best race, for its ghost: kept per profile, so that each player races
+   * their own (docs/adr/0107, answer 3). The people who play without a profile share one.
+   *
+   * @param profile the profile's name; empty for a person without one
+   * @param level the level's file
+   * @param mode the mode
+   * @param rules the rule set's id
+   * @return the lap's moments; empty when the profile has none here
+   */
+  List<RecordsDef.Sample> ghost(String profile, String level, String mode, String rules) {
+    RecordsDef.Ghost ghost = ghostOf(profile, level, mode, rules);
+    return ghost == null ? List.of() : ghost.lap();
+  }
+
+  private RecordsDef.Ghost ghostOf(String profile, String level, String mode, String rules) {
+    for (RecordsDef.Ghost ghost : ghosts) {
+      if (ghost.profile().equals(profile)
+          && ghost.level().equals(level)
+          && ghost.mode().equals(mode)
+          && ghost.rules().equals(rules)) {
+        return ghost;
+      }
+    }
+    return null;
+  }
+
+  /**
    * Offers the fastest time a player flew in a race, and says what the results show of the best
    * time. A bot's time is not the player's record. A time set with other rules than the mode's
    * standard is marked as set with changed rules (FX_R13.04).
@@ -84,8 +115,9 @@ final class BestTimes {
    * @param rules the rules played by
    * @param races each slot's race
    * @param bots whether a bot flew each slot
-   * @param laps each slot's lap as the picture kept it, so that a new best time keeps its ghost
-   *     (FX_R09.06)
+   * @param profiles the name of each slot's profile; empty for a person without one, or a bot
+   * @param laps each slot's lap as the picture kept it, so that each profile's best lap is kept as
+   *     its ghost (FX_R09.06)
    * @param texts the interface's texts
    * @return the lines for the results; none when the level has no best time yet
    */
@@ -95,19 +127,27 @@ final class BestTimes {
       RuleSet rules,
       List<RaceStatus> races,
       List<Boolean> bots,
+      List<String> profiles,
       List<List<RecordsDef.Sample>> laps,
       Texts texts) {
     double fastest = Double.POSITIVE_INFINITY;
-    List<RecordsDef.Sample> lap = List.of();
+    boolean newGhost = false;
     for (int slot = 0; slot < races.size(); slot++) {
-      if (!bots.get(slot) && races.get(slot).finished() && races.get(slot).seconds() < fastest) {
-        fastest = races.get(slot).seconds();
-        lap = slot < laps.size() ? laps.get(slot) : List.of();
+      if (bots.get(slot) || !races.get(slot).finished()) {
+        continue;
       }
+      double seconds = races.get(slot).seconds();
+      fastest = StrictMath.min(fastest, seconds);
+      String profile = slot < profiles.size() ? profiles.get(slot) : "";
+      List<RecordsDef.Sample> lap = slot < laps.size() ? laps.get(slot) : List.of();
+      newGhost |= offerGhost(profile, level, mode, rules.id(), seconds, lap);
     }
     boolean changed = !rules.standardFor().contains(mode);
     boolean beaten =
-        fastest < Double.POSITIVE_INFINITY && offer(level, mode, rules.id(), changed, fastest, lap);
+        fastest < Double.POSITIVE_INFINITY && offer(level, mode, rules.id(), changed, fastest);
+    if (beaten || newGhost) {
+      save();
+    }
     RecordsDef.Entry best = best(level, mode, rules.id());
     if (best == null) {
       return List.of();
@@ -129,18 +169,11 @@ final class BestTimes {
   private static final String SEPARATOR = "  ";
 
   /**
-   * Offers a time with the ghost of its lap: it is kept, and the file written, when it beats the
-   * best or there is none.
+   * Offers a time: it is kept when it beats the best or there is none.
    *
    * @return true when it is a new best time
    */
-  boolean offer(
-      String level,
-      String mode,
-      String rules,
-      boolean changedRules,
-      double seconds,
-      List<RecordsDef.Sample> lap) {
+  boolean offer(String level, String mode, String rules, boolean changedRules, double seconds) {
     RecordsDef.Entry old = best(level, mode, rules);
     if (old != null && old.seconds() <= seconds) {
       return false;
@@ -148,10 +181,38 @@ final class BestTimes {
     if (old != null) {
       records.remove(old);
     }
-    records.add(new RecordsDef.Entry(level, mode, rules, changedRules, seconds, lap));
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    Formats.writeRecords(new RecordsDef(FormatVersion.RECORDS, records), out);
-    files.write(FILE, out.toByteArray());
+    records.add(new RecordsDef.Entry(level, mode, rules, changedRules, seconds));
     return true;
+  }
+
+  /**
+   * Offers a profile's lap: it is kept as the profile's ghost when it is faster than the profile's
+   * best lap there, or the profile has none.
+   *
+   * @return true when it is kept
+   */
+  private boolean offerGhost(
+      String profile,
+      String level,
+      String mode,
+      String rules,
+      double seconds,
+      List<RecordsDef.Sample> lap) {
+    RecordsDef.Ghost old = ghostOf(profile, level, mode, rules);
+    if (lap.isEmpty() || (old != null && old.seconds() <= seconds)) {
+      return false;
+    }
+    if (old != null) {
+      ghosts.remove(old);
+    }
+    ghosts.add(new RecordsDef.Ghost(profile, level, mode, rules, seconds, lap));
+    return true;
+  }
+
+  /** Writes the best times and the ghosts to the player's file. */
+  private void save() {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeRecords(new RecordsDef(FormatVersion.RECORDS, records, ghosts), out);
+    files.write(FILE, out.toByteArray());
   }
 }

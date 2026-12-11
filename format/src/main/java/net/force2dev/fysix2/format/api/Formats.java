@@ -218,22 +218,35 @@ public final class Formats {
             in, source, RecordsDef.class, List.of(new RecordsV1ToV2()), FormatVersion.RECORDS);
     for (int i = 0; i < records.records().size(); i++) {
       RecordsDef.Entry entry = records.records().get(i);
-      // The ghost's moments go forward in time from the race's start (FX_R09.06).
-      double before = 0;
-      for (int k = 0; k < entry.ghost().size(); k++) {
-        RecordsDef.Sample sample = entry.ghost().get(k);
-        if (!(sample.t() >= before) || !Double.isFinite(sample.t())) {
-          throw new FormatException(
-              source,
-              "records[" + i + "].ghost[" + k + "].t: must not be before the moment before it");
-        }
-        before = sample.t();
-      }
       if (!(entry.seconds() > 0) || !Double.isFinite(entry.seconds())) {
         throw new FormatException(source, "records[" + i + "].seconds: must be a positive time");
       }
       if (entry.level() == null || entry.mode() == null || entry.rules() == null) {
         throw new FormatException(source, "records[" + i + "]: level, mode and rules are needed");
+      }
+    }
+    for (int i = 0; i < records.ghosts().size(); i++) {
+      RecordsDef.Ghost ghost = records.ghosts().get(i);
+      // The lap's moments go forward in time from the race's start (FX_R09.06).
+      double before = 0;
+      for (int k = 0; k < ghost.lap().size(); k++) {
+        RecordsDef.Sample sample = ghost.lap().get(k);
+        if (!(sample.t() >= before) || !Double.isFinite(sample.t())) {
+          throw new FormatException(
+              source,
+              "ghosts[" + i + "].lap[" + k + "].t: must not be before the moment before it");
+        }
+        before = sample.t();
+      }
+      if (!(ghost.seconds() > 0) || !Double.isFinite(ghost.seconds())) {
+        throw new FormatException(source, "ghosts[" + i + "].seconds: must be a positive time");
+      }
+      if (ghost.profile() == null
+          || ghost.level() == null
+          || ghost.mode() == null
+          || ghost.rules() == null) {
+        throw new FormatException(
+            source, "ghosts[" + i + "]: profile, level, mode and rules are needed");
       }
     }
     return records;

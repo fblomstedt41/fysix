@@ -1062,6 +1062,8 @@ class TextWalkTest {
               "weapon.none",
               // A ship beyond the soft edge: GameViewTest.
               "hud.outside",
+              // A ship of a team match brought back dry: BroughtBackDryShownTest.
+              "hud.backDry",
               // The displays of the jump, the shield pulse and the other classes' weapons: the
               // walk flies the fighter with its afterburner. ClassesGameTest shows the bomber's
               // rocket and mines; the rest no test shows yet (docs/adr/0080).

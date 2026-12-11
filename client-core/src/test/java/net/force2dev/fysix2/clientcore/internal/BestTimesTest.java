@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.MemoryHome;
 import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.RecordsDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.testkit.Krav;
@@ -65,7 +66,14 @@ class BestTimesTest {
 
   private static List<String> race(BestTimes times, RuleSet rules, double seconds) {
     return times.afterRace(
-        LEVEL, "race", rules, List.of(done(seconds)), List.of(false), List.of(), SWEDISH);
+        LEVEL,
+        "race",
+        rules,
+        List.of(done(seconds)),
+        List.of(false),
+        List.of(),
+        List.of(),
+        SWEDISH);
   }
 
   @Test
@@ -116,6 +124,7 @@ class BestTimesTest {
             List.of(done(30), new RaceStatus(3, 5, false, 90)),
             List.of(true, false),
             List.of(),
+            List.of(),
             SWEDISH));
     assertTrue(home.files.isEmpty(), "nothing written");
     // The fastest of two players is the one kept.
@@ -125,6 +134,7 @@ class BestTimesTest {
         MODERN,
         List.of(done(55), done(48)),
         List.of(false, false),
+        List.of(),
         List.of(),
         SWEDISH);
     assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
@@ -172,33 +182,56 @@ class BestTimesTest {
     assertEquals(
         List.of("Best time on this level (Classic): 61.0 s  (modified rules)  New record!"),
         times.afterRace(
-            LEVEL, "race", CLASSIC, List.of(done(61)), List.of(false), List.of(), english));
+            LEVEL,
+            "race",
+            CLASSIC,
+            List.of(done(61)),
+            List.of(false),
+            List.of(),
+            List.of(),
+            english));
   }
 
   @Test
   @Krav("FX_R09.06")
-  void aNewBestTimeKeepsTheGhostOfTheFastestPlayersLapAndASlowerOneLeavesIt() {
+  void eachProfileKeepsTheGhostOfItsOwnBestLapAndASlowerOneLeavesIt() {
     MemoryHome home = new MemoryHome();
     BestTimes times = new BestTimes(home, LOG);
-    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> slow =
-        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 1, 1, 0));
-    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> fast =
-        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 2, 2, 0));
-    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> bot =
-        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 3, 3, 0));
+    List<RecordsDef.Sample> ada = List.of(new RecordsDef.Sample(0, 1, 1, 0));
+    List<RecordsDef.Sample> bo = List.of(new RecordsDef.Sample(0, 2, 2, 0));
+    List<RecordsDef.Sample> guest = List.of(new RecordsDef.Sample(0, 4, 4, 0));
+    List<RecordsDef.Sample> bot = List.of(new RecordsDef.Sample(0, 3, 3, 0));
     times.afterRace(
         LEVEL,
         "race",
         MODERN,
-        List.of(done(55), done(48), done(30)),
-        List.of(false, false, true),
-        List.of(slow, fast, bot),
+        List.of(done(55), done(48), done(50), done(30)),
+        List.of(false, false, false, true),
+        List.of("Ada", "Bo", "", ""),
+        List.of(ada, bo, guest, bot),
         SWEDISH);
-    assertEquals(fast, times.best(LEVEL, "race", "modern").ghost(), "the fastest person's");
+    // The best time is the fastest person's, Bo's; each profile keeps its own lap.
+    assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
+    assertEquals(ada, times.ghost("Ada", LEVEL, "race", "modern"), "Ada's own, though slower");
+    assertEquals(bo, times.ghost("Bo", LEVEL, "race", "modern"));
+    assertEquals(guest, times.ghost("", LEVEL, "race", "modern"), "a person without a profile");
+    assertEquals(List.of(), times.ghost("Cleo", LEVEL, "race", "modern"), "none flown");
     // Kept in the file, and read again in the next run.
-    assertEquals(fast, new BestTimes(home, LOG).best(LEVEL, "race", "modern").ghost());
+    assertEquals(ada, new BestTimes(home, LOG).ghost("Ada", LEVEL, "race", "modern"));
+    // A slower lap leaves a profile's ghost; a faster one, though no best time, replaces it.
+    List<RecordsDef.Sample> adaFaster = List.of(new RecordsDef.Sample(0, 5, 5, 0));
     times.afterRace(
-        LEVEL, "race", MODERN, List.of(done(60)), List.of(false), List.of(slow), SWEDISH);
-    assertEquals(fast, times.best(LEVEL, "race", "modern").ghost(), "a slower lap leaves it");
+        LEVEL,
+        "race",
+        MODERN,
+        List.of(done(60), done(52)),
+        List.of(false, false),
+        List.of("Bo", "Ada"),
+        List.of(ada, adaFaster),
+        SWEDISH);
+    assertEquals(bo, times.ghost("Bo", LEVEL, "race", "modern"), "a slower lap leaves it");
+    assertEquals(adaFaster, times.ghost("Ada", LEVEL, "race", "modern"));
+    assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
+    assertEquals(adaFaster, new BestTimes(home, LOG).ghost("Ada", LEVEL, "race", "modern"));
   }
 }

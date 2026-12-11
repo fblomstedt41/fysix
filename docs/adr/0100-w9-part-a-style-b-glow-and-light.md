@@ -1,6 +1,6 @@
 # 0100 W9 part A: style B, glow and light
 
-**Status:** in force since part A was merged into `w9`; changed by the addendum of 2026-12-10, the reviews of part A (at the end). 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
+**Status:** in force since part A was merged into `w9`; changed by the addenda at the end: of 2026-12-10, the reviews of part A, and of 2026-12-11, the gate's requirements audit. 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
 
 ## Context
 
@@ -310,3 +310,36 @@ Tests, each seen to fail first: `LookTuningFormatTest` (the five on the version 
 
 **What these changes do to the pictures:** every game image moves a little, since the glow on the ground is about a tenth weaker and full-strength colours no longer take a halo; the flashes, the map's bodies, the suns' bodies and `chain.png` and `screen.png` move most. No reference is installed on this branch; all return to the image review.
 
+
+## Addendum, 2026-12-11: the gate's requirements audit (O1, D1)
+
+The W9 gate's requirements audit (`docs/waves/W9/krav-grind.md` when the reports are copied in) found one obstacle and one defect that touch this part.
+
+### O1: the flight lab's arrow test asked for the colour of before style B
+
+`FlightLabRenderTest.theFirstViewShowsTheShipStandingOnThePlanetWithReadableText` (FX_R03.11, `klar`) failed against the reference installed at the gate. It looked for the gravity arrow under the landed ship as pixels whose blue is above 150.
+
+- **The arrow is drawn as its role says.** It is drawn in `Palette.SOLID` (0x3399E0, the bodies' blue since this part) at an arrow's strength, 0.7 (`SceneBuilder.addArrow`), over the planet's tint.
+- **What the image holds.** In the approved `lab-start.png` (`golden/macos-aarch64/`) and in this build's rendering alike:
+  - the shaft is (32, 96, 147), about 0.66 of the solid blue;
+  - the head, where its lines overlap, is up to (50, 150, 220);
+  - the tint is about (9, 27, 60).
+  
+  So 150 was a threshold from the old colours, not the arrow's role. The arrow is not drawn too faint, and its drawing is not changed. No image moves.
+- **The test now finds the arrow by its role.** A pixel of the arrow is one with at least half the solid blue's green and blue, and blue over green over red, as the solid blue is. Neither the tint nor the ship's mint passes.
+- **What it asks.** From 4 px under the ship's ring, past the planet's outline the ship stands on, it asks for at least 15 rows with such pixels. The widest row, the head, must be at least 4 px across and lie in the far half of the arrow, so that the arrow points down into the planet. In the reference: 40 rows, the head 6 px across at its lower end.
+- **Fault planted:** the arrow drawn against the pull (`SceneBuilder`, `-pull`). The test failed with "the gravity arrow under the ship: 0 rows", and the reference comparisons of `lab-start.png` and `lab-screen.png` failed too. The fault was taken out.
+
+**`./gradlew :client-gdx:renderTest`**, run once, alone, under `caffeinate -d -i nice`, on this branch after the commits of 2026-12-11 (`4de46314` and this one): 76 tests, 2 failed.
+
+- `game-mission-together.png` against W8's reference. This was expected: its new reference was refused at the gate's image review.
+- `lab-screen.png`: 74 pixels in one place, the lab panel's line "(146 till nedanför)", which now reads "(147 till nedanför)".
+  - The cause is the client value `dry.noticeSeconds` that `0090`'s addendum of 2026-12-11 adds, one more row in the tuning panel.
+  - The picture is otherwise the same. Its reference moves only in a `golden` commit after the image review, which this round has not done.
+
+The arrow test and every other test of `FlightLabRenderTest` passed, apart from the lab-screen comparison.
+
+### D1: what waits for a person, and FX_R14.12
+
+- **FX_R14.12** ("Linjegrafiken ska ha glöd, och ljuskällor … ska lysa upp det som är nära") is `klar`. `LightsTest` and the render tests `GlowAndLightRenderTest` (5 of 5) and `RenderChainTest` (11 of 11) passed in that run, and they show its whole text, as the audit judged. How the glow and the light look in motion, which this note leaves to a person above, is a question for the play test. It is not a condition of the requirement's text.
+- **FX_R14.19** gets `manuell: docs/waves/W9/grindrapport.md` and stays `pågår`. Telling players and teams apart by colour and shape at play zoom under the glow is B's named risk. The gate report asks it, and its decor questions belong to it.

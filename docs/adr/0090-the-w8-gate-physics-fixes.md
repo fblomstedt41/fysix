@@ -306,3 +306,29 @@ It makes no stunt, earns no bonus and hits nothing in the step it comes back, th
 **Reference sums.** Unchanged: `DeterminismTest` `0xf4e9a937045e0a77`, `MatchDeterminismTest` `0x67babce9189b0f90`, and the lab's state sum after 120 s `0x3109249f7b185a09`; the lab holds 98 of 98 requirements and 6 of 6 guide values.
 
 **Not done.** The judge was not asked to run `FeatBack` again; nothing was flown by hand or seen on the screen.
+
+## Addendum, 2026-12-11: the display says why a dry ship came back (the customer's answer 12 in `0107`)
+
+The customer answered on 2026-12-11 "Keep, and show why (Recommended)". The option's text was: "Same rule, plus a short text like 'Tom tank, tillbaka till start' when it happens." The question and answer are in `0107`, answer 12, word for word.
+
+**What it settles here.**
+
+- The rule of this note stays as it is, and so does `mode.dryTime`.
+- The customer's question above ("Does the customer want one of them as well, or instead?") is answered: neither unlimited fuel on the team levels nor a pad at each base.
+- N11's question "should a sign or a sound say why a ship came back?" is answered: a sign. A sound was not asked for, and none is added.
+- The question whether a ship landed dry in Håll zonen is rightly taken out of the zone after 2 s was not asked. It stays open.
+
+**What was built.** In a team match, a player's ship that is brought back for running dry gets a line on its display: "Tom tank, tillbaka till start" (sv), "Tank empty, back to start" (en), text key `hud.backDry`. The line stays for `dry.noticeSeconds` (4 s), a new client value of the tuning file, and goes if the ship is destroyed in that time.
+
+- **How the picture knows.** `SimEvent.Respawned` comes both after a destruction and for a ship brought back dry. The simulation's only comeback without a destruction is `World.bringBackDry`. So `GameView` takes a `Respawned` for a player's slot, in a team match, whose ship was not destroyed when the picture last saw it, nor in the same update, as a dry return. Nothing in `sim.api` changes.
+- **Only in the team modes.** A racer brought back dry goes to a pad or a start, and a player in the Waves to a start. Neither was asked about, and neither gets the line.
+- **The value.** `dry.noticeSeconds` is a client value in tuning format 9, W9's one version: one more line in `TuningV8ToV9`'s table (4 for a version 8 file), in `assets/data/tuning.json` and in the client's test tuning. `ClientTuning` refuses 0 or less. The name avoids the prefix `hud.`, which the text-key test reads as a text.
+
+**Test.** `BroughtBackDryShownTest` (`client-core`; it marks no requirement, since none names the line):
+
+- `aShipBroughtBackForRunningDryIsToldWhyForAFewSeconds`: in Strid in open space a Fighter burns its tank and drifts dry until it is brought back. The line is not shown before that. It is shown when the ship is back at its start, still a moment before `dry.noticeSeconds`, and gone just after. Before the change it failed: "told when it happens".
+- `aShipDestroyedAndBackIsNotToldItRanDry`: a ship destroyed by a blast and back after the respawn delay never gets the line.
+
+**Fault planted:** the line on every comeback, destroyed or not. It is caught by `aShipDestroyedAndBackIsNotToldItRanDry` (frame 119).
+
+**Not verified:** whether a player sees and understands the line in play, and whether 4 s is long enough. Those are the play test's.

@@ -6,7 +6,8 @@ package net.force2dev.fysix2.kravtool;
  * @param id identifier such as {@code FX_R04.13} or, for a row of a table, {@code FX_R06.04.01}
  * @param text the requirement text, in Swedish
  * @param priority Ska, Bör or Kan
- * @param wave the wave in which the requirement is first to be met, W0 to W10, or Senare
+ * @param wave the wave in which the requirement is first to be met, W0 to W10 (with W9b between W9
+ *     and W10, docs/adr/0107), or Senare
  * @param origin where the requirement comes from
  * @param status planerad, pågår, klar or struken
  * @param manual path, relative to the repository root, of the document in which a person signs off

@@ -150,6 +150,4 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 
 | Material | Vad | Källa | Licens |
 |---|---|---|---|
-| Typsnittet i libGDX | Texten i menyer, HUD och flyglabbet (`BitmapFont` utan argument: filerna `lsans-15.fnt` och `lsans-15.png` i libGDX 1.14.2, typsnittet "LSans" i 15 px) | Följer med libGDX 1.14.2 | **Inte kontrollerad.** Namnet tyder på Liberation Sans, som från version 2 har SIL Open Font License 1.1, men vilket typsnitt och vilken licens libGDX själv anger för filen är inte kontrollerat mot libGDX:s källa. |
-
-Ingen musik finns ännu; den kommer i W9 och skapas också ur parameterfiler.
+| Typsnittet i libGDX | Not drawn by the game since W9: Titillium Web draws all its text, the menus, displays, results, the lab and the editor's panel (`docs/adr/0103`; VisUI's own font definitions are taken out of the editor's skin). The files `lsans-15.fnt` and `lsans-15.png` ("LSans", 15 px) still ship inside libGDX 1.14.2's jar in the package, unused | Följer med libGDX 1.14.2 | **Inte kontrollerad.** Namnet tyder på Liberation Sans, som från version 2 har SIL Open Font License 1.1, men vilket typsnitt och vilken licens libGDX själv anger för filen är inte kontrollerat mot libGDX:s källa. |

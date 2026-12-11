@@ -245,13 +245,13 @@ krav:
   - id: FX_R03.13
     text: "Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: FS-2007
     status: planerad
   - id: FX_R03.14
     text: "Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: FS-2007
     status: planerad
   - id: FX_R03.15
@@ -689,13 +689,13 @@ krav:
   - id: FX_R06.11
     text: "Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: FS-2007
     status: planerad
   - id: FX_R06.12
     text: "Ett läge där alla bara har laser och en träff förstör skeppet."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: FS-2007
     status: planerad
   - id: FX_R07.01
@@ -803,7 +803,7 @@ krav:
   - id: FX_R07.03.15
     text: "Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: FS-2007
     status: planerad
   - id: FX_R07.03.16
@@ -845,7 +845,7 @@ krav:
   - id: FX_R07.07
     text: "Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: Förebild
     status: planerad
   - id: FX_R07.08
@@ -1643,7 +1643,7 @@ krav:
   - id: FX_R11.20
     text: "En editor för skeppsformer och skeppsklasser."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: Förslag
     status: planerad
   - id: FX_R11.21
@@ -1721,7 +1721,7 @@ krav:
   - id: FX_R12.05
     text: "På högsta svårighetsgrad ska datorstyrda skepp kunna använda slungor och krökta skott."
     prio: Kan
-    vag: W8
+    vag: W9b
     ursprung: Förslag
     status: planerad
   - id: FX_R12.06
@@ -1917,7 +1917,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R14.13
     text: "En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa."
     prio: Ska
@@ -1961,6 +1961,7 @@ krav:
     vag: W1
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.20
     text: "En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag."
     prio: Ska
@@ -2103,6 +2104,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.11
     text: "I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden."
     prio: Ska
@@ -2137,34 +2139,34 @@ krav:
     text: "Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar."
     prio: Bör
     vag: W9
-    ursprung: Obekräftat
+    ursprung: Önskemål
     status: pågår
     manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.17
     text: "Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna."
     prio: Bör
     vag: W9
-    ursprung: Obekräftat
+    ursprung: Önskemål
     status: pågår
     manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.18
     text: "Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken."
     prio: Bör
     vag: W9
-    ursprung: Obekräftat
+    ursprung: Önskemål
     status: pågår
     manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.19
     text: "Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll."
     prio: Bör
     vag: W9
-    ursprung: Obekräftat
+    ursprung: Önskemål
     status: klar
   - id: FX_R16.20
     text: "Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under."
     prio: Bör
     vag: W9
-    ursprung: Obekräftat
+    ursprung: Önskemål
     status: pågår
     manuell: docs/waves/W9/grindrapport.md
   - id: FX_R17.01
@@ -2497,6 +2499,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R19.09
     text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."
     prio: Ska

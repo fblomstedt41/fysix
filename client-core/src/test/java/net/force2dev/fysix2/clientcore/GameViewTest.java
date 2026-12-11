@@ -1649,6 +1649,68 @@ class GameViewTest {
         "a team's ring");
   }
 
+  @Test
+  @Krav("FX_R16.20")
+  void aShipUnderAnotherPlayersDisplayShowsThroughItsFadedBackdrop() {
+    // Player 2 stands up and to the left of player 1: in player 1's pane it lies under the display
+    // in the upper left corner, as in the image review's D1 of W9 (game-mission-together.png).
+    Duel duel = new Duel(space(10_000, 10_000, 90, 9_790, 10_270, 90), "modern", 2, split(true));
+    duel.frames(10);
+    float strength =
+        (float) read("data/tuning.json", Formats::readTuning).value("backdrop.strength");
+    GamePane first = duel.panes().get(0);
+    DrawList.Polyline ship =
+        first.scene().shapes().stream()
+            .filter(
+                s -> s.colour() == Palette.YELLOW && s instanceof DrawList.Polyline p && p.closed())
+            .map(DrawList.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    List<DrawList.Panel> backdrops = backdrops(first.overlay());
+    DrawList.Panel over =
+        backdrops.stream()
+            .filter(panel -> covers(panel, ship))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    new AssertionError(
+                        "player 2's ship at "
+                            + ship.x(0)
+                            + ", "
+                            + ship.y(0)
+                            + " is under none of "
+                            + backdrops));
+    // The backdrop fades while the ship is under it, as the radar does: most of the ship's light
+    // comes through it.
+    assertTrue(
+        1 - over.strength() >= 0.5f,
+        "the ship under the display is hidden: the backdrop lays " + over.strength());
+    // Where nothing is under a display, its backdrop keeps its strength and the text reads.
+    for (DrawList.Panel panel : backdrops(duel.panes().get(1).overlay())) {
+      assertEquals(strength, panel.strength(), "player 2's display, with nothing under it");
+    }
+  }
+
+  private static List<DrawList.Panel> backdrops(DrawList overlay) {
+    return overlay.shapes().stream()
+        .filter(DrawList.Panel.class::isInstance)
+        .map(DrawList.Panel.class::cast)
+        .toList();
+  }
+
+  /** Tells whether a panel covers any point of an outline. */
+  private static boolean covers(DrawList.Panel panel, DrawList.Polyline line) {
+    for (int i = 0; i < line.size(); i++) {
+      if (line.x(i) >= panel.x()
+          && line.x(i) <= panel.x() + panel.width()
+          && line.y(i) >= panel.y()
+          && line.y(i) <= panel.y() + panel.height()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Asserts that a pane's scene has a flash, sparks and smoke, and that every shape of a kind comes
    * after the last of them, so that none is drawn over it.

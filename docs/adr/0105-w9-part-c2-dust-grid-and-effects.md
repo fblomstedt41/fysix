@@ -1,6 +1,6 @@
 # 0105 W9 part C2: star dust, the bending grid and the effects
 
-**Status:** written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`) and adds `Match.setSlowdown` to `session.api`.
+**Status:** in force since part C2 was merged into `w9` (`a68f8c85`); changed by the addenda at the end, of 2026-12-10. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`) and adds `Match.setSlowdown` to `session.api`.
 
 ## Context
 

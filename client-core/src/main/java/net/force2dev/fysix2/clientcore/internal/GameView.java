@@ -170,6 +170,15 @@ public final class GameView {
    */
   private final double[] shake;
 
+  /**
+   * How long more each player's display tells that the ship was brought back for running dry, in
+   * seconds (docs/adr/0090, addendum 2026-12-11).
+   */
+  private final double[] dryLeft;
+
+  /** Whether each player's ship was destroyed when the picture last saw the world. */
+  private final boolean[] wasDestroyed;
+
   private final SplittableRandom shakeDirection = new SplittableRandom(2L);
   private boolean split;
   private double aspect = 16.0 / 9.0;
@@ -218,6 +227,12 @@ public final class GameView {
 
   /** Seconds the camera stays there; 0 when it follows the players. */
   private double cameraLeft;
+
+  /**
+   * What in play each pane of the last {@link #panes} showed, for a display laid over a pane
+   * afterwards ({@link Backdrops#inPlay}).
+   */
+  private final List<List<float[]>> inPlay = new ArrayList<>();
 
   /**
    * Starts the picture of a duel.
@@ -280,6 +295,8 @@ public final class GameView {
     this.split = splitFromStart;
     ghost = new Ghost(players.size());
     shake = new double[players.size()];
+    dryLeft = new double[players.size()];
+    wasDestroyed = new boolean[players.size()];
     shieldHits = new ShieldHits(players.size());
     half = new double[players.size()];
     map = new boolean[players.size()];
@@ -356,6 +373,9 @@ public final class GameView {
       }
     }
     waveBanner = Math.max(0, waveBanner - seconds);
+    for (int slot = 0; slot < dryLeft.length; slot++) {
+      dryLeft[slot] = Math.max(0, dryLeft[slot] - seconds);
+    }
     cameraLeft = Math.max(0, cameraLeft - seconds);
     // Which explosions are a player's ship's, for the style of its explosion (FX_R13.12).
     destroyed.clear();
@@ -367,6 +387,14 @@ public final class GameView {
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.MissionText text -> missionText.show(text.text());
+        // In a team match a ship that comes back without having been destroyed was brought back
+        // for running dry; its display says so for a while (docs/adr/0090, addendum 2026-12-11).
+        case SimEvent.Respawned back
+            when back.slot() < dryLeft.length
+                && view.teams().on()
+                && !wasDestroyed[back.slot()]
+                && !destroyedNow(back.slot()) ->
+            dryLeft[back.slot()] = tuning.dryNoticeSeconds();
         case SimEvent.Aerobatics flown -> stunts.add(flown);
         case SimEvent.SlingBonus sling -> speedLines.sling(sling.slot(), tuning);
         case SimEvent.CameraMoved moved -> {
@@ -422,6 +450,11 @@ public final class GameView {
         }
         default -> {}
       }
+    }
+    for (int slot = 0; slot < wasDestroyed.length && slot < view.shipCount(); slot++) {
+      wasDestroyed[slot] = view.status(slot).destroyed();
+      // A ship destroyed while its display tells of a dry return is told no more of it.
+      dryLeft[slot] = wasDestroyed[slot] ? 0 : dryLeft[slot];
     }
     speedLines.update(seconds);
     typed += missionText.type(seconds);
@@ -524,26 +557,38 @@ public final class GameView {
     return ghost;
   }
 
+  /** Whether the events of this update destroyed a player's ship. */
+  private boolean destroyedNow(int slot) {
+    for (SimEvent.Destroyed gone : destroyed) {
+      if (gone.slot() == slot) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
-   * Draws the best lap's ghost where its ship was at this moment of the race, faint, in the colour
-   * of the first player who is a person, on the level and under everything that flies (FX_R09.06,
-   * docs/adr/0106).
+   * Draws each person's ghost, of their own best lap, where its ship was at this moment of the
+   * race, faint, in that player's colour, on the level and under everything that flies (FX_R09.06,
+   * docs/adr/0106, 0107).
    */
   private void addGhost(
       WorldView view, double alpha, CameraState camera, int width, int height, DrawList out) {
-    int person = bots.indexOf(false);
-    if (person < 0) {
-      return;
+    for (int slot = 0; slot < bots.size(); slot++) {
+      if (bots.get(slot)) {
+        continue;
+      }
+      ghost.draw(
+          slot,
+          (view.tick() + alpha) * SimConstants.TICK_SECONDS,
+          classOf(slot),
+          GameScene.colour(looks, slot),
+          (float) tuning.ghostStrength(),
+          camera,
+          width,
+          height,
+          out);
     }
-    ghost.draw(
-        (view.tick() + alpha) * SimConstants.TICK_SECONDS,
-        classOf(person),
-        GameScene.colour(looks, person),
-        (float) tuning.ghostStrength(),
-        camera,
-        width,
-        height,
-        out);
   }
 
   /**
@@ -888,6 +933,7 @@ public final class GameView {
    */
   public List<GamePane> panes(WorldView view, double alpha, int width, int height) {
     List<GamePane> panes = new ArrayList<>();
+    inPlay.clear();
     int n = players.size();
     if (!split) {
       aspect = (double) width / height;
@@ -934,6 +980,23 @@ public final class GameView {
     return panes;
   }
 
+  /** Keeps what in play a pane shows, and gives it back. */
+  private List<float[]> remember(List<float[]> shown) {
+    inPlay.add(shown);
+    return shown;
+  }
+
+  /**
+   * What in play a pane of the last {@link #panes} showed, so that a display laid over it later
+   * fades its backdrop as the pane's own do.
+   *
+   * @param pane the pane's index
+   * @return each ship and shot as its centre and radius on the pane, in pixels
+   */
+  List<float[]> inPlay(int pane) {
+    return inPlay.get(pane);
+  }
+
   /**
    * One pane: the world through the shaken camera, and the radar and arrows of the still one, since
    * the interface does not shake.
@@ -965,7 +1028,11 @@ public final class GameView {
             Lights.glow(tuning),
             colours,
             Backdrops.under(
-                hud, new ScreenLayout.Hud(width, height, textScale), new DrawList(), backdrop()),
+                hud,
+                new ScreenLayout.Hud(width, height, textScale),
+                new DrawList(),
+                backdrop(),
+                remember(List.of())),
             hud);
       }
     }
@@ -1050,7 +1117,8 @@ public final class GameView {
                 gates,
                 goals,
                 LevelDef.EDGE_WRAP.equals(level.edge())),
-            backdrop()),
+            backdrop(),
+            remember(Backdrops.inPlay(view, camera, width, height))),
         hud);
   }
 
@@ -1286,6 +1354,9 @@ public final class GameView {
     }
     if (status.invulnerable() > 0 && !status.destroyed()) {
       lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
+    }
+    if (dryLeft[slot] > 0) {
+      lines.add(texts.get("hud.backDry"));
     }
     if (!status.destroyed()) {
       // A mother ship near: its parts and what is left of them (FX_R03.12, docs/adr/0084).

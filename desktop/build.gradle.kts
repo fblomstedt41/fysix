@@ -113,40 +113,94 @@ val appName = "Fysix2"
 val runtimeModules =
     listOf("java.base", "java.desktop", "java.logging", "java.sql", "jdk.unsupported")
 
-// The program's jars. A library's native code for another system is left out of the package, as
-// it can never be loaded there; the build's class path keeps them all (FX_R18.26).
-val otherSystems =
-    listOf("windows", "linux", "macos").filter {
-      it != (if (os.isWindows) "windows" else if (os.isMacOsX) "macos" else "linux")
-    }
-// The native code of this system in a jar that carries every system's (`-natives-desktop`, of
-// libGDX and of its FreeType extension): the other systems' libraries are left out (docs/adr/0103,
-// addendum).
-val thisSystemsLibraries =
-    if (os.isWindows) listOf(".dll") else if (os.isMacOsX) listOf(".dylib") else listOf(".so")
-val allSystemsLibraries = listOf(".dll", ".dylib", ".so")
+// The program's jars. A native library for another system, or for another architecture of this
+// one, is left out of the package, from every jar that carries one, as it can never be loaded
+// there; the build's class path keeps them all (FX_R18.26, docs/adr/0102, addendum 2026-12-11).
+//
+// The system and architecture a library is for, from its name in its jar: LWJGL puts it under
+// <system>/<architecture>/; libGDX, its FreeType extension and Jamepad end the file's name with the
+// architecture ("64" x64, "arm" arm32, "arm64", "riscv64", nothing for x86). Null for what is not a
+// native library.
+fun nativeTarget(entry: String): String? {
+  val name = entry.lowercase(Locale.ROOT)
+  val system =
+      when {
+        name.endsWith(".dll") -> "windows"
+        name.endsWith(".so") -> "linux"
+        name.endsWith(".dylib") || name.endsWith(".jnilib") -> "macos"
+        else -> return null
+      }
+  val parts = name.split('/')
+  val stem = parts.last().substringBeforeLast('.')
+  val architecture =
+      parts.dropLast(1).firstOrNull { it in listOf("x64", "x86", "arm64", "arm32") }
+          ?: when {
+            stem.endsWith("arm64") -> "arm64"
+            stem.endsWith("riscv64") -> "riscv64"
+            stem.endsWith("arm") -> "arm32"
+            stem.endsWith("64") -> "x64"
+            else -> "x86"
+          }
+  return "$system $architecture"
+}
+
+val hostTarget =
+    (if (os.isWindows) "windows" else if (os.isMacOsX) "macos" else "linux") +
+        " " +
+        when (val arch = System.getProperty("os.arch")) {
+          "aarch64", "arm64" -> "arm64"
+          "amd64", "x86_64" -> "x64"
+          else -> arch
+        }
+
+fun hasNatives(jar: File) = ZipFile(jar).use { zip -> zip.entries().toList().any { nativeTarget(it.name) != null } }
+
+// Every native library in the jars of a folder and below that is not for this system and
+// architecture, as "jar!entry (system architecture)".
+fun foreignNatives(dir: File): List<String> =
+    dir.walkTopDown()
+        .filter { it.isFile && it.name.endsWith(".jar") }
+        .flatMap { jar ->
+          ZipFile(jar).use { zip ->
+            zip.entries()
+                .toList()
+                .mapNotNull { entry ->
+                  nativeTarget(entry.name)
+                      ?.takeIf { it != hostTarget }
+                      ?.let { "${jar.name}!${entry.name} ($it)" }
+                }
+          }
+        }
+        .toList()
+
 val nativesForThisSystem by
     tasks.registering {
-      description = "Copies the desktop natives jars with only this system's libraries."
+      description = "Copies the jars that carry native code with only this system's libraries."
       val runtime = configurations.runtimeClasspath
       val out = packageDir.map { it.dir("natives") }
+      val host = hostTarget
       inputs.files(runtime)
+      inputs.property("host", host)
       outputs.dir(out)
       doLast {
         val dir = out.get().asFile
         dir.deleteRecursively()
         dir.mkdirs()
-        for (jar in runtime.get().files.filter { it.name.endsWith("-natives-desktop.jar") }) {
+        for (jar in runtime.get().files.filter { it.name.endsWith(".jar") && hasNatives(it) }) {
           ZipFile(jar).use { zip ->
-            ZipOutputStream(dir.resolve(jar.name).outputStream()).use { kept ->
-              for (entry in zip.entries().toList()) {
-                val library = allSystemsLibraries.any { entry.name.endsWith(it) }
-                if (library && thisSystemsLibraries.none { entry.name.endsWith(it) }) {
-                  continue
+            val kept =
+                zip.entries().toList().filter { entry ->
+                  nativeTarget(entry.name).let { it == null || it == host }
                 }
-                kept.putNextEntry(ZipEntry(entry.name))
-                zip.getInputStream(entry).use { it.copyTo(kept) }
-                kept.closeEntry()
+            // A jar of only another system's libraries is left out whole.
+            if (kept.none { !it.isDirectory && !it.name.startsWith("META-INF/") }) {
+              return@use
+            }
+            ZipOutputStream(dir.resolve(jar.name).outputStream()).use { copy ->
+              for (entry in kept) {
+                copy.putNextEntry(ZipEntry(entry.name))
+                zip.getInputStream(entry).use { it.copyTo(copy) }
+                copy.closeEntry()
               }
             }
           }
@@ -158,12 +212,7 @@ val packageInput by
     tasks.registering(Sync::class) {
       description = "Gathers the jars of the program for jpackage."
       from(tasks.jar)
-      from(configurations.runtimeClasspath) {
-        exclude { file ->
-          otherSystems.any { file.name.contains("-natives-$it") } ||
-              file.name.endsWith("-natives-desktop.jar")
-        }
-      }
+      from(configurations.runtimeClasspath) { exclude { hasNatives(it.file) } }
       from(nativesForThisSystem)
       into(packageDir.map { it.dir("input") })
     }
@@ -267,6 +316,47 @@ tasks.register("packageCheck") {
     if (!licence) {
       throw GradleException("The package lacks fonts/TitilliumWeb-OFL.txt beside the program")
     }
+    // Only this system's native code in the package's jars (docs/adr/0102, addendum 2026-12-11).
+    // The rule is first shown to name planted libraries of every other system and architecture, in
+    // both ways of naming them, and to pass this system's own.
+    val plantDir = work.get().asFile.resolve("planted").apply { deleteRecursively(); mkdirs() }
+    val plants =
+        listOf(
+            "windows/x64/org/planted/planted.dll",
+            "windows/x86/org/planted/planted.dll",
+            "linux/x64/org/planted/libplanted.so",
+            "linux/arm64/org/planted/libplanted.so",
+            "macos/x64/org/planted/libplanted.dylib",
+            "macos/arm64/org/planted/libplanted.dylib",
+            "planted64.dll",
+            "planted.dll",
+            "libplanted64.so",
+            "libplantedarm.so",
+            "libplantedarm64.so",
+            "libplantedriscv64.so",
+            "libplanted64.dylib",
+            "libplantedarm64.dylib")
+    ZipOutputStream(plantDir.resolve("planted.jar").outputStream()).use { jar ->
+      for (plant in plants) {
+        jar.putNextEntry(ZipEntry(plant))
+        jar.closeEntry()
+      }
+    }
+    val named = foreignNatives(plantDir)
+    val missed = plants.filter { nativeTarget(it) != hostTarget && named.none { n -> n.contains("!$it ") } }
+    val wronglyNamed = plants.filter { nativeTarget(it) == hostTarget && named.any { n -> n.contains("!$it ") } }
+    if (missed.isNotEmpty() || wronglyNamed.isNotEmpty() || plants.none { nativeTarget(it) == hostTarget }) {
+      throw GradleException(
+          "The check of native code does not tell $hostTarget's from others': missed $missed, " +
+              "named this system's $wronglyNamed")
+    }
+    val foreign = foreignNatives(image.get().asFile)
+    if (foreign.isNotEmpty()) {
+      throw GradleException(
+          "The package carries native code not for $hostTarget:\n" + foreign.joinToString("\n"))
+    }
+    logger.lifecycle(
+        "Native code: only $hostTarget's in the package; the check named all ${named.size} planted others")
     val dir = work.get().asFile
     dir.deleteRecursively()
     val cwd = dir.resolve("start-folder").apply { mkdirs() }

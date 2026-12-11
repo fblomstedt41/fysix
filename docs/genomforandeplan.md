@@ -16,7 +16,7 @@ W0 är byggd, granskad och godkänd av beställaren i chatten 2026-11-28; taggen
 
 ## 1. Mål och avgränsning
 
-**Komplett spel** betyder att allt i W0–W9 är klart: 382 av specifikationens 408 krav. De återstående 26 hör till nätverksvågen eller är märkta "Senare".
+**Komplett spel** betyder att allt i W0–W9 är klart: 382 av specifikationens 408 krav. De återstående 26 hör till nätverksvågen eller är märkta "Senare". Sedan 2026-12-11 ligger åtta av de 382, kraven med prioritet Kan som W8 inte byggde, i en egen våg W9b mellan W9 och W10 (`docs/adr/0107`).
 
 **W1 avgör om idén håller.** Ingen av förebilderna bygger på gravitation runt kroppar, och spelanalysen fann att XPilots mest spelade kartor stängde av gravitationen. Om det inte är roligt att flyga runt en planet och en måne i W1 ska planen tänkas om innan mer byggs. Därför är W0 liten och W1 tidsbegränsad.
 
@@ -336,6 +336,37 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 **Automatiskt bevis.** Bildtiden enligt FX_R19.01 på referensdatorn. Ljudfilerna klarar kontrollen. Paketet startar och når menyn i en skriptad körning.
 
 **Mänsklig kontroll.** Ljud och känsla. Paketet går på en annan dator. Uppdraget "Flykten" ser ut och känns som tänkt.
+
+### W9b De åtta Kan-kraven (8 krav)
+
+Vågen lades till 2026-12-11 på beställarens svar "Build all eight in a wave of their own" (`docs/adr/0107`, svar 8 och 9). Den byggs efter W9:s grind och före W10. **Avsnittet är byggarens förslag och väntar på beställarens besked:** målet, leveranserna, bevisen och den mänskliga kontrollen nedan har beställaren inte sett.
+
+**Mål.** De åtta krav med prioritet Kan som W8 lämnade obyggda, så att det kompletta spelet har dem innan nätverket kommer.
+
+**Leveranser.**
+
+1. Moderskepp för två: en spelare styr, en sköter vapnen (FX_R03.13).
+2. Sidomotorer vars kraft inte går genom masscentrum och därför vrider skeppet (FX_R03.14).
+3. Sköld i riktningar, fram, sidor och bak, som slås ut var för sig (FX_R06.11).
+4. Ett läge där alla bara har laser och en träff förstör skeppet (FX_R06.12).
+5. Maskhål: par som flyttar föremål med bibehållen hastighet, med egenskaperna par och radie, i banformatet och i editorn (FX_R07.03.15).
+6. Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp (FX_R07.07).
+7. En editor för skeppsformer och skeppsklasser (FX_R11.20).
+8. Botar som på högsta svårighetsgraden slungar sig runt kroppar och skjuter krökta skott (FX_R12.05).
+
+Sköld i riktningar, förstörbar terräng, maskhål och sidomotorer ändrar simuleringen. Det som W8:s grind fryser ändras bara med en ny version, migration och en exempelfil i den gamla versionen.
+
+**Automatiskt bevis, per slag.**
+
+- **Simuleringen** (leverans 2, 3, 5 och 6): tester i `sim` som visar varje beteende, bland dem att ett maskhål behåller farten och att en nött vägg nöts lika i två körningar; flyglabbets scener för de nya föremålen, bedömda av `flyglabb-domare`; referenssummor som rör sig förklaras exakt i beslutsnoteringen.
+- **Formaten** (nya fält för maskhål, nötbara väggar, sköld per riktning och skeppsformer): versionsbyte med migration och exempelfil, och editorn läser och skriver fälten.
+- **Läget med bara laser** (leverans 4): en regeluppsättning som spelas i ett matchtest där en träff förstör.
+- **Moderskepp för två** (leverans 1): ett test där två spelares reglage styr samma moderskepp, den ena roder och motor, den andra vapnen, och där en inspelning spelas upp till samma läge.
+- **Skeppseditorn** (leverans 7): tester i `editor-core` där en form och en klass byggs, sparas, läses och flygs, och där formatets kontroll avvisar en felaktig form med namn.
+- **Botarna** (leverans 8): på högsta nivån slungar sig boten runt en kropp och träffar med krökta skott i en uppmätt serie botmatcher, med frö; lägre nivåer gör det inte.
+- **Bilder**: provbilder av riktad sköld, nött terräng och maskhål, godkända av `bildgranskare`.
+
+**Mänsklig kontroll.** Två personer flyger ett moderskepp tillsammans. En spelare provar sidomotorerna, den riktade skölden, maskhålen och den förstörbara terrängen i en duell, och läget med bara laser. En skeppsform byggs i skeppseditorn och flygs. En match spelas mot botarna på högsta nivån.
 
 ### W10 Nätverk (22 krav)
 

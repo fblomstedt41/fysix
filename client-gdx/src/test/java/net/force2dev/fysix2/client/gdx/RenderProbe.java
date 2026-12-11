@@ -177,6 +177,24 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       seconds in
  *   <li>{@code game-map-bodies.txt}: where {@code game-map.png}'s bodies filled in the solid blue
  *       lie, and how strongly they are drawn
+ *   <li>{@code interface-glow.png}: a filled yellow disc drawn in the interface's layer and laid
+ *       over the ground through the glow the game ships (FX_R16.16, docs/adr/0103)
+ *   <li>{@code game-dust.png}, {@code game-speedlines.png}, {@code game-grid-wave.png}: W9 part
+ *       C2's effects (docs/adr/0105): a heavy planet in thick star dust with the bending grid and
+ *       the bent stars; player 1 diving past it at over 700 e/s with its speed lines; and a mine's
+ *       wave rippling the grid on the light's probe level
+ *   <li>{@code game-decor.png}: W9 part E's decor on a probe level of its own, the layers moved
+ *       against the camera at their own speeds (docs/adr/0106)
+ *   <li>{@code editor-decor.png}: the decor probe's level in the editor, its nebula chosen with the
+ *       tool Välj in hand
+ *   <li>{@code editor-block.png}: the building block tool, the decor probe's pillar chosen and
+ *       saved as a block, the panel listing it and the block taken in hand, not placed
+ *   <li>{@code game-ghost.png}: a race on Runt planeten with the ghost of the best lap ahead of
+ *       player 1 (FX_R09.06)
+ *   <li>{@code game-looks.png}: a profile wearing unlocked looks, the fins, the flame in its own
+ *       colour and the ring explosion, beside player 2 in the standard looks (FX_R13.12)
+ *   <li>{@code game-joined.png}: two players' split panes joined into one as they came close
+ *       (FX_R08.17)
  * </ul>
  *
  * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
@@ -994,7 +1012,7 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(decor, 1280, 720, "game-decor.png");
   }
 
-  /** The decor probe's level in the editor, the nebula chosen and the back decor's tool in hand. */
+  /** The decor probe's level in the editor, its nebula chosen with the tool Välj in hand. */
   private void renderDecorEditor() {
     GameSession game = openGame(replacing("decor.json"));
     game.frame(1.0 / 60);
@@ -1010,8 +1028,9 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   /**
-   * The building block tool (docs/adr/0106): the decor probe's pillar and planet chosen and saved
-   * as a block, the panel listing it, and the block put in again beside them.
+   * The building block tool (docs/adr/0106): the decor probe's pillar chosen and saved as a block
+   * named Pelaren, the panel listing it, and the block taken in hand to be put in; it is not
+   * placed.
    */
   private void renderBlockEditor() {
     MemoryFiles home = new MemoryFiles();
@@ -1032,11 +1051,16 @@ public final class RenderProbe extends ApplicationAdapter {
     renderEditorScreen(editor, "editor-block.png");
   }
 
-  /** The best lap's ghost on Runt planeten: it flies ahead of player 1, who has just set off. */
+  /**
+   * The ghost of the best lap on Runt planeten flown without a profile (docs/adr/0107): it flies
+   * ahead of player 1, who has just set off.
+   */
   private static final String GHOST_RECORDS =
       "{ \"formatVersion\" : 2, \"records\" : [ { \"level\" : \"levels/runt-planeten.json\","
           + " \"mode\" : \"race\", \"rules\" : \"modern\", \"changedRules\" : false, \"seconds\" :"
-          + " 61.5, \"ghost\" : [ { \"t\" : 0.0, \"x\" : 1000.0, \"y\" : 2700.0, \"heading\" : 0.44 }, { \"t\" : 0.1, \"x\" : 1030.0, \"y\" : 2714.0, \"heading\" : 0.44 }, { \"t\" : 0.2, \"x\" : 1060.0, \"y\" : 2728.0, \"heading\" : 0.44 }, { \"t\" : 0.3, \"x\" : 1090.0, \"y\" : 2742.0, \"heading\" : 0.44 }, { \"t\" : 0.4, \"x\" : 1120.0, \"y\" : 2756.0, \"heading\" : 0.44 }, { \"t\" : 0.5, \"x\" : 1150.0, \"y\" : 2770.0, \"heading\" : 0.44 }, { \"t\" : 0.6, \"x\" : 1180.0, \"y\" : 2784.0, \"heading\" : 0.44 }, { \"t\" : 0.7, \"x\" : 1210.0, \"y\" : 2798.0, \"heading\" : 0.44 }, { \"t\" : 0.8, \"x\" : 1240.0, \"y\" : 2812.0, \"heading\" : 0.44 }, { \"t\" : 0.9, \"x\" : 1270.0, \"y\" : 2826.0, \"heading\" : 0.44 }, { \"t\" : 1.0, \"x\" : 1300.0, \"y\" : 2840.0, \"heading\" : 0.44 }, { \"t\" : 1.1, \"x\" : 1330.0, \"y\" : 2854.0, \"heading\" : 0.44 }, { \"t\" : 1.2, \"x\" : 1360.0, \"y\" : 2868.0, \"heading\" : 0.44 }, { \"t\" : 1.3, \"x\" : 1390.0, \"y\" : 2882.0, \"heading\" : 0.44 }, { \"t\" : 1.4, \"x\" : 1420.0, \"y\" : 2896.0, \"heading\" : 0.44 }, { \"t\" : 1.5, \"x\" : 1450.0, \"y\" : 2910.0, \"heading\" : 0.44 }, { \"t\" : 1.6, \"x\" : 1480.0, \"y\" : 2924.0, \"heading\" : 0.44 }, { \"t\" : 1.7, \"x\" : 1510.0, \"y\" : 2938.0, \"heading\" : 0.44 }, { \"t\" : 1.8, \"x\" : 1540.0, \"y\" : 2952.0, \"heading\" : 0.44 }, { \"t\" : 1.9, \"x\" : 1570.0, \"y\" : 2966.0, \"heading\" : 0.44 }, { \"t\" : 2.0, \"x\" : 1600.0, \"y\" : 2980.0, \"heading\" : 0.44 }, { \"t\" : 2.1, \"x\" : 1630.0, \"y\" : 2994.0, \"heading\" : 0.44 }, { \"t\" : 2.2, \"x\" : 1660.0, \"y\" : 3008.0, \"heading\" : 0.44 }, { \"t\" : 2.3, \"x\" : 1690.0, \"y\" : 3022.0, \"heading\" : 0.44 }, { \"t\" : 2.4, \"x\" : 1720.0, \"y\" : 3036.0, \"heading\" : 0.44 }, { \"t\" : 2.5, \"x\" : 1750.0, \"y\" : 3050.0, \"heading\" : 0.44 }, { \"t\" : 2.6, \"x\" : 1780.0, \"y\" : 3064.0, \"heading\" : 0.44 }, { \"t\" : 2.7, \"x\" : 1810.0, \"y\" : 3078.0, \"heading\" : 0.44 }, { \"t\" : 2.8, \"x\" : 1840.0, \"y\" : 3092.0, \"heading\" : 0.44 }, { \"t\" : 2.9, \"x\" : 1870.0, \"y\" : 3106.0, \"heading\" : 0.44 }, { \"t\" : 3.0, \"x\" : 1900.0, \"y\" : 3120.0, \"heading\" : 0.44 } ] } ] }";
+          + " 61.5 } ], \"ghosts\" : [ { \"profile\" : \"\", \"level\" :"
+          + " \"levels/runt-planeten.json\", \"mode\" : \"race\", \"rules\" : \"modern\","
+          + " \"seconds\" : 61.5, \"lap\" : [ { \"t\" : 0.0, \"x\" : 1000.0, \"y\" : 2700.0, \"heading\" : 0.44 }, { \"t\" : 0.1, \"x\" : 1030.0, \"y\" : 2714.0, \"heading\" : 0.44 }, { \"t\" : 0.2, \"x\" : 1060.0, \"y\" : 2728.0, \"heading\" : 0.44 }, { \"t\" : 0.3, \"x\" : 1090.0, \"y\" : 2742.0, \"heading\" : 0.44 }, { \"t\" : 0.4, \"x\" : 1120.0, \"y\" : 2756.0, \"heading\" : 0.44 }, { \"t\" : 0.5, \"x\" : 1150.0, \"y\" : 2770.0, \"heading\" : 0.44 }, { \"t\" : 0.6, \"x\" : 1180.0, \"y\" : 2784.0, \"heading\" : 0.44 }, { \"t\" : 0.7, \"x\" : 1210.0, \"y\" : 2798.0, \"heading\" : 0.44 }, { \"t\" : 0.8, \"x\" : 1240.0, \"y\" : 2812.0, \"heading\" : 0.44 }, { \"t\" : 0.9, \"x\" : 1270.0, \"y\" : 2826.0, \"heading\" : 0.44 }, { \"t\" : 1.0, \"x\" : 1300.0, \"y\" : 2840.0, \"heading\" : 0.44 }, { \"t\" : 1.1, \"x\" : 1330.0, \"y\" : 2854.0, \"heading\" : 0.44 }, { \"t\" : 1.2, \"x\" : 1360.0, \"y\" : 2868.0, \"heading\" : 0.44 }, { \"t\" : 1.3, \"x\" : 1390.0, \"y\" : 2882.0, \"heading\" : 0.44 }, { \"t\" : 1.4, \"x\" : 1420.0, \"y\" : 2896.0, \"heading\" : 0.44 }, { \"t\" : 1.5, \"x\" : 1450.0, \"y\" : 2910.0, \"heading\" : 0.44 }, { \"t\" : 1.6, \"x\" : 1480.0, \"y\" : 2924.0, \"heading\" : 0.44 }, { \"t\" : 1.7, \"x\" : 1510.0, \"y\" : 2938.0, \"heading\" : 0.44 }, { \"t\" : 1.8, \"x\" : 1540.0, \"y\" : 2952.0, \"heading\" : 0.44 }, { \"t\" : 1.9, \"x\" : 1570.0, \"y\" : 2966.0, \"heading\" : 0.44 }, { \"t\" : 2.0, \"x\" : 1600.0, \"y\" : 2980.0, \"heading\" : 0.44 }, { \"t\" : 2.1, \"x\" : 1630.0, \"y\" : 2994.0, \"heading\" : 0.44 }, { \"t\" : 2.2, \"x\" : 1660.0, \"y\" : 3008.0, \"heading\" : 0.44 }, { \"t\" : 2.3, \"x\" : 1690.0, \"y\" : 3022.0, \"heading\" : 0.44 }, { \"t\" : 2.4, \"x\" : 1720.0, \"y\" : 3036.0, \"heading\" : 0.44 }, { \"t\" : 2.5, \"x\" : 1750.0, \"y\" : 3050.0, \"heading\" : 0.44 }, { \"t\" : 2.6, \"x\" : 1780.0, \"y\" : 3064.0, \"heading\" : 0.44 }, { \"t\" : 2.7, \"x\" : 1810.0, \"y\" : 3078.0, \"heading\" : 0.44 }, { \"t\" : 2.8, \"x\" : 1840.0, \"y\" : 3092.0, \"heading\" : 0.44 }, { \"t\" : 2.9, \"x\" : 1870.0, \"y\" : 3106.0, \"heading\" : 0.44 }, { \"t\" : 3.0, \"x\" : 1900.0, \"y\" : 3120.0, \"heading\" : 0.44 } ] } ] }";
 
   /**
    * W9 part E's ghost of the best lap (FX_R09.06): a race from the menu on a level whose best time

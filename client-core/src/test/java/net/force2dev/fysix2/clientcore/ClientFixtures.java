@@ -206,6 +206,7 @@ final class ClientFixtures {
     v.put("slowdown.size", 3.5);
     v.put("slowdown.pace", 0.35);
     v.put("slowdown.seconds", 0.6);
+    v.put("dry.noticeSeconds", 4.0);
     v.put("grid.strength", 0.12);
     v.put("dust.strength", 0.45);
     v.put("dust.size", 1.5);

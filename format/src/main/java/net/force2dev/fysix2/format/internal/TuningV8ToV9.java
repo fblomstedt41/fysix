@@ -82,13 +82,15 @@ public final class TuningV8ToV9 implements Migration {
     "speedLines.strength",
     "speedLines.length",
     // Part B, since its review (docs/adr/0103, addendum 2026-12-10).
-    "backdrop.strength"
+    "backdrop.strength",
+    // The customer's answer 12 of 2026-12-11 (docs/adr/0090, addendum 2026-12-11; 0107).
+    "dry.noticeSeconds"
   };
 
   private static final double[] VALUES = {
     0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 1.0, 1.6, 1.2, 0.4, 0.55, 0.4, 0.5, 0.2, 1,
     25, 0.8, 0.1, 0.3, 0.4, 4, 8, 4000, 0.6, 0.5, 0.4, 220, 1200, 150, 64, 1.5, 40, 0.5, 0.8, 400,
-    3.5, 0.35, 0.6, 0.12, 0.45, 1.5, 0.25, 14, 8, 0.55, 46, 0.9
+    3.5, 0.35, 0.6, 0.12, 0.45, 1.5, 0.25, 14, 8, 0.55, 46, 0.9, 4
   };
 
   /** Creates the migration. */

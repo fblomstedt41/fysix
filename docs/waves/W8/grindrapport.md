@@ -93,6 +93,8 @@ The protocol gathers the open questions of `0080`–`0097`, each where the teste
 8. **The eight Kan requirements of W8** not built: keep for later, or strike?
 9. **Two builder's choices in the freeze note** (`0098`): a change of meaning inside a format not frozen needs no new version; an atmosphere's drag is the same at every height, so air that thins would need level format 9.
 
+Answered on 2026-12-11 (`docs/adr/0107`, word for word there): questions 1 (the band holds for the neutral bot only), 2 (the bots keep contesting), 3 (the limits stay as built), 5 (the dry rule stays, and the screen says why), 6 (Belägringen gets a body with a real role) and 8 (the eight are built in a wave of their own, W9b). Questions 4, 7 and 9 are still open.
+
 ## The human check
 
 From the plan (`docs/genomforandeplan.md`, W8): **"Fyra personer spelar varje läge."**
