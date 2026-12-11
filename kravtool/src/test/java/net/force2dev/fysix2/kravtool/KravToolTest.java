@@ -229,6 +229,28 @@ class KravToolTest {
   }
 
   @Test
+  void theWaveW9bLiesBetweenW9AndW10InTheMatrix() throws IOException {
+    registry(
+        entry("FX_R01.01", "planerad").replace("vag: W1", "vag: W10"),
+        entry("FX_R01.02", "planerad").replace("vag: W1", "vag: W9b"),
+        entry("FX_R01.03", "planerad").replace("vag: W1", "vag: W9"));
+    assertEquals(
+        List.of(),
+        Registry.parse(Files.readString(root.resolve(KravTool.REGISTRY))).problems(),
+        "W9b is a wave of its own (docs/adr/0107)");
+    KravTool.generate(root);
+    String matrix = Files.readString(root.resolve(KravTool.MATRIX));
+    int w9 = matrix.indexOf("\n## W9\n");
+    int w9b = matrix.indexOf("\n## W9b\n");
+    int w10 = matrix.indexOf("\n## W10\n");
+    assertTrue(w9 >= 0 && w9 < w9b && w9b < w10, matrix);
+    int row9 = matrix.indexOf("| W9 |");
+    int row9b = matrix.indexOf("| W9b |");
+    int row10 = matrix.indexOf("| W10 |");
+    assertTrue(row9 >= 0 && row9 < row9b && row9b < row10, matrix);
+  }
+
+  @Test
   void staleGeneratedDocumentsFail() throws IOException {
     registry(entry("FX_R01.01", "planerad"));
     specification("<!-- KRAV-TABELL kapitel=01 -->\n<!-- /KRAV-TABELL -->\n");

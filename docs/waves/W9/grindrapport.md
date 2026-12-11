@@ -31,7 +31,7 @@ FX_R16.10 is `pågår` until a person has answered here. The tests show that the
 
 Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20 are proposals the customer has not confirmed (origin `Obekräftat`); whatever their status, the customer confirms, changes or strikes each.
 
-- **FX_R16.17, the font.** Is Titillium Web SemiBold a suitable font for the game, and does it read well at the standard size (15 px in a 720 px window) and at the largest? Is it sharp at every text size on the screen the game is played on? The sample sheet is `docs/waves/W9/font-samples/`.
+- **FX_R16.17, the font.** Is Titillium Web SemiBold a suitable font for the game, and does it read well at the standard size (15 px in a 720 px window) and at the largest? Is it sharp at every text size on the screen the game is played on? The sample sheet is `docs/waves/W9/font-samples/`. The customer chose on 2026-12-11 to keep the font ("Keep Titillium Web (Recommended)"; `docs/adr/0107`, answer 2); whether it reads well and is sharp is still asked here.
 - **FX_R16.16, one look through the glow.** Do the menus, displays, results and radar read well through the glow, or does the halo round the text tire the eye? Does the editor's panel, in B's colours but VisUI's grey shapes and not through the glow, belong with the rest?
 - **FX_R16.20, backdrops.** Does the text over the world read in play, over bright explosions and suns? Is the panel's edge welcome, or too hard?
 - **FX_R16.18, wording.** Do the Swedish and English texts read well and consistently, the new help lines ("Upp/ned: välj rad  ·  Enter: välj") among them, and the English names of the levels?
@@ -46,7 +46,7 @@ Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, sp
 - **FX_R14.10, the bending grid.** Does the grid make gravity seen, near a planet and as a wave passes? Is it too busy, or too faint, in style B's colours and through the glow? (It is `pågår` for this question.)
 - Do the star dust, the speed lines and the particles bouncing off walls read as intended in play, and is any of it tiring?
 - **FX_R14.11, bent starlight.** Is the starlight bending round a heavy body noticed at all in play, and does it read as light bent by gravity, or as a fault in the picture?
-- **FX_R14.18, the slowdown: the builder's reading, to be confirmed.** The builder reads "enspelarläge" as one person at the screen, with bots allowed to play, and turns the slowdown off with "Färre blixtar", as the shake is. Is that the meaning you intended? Question: "Should the short slowdown at a huge explosion happen whenever one person plays (also against bots), and never with fewer flashes?"
+- **FX_R14.18, the slowdown: the builder's reading, to be confirmed.** The builder reads "enspelarläge" as one person at the screen, with bots allowed to play, and turns the slowdown off with "Färre blixtar", as the shake is. Is that the meaning you intended? Question: "Should the short slowdown at a huge explosion happen whenever one person plays (also against bots), and never with fewer flashes?" **Answered by the customer on 2026-12-11** ("Yes, as built (Recommended)"; `docs/adr/0107`, answer 4): the reading stands. How it feels is the next question.
 - **FX_R14.18, how it feels.** Does the moment of slowdown at a huge explosion (0.35 of the speed, back to full over 0.6 s) feel like weight, or like the game stuttering?
 
 ## The human check "Flykten ser ut och känns som tänkt": what it must answer

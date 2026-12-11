@@ -17,7 +17,7 @@ record Registry(List<Requirement> requirements, List<String> problems) {
   static final Set<String> ORIGINS =
       Set.of("Önskemål", "FS-2007", "Fysix", "Förebild", "Förslag", "Granskning", "Obekräftat");
   static final List<String> WAVES =
-      List.of("W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "Senare");
+      List.of("W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W9b", "W10", "Senare");
 
   private static final Pattern ID = Pattern.compile("FX_R\\d\\d\\.\\d\\d(\\.\\d\\d)?");
 
