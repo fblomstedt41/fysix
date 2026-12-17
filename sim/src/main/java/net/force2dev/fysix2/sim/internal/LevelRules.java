@@ -761,8 +761,19 @@ public final class LevelRules {
     }
     // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
     // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).
+    // In a wrapping field an object is judged before it wraps: what comes over the seam in a step
+    // must not land inside a mouth, where it would never pass (flight-lab review of part D, round
+    // 2, R2-B1). The longest step is a shot's at the hard cap plus its muzzle speed.
+    double muzzle = 0;
+    for (WeaponDef weapon : weapons) {
+      muzzle = StrictMath.max(muzzle, weapon.muzzleSpeed());
+    }
+    double seam =
+        LevelDef.EDGE_WRAP.equals(level.edge())
+            ? (tuning.hardSpeedCap + muzzle) * SimConstants.TICK_SECONDS
+            : 0;
     for (WormholeDef mouth : level.wormholes()) {
-      double room = mouth.radius() + radius;
+      double room = mouth.radius() + radius + seam;
       if (mouth.x() - room < 0
           || mouth.y() - room < 0
           || mouth.x() + room > level.width()

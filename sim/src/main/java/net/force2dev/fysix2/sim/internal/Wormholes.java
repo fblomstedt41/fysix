@@ -33,13 +33,14 @@ final class Wormholes {
     boolean clear(double fromX, double fromY, double toX, double toY);
   }
 
-  /** What is told of an object that went through, so that what follows its path starts anew. */
+  /**
+   * What is told of a ship that went through, so that what follows its path starts anew. A loose
+   * object needs no telling: nothing reads where it began the step after the wormholes (the
+   * architecture review of part D, round 2).
+   */
   interface Moved {
     /** A ship went through. */
     void ship(int i);
-
-    /** A loose object went through. */
-    void freeBody(int f);
   }
 
   private final double[] x;
@@ -136,7 +137,6 @@ final class Wormholes {
         if (free.tetheredBy[f] >= 0) {
           tethers.snap(free.tetheredBy[f], now, events);
         }
-        moved.freeBody(f);
         events.add(
             new SimEvent.WentThrough(
                 now,

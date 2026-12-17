@@ -41,6 +41,7 @@ class WormholeRulesTest {
   private final List<SimEvent> events = new ArrayList<>();
   private boolean rimFits = true;
   private boolean wayClear = true;
+  private boolean onFits = true;
 
   private Wormholes wormholes(List<WormholeDef> mouths) {
     return new Wormholes(
@@ -54,7 +55,7 @@ class WormholeRulesTest {
           @Override
           public boolean fits(double x, double y, double radius) {
             // The rim of the pair is at x 3000 ± 20; the way on from it is beyond.
-            return rimFits || Math.abs(x - 3000) > 20 + 1e-9;
+            return Math.abs(x - 3000) > 20 + 1e-9 ? onFits : rimFits;
           }
 
           @Override
@@ -66,11 +67,6 @@ class WormholeRulesTest {
           @Override
           public void ship(int i) {
             told.add("ship " + i);
-          }
-
-          @Override
-          public void freeBody(int f) {
-            told.add("stone " + f);
           }
         });
   }
@@ -129,7 +125,17 @@ class WormholeRulesTest {
   }
 
   @Test
-  void aMotherShipsPartDoesNotPassButALooseObjectDoesAndIsTold() {
+  void aWayOnThatEndsInAWallLeavesItAtTheRim() {
+    // The way on crosses no edge, but where it ends the ship would overlap a wall beside it.
+    shipAtTheMouth();
+    onFits = false;
+    wormholes(PAIR).step(7, events);
+    assertEquals(3020, ships.x[0], 1e-9, "no room where the way on ends: it stays at the rim");
+    assertEquals(2500, ships.y[0], 1e-9);
+  }
+
+  @Test
+  void aMotherShipsPartDoesNotPassButALooseObjectDoes() {
     free.x[0] = 961;
     free.y[0] = 1000;
     free.vx[0] = 300;
@@ -139,7 +145,7 @@ class WormholeRulesTest {
     free.mother[0] = -1;
     wormholes(PAIR).step(7, events);
     assertEquals(2500, free.y[0], 1e-9);
-    assertEquals(List.of("stone 0"), told);
+    assertEquals(List.of(), told, "only a ship's path is told to start anew");
   }
 
   @Test
@@ -156,20 +162,27 @@ class WormholeRulesTest {
 
   @Test
   void theFirstMouthThePathReachesTakesItWhateverTheOrder() {
-    // Two mouths on the ship's way, the later one listed first: the one it reaches first takes it.
-    ships.x[0] = 1000;
-    ships.y[0] = 1000;
-    ships.vx[0] = 300 / SimConstants.TICK_SECONDS / 100;
-    ships.vy[0] = 0;
-    // A step of 3 e from x 997: "nära" is reached at x 998, "bortom" at x 999.
-    wormholes(
-            List.of(
-                new WormholeDef("bortom", 1009, 1000, 10, "ut2"),
-                new WormholeDef("nära", 1002, 1000, 4, "ut1"),
-                new WormholeDef("ut1", 3000, 1000, 4, "nära"),
-                new WormholeDef("ut2", 3000, 3000, 10, "bortom")))
-        .step(7, events);
-    assertEquals("nära", ((SimEvent.WentThrough) events.get(0)).mouth());
-    assertEquals(1000, ships.y[0], 1e-9);
+    // Two mouths on the ship's way, listed in either order: the one it reaches first takes it.
+    List<WormholeDef> later =
+        List.of(
+            new WormholeDef("bortom", 1009, 1000, 10, "ut2"),
+            new WormholeDef("ut2", 3000, 3000, 10, "bortom"));
+    List<WormholeDef> nearer =
+        List.of(
+            new WormholeDef("nära", 1002, 1000, 4, "ut1"),
+            new WormholeDef("ut1", 3000, 1000, 4, "nära"));
+    for (boolean laterFirst : new boolean[] {true, false}) {
+      ships.x[0] = 1000;
+      ships.y[0] = 1000;
+      ships.vx[0] = 300 / SimConstants.TICK_SECONDS / 100;
+      ships.vy[0] = 0;
+      events.clear();
+      List<WormholeDef> mouths = new ArrayList<>(laterFirst ? later : nearer);
+      mouths.addAll(laterFirst ? nearer : later);
+      // A step of 3 e from x 997: "nära" is reached at x 998, "bortom" at x 999.
+      wormholes(mouths).step(7, events);
+      assertEquals("nära", ((SimEvent.WentThrough) events.get(0)).mouth(), mouths.toString());
+      assertEquals(1000, ships.y[0], 1e-9);
+    }
   }
 }

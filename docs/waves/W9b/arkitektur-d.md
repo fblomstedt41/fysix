@@ -112,3 +112,66 @@ They do not catch files outside it. A level or block that a `w9b` build's editor
 - That libGDX's `Input.Keys.toString(Keys.PERIOD)` gives `"."`, so that the key `.` reaches `EditorModel` from `EditorScreen.java:223`. This is assumed, not run.
 - That a carried flag, ball or crystal is out of the free-body list while it is carried (`0115`, "What passes").
 - Whether `Wormholes` places the object correctly, and how wormholes play. That belongs to `flyglabb-domare` and the human check.
+
+## Round 2
+
+Reviewed: `git diff 41be91c1 dae81d04` (the commit `fix(sim): wormhole review round 1, part D`), with the section "Reviews of part D" in `0115`.
+
+### Verdict
+
+No Hinder. Round 1's B1, B2 and N1 to N3 are answered as the ADR says. N4 still waits on the `golden` commit, as it should.
+
+One new Brist: the new loose-object notice `Wormholes.Moved.freeBody` → `LooseCollisions.restart` writes values that nothing reads before they are overwritten. It has no effect, though the ADR says it does (R2-B1).
+
+`./gradlew quick` passes at `dae81d04` (exit 0, `kravCheck: 414 requirements, 273 done, 365 cited by tests`).
+
+### Round 1's findings
+
+| Finding | Claimed | Checked |
+|---|---|---|
+| B1, the flash looked up a loose object by an index that may have moved | The radius is in the event | Answered. `SimEvent.WentThrough` has `radius` after `moverIndex`, with Javadoc (`SimEvent.java:502-503`). `Wormholes` passes `ships.radius(i, tuning)` or `free.defs[f].radius()` from the step itself. `GameView` uses `through.radius()` and no longer calls `view.freeBody(…)`, so no client code looks up an object by an event's index. `WormholeRulesTest` checks the radius in the event. The record is not frozen and nothing outside the repository has it, so inserting a component is allowed. `granssnitt.md`'s `SimEvent` row names the radius. |
+| B2, `Simulations.check` was silent on wormholes | Answered | Answered. A "since W9b" bullet (`Simulations.java:41-44`) names a missing or one-way pair and a mouth without room for the largest ship round its rim, clear of walls, bodies and the paths of moving bodies, and inside the field. That matches `LevelRules`, including the new check of the field's edge (`LevelRules.java:765-772`, the same bounds as `inField`). |
+| N1, the format's documentation of the pair | Answered | Answered. `LevelChecks.wormholes` now says the pair may be empty while the level is built, and that pairing and room are the simulation's. `WormholeDef.pair` says "empty for a mouth not yet paired". |
+| N2, the sim relied on the check | A mouth without a pair is skipped | Answered. `passes` takes a mouth only if `pair[m] >= 0` (`Wormholes.java:186`), so `radius[-1]` cannot be read. A mouth that names itself gives `p == m`, which does not throw. |
+| N3, the version 10 files a later part rewrites | Answered in the ADR | Answered. The ADR's paragraph on level format 10 now says that the later part rewrites every version 10 file in the tree, and that an editor-saved level or block from `w9b` is refused after it. |
+| N4, the reference image | Waits for `golden` | As expected. The ADR now lists the eight images (`game-wormhole.png` and seven editor images) for one `golden` commit. |
+
+### The new internal interfaces
+
+- **`Wormholes.Room.clear(fromX, fromY, toX, toY)`.** Sound. `World` answers it with `walls.edgeCrosses(…, nearEdges)`. `Doors` moves its edges inside `Walls`, so a closed door counts. The scratch array `nearEdges` is shared with `wrap()`, which runs after `wormholes.step` and never between, so the two do not collide. Together with `fits` at the rim and `fits` at the place beyond, it gives "out at the rim, on only where the way is clear", as `0115` says.
+- **`Wormholes.Moved.ship(i)` → `World.wentThrough(i)`.** Sound and effective. It resets `combat.startX/Y`, `passages`, `feats` and the new `Mission.forget`, the same set as the existing reset after a jump (`World.java:604-611`). `combat.startX` is read after `wormholes.step` in the same step by `Mission` (`Mission.java:711`, laps and slings) and by `Race.check` (`Race.java:114`, gate crossing), so the reset really stops the step's fictional path from counting. `Mission.forget` guards each goal's array length, and `mission` is never null in `World` (`mission.on` tells whether there is one). The cleared fields are in `mission.hash`, so the state sum follows them deterministically.
+- **`Wormholes.Moved.freeBody(f)` → `LooseCollisions.restart(f)`.** See R2-B1.
+- **`passes` takes the first mouth reached.** It takes the smallest `t`, with a strict `<` so a tie goes to the lower index. That is deterministic, and the result no longer depends on the order of the level's list when two mouths are reached at different times.
+- **Removing the `anchored` skip** for loose objects relies on an anchored object having zero velocity, so that the backward path has length zero and `pathReachesCircle` returns infinity. `LevelRules` requires that at the start, and mother ship parts, the anchored objects that do move, are still skipped. That nothing else gives an anchored object a velocity in play is assumed, not checked.
+- **`shots.age[s] > 0`.** It uses an existing field. Its effect, that a shot fired in the step does not pass and does once it has flown a step, is shown by `WormholeRulesTest`.
+- **Determinism.** No `Math`, no hashing and no new static state in `sim/src/main`. The new code walks arrays in index order.
+
+### `WormholeRulesTest`
+
+It is a test in the package `sim.internal`, as `MoverTest`, `TurretsTest`, `WallsTest` and others already are. It builds `Wormholes` from real `Ships`, `FreeBodies`, `Shots` and `Tethers`, with a stubbed `Room` and `Moved`. That suits rules a level that passes the check seldom reaches: no room at the rim, a way that is not clear, the first of two mouths. It uses `Math.abs` and `Math.sqrt` in test code, like `TurretsTest` and `WhatAnObjectLiesOnTest`; `archtest` applies to main code.
+
+The stub `Moved` only records that it was called. So "the world is told of each ship and loose object" shows the call, not its effect. For ships, the effect is shown elsewhere (`WormholeTest`, no sling through a pair round a body). For loose objects nothing can show an effect, because there is none (R2-B1).
+
+### `granssnitt.md`
+
+The two changed rows are correct: `SimEvent` gains "with its radius", and the wormhole row gains "inside the field". The new interfaces are all in `internal` and need no row.
+
+### R2-B1 (Brist): `LooseCollisions.restart` has no effect
+
+**What.** `World` passes `Moved.freeBody(f)` on to `looseCollisions.restart(f)` (`World.java:316-319`), which sets `LooseCollisions.startX/Y[f]` to where the object came out (`LooseCollisions.java:99-106`). But those arrays are only read inside `resolve` (`collide` via `x0`/`y0`, `LooseCollisions.java:215-221` and `:265-267`; `settle`, `:466`). In `World.step`, `resolve` runs at `World.java:559`, before `wormholes.step` at `:569`. The next step overwrites the arrays in `rememberStart` (`:553`) before `resolve` reads them again. Nothing else reads them, and they are not in the state sum.
+
+**Consequence.**
+- The ADR's sentence "A loose object's start is likewise where it came out" (`0115`, "It did not fly the way") describes something the code does not do.
+- `WormholeRulesTest`'s "is told" for a loose object shows only that a method with no effect was called.
+- That is code nothing uses (FX_R18.11, "Inget i förväg"). It also invites a later reader to rely on a reset that does not happen.
+
+**Fix.** Choose one:
+- remove `Moved.freeBody`, `LooseCollisions.restart` and the ADR's sentence, and say instead that a loose object's step start is not read after the wormholes (and that no lap or sling is followed for it);
+- or, if the reset is meant to guard a future reordering of `World.step`, say so in `restart`'s Javadoc and in the ADR.
+
+The first is simpler.
+
+### Not checked in round 2
+
+- The lab's state sum. `./gradlew labb` was not run.
+- That no code gives an anchored loose object a velocity in play (see the `anchored` skip above).

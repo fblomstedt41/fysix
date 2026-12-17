@@ -172,3 +172,126 @@ Why it matters: B2 and B3 sit right on two of these rules. A regression there wo
 - I did not run the B1 effect through `Feats` and `Mission`; it is from reading the code.
 - I did not run a mother ship whose path crosses a mouth.
 - How any of this feels to fly is for the W9b human check.
+
+## Round 2
+
+Reviewed: commit `dae81d04`, the fix after `41be91c1`, with the changed rules and "Reviews of part D" in `docs/adr/0115`, and `git diff 41be91c1 dae81d04`.
+
+**Verdict.** Each round-1 Brist is answered, and the re-measurements show it. The lab's state sum is still `0x1e14f245d0ef8b0a`. `:sim:test` ran 616 tests with 0 failures. Two Brister remain: one new, and one that is what is left of B5. There is no Hinder.
+
+- **R2-B1 (new).** A mouth at the edge distance the new check allows still misses fast objects that come over a wrapping seam.
+- **R2-B2.** Four of the new rules have no test that fails when they are removed.
+
+### How it was checked
+
+- **Code read.**
+  - The new `Wormholes.passes`: the first mouth reached; the rim, then the way on.
+  - `Wormholes.step`: the shot age guard, the mother-part skip, `Moved`.
+  - `World.wentThrough` and the new `Room.clear`.
+  - `Mission.forget`, and `Mission.fly` and `Mission.passed`, which read `combat.startX`.
+  - `LooseCollisions.restart`, with where its `startX` is read.
+  - The new edge check in `LevelRules`.
+  - The new tests in `WormholeTest` and `WormholeRulesTest`.
+- **Lab and tests.** `./gradlew labb :sim:test` at `dae81d04`: exit 0. All lab `krav` rows were `uppfyllt`. `:sim:test` ran 616 tests with 0 failures.
+- **Probes.** A throwaway `PassProbeTest` (since removed) ran the round-1 scenes again, plus one new one: a fast stone over a wrapping seam toward a mouth at the closest place the check accepts.
+- **Planted faults.** I made 20 changes to `Wormholes.java`, `World.java` and `LevelRules.java`, one at a time. After each I ran `./gradlew :sim:test --tests '*Wormhole*'` and then restored the file with `git checkout -- <file>`. No other test or lab scene uses wormholes; outside these two test classes only `TestWorlds` and the lab mention them, so a fault these classes miss is not caught anywhere.
+- **Clean-up.** `git status` shows only this report, which is uncommitted.
+
+### Round-1 findings against the fix
+
+| Finding | Claimed answer | Re-measured at `dae81d04` | Answered? |
+|---|---|---|---|
+| B1 sling for a straight flight | the ship "did not fly the way": passages, feats and mission forgotten | same flight as round 1: **SlingBonus 26.2°, gain 7.3 e/s**, only what it flew after coming out (round 1: 180°, 50.0 e/s; no pair: 67.3°, 18.7 e/s) | yes |
+| B2 fast object beside a wall | come out at the rim; go on only where the way is clear and the place fits | pair at the closest wall distance the check accepts (x 3026): stone at 300 / 600 / 900 / 1500 e/s, 0, 10 and 25 e off the line. **Every run passed**, out at the rim (e.g. (3020, 2500)) or just beyond it; then the wall and back through | yes |
+| B3 mouth over a wrapping seam | a mouth must lie inside the field, with a ship's room | the round-1 mouth (3995, 2000) r 40: `wormholes[ut]: reaches over the field's edge` | yes, for the mouth itself; see R2-B1 |
+| B4 shot fired in the step | a shot of age 0 does not pass | fighter inside the mouth at x 963 fires east: the shot flies 963 → 1058 on this side and never passes. Fired 5 e short of the rim (x 955): it passes in its first real step, out at (3020, 2500). From 10 e short: in its second | yes |
+| B5 untested rules | new tests, each planted against | began inside, rim has no room, way not clear, loose object's tether, landed, destroyed, mother part, shot age, `moved.ship`, `passages.forget`, the edge check: **each caught** | mostly; see R2-B2 |
+| N1, N2 | moved into "Not checked" | read | yes |
+| N3 first mouth reached | taken by the smallest `t` | read; caught when the list order is the one the test uses, not reversed (below) | yes |
+
+### Planted faults, round 2
+
+| Fault | Caught? |
+|---|---|
+| Begins inside a mouth and passes (`t > 0` → `t >= 0`) | yes (2 tests) |
+| Rim with no room still passes | yes |
+| Way on not checked for a wall crossing (`room.clear`) | yes |
+| Way on never taken (always at the rim) | yes (3 tests) |
+| Loose object's tether not snapped | yes |
+| Landed ships pass / destroyed ships pass | yes / yes |
+| Mother-ship parts pass | yes |
+| Shots of age 0 pass | yes (2 tests) |
+| `moved.ship` / `moved.freeBody` not called | yes / yes (the test sees only the call; see R2-N3) |
+| `passages.forget` left out of `wentThrough` | yes |
+| The edge check removed | yes |
+| **The way on not checked to fit (`room.fits(on…)`)** | **no** |
+| **`feats.forget` left out of `wentThrough`** | **no** |
+| **`mission.forget` left out of `wentThrough`** | **no** |
+| **`combat.startX/Y` not moved to the exit** | **no** |
+| First reached → last reached in the list (`t < firstT` removed) | no: the one test lists the farther mouth first, so "last in the list" also picks the right one |
+| Edge check on the right side only removed, or without the ship's radius | no: the test's mouth is at the left edge, 10 e over it |
+
+### Findings, round 2
+
+#### R2-B1 — Brist: a mouth near a wrapping seam still misses fast objects that come over it
+
+- **Where.** The new check (`LevelRules.java:765-772`) keeps the mouth's radius plus the largest ship's radius inside the field. That is 6 e of margin with the shipped tuning, while one step at the hard cap is 12.5 e (17.5 e for a cannon shot). The wormholes are judged before the wrap (`World.java:541` before `:543`), on the unwrapped position beyond the edge. In the next step the object begins inside the mouth, so it never passes.
+- **Scenario.**
+  - Setup: a 4000 e wrap field, and the pair "ut" at (3954, 2000) with radius 40, the closest the check accepts.
+  - A stone comes west over the seam at 1500 e/s along the mouth's centre line, from 16 evenly spread starting phases.
+  - Result: **it misses the mouth in 8 of 16** and flies through it, ending at x ≈ 3130.
+  - At 300 e/s it misses in 0 of 16.
+- **Why it matters.** This is round 1's B2 and B3 again in a smaller strip: the same approach passes or not by chance, and only at speed.
+- **Suggested fix.** In a wrap field, add the longest step, `(hardCap + largest muzzle speed)·dt` (17.5 e with the shipped data), to the edge margin. Otherwise, judge a pass against the mouth's wrapped image too.
+
+#### R2-B2 — Brist: four of the new rules are untested
+
+None of these plants made a test fail (see the table above):
+
+- **`feats.forget` in `World.wentThrough`.** Without it, the SLING aerobatic and laps are again given for a straight flight through a pair round a body (`Feats.java:123`, `:141`).
+- **`mission.forget`.** Without it, a mission's lap and sling goals again count the jump round the body (`Mission.java:885`, `:901`).
+- **`combat.startX/Y` moved to the exit.** Without it, `Mission.passed` (`Mission.java:710`) sees a path from the step's start to the far mouth, across the field.
+- **`room.fits` on the way on** (`Wormholes.java:202`). Without it, the object can be put inside a wall's radius, though no wall edge crosses its way.
+
+The ADR states all four. Only `passages.forget` among the "did not fly the way" parts is held by a test.
+
+**Weaker gaps (Notering):**
+
+- The first-reached test (`WormholeRulesTest.theFirstMouthThePathReachesTakesItWhateverTheOrder`) uses one list order only.
+- The edge test (`WormholeTest.aMouthThatReachesOverTheFieldsEdgeIsAnError`) covers the left edge, with the mouth's centre already over it. A right, top or bottom side, or the ship's radius in the margin, can be dropped unseen.
+
+#### R2-N1 — Notering: a gate crossed in the same step, before the mouth, no longer counts
+
+- **Where.** `World.wentThrough` moves `combat.startX` to the exit. `Mission.passed` (`Mission.java:710-726`) runs after the wormholes in the same step, so it now measures the step from the exit to the exit: no path.
+- **Scenario.** A mission gate lies within one step (≤ 12.5 e) before a mouth's rim. A ship that crosses both in one step does not count the gate.
+- **The other way round.** In round 1's code, the path ran from the step's start to the far mouth, a line across the field. The `> width / 2` guard drops only the longest such paths.
+- **Assessment.** The fix is the better of the two, and the case is narrow. I did not run it; this is from reading the code.
+- **Race gates.** `race.step` runs before the wormholes and is not affected.
+
+#### R2-N2 — Notering: a sling or lap flown before the mouth is lost
+
+- **What happens.** `passages.forget`, `feats.forget` and `mission.forget` clear what was flown before the mouth. A ship that swings 150° round a sling body and then leaves through a mouth whose pair is outside the near zone gets no bonus, aerobatic or mission sling.
+- **Assessment.** This follows the ADR's rule ("only what the ship flies round the body after it came out counts"). It is a builder's choice, for the customer's list.
+
+#### R2-N3 — Notering: `LooseCollisions.restart` has no effect
+
+- **Why.** `LooseCollisions.startX/Y` are read only in `resolve`, which runs before the wormholes (`World.java:559`). `rememberStart` (`World.java:553`) overwrites them before the next `resolve`. So `restart` changes nothing. It is harmless.
+- **The test.** `WormholeRulesTest` holds only that it is called, not an effect.
+
+#### R2-N4 — Notering: a mine laid in the step can still pass from behind the gun
+
+- **Where.** A loose (not anchored) mine is laid in `combat.fire`, after the loose objects move. It gets the ship's velocity minus the muzzle speed (`Combat.java:354-356`). Unlike shots, loose objects have no "fired in this step" guard in `Wormholes.step`.
+- **Scenario.** A minelayer inside or right beside a mouth lays a mine that is judged from a step behind it. This is B4's case, for mines.
+- **Not run.** From reading the code; the shipped mine weapon is not in `TestWorlds`.
+
+#### R2-N5 — Notering: the ADR overstates when the rim has no room
+
+- **The ADR says:** "If the rim itself is in a wall or a body, which the level's check leaves only to a body that circles a moving one…".
+- **What the code does.** The check keeps the rim clear by the largest ship's radius only. A loose object larger than that, such as a stone of radius 10 against a fighter's 6, finds no room at a rim that sits at the closest wall distance allowed. It never passes there, at any speed.
+- **Fix.** The wording should say so, or the check should take the largest loose object's radius as well.
+
+### Not checked, round 2
+
+- I did not run the mission gate case (R2-N1) or the laid mine case (R2-N4).
+- I did not run any mission, team mode or Waves match with wormholes.
+- How it plays remains for the W9b human check.

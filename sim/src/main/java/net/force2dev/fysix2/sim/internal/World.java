@@ -312,11 +312,6 @@ public final class World implements Simulation {
               public void ship(int i) {
                 wentThrough(i);
               }
-
-              @Override
-              public void freeBody(int f) {
-                looseCollisions.restart(f);
-              }
             });
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
