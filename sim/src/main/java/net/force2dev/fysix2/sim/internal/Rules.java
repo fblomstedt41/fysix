@@ -51,8 +51,12 @@ final class Rules {
   /** The one weapon every player's ship carries, or null for the classes' own (FX_R06.12). */
   final String onlyWeapon;
 
+  /** Whether every ship's shield lies in four parts, each knocked out on its own (FX_R06.11). */
+  final boolean shieldsInDirections;
+
   private Rules(RuleSet set, LevelDef level) {
     this.oneHit = set != null && set.oneHit();
+    this.shieldsInDirections = set != null && set.shieldsInDirections();
     this.onlyWeapon = set == null ? null : set.onlyWeapon();
     this.gravityFactor = set == null ? 1.0 : set.gravityFactor();
     this.uniformX = level.uniformGravity().x();
@@ -105,6 +109,10 @@ final class Rules {
       for (int c = 0; c < onlyWeapon.length(); c++) {
         h = StateHash.mix(h, onlyWeapon.charAt(c));
       }
+    }
+    // Only when set, as the two above (docs/adr/0114).
+    if (shieldsInDirections) {
+      h = StateHash.mix(h, -1_000_001);
     }
     return h;
   }

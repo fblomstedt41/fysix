@@ -18,5 +18,6 @@
   "selfHit" : true,
   "friendlyFire" : false,
   "onlyWeapon" : "laser",
-  "oneHit" : true
+  "oneHit" : true,
+  "shieldsInDirections" : false
 }

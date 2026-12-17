@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
@@ -1968,6 +1969,170 @@ class GameViewTest {
     }
     duel.frames(30);
     assertEquals(List.of(), shieldMarks(duel.panes().get(0).scene()), "faded after half a second");
+  }
+
+  /**
+   * Two defenders under Riktad sköld, 300 e apart in open space, nose to nose: slot 0 points along
+   * x and slot 1 back at it.
+   */
+  private static Duel defenders() {
+    LevelDef near =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "near",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(5000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(5300, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    List<WeaponDef> weapons = new ArrayList<>();
+    for (String w : List.of("cannon", "bomb", "laser", "shrapnel")) {
+      weapons.add(read("data/weapons/" + w + ".json", Formats::readWeapon));
+    }
+    return new Duel(
+        new MatchSetup(
+            near,
+            read("data/tuning.json", Formats::readTuning),
+            read("data/rules/riktad-skold.json", Formats::readRules),
+            weapons,
+            List.of(new Pilot(defender, 0, 3), new Pilot(defender, 1, 3)),
+            0L));
+  }
+
+  /** The parts of a shield in directions drawn in a colour: open arcs of seven points. */
+  private static List<DrawList.Polyline> shieldParts(DrawList scene, Palette colour) {
+    List<DrawList.Polyline> found = new ArrayList<>();
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 7
+          && line.colour() == colour) {
+        found.add(line);
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void aShieldInDirectionsIsShownInFourPartsAndAPartKnockedOutIsNot() {
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    String part = String.format(Locale.ROOT, "%.0f", defender.shield());
+    Duel duel = defenders();
+    duel.frames(2);
+    List<String> hud = duel.panes().get(0).hud().get(0).lines();
+    assertTrue(
+        hud.contains(
+            String.format(
+                Locale.ROOT,
+                "Skrov %.0f   Sköld F %s V %s B %s H %s",
+                defender.hull(),
+                part,
+                part,
+                part,
+                part)),
+        hud.toString());
+    DrawList scene = duel.panes().get(0).scene();
+    assertEquals(4, shieldParts(scene, Palette.MINT).size(), "four parts, all with shield");
+    // Slot 1 lasers slot 0's front, a shot each second, until the front is out.
+    for (int shot = 0; shot < 6 && duel.sim.view().status(0).sectors().get(0) > 0; shot++) {
+      duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      duel.frames(1);
+      duel.controls.set(1, PlayerInput.NONE);
+      duel.frames(119);
+    }
+    assertEquals(0, duel.sim.view().status(0).sectors().get(0), 1e-9, "the front is out");
+    hud = duel.panes().get(0).hud().get(0).lines();
+    String open = "Sköld F 0 V " + part + " B " + part + " H " + part;
+    assertTrue(hud.stream().anyMatch(line -> line.contains(open)), hud.toString());
+    scene = duel.panes().get(0).scene();
+    List<DrawList.Polyline> parts = shieldParts(scene, Palette.MINT);
+    assertEquals(3, parts.size(), "the front part is not drawn");
+    float shipX = middle(outline(scene, Palette.MINT))[0];
+    // The front part's middle would lie a shield's radius, at least 9 pixels, ahead of the ship;
+    // the side parts' lie beside it, the back part's behind.
+    for (DrawList.Polyline arc : parts) {
+      assertTrue(
+          arc.x(arc.size() / 2) < shipX + 5,
+          "no part ahead of the nose: " + arc.x(3) + " " + shipX);
+    }
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void theLeftPartIsDrawnAndToldOnTheShipsLeftAndTurnsWithIt() {
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    Duel duel = defenders();
+    // Slot 0 turns its nose down the screen, so that its left faces slot 1, on its right.
+    duel.controls.set(0, new PlayerInput(0f, 0f, 0, (float) (-Math.PI / 2)));
+    duel.frames(90);
+    duel.controls.set(0, PlayerInput.NONE);
+    assertEquals(-Math.PI / 2, duel.sim.view().ship(0).heading(), 0.05, "turned");
+    duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.frames(1);
+    duel.controls.set(1, PlayerInput.NONE);
+    duel.frames(1);
+    List<Double> sectors = duel.sim.view().status(0).sectors();
+    assertTrue(sectors.get(1) < defender.shield(), "the left took it: " + sectors);
+    String part = String.format(Locale.ROOT, "%.0f", defender.shield());
+    String told =
+        "Sköld F "
+            + part
+            + " V "
+            + String.format(Locale.ROOT, "%.0f", sectors.get(1))
+            + " B "
+            + part
+            + " H "
+            + part;
+    List<String> hud = duel.panes().get(0).hud().get(0).lines();
+    assertTrue(hud.stream().anyMatch(line -> line.contains(told)), told + " in " + hud);
+    DrawList scene = duel.panes().get(0).scene();
+    float[] ship = middle(outline(scene, Palette.MINT));
+    DrawList.Polyline faintest = null;
+    for (DrawList.Polyline arc : shieldParts(scene, Palette.MINT)) {
+      if (faintest == null || arc.strength() < faintest.strength()) {
+        faintest = arc;
+      }
+    }
+    // Slot 1 lies to the right on the screen: the worn part is drawn on that side of the ship.
+    assertTrue(
+        faintest.x(faintest.size() / 2) > ship[0] + 5,
+        "the worn part toward the shooter: " + faintest.x(3) + " " + ship[0]);
+    assertEquals(
+        ship[1], faintest.y(faintest.size() / 2), 5, "level with the ship, beside it, not ahead");
+    // Turned back to point along x, the worn left lies above the ship: the screen's y is up.
+    duel.controls.set(0, new PlayerInput(0f, 0f, 0, 0f));
+    duel.frames(90);
+    assertEquals(0, duel.sim.view().ship(0).heading(), 0.05, "turned back");
+    scene = duel.panes().get(0).scene();
+    ship = middle(outline(scene, Palette.MINT));
+    faintest = null;
+    for (DrawList.Polyline arc : shieldParts(scene, Palette.MINT)) {
+      if (faintest == null || arc.strength() < faintest.strength()) {
+        faintest = arc;
+      }
+    }
+    assertTrue(
+        faintest.y(faintest.size() / 2) > ship[1] + 5,
+        "the worn left above the ship: " + faintest.y(3) + " " + ship[1]);
+    assertEquals(ship[0], faintest.x(faintest.size() / 2), 5, "over the ship, not ahead");
+  }
+
+  /** The middle of an outline's points. */
+  private static float[] middle(DrawList.Polyline line) {
+    float x = 0;
+    float y = 0;
+    for (int i = 0; i < line.size(); i++) {
+      x += line.x(i) / line.size();
+      y += line.y(i) / line.size();
+    }
+    return new float[] {x, y};
   }
 
   /** The open seven-point arcs in the shields' colour. */

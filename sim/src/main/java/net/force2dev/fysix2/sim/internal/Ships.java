@@ -78,6 +78,27 @@ final class Ships {
   final double[] hull;
 
   final double[] shield;
+
+  /**
+   * The four parts of each ship's shield under rules that lay it in directions (FX_R06.11,
+   * docs/adr/0114), in the order {@link #FRONT}, {@link #LEFT}, {@link #BACK}, {@link #RIGHT};
+   * their sum is {@link #shield}. All zero for a ship whose shield is one whole.
+   */
+  final double[][] sectors;
+
+  /** Whether the rules lay every shield in four parts (docs/adr/0114). */
+  private final boolean inDirections;
+
+  /** The parts of a shield in directions, counter-clockwise from the nose. */
+  static final int FRONT = 0;
+
+  static final int LEFT = 1;
+
+  static final int BACK = 2;
+
+  static final int RIGHT = 3;
+
+  static final int SECTORS = 4;
   final double[] energy;
 
   /** Seconds since each ship was last hurt; the shield recharges after a pause (FX_R06.05). */
@@ -162,13 +183,16 @@ final class Ships {
    * The players' ships at their start points, and after them the computer's slots, out of play.
    *
    * @param computers how many slots the computer's ships have
+   * @param inDirections whether the rules lay every shield in four parts (docs/adr/0114)
    */
   Ships(
       List<SpawnDef> spawns,
       int players,
       List<Pilot> pilots,
       List<WeaponDef> weapons,
-      int computers) {
+      int computers,
+      boolean inDirections) {
+    this.inDirections = inDirections;
     int all = players + computers;
     count = all;
     x = new double[all];
@@ -189,6 +213,7 @@ final class Ships {
     team = new int[all];
     hull = new double[all];
     shield = new double[all];
+    sectors = new double[all][SECTORS];
     energy = new double[all];
     sinceHurt = new double[all];
     cooldown = new double[all];
@@ -236,7 +261,7 @@ final class Ships {
         fuel[i] = classes[i].fuel();
         team[i] = pilots.get(i).team();
         hull[i] = classes[i].hull();
-        shield[i] = classes[i].shield();
+        fillShield(i);
         energy[i] = classes[i].energy();
         lives[i] = pilots.get(i).lives();
         ability[i] = pilots.get(i).ability();
@@ -475,10 +500,59 @@ final class Ships {
     placeHeading[i] = headingRadians;
   }
 
+  /**
+   * Whether a ship's shield lies in four parts, one to each side (FX_R06.11): under rules that say
+   * so, for a ship whose class has a shield and is no mother ship, whose shield is its parts'.
+   */
+  boolean directional(int i) {
+    return inDirections
+        && classes[i] != null
+        && classes[i].shield() > 0
+        && classes[i].mother() == null;
+  }
+
+  /** The most shield a ship holds: its class's, in each of the four parts when it has them. */
+  double fullShield(int i) {
+    return classes[i].shield() * (directional(i) ? SECTORS : 1);
+  }
+
+  /** Fills a ship's shield, every part of it. */
+  void fillShield(int i) {
+    for (int s = 0; s < SECTORS; s++) {
+      sectors[i][s] = directional(i) ? classes[i].shield() : 0;
+    }
+    shield[i] = fullShield(i);
+  }
+
+  /** Empties a ship's shield, every part of it. */
+  void emptyShield(int i) {
+    for (int s = 0; s < SECTORS; s++) {
+      sectors[i][s] = 0;
+    }
+    shield[i] = 0;
+  }
+
+  /**
+   * The part of a ship's shield that faces a direction from its centre: the front within 45 degrees
+   * of the nose, the back within 45 degrees of the tail, and the left or the right between them.
+   */
+  int sectorFacing(int i, double towardX, double towardY) {
+    double towards = StrictMath.atan2(towardY, towardX);
+    double off = StrictMath.IEEEremainder(towards - heading[i], 2.0 * StrictMath.PI);
+    double quarter = StrictMath.PI / 4;
+    if (StrictMath.abs(off) <= quarter) {
+      return FRONT;
+    }
+    if (StrictMath.abs(off) >= 3 * quarter) {
+      return BACK;
+    }
+    return off > 0 ? LEFT : RIGHT;
+  }
+
   /** Gives a ship of a class everything it had when it was new. */
   void refill(int i) {
     hull[i] = classes[i].hull();
-    shield[i] = classes[i].shield();
+    fillShield(i);
     energy[i] = classes[i].energy();
     fuel[i] = tank(i);
     sinceHurt[i] = 0;
@@ -535,6 +609,13 @@ final class Ships {
       h = StateHash.mix(h, Double.doubleToLongBits(fuel[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(hull[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(shield[i]));
+      if (directional(i)) {
+        // Only under rules that lay shields in directions are there parts, so every other sum
+        // holds.
+        for (int s = 0; s < SECTORS; s++) {
+          h = StateHash.mix(h, Double.doubleToLongBits(sectors[i][s]));
+        }
+      }
       h = StateHash.mix(h, Double.doubleToLongBits(energy[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(sinceHurt[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(cooldown[i]));

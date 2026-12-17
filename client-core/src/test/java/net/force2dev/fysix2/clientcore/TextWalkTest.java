@@ -1168,6 +1168,9 @@ class TextWalkTest {
               "stunt.lap",
               "stunt.curvedShot",
               "stunt.movingLanding",
+              // A defender's shield in directions: the walk's matches fly the fighter;
+              // GameViewTest, in Swedish (docs/adr/0114).
+              "hud.hullSectors",
               // Since docs/adr/0082 every bot of the game has a name, which the walk's matches
               // show; a bot without one is a setup's or a display's made by a test.
               "setup.bot",

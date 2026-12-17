@@ -138,6 +138,10 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code game-classes.png}: W8's four ship classes on a probe level of their own
  *       (docs/adr/0080): player 1 a defender that has just fired its laser, player 2 a scout firing
  *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest
+ *   <li>{@code game-shield.png}, {@code game-shield-parts.png}: W9b's shield in directions
+ *       (docs/adr/0114): the same match under the rule set Riktad sköld, every ship's shield in
+ *       four arcs; and two seconds later, the defender's front and right worn, the ships drawn as
+ *       rings
  *   <li>{@code game-ranking.png}, {@code game-tournament.png}: W8's ranking list between four
  *       profiles, and the table of a tournament of five, a profile, two guests and two named bots,
  *       after four of its ten matches (docs/adr/0082)
@@ -253,6 +257,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderEffects();
       renderMissionTogether();
       renderClasses();
+      renderShieldParts();
       renderStandings();
       renderW8Menus();
       renderMotherShip();
@@ -1781,6 +1786,36 @@ public final class RenderProbe extends ApplicationAdapter {
    * start; player 1 fires its laser, and the picture is of a frame while its beam still shows.
    */
   private void renderClasses() {
+    GameSession classes = classesMatch(0);
+    renderGameScreen(classes, 1280, 720, "game-classes.png");
+    classes.input().keyUp(".");
+    classes.input().keyUp("L-Shift");
+    classes.input().keyUp("R");
+  }
+
+  /**
+   * W9b's shield in directions (docs/adr/0114): the same match as {@link #renderClasses} under the
+   * rule set Riktad sköld, chosen in the setup. At the same moment every ship's shield shows as
+   * four arcs; two seconds later the defender's front and right are worn, and the camera has drawn
+   * out so far that the ships are rings.
+   */
+  private void renderShieldParts() {
+    GameSession shields = classesMatch(3);
+    renderGameScreen(shields, 1280, 720, "game-shield.png");
+    shields.input().keyUp(".");
+    for (int f = 0; f < 120; f++) {
+      shields.frame(1.0 / 60);
+    }
+    renderGameScreen(shields, 1280, 720, "game-shield-parts.png");
+    shields.input().keyUp("L-Shift");
+    shields.input().keyUp("R");
+  }
+
+  /**
+   * The classes' probe match, under the rule set that many presses to the right of Modern, played
+   * to the frame of the classes' picture: player 2's triggers and player 1's laser held.
+   */
+  private GameSession classesMatch(int rulePresses) {
     GameSession classes =
         openGame(
             path ->
@@ -1788,6 +1823,10 @@ public final class RenderProbe extends ApplicationAdapter {
                     ? asset("probe/classes.json")
                     : asset(path));
     press(classes, "Enter");
+    select(classes, "Regler");
+    for (int press = 0; press < rulePresses; press++) {
+      press(classes, "Right");
+    }
     // The ship rows offer each class with five choices of equipment: fighter, scout, bomber,
     // defender.
     String[] seats = {"Spelare 3", "Spelare 4"};
@@ -1813,10 +1852,7 @@ public final class RenderProbe extends ApplicationAdapter {
     for (int f = 0; f < 4; f++) {
       classes.frame(1.0 / 60);
     }
-    renderGameScreen(classes, 1280, 720, "game-classes.png");
-    classes.input().keyUp(".");
-    classes.input().keyUp("L-Shift");
-    classes.input().keyUp("R");
+    return classes;
   }
 
   /** A profile in the profiles' file, with the keys the settings fill in. */

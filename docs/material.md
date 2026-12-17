@@ -11,6 +11,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/editor/mission.json` | Editorns förval för uppdrag: ett nytt uppdrag och vad dess mål, händelser, villkor och åtgärder börjar som, i uppdragsformatet (`docs/adr/0071`) | Skriven för projektet i uppdragsformatet | Projektets egen; beställaren äger |
 | `data/personalities.json` | De namngivna botarna, deras personligheter (anfallslust, försiktighet) och vad dragen ändrar (`docs/adr/0082`); since `0085` the team modes' free places take their names too | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/bara-laser.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/rules/riktad-skold.json` | Regeluppsättning: sköld i riktningar (`0114`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/klassisk.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |

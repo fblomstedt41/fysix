@@ -249,6 +249,7 @@
     "hud.respawn" : "Respawn in {0} s",
     "hud.out" : "Out",
     "hud.hullShield" : "Hull {0}   Shield {1}",
+    "hud.hullSectors" : "Hull {0}   Shield F {1} L {2} B {3} R {4}",
     "hud.energyFuel" : "Energy {0}   Fuel {1}",
     "hud.speedWeapon" : "Speed {0}   {1}",
     "hud.load" : "Mass {0}   Acceleration {1}",

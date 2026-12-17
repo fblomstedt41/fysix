@@ -236,7 +236,9 @@ public final class World implements Simulation {
     // Only a match has computer ships: the flight lab's level holds none (FX_R12.06).
     List<String> groups = Computers.groupsOf(missionDef);
     int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode, groups, classes);
-    this.ships = new Ships(level.spawns(), players, pilots, weapons, computerSlots);
+    this.ships =
+        new Ships(
+            level.spawns(), players, pilots, weapons, computerSlots, rules.shieldsInDirections);
     int[] starts =
         setup != null && setup.teamMode() ? TeamPlay.starts(level.spawns(), pilots) : null;
     if (starts != null) {
@@ -866,10 +868,10 @@ public final class World implements Simulation {
     mover.move(
         ships.radius(i, tuning),
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
-        (body, index, x, y, speed) -> {
+        (body, index, x, y, nx, ny, speed) -> {
           happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed));
           double material = body ? 1 : allWalls.get(index).material().damage();
-          combat.impact(slot, body, material, speed, x, y, now, happened);
+          combat.impact(slot, body, material, speed, x, y, nx, ny, now, happened);
         });
     ships.x[i] = mover.x;
     ships.y[i] = mover.y;
@@ -918,7 +920,7 @@ public final class World implements Simulation {
     mover.move(
         free.defs[i].radius(),
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
-        (body, surface, x, y, speed) -> {
+        (body, surface, x, y, nx, ny, speed) -> {
           happened.add(collided(now, SimEvent.Mover.FREE_BODY, index, body, surface, x, y, speed));
           if (free.kind[index] == FreeBodyState.Kind.CARGO) {
             // A cargo is knocked as a ship is, by its fragility (FX_R07.03.12).
@@ -1058,7 +1060,20 @@ public final class World implements Simulation {
           ships.massFactor[slot],
           ships.sizeFactor[slot],
           ships.changeLeft[slot] * DT,
-          ships.charge[slot] * DT);
+          ships.charge[slot] * DT,
+          sectors(slot));
+    }
+
+    /** The parts of a ship's shield in directions, or none for a shield that is one whole. */
+    private List<Double> sectors(int slot) {
+      if (!ships.directional(slot)) {
+        return List.of();
+      }
+      List<Double> parts = new ArrayList<>();
+      for (double part : ships.sectors[slot]) {
+        parts.add(part);
+      }
+      return parts;
     }
 
     @Override

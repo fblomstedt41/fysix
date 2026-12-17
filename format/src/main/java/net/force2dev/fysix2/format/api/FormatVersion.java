@@ -56,8 +56,9 @@ public final class FormatVersion {
   public static final int WEAPON = 4;
 
   /**
-   * The rule set format this build writes. Version 2 may give every player one weapon only and let
-   * one hit destroy a ship (docs/adr/0113).
+   * The rule set format this build writes. Version 2, one version for wave W9b, may give every
+   * player one weapon only and let one hit destroy a ship (docs/adr/0113), and lay every ship's
+   * shield in four parts (docs/adr/0114).
    */
   public static final int RULES = 2;
 

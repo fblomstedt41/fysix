@@ -132,8 +132,9 @@ final class ShipCollisions {
     double over = energy - tuning.shipDamageThreshold;
     if (over > 0) {
       double damage = over * tuning.shipDamageFactor;
-      combat.hurt(a, b, SimEvent.DamageCause.SHIP, damage, cx, cy, now, out);
-      combat.hurt(b, a, SimEvent.DamageCause.SHIP, damage, cx, cy, now, out);
+      // Each takes it on the side that faced the other as they met (docs/adr/0114).
+      combat.hurtFrom(a, b, SimEvent.DamageCause.SHIP, damage, cx, cy, -nx, -ny, now, out);
+      combat.hurtFrom(b, a, SimEvent.DamageCause.SHIP, damage, cx, cy, nx, ny, now, out);
     }
   }
 
