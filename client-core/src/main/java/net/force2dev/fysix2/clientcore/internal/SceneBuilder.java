@@ -342,7 +342,14 @@ public final class SceneBuilder {
       addReach(x, y, (float) (body.range() * camera.zoom()), scale, out);
     }
 
-    for (WallDef wall : view.walls()) {
+    // A wall that wears is drawn as it stands (FX_R07.07).
+    boolean[] worn = WornMarks.wornAt(view);
+    WornMarks.add(view, camera, screenWidth, screenHeight, scale, out);
+    for (int w = 0; w < view.walls().size(); w++) {
+      if (worn[w]) {
+        continue;
+      }
+      WallDef wall = view.walls().get(w);
       List<Point> points = wall.points();
       float[] xy = new float[points.size() * 2];
       for (int i = 0; i < points.size(); i++) {

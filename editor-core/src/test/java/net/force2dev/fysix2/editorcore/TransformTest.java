@@ -69,6 +69,7 @@ class TransformTest {
   static {
     role(Role.KEPT, "WallDef.id", "WallDef.material", "Material.bounce", "Material.friction");
     role(Role.KEPT, "Material.damage", "BodyDef.id", "BodyDef.surfaceGravity", "BodyDef.falloff");
+    role(Role.KEPT, "Material.toughness");
     role(Role.KEPT, "BodyDef.slingBonus", "FreeBodyDef.id", "FreeBodyDef.mass", "FreeBodyDef.hull");
     role(Role.KEPT, "GravityPointDef.id", "GravityPointDef.strength", "PadDef.id", "PadDef.team");
     role(Role.KEPT, "PadDef.services", "ZoneDef.id", "ZoneDef.drag", "ZoneDef.damage");

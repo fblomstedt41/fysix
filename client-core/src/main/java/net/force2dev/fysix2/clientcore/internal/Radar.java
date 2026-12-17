@@ -241,8 +241,12 @@ final class Radar {
     out.add(
         rectangle(
             x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.WHITE, 0.35f * fade));
-    for (WallDef wall : view.walls()) {
-      if (wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
+    // A wall that wears as it stands (FX_R07.07).
+    boolean[] worn = WornMarks.wornAt(view);
+    WornMarks.addEdges(view, x -> x0 + x * k, y -> y0 + y * k, 0.8f * fade, out);
+    for (int w = 0; w < view.walls().size(); w++) {
+      WallDef wall = view.walls().get(w);
+      if (worn[w] || wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
         // The walls round the field lie just outside it; the radar draws the field's edge itself.
         continue;
       }

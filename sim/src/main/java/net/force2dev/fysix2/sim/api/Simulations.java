@@ -42,7 +42,8 @@ public final class Simulations {
    *   <li>since W9b (docs/adr/0115): a wormhole's mouth whose pair is no other mouth, or one that
    *       does not lead back to it; and a mouth without room for the largest ship round its rim,
    *       clear of the walls, the bodies and the paths of moving bodies, and inside the field; in a
-   *       wrapping field by one step more, the longest a shot takes.
+   *       wrapping field by one step more, the longest a shot takes; and walls that wear
+   *       (docs/adr/0116) whose boxes cover more squares of their pieces than are followed.
    * </ul>
    *
    * <p>A wall here is every wall a ship meets in play: the level's own, the slab under each pad,

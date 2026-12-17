@@ -134,7 +134,7 @@ class FormatsTest {
     assertEquals("sling", level.gravityRole());
     assertEquals(200.0, level.minView());
     assertEquals(3000.0, level.maxView());
-    assertEquals(new WallDef.Material(1.5, 0, 3), level.walls().get(0).material());
+    assertEquals(new WallDef.Material(1.5, 0, 3, 25), level.walls().get(0).material());
     assertEquals(
         List.of(new GravityPointDef("virvel", 800, 600, 20, -60, 200)), level.gravityPoints());
     assertEquals("Minimal", level.name());
@@ -243,8 +243,8 @@ class FormatsTest {
         .replace("\"minView\" : 200", "\"minView\" : 160")
         .replace("\"maxView\" : 3000", "\"maxView\" : 2400")
         .replace(
-            "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3 }",
-            "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1 }")
+            "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3, \"toughness\" : 25 }",
+            "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1, \"toughness\" : 0 }")
         .replaceAll("\"gravityPoints\" : \\[[^\\]]*\\]", "\"gravityPoints\" : [ ]")
         .replaceAll("\"wormholes\" : \\[[^\\]]*\\]", "\"wormholes\" : [ ]")
         .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]")
@@ -266,9 +266,14 @@ class FormatsTest {
   /** The planet of the example level is a star; this is how the file says so. */
   private static final String STAR = ",\n      \"star\" : { \"heat\" : 10, \"reach\" : 120 }";
 
-  /** The given level without what version 10 adds: the wormholes (docs/adr/0115). */
+  /**
+   * The given level without what version 10 adds: the wormholes (docs/adr/0115), and walls that
+   * wear (docs/adr/0116).
+   */
   private static String withoutVersionTen(String level) {
-    return level.replaceAll("\"wormholes\" : \\[[^\\]]*\\]", "\"wormholes\" : [ ]");
+    return level
+        .replaceAll("\"wormholes\" : \\[[^\\]]*\\]", "\"wormholes\" : [ ]")
+        .replace("\"toughness\" : 25", "\"toughness\" : 0");
   }
 
   /** The example level of the current version without the objects that version 6 added. */

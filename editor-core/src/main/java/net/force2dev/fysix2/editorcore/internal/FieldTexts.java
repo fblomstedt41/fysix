@@ -206,7 +206,7 @@ public final class FieldTexts {
         "WallDef.points",
         Unit.E,
         "The corners in order, at least three. The last connects back to the first.");
-    put.put("WallDef.material", Unit.NONE, "How the wall bounces, rubs and hurts.");
+    put.put("WallDef.material", Unit.NONE, "How the wall bounces, rubs, hurts and wears.");
     put.put(
         "Material.bounce",
         Unit.FACTOR,
@@ -220,6 +220,11 @@ public final class FieldTexts {
         "Material.damage",
         Unit.FACTOR,
         "Times the tuning value damage.wallFactor: how much a hard touch hurts.");
+    put.put(
+        "Material.toughness",
+        Unit.POINTS,
+        "What each piece of the wall, 16 e square, takes from shots, blasts and hard touches before"
+            + " it breaks off. Zero for a wall that does not wear.");
 
     put.put("BodyDef.id", Unit.NONE, "The body's name, which no other object in the level has.");
     put.put("BodyDef.x", Unit.E, "x of the centre at time zero. An orbit decides over it.");

@@ -80,7 +80,7 @@ public final class Dust {
     vx = new double[wanted];
     vy = new double[wanted];
     age = new double[wanted];
-    walls.use(view.walls());
+    walls.use(WornMarks.standing(view));
     bodies.read(view);
     count = wanted;
     for (int i = 0; i < count; i++) {
@@ -145,7 +145,7 @@ public final class Dust {
     if (count == 0 || seconds <= 0) {
       return;
     }
-    walls.use(view.walls());
+    walls.use(WornMarks.standing(view));
     bodies.read(view);
     double pull = tuning.dustGravity();
     double swirl = tuning.dustSwirl();

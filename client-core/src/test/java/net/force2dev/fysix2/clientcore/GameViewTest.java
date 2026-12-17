@@ -1368,6 +1368,99 @@ class GameViewTest {
     }
   }
 
+  /** The still space with a wall of a material ahead of player 1, its face at x 5200. */
+  private static LevelDef wallAhead(net.force2dev.fysix2.format.api.WallDef.Material material) {
+    LevelDef still = stillSpace();
+    return new LevelDef(
+        still.formatVersion(),
+        still.name(),
+        still.width(),
+        still.height(),
+        List.of(
+            new net.force2dev.fysix2.format.api.WallDef(
+                "klippa",
+                List.of(
+                    new net.force2dev.fysix2.format.api.Point(5200, 9952),
+                    new net.force2dev.fysix2.format.api.Point(5264, 9952),
+                    new net.force2dev.fysix2.format.api.Point(5264, 10048),
+                    new net.force2dev.fysix2.format.api.Point(5200, 10048)),
+                material)),
+        still.bodies(),
+        still.freeBodies(),
+        still.spawns(),
+        still.uniformGravity(),
+        still.deadlyWalls());
+  }
+
+  private static long solidSparks(Duel duel) {
+    var flying = duel.view.particles();
+    long solid = 0;
+    for (int i = 0; i < flying.count(); i++) {
+      solid += flying.colour(i) == Palette.SOLID ? 1 : 0;
+    }
+    return solid;
+  }
+
+  private static long openSolid(DrawList scene) {
+    return scene.shapes().stream()
+        .filter(s -> s instanceof DrawList.Polyline line && !line.closed() && line.size() == 2)
+        .filter(s -> s.colour() == Palette.SOLID)
+        .count();
+  }
+
+  private static long closedSolid(DrawList scene) {
+    return scene.shapes().stream()
+        .filter(s -> s instanceof DrawList.Polyline line && line.closed())
+        .filter(s -> s.colour() == Palette.SOLID)
+        .count();
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aWallThatWearsIsDrawnAsItStandsAndAPieceThatBreaksOffFallsToDust() {
+    Duel rock =
+        new Duel(
+            wallAhead(net.force2dev.fysix2.format.api.WallDef.Material.STANDARD),
+            "modern",
+            2,
+            split(false));
+    rock.frames(1);
+    Duel worn =
+        new Duel(
+            wallAhead(new net.force2dev.fysix2.format.api.WallDef.Material(1, 1, 1, 25)),
+            "modern",
+            2,
+            split(false));
+    worn.frames(1);
+    // Not as its whole outline, as rock is: by its edges in play (WornMarksTest).
+    assertEquals(
+        closedSolid(rock.panes().get(0).scene()) - 1, closedSolid(worn.panes().get(0).scene()));
+    assertEquals(
+        openSolid(rock.panes().get(0).scene())
+            + worn.sim.view().wornWalls().get(0).edges().size() / 2,
+        openSolid(worn.panes().get(0).scene()),
+        "a line for each edge in play");
+    // Both fire until a piece of the wall that wears breaks off: the sparks of the rock's shots
+    // and of the worn wall's are the same but for the piece's dust.
+    PlayerInput fire = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+    worn.controls.set(0, fire);
+    rock.controls.set(0, fire);
+    for (int f = 0; f < 120 && worn.sim.view().wornWalls().get(0).pieces().size() == 24; f++) {
+      worn.frames(1);
+      rock.frames(1);
+    }
+    assertEquals(23, worn.sim.view().wornWalls().get(0).pieces().size(), "a piece broke off");
+    long dust = particles(worn, false) - particles(rock, false);
+    assertTrue(dust > 5, dust + " sparks of dust");
+    // White hot at first, as every spark; a fifth of a second on, in the wall's colour.
+    worn.controls.set(0, PlayerInput.NONE);
+    rock.controls.set(0, PlayerInput.NONE);
+    worn.frames(12);
+    rock.frames(12);
+    assertEquals(0, solidSparks(rock));
+    assertTrue(solidSparks(worn) > 5, solidSparks(worn) + " in the wall's colour");
+  }
+
   /** The rings round the same centre as a ring, largest first. */
   private static List<DrawList.Disc> round(
       List<DrawList.Disc> rings, java.util.Optional<DrawList.Disc> one) {

@@ -150,6 +150,7 @@ public final class LevelChecks {
       require(finite(material.bounce()), source, where + "bounce: must not be negative");
       require(finite(material.friction()), source, where + "friction: must not be negative");
       require(finite(material.damage()), source, where + "damage: must not be negative");
+      require(finite(material.toughness()), source, where + "toughness: must not be negative");
     }
     for (GravityPointDef point : level.gravityPoints()) {
       unique(ids, point.id(), "gravityPoints", source);

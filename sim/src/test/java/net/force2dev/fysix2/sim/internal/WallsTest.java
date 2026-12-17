@@ -1,10 +1,13 @@
 package net.force2dev.fysix2.sim.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.TestWorlds;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -83,5 +86,78 @@ class WallsTest {
     assertTrue(walls.contains(300, 200));
     assertTrue(!walls.contains(120, 300));
     assertEquals(100.0, walls.distanceToNearestEdge(300, 0), 1e-12);
+  }
+
+  /**
+   * A U of 96 by 80 whose notch, 8 e wide, comes down to y 20 through the middle of a column of
+   * squares: cutting the square above the notch's bottom leaves an edge along its side with no wall
+   * on either side, which must not be in play.
+   */
+  private static Walls cutU() {
+    WallDef.Material wears = new WallDef.Material(1, 1, 1, 10);
+    List<Point> u =
+        List.of(
+            new Point(0, 0),
+            new Point(96, 0),
+            new Point(96, 80),
+            new Point(44, 80),
+            new Point(44, 20),
+            new Point(36, 20),
+            new Point(36, 80),
+            new Point(0, 80));
+    return new Walls(List.of(new WallDef("u", u, wears)), 0, 1024, 1024, true);
+  }
+
+  private static double lengthInPlay(Walls walls) {
+    double length = 0;
+    for (int e = 0; e < walls.edgeCount; e++) {
+      if (walls.inPlay(e)) {
+        length += Math.hypot(walls.bx[e] - walls.ax[e], walls.by[e] - walls.ay[e]);
+      }
+    }
+    return length;
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aWallThatWearsIsCutIntoPiecesWhoseEdgesInPlayAreItsOutline() {
+    Walls walls = cutU();
+    assertEquals(6 * 5, walls.pieces, "six columns of 16 e, five rows");
+    // The outline: 96 + 80 + 52 + 60 + 8 + 60 + 36 + 80.
+    assertEquals(472, lengthInPlay(walls), 1e-9);
+    List<Point> u = walls.walls.get(0).points();
+    for (double x = 0.5; x < 100; x += 3) {
+      for (double y = 0.5; y < 84; y += 3) {
+        assertEquals(Geometry.inPolygon(u, x, y), walls.contains(x, y), x + "," + y);
+      }
+    }
+    int[] out = new int[walls.edgeCount];
+    int listed = walls.query(0, 0, 1024, 1024, out);
+    for (int k = 0; k < listed; k++) {
+      assertTrue(walls.inPlay(out[k]));
+    }
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aPieceThatBreaksOffOpensItsSquareAndBringsItsNeighboursEdgesIntoPlay() {
+    Walls walls = cutU();
+    // The piece of the square (64..80, 32..48), with wall on all four sides.
+    int piece = -1;
+    for (int p = 0; p < walls.pieces; p++) {
+      if (walls.pieceX[p] == 72 && walls.pieceY[p] == 40) {
+        piece = p;
+      }
+    }
+    assertTrue(piece >= 0);
+    int[] out = new int[walls.edgeCount];
+    assertFalse(walls.edgeWithin(72, 40, 8.5, out), "inside the wall: no edge near");
+    walls.breakOff(piece);
+    assertTrue(walls.gone(piece));
+    assertEquals(472 + 4 * 16, lengthInPlay(walls), 1e-9, "a square hole's four sides");
+    assertFalse(walls.contains(72, 40), "open where it was");
+    assertTrue(walls.contains(72, 30), "the wall below it stands");
+    assertTrue(walls.edgeWithin(72, 40, 8.5, out), "its neighbours' edges are found");
+    assertEquals(1, walls.goneCount());
   }
 }

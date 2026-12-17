@@ -75,8 +75,12 @@ final class MapView {
             true,
             Palette.WHITE,
             0.5f));
-    for (WallDef wall : view.walls()) {
-      if (wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
+    // A wall that wears as it stands (FX_R07.07).
+    boolean[] worn = WornMarks.wornAt(view);
+    WornMarks.addEdges(view, x -> left + x * scale, y -> bottom + y * scale, 0.8f, out);
+    for (int w = 0; w < view.walls().size(); w++) {
+      WallDef wall = view.walls().get(w);
+      if (worn[w] || wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
         // The walls round the field lie just outside it; the frame is the field's edge.
         continue;
       }

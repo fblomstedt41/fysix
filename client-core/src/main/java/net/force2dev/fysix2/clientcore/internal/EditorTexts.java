@@ -79,6 +79,12 @@ final class EditorTexts {
         "field.material.friction",
         "fieldHelp.material.friction");
     field(labels, help, "Material.damage", "field.material.damage", "fieldHelp.material.damage");
+    field(
+        labels,
+        help,
+        "Material.toughness",
+        "field.material.toughness",
+        "fieldHelp.material.toughness");
     field(labels, help, "BodyDef.id", "field.bodyDef.id", "fieldHelp.bodyDef.id");
     field(labels, help, "BodyDef.x", "field.bodyDef.x", "fieldHelp.bodyDef.x");
     field(labels, help, "BodyDef.y", "field.bodyDef.y", "fieldHelp.bodyDef.y");

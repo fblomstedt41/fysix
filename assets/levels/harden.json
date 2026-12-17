@@ -21,7 +21,8 @@
     "material" : {
       "bounce" : 0.5,
       "friction" : 0.1,
-      "damage" : 1.0
+      "damage" : 1.0,
+      "toughness" : 0.0
     }
   } ],
   "bodies" : [ {

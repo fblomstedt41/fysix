@@ -343,4 +343,10 @@ class GameRenderTest {
   void aWormholesMouthsShowAsRingsAndAShipGoingThroughFlashesAtBoth() {
     RenderChainTest.assertMatchesReference("game-wormhole.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aWallThatWearsShowsTheHolesShotIntoItWithItsGrainAndDust() {
+    RenderChainTest.assertMatchesReference("game-worn.png", MAX_DIFFERING_FRACTION);
+  }
 }

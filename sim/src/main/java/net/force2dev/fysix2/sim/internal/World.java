@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PickupDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -46,6 +47,7 @@ import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
+import net.force2dev.fysix2.sim.api.WornWall;
 
 /**
  * The simulated world: ships, loose objects, bodies on their paths, and walls. It runs one step:
@@ -112,6 +114,47 @@ public final class World implements Simulation {
 
   /** The level's doors (FX_R07.03.06). */
   private final Doors doors;
+
+  /** The walls that wear, and the hull of each of their pieces (FX_R07.07). */
+  private final Terrain terrain;
+
+  /** The walls that wear as the view last gave them, and how many pieces had gone then. */
+  private List<WornWall> worn;
+
+  private int wornAt;
+
+  /** The walls that wear as they stand now: their pieces left, and their edges in play. */
+  private List<WornWall> wornNow() {
+    List<WornWall> all = new ArrayList<>();
+    for (int w = 0; w < fixedWalls.size(); w++) {
+      int[] span = walls.piecesOf(w);
+      if (span[0] == span[1]) {
+        continue;
+      }
+      WallDef wall = fixedWalls.get(w);
+      List<WallDef> pieces = new ArrayList<>();
+      List<Point> edges = new ArrayList<>();
+      for (int p = span[0]; p < span[1]; p++) {
+        if (walls.gone(p)) {
+          continue;
+        }
+        int[] own = walls.edgesOf(p);
+        List<Point> outline = new ArrayList<>();
+        for (int e = own[0]; e < own[1]; e++) {
+          outline.add(new Point(walls.ax[e], walls.ay[e]));
+          if (walls.inPlay(e)) {
+            edges.add(new Point(walls.ax[e], walls.ay[e]));
+            edges.add(new Point(walls.bx[e], walls.by[e]));
+          }
+        }
+        if (outline.size() >= 3) {
+          pieces.add(new WallDef(wall.id(), outline, wall.material()));
+        }
+      }
+      all.add(new WornWall(w, pieces, edges));
+    }
+    return List.copyOf(all);
+  }
 
   /** The objects put back where they started when they are lost (FX_R07.13). */
   private final Resets resets;
@@ -231,7 +274,8 @@ public final class World implements Simulation {
     // Every wall of play, the doors last (Edges.inPlay); the doors move, the rest stand.
     this.allWalls = Edges.inPlay(level);
     this.fixedWalls = allWalls.subList(0, allWalls.size() - level.doors().size());
-    this.walls = new Walls(allWalls, level.doors().size(), level.width(), level.height());
+    // A wall that wears is cut into pieces that can break off (FX_R07.07, docs/adr/0116).
+    this.walls = new Walls(allWalls, level.doors().size(), level.width(), level.height(), true);
     this.doors = new Doors(level.doors(), walls);
     this.nearEdges = new int[walls.edgeCount];
     this.mover = new Mover(walls, bodies, tuning);
@@ -314,6 +358,9 @@ public final class World implements Simulation {
               }
             });
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
+    this.terrain = new Terrain(walls, tuning);
+    combat.wearWith(terrain);
+    waves.wearWith(terrain);
     this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
     combat.forbidFireIn(zones);
     this.turrets =
@@ -914,6 +961,10 @@ public final class World implements Simulation {
           happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed));
           double material = body ? 1 : allWalls.get(index).material().damage();
           combat.impact(slot, body, material, speed, x, y, nx, ny, now, happened);
+          if (!body) {
+            // A ship that hits a wall that wears hard wears it (FX_R07.07).
+            terrain.hit(mover.contactEdge, speed, now, happened);
+          }
         });
     ships.x[i] = mover.x;
     ships.y[i] = mover.y;
@@ -964,6 +1015,10 @@ public final class World implements Simulation {
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
         (body, surface, x, y, nx, ny, speed) -> {
           happened.add(collided(now, SimEvent.Mover.FREE_BODY, index, body, surface, x, y, speed));
+          if (!body) {
+            // So does a loose object, as hard (FX_R07.07).
+            terrain.hit(mover.contactEdge, speed, now, happened);
+          }
           if (free.kind[index] == FreeBodyState.Kind.CARGO) {
             // A cargo is knocked as a ship is, by its fragility (FX_R07.03.12).
             double over = speed - tuning.wallDamageThreshold;
@@ -1048,6 +1103,8 @@ public final class World implements Simulation {
     hash = teamPlay.hash(hash);
     // Nor for a level without mother ships (docs/adr/0084).
     hash = motherShips.hash(hash);
+    // Nor for a level without a wall that wears (docs/adr/0116).
+    hash = terrain.hash(hash);
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -1283,6 +1340,15 @@ public final class World implements Simulation {
     @Override
     public List<WallDef> walls() {
       return fixedWalls;
+    }
+
+    @Override
+    public List<WornWall> wornWalls() {
+      if (worn == null || wornAt != walls.goneCount()) {
+        worn = wornNow();
+        wornAt = walls.goneCount();
+      }
+      return worn;
     }
 
     @Override
