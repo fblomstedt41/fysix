@@ -1332,6 +1332,40 @@ class GameViewTest {
               .count(),
           "a flash at the rim of each mouth: " + flashes + " " + edge);
     }
+    // Each flash two and a half times the ship's radius, as a jump's.
+    double zoomAfter =
+        round(afterRings, afterRings.stream().max((a, b) -> Float.compare(a.x(), b.x())))
+                .get(0)
+                .radius()
+            / 30;
+    double flash = 2.5 * duel.sim.view().ship(0).radius() * zoomAfter;
+    for (DrawList.Disc one : flashes) {
+      assertEquals(flash, one.radius(), flash * 1e-3, "as large as a jump's flash");
+    }
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aSmallWormholesRingsKeepTheirLeastSizeApart() {
+    // Mouths of one e: the outer ring never smaller than six pixels in radius at the reference
+    // height, the others two thirds and one third of it, so the three do not run together.
+    LevelDef level =
+        ClientFixtures.withWormholes(
+            stillSpace(),
+            List.of(
+                new net.force2dev.fysix2.format.api.WormholeDef("in", 5_150, 10_000, 1, "ut"),
+                new net.force2dev.fysix2.format.api.WormholeDef("ut", 5_000, 10_300, 1, "in")));
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    double scale = net.force2dev.fysix2.clientcore.internal.Camera.screenScale(720);
+    List<DrawList.Disc> rings = mouthRings(duel.panes().get(0).scene());
+    assertEquals(6, rings.size(), rings.toString());
+    for (DrawList.Disc ring : rings) {
+      double r = ring.radius() / scale;
+      assertTrue(
+          Math.abs(r - 6) < 1e-3 || Math.abs(r - 4) < 1e-3 || Math.abs(r - 2) < 1e-3,
+          "six, four and two pixels: " + r);
+    }
   }
 
   /** The rings round the same centre as a ring, largest first. */

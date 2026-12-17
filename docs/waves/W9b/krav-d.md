@@ -179,3 +179,120 @@ No Hinder. Two Brist, six Notering.
 - The images beyond one look at `editor.png` and `game-wormhole.png`. Judging them is `bildgranskare`'s job.
 - The format's raise to version 10 and the interfaces, beyond what the tests above show. That is `arkitekturvakt`'s job.
 - `check`, `soak` and the determinism suites.
+
+## Round 2
+
+Audited at `dae81d04` ("wormhole review round 1, part D", on top of `41be91c1`), 2026-12-17, in the same detached scratch worktree (`rev-krav-d`). Nothing is committed. This section is my only change.
+
+**Verdict: FX_R07.03.15 is shown by the `sim`, `format`, `editor-core` and `client-core` tests. `pågår` is still right.** No Hinder and no Brist. Round 1's B1 and B2 are closed. Of the Notering, N1, N2, N3 and N5 are answered, N4 needed nothing, and N6 is left as it was (one sentence of `0115` overstates it). There are three new Notering, N7–N9.
+
+### What I did
+
+- **What I read.**
+  - The whole diff `41be91c1..dae81d04` in `sim`, `format`, `client-core`, `editor-core` and the docs.
+  - The new `WormholeRulesTest` (`sim`, internal) and the eight new `WormholeTest` tests in full, and the rewritten wormhole test in `GameViewTest`.
+  - `0115` as rewritten: the "Decision", "Tests" and "Reviews of part D" sections.
+  - `docs/waves/W9b/bild-d.md` (the image review of part D).
+- **Unfaulted runs.**
+  - `./gradlew quick`: passed. `kravCheck`: `414 requirements, 273 done, 365 cited by tests`. It fails when the generated documents are stale, so `matris.md` and `kravspecifikation.md` are current.
+  - In the matrix, FX_R07.03.15 now lists sixteen tests: the fourteen of round 1 and the two new tagged `WormholeTest` tests. No wormhole test remains on FX_R07.09's row except the room test (N4), none on FX_R11.04's row except the placing test, and none on FX_R04.24's row.
+  - `:client-gdx:renderTest --tests '*GameRenderTest*'`: 45 tests, 8 failed. They are the same eight as in round 1: `game-wormhole.png` has no reference, and the seven editor images differ.
+  - All eight renders at `dae81d04` are byte-identical (`cmp`) to my renders at `41be91c1`. Those renders are in turn byte-identical to `client-gdx/build/render/game-wormhole.png` in the shared worktree `fysix2-w9b`. `bild-d.md` reviewed `41be91c1`, rendered with the same probe. So what was approved is what `dae81d04` draws. I did not have the image reviewer's own files, so this comparison runs through my `41be91c1` render.
+  - `./gradlew labb`: passed. The three wormhole measurements hold, and the state sum is `0x1e14f245d0ef8b0a`.
+- **Faults planted.** I used the same method as round 1: one fault at a time with `perl`, reverted each with `git checkout`, and checked that `git status` was clean after each.
+  - Faults in `Wormholes.java` and `LevelRules.java` ran `:sim:test --tests '*Wormhole*'`, which runs both `WormholeTest` and `WormholeRulesTest` (20 tests).
+  - Faults in `World.java` ran all of `:sim:test` (616 tests).
+  - Faults in `client-core` ran the tagged `GameViewTest` test. C4 ran all of `GameViewTest`.
+
+### Faults planted, round 2
+
+| # | Fault | Where | Result |
+|---|---|---|---|
+| R1 | Destroyed and landed ships pass | `Wormholes.step` | **Caught** by `aDestroyedOrLandedShipDoesNotPass` |
+| R2 | A mother ship's part passes | `Wormholes.step` | **Caught** by `aMotherShipsPartDoesNotPass…` |
+| R3 | An object comes out even when the pair's rim has no room | `Wormholes.passes` | **Caught** by `aRimWithNoRoom…` |
+| R4 | It goes on past the rim when the way is not clear | `Wormholes.passes` | **Caught** by `aRimWithNoRoom…` |
+| R5 | A shot fired in the step passes | `Wormholes.step` | **Caught** by `aShotFiredInTheStep…` and `aShotFiredAtAMouthsRim…` |
+| R6 | The first mouth in the list takes it, not the first one reached | `Wormholes.passes` | **Caught** by `theFirstMouthThePathReaches…` |
+| R7 | A loose object's tether does not snap | `Wormholes.step` | **Caught** by `aStoneHeldByATetherSnaps…` |
+| R8 | The event carries twice the radius | `Wormholes.step` | **Caught** by `aFlyingShipThatReachedTheMouth…` |
+| S1 | The exit place mirrored wrongly on a slanted path, but rightly on an east–west one | `Wormholes.passes` | **Caught** by `aStoneThatGoesInAtASlant…` only |
+| S3 | An object that began the step in a mouth passes | `Wormholes.passes` | **Caught** by `aStoneThatStartsInAMouth…` and `aShotFiredAtAMouthsRim…` |
+| E6 | No check that a mouth lies inside the field | `LevelRules` | **Caught** by `aMouthThatReachesOverTheFieldsEdgeIsAnError` |
+| W1 | `wentThrough` keeps the ship's sling passage | `World.java` line 622 | **Caught** by `aStraightFlightThroughAPairAroundABodyIsNoSling` |
+| W2 | `wentThrough` keeps the ship's aerobatics | `World.java` line 623 | **Not caught** in 616 tests (N7) |
+| W3 | `wentThrough` keeps the mission's laps and sling | `World.java` line 624 | **Not caught** (N7) |
+| W4 | `wentThrough` keeps the step's start for the ship | `World.java` lines 620–621 | **Not caught** (N7) |
+| W5 | A loose object's start is not moved to where it came out | `World.java` line 318 | **Not caught** (N7) |
+| C1 | Both flashes drawn at the exit mouth (round 1's C1) | `GameView` | **Caught** |
+| C2 | Rings of a fixed size (round 1's C2) | `LevelMarks` | **Caught** |
+| C3 | One ring, not three | `LevelMarks` | **Caught** |
+| C4 | The smallest mouth back at 2 px, not 6 | `LevelMarks` | **Not caught** by any `GameViewTest` test (N8) |
+| C5 | The flash a tenth of its size | `GameView` | **Not caught** (N8) |
+| C6 | Every mouth drawn 0.1 % higher in y (about 10 e in this test) | `LevelMarks` | Not caught. The test's tolerance is 0.5 px on the distance between the mouths. A shift this small and this even is not worth a test. |
+
+### Round-1 findings
+
+| Finding | Claimed in `0115` | Now |
+|---|---|---|
+| B1: seven editor images not named | "Answered above" | **Closed.** `0115` line 50 names all seven, and says that all eight images go in one `golden` commit. `bild-d.md` approves all eight. My renders at `dae81d04` are byte-identical to those at `41be91c1`. |
+| B2: FX_R07.09 and FX_R11.04 tags | "Removed" | **Closed.** `WormholeTest.java` line 217 and `WormholeEditorTest.java` line 85 carry FX_R07.03.15 only. The matrix agrees. |
+| N1: rules no test held | "Answered, as the flight lab's B5" | **Answered for what `Wormholes` does** (R1–R8 caught). The anchored-object rule was removed from the code. `0115` line 17 now says an anchored object never moves. I checked that by reading only: a laid anchored mine gets velocity 0 (`Combat.java` lines 354–355), and blasts and hits skip anchored objects (`Waves.java` line 232, `Combat.java` line 510). **What the world does once told is mostly not held** (N7). The pair's choices in the panel are still read only. |
+| N2: FX_R04.24 tag | "Removed" | **Closed.** `WormholeTest.java` line 146. |
+| N3: flash places and ring size | "Answered in `GameViewTest`" | **Closed.** C1 and C2 are now caught. The test also checks each mouth's centre, the 1.5 ratio of the two radii, and the 300 e between them. |
+| N4: FX_R07.09 on the room test | not mentioned | Unchanged. As round 1 said, no fix was needed. |
+| N5: slanted entry | "Answered" | **Closed.** `aStoneThatGoesInAtASlant…` (line 238). S1 is caught by it alone. |
+| N6: the lab scene held by `labb` alone | "as the other scenes' are" | **Left, and the reason overstates.** `LabTest` asserts 13 of the 17 scenes. Only `fartak`, `stegtid`, `vapen` and `varlden` are not asserted. So it is not "as the other scenes' are" but "as three other scenes' are". This is small, but it is a claim without evidence. |
+
+### Tags on the new tests
+
+- **Tagged FX_R07.03.15.**
+  - `aStoneThatGoesInAtASlant…` shows the velocity kept on any line. Right.
+  - `aStoneThatStartsInAMouthLeavesItWithoutPassing` shows the builder's rule "only from outside", which keeps an object from being sent back and forth. It is like round 1's "once, and not back" in the stone test. Acceptable.
+- **Untagged.** The five other new `WormholeTest` tests and all six `WormholeRulesTest` tests are left untagged. They show `0115`'s choices: rim, shot age, edge, sling, the tether of a loose object, and what does not pass. That is right by the rule, and it agrees with part C's handling.
+- **Still tagged with other IDs.**
+  - FX_R11.14 and FX_R19.05 on two format tests: right (round 1).
+  - FX_R11.04 on `theSecondMouthPlaced…`: right (round 1).
+  - FX_R07.09 on the room test: N4.
+
+### Is `pågår` right, and what is needed for `klar`?
+
+Yes, `pågår` is right. The conditions are round 1's, with one change: the image review is done.
+
+1. One `golden` commit installs the eight approved images under `client-gdx/src/test/resources/golden/macos-aarch64/`, rendered from code that draws as `dae81d04` does. After it, `:client-gdx:renderTest` is green. If anything changes a picture before then, the images are rendered and reviewed again.
+2. The customer signs the W9b human check, as `0115` line 68 requires. Questions 1, 2 and 4 may change behaviour or the picture. If they do, the tests that assert it change, and the tags are audited again.
+
+### New findings, round 2
+
+No Hinder. No Brist. Three Notering.
+
+#### N7 (Notering): what the world forgets when a ship goes through is held only for the sling passage
+
+- **What.** `0115` line 23 says a ship that went through has "flown no aerobatics and no mission's lap or sling on it", that "the step's start is where it came out", and that "a loose object's start is likewise where it came out". `World.wentThrough` (lines 619–625) and `looseCollisions.restart` (line 318) do this.
+  - W1, which keeps the sling passage, is caught.
+  - W2 (aerobatics), W3 (mission laps and sling), W4 (the ship's step start) and W5 (the loose object's start) each pass all 616 `sim` tests.
+  - `WormholeRulesTest` shows only that `Wormholes` tells the world (`told`), not what the world then does.
+  - I did not probe whether W4 and W5 change anything visible in a step. A wrong step start most likely matters to the sweep tests against walls and ships.
+- **Why it matters.** It is not in the requirement's text, so the verdict does not rest on it. But `0115` states it as a decision. It answers the flight lab's B1 for missions and aerobatics too, and that answer is held for the free-flight sling alone. An aerobatics "full loop" or a mission lap for jumping through a pair would pass the tests.
+- **Fix (optional).** Extend `aStraightFlightThroughAPairAroundABodyIsNoSling` to assert no `Aerobatics` event. Add one mission test with a lap or sling goal through a pair.
+
+#### N8 (Notering): the smallest ring size and the flash's size rest on the image
+
+- **What.** C4 (the smallest outer ring 2 px, as in round 1) and C5 (the flash a tenth of its size) pass all of `GameViewTest`. `game-wormhole.png` draws its mouths at about 10–13 px, above the 6 px floor, so C4 would most likely not change the image either. I did not run `renderTest` under C4 or C5.
+- **Why it matters.** Little. The floor answers the image review's A4, which no image shows. It is a matter of the picture, not of the requirement's text.
+- **Fix (optional).** One `GameViewTest` assertion that a mouth of a few e, at far zoom, is drawn with its outer ring at 6 px times the scale.
+
+#### N9 (Notering): `0115`'s "Reviews" lines are mostly accurate, with two overstatements
+
+- **What.**
+  - The N6 line says "as the other scenes' are". Thirteen of the seventeen scenes are asserted by `LabTest`.
+  - The N1 line says "Answered, as the flight lab's B5", and line 46 says "the world is told of each ship and loose object that went through". That is true of the telling. What the world does after it is held only for the sling (N7).
+- **Why it matters.** The decision note is where the customer reads what is shown. The rest of the "Reviews" list matches the code and the tests as I saw them.
+- **Fix (optional).** Reword the two lines.
+
+### Not checked, round 2
+
+- How a wormhole plays, and `0115`'s questions 1–4. That is the W9b human check.
+- The images beyond the byte comparison. The image review is `bildgranskare`'s, and I did not look at its crops.
+- `check`, `soak`, and the determinism and balance suites.
+- `arkitektur-d.md` and `flyglabb-d.md` in full. I read only the answers `0115` gives to them.
