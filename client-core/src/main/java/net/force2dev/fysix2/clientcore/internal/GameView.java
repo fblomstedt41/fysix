@@ -446,7 +446,7 @@ public final class GameView {
               (int) Math.round(tuning.explosionSparks() * size * particleShare),
               tuning.explosionSparkSpeed() * size,
               tuning.explosionSparkLife(),
-              Palette.SOLID);
+              WornMarks.colour(view, piece.wall()));
         }
         case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
             // Sparks in proportion to how hard the ship hit (FX_R14.14).

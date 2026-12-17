@@ -160,4 +160,27 @@ class WallsTest {
     assertTrue(walls.edgeWithin(72, 40, 8.5, out), "its neighbours' edges are found");
     assertEquals(1, walls.goneCount());
   }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aPieceUnderANarrowNotchBreaksOffAndTheProngsAboveItAreClosedBelow() {
+    Walls walls = cutU();
+    // The square (32..48, 16..32) holds the notch's bottom; the square above it holds two prongs
+    // either side of the notch, whose sides along y 32 are wall under the prongs only.
+    int piece = -1;
+    for (int p = 0; p < walls.pieces; p++) {
+      if (walls.pieceX[p] == 40 && walls.pieceY[p] == 24) {
+        piece = p;
+      }
+    }
+    assertTrue(piece >= 0);
+    walls.breakOff(piece);
+    // Gone: the notch's bottom (8) and its sides up to y 32 (2 * 12); come: the hole's bottom and
+    // sides (3 * 16) and the prongs' undersides (2 * 4).
+    assertEquals(472 - 8 - 24 + 48 + 8, lengthInPlay(walls), 1e-9);
+    int[] out = new int[walls.edgeCount];
+    assertTrue(walls.edgeWithin(34, 32, 1, out), "the left prong is closed below");
+    assertTrue(walls.edgeWithin(46, 32, 1, out), "the right prong is closed below");
+    assertFalse(walls.edgeWithin(40, 32, 1, out), "the notch is open");
+  }
 }

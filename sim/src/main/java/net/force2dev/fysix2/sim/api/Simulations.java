@@ -43,7 +43,8 @@ public final class Simulations {
    *       does not lead back to it; and a mouth without room for the largest ship round its rim,
    *       clear of the walls, the bodies and the paths of moving bodies, and inside the field; in a
    *       wrapping field by one step more, the longest a shot takes; and walls that wear
-   *       (docs/adr/0116) whose boxes cover more squares of their pieces than are followed.
+   *       (docs/adr/0116) whose bounding boxes together cover more than 16 384 squares of 16 e, the
+   *       squares their pieces are cut on.
    * </ul>
    *
    * <p>A wall here is every wall a ship meets in play: the level's own, the slab under each pad,

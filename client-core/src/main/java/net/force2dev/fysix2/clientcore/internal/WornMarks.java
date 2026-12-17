@@ -62,7 +62,26 @@ final class WornMarks {
   }
 
   /**
-   * Draws the edges in play of every wall that wears, each as a line of its own.
+   * The colour a wall's material is drawn in, in the world's picture: red for a wall that hurts
+   * more than the standard (FX_R07.06).
+   */
+  static Palette colour(WallDef.Material material) {
+    return material.damage() > 1 ? Palette.RED : Palette.SOLID;
+  }
+
+  /** The colour of the wall the world names by its id, as the world's picture draws it. */
+  static Palette colour(WorldView view, String wall) {
+    for (WallDef def : view.walls()) {
+      if (def.id().equals(wall)) {
+        return colour(def.material());
+      }
+    }
+    return Palette.SOLID;
+  }
+
+  /**
+   * Draws the edges in play of every wall that wears, each as a line of its own, in one colour, as
+   * the map and the radar draw every wall.
    *
    * @param toX the picture's x of a world x
    * @param toY the picture's y of a world y
@@ -73,26 +92,76 @@ final class WornMarks {
       DoubleUnaryOperator toY,
       float strength,
       DrawList out) {
+    addEdges(view, toX, toY, strength, false, 1, 0, out);
+  }
+
+  private static void addEdges(
+      WorldView view,
+      DoubleUnaryOperator toX,
+      DoubleUnaryOperator toY,
+      float strength,
+      boolean marked,
+      double scale,
+      double springGap,
+      DrawList out) {
     for (WornWall wall : view.wornWalls()) {
-      // Red for a wall that hurts more than the standard, as any wall (FX_R07.06).
-      Palette colour =
-          view.walls().get(wall.wall()).material().damage() > 1 ? Palette.RED : Palette.SOLID;
+      WallDef.Material material = view.walls().get(wall.wall()).material();
+      Palette colour = marked ? colour(material) : Palette.SOLID;
       List<Point> edges = wall.edges();
       for (int i = 0; i + 1 < edges.size(); i += 2) {
         Point a = edges.get(i);
         Point b = edges.get(i + 1);
-        out.add(
-            new DrawList.Polyline(
-                new float[] {
-                  (float) toX.applyAsDouble(a.x()),
-                  (float) toY.applyAsDouble(a.y()),
-                  (float) toX.applyAsDouble(b.x()),
-                  (float) toY.applyAsDouble(b.y())
-                },
-                false,
-                colour,
-                strength));
+        float[] xy = {
+          (float) toX.applyAsDouble(a.x()),
+          (float) toY.applyAsDouble(a.y()),
+          (float) toX.applyAsDouble(b.x()),
+          (float) toY.applyAsDouble(b.y())
+        };
+        out.add(new DrawList.Polyline(xy, false, colour, strength));
+        if (marked && material.bounce() > 1) {
+          // Dotted along its edges, as any wall that bounces more than the standard (FX_R07.06).
+          addSpringDots(a, b, toX, toY, springGap, scale, out);
+        }
       }
+    }
+  }
+
+  /**
+   * Dots along one edge of a springy wall that wears, a gap apart in the world. Its edges are cut
+   * on the squares, too short for a dot of their own at most zooms: the dots lie where the edge's
+   * longer axis passes a whole number of steps, the same on every edge of one line, so that a face
+   * cut into pieces is dotted as one, and an end shared by two edges has one dot.
+   */
+  private static void addSpringDots(
+      Point a,
+      Point b,
+      DoubleUnaryOperator toX,
+      DoubleUnaryOperator toY,
+      double gap,
+      double scale,
+      DrawList out) {
+    double dx = b.x() - a.x();
+    double dy = b.y() - a.y();
+    double length = Math.hypot(dx, dy);
+    boolean alongX = Math.abs(dx) >= Math.abs(dy);
+    double from = alongX ? a.x() : a.y();
+    double to = alongX ? b.x() : b.y();
+    double step = gap * Math.abs(to - from) / length;
+    if (!(step > 0)) {
+      return;
+    }
+    double low = Math.min(from, to);
+    double high = Math.max(from, to);
+    double first = Math.ceil(low / step) * step;
+    for (int k = 0; k < 400 && first + k * step < high; k++) {
+      double t = (first + k * step - from) / (to - from);
+      out.add(
+          new DrawList.Dot(
+              (float) toX.applyAsDouble(a.x() + dx * t),
+              (float) toY.applyAsDouble(a.y() + dy * t),
+              (float) (2 * scale),
+              Palette.SOLID,
+              0.8f));
     }
   }
 
@@ -108,7 +177,14 @@ final class WornMarks {
       double scale,
       DrawList out) {
     addEdges(
-        view, x -> camera.screenX(x, screenWidth), y -> camera.screenY(y, screenHeight), 1f, out);
+        view,
+        x -> camera.screenX(x, screenWidth),
+        y -> camera.screenY(y, screenHeight),
+        1f,
+        true,
+        scale,
+        SceneBuilder.SPRING_GAP * scale / camera.zoom(),
+        out);
     for (WornWall wall : view.wornWalls()) {
       for (WallDef piece : wall.pieces()) {
         List<Point> points = piece.points();

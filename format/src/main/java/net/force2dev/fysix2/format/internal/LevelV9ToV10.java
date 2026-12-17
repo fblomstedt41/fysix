@@ -8,11 +8,12 @@ import java.util.Map;
 
 /**
  * Level format 9 to 10. Version 9 is W9's (docs/adr/0101); version 10 holds what wave W9b adds to a
- * level, one version for the wave (docs/adr/0115). Each field W9b adds is one line of {@link
- * #ADDED}: its name and what a level of version 9 gets. A level of version 9 plays as it did, with
- * no wormholes. A version 9 file that holds a field of version 10 is refused. Every wall's material
- * gains its toughness, 0 for a wall that does not wear, as no wall of version 9 does (FX_R07.07,
- * docs/adr/0116).
+ * level, one version for the wave (docs/adr/0115). Each field W9b adds to the level itself is one
+ * line of {@link #ADDED}: its name and what a level of version 9 gets. A field W9b adds to a wall's
+ * material is given by hand below: every wall's material gains its toughness, 0 for a wall that
+ * does not wear, as no wall of version 9 does (FX_R07.07, docs/adr/0116). A level of version 9
+ * plays as it did, with no wormholes and no wall that wears. A version 9 file that holds a field of
+ * version 10 is refused.
  */
 public final class LevelV9ToV10 implements Migration {
 

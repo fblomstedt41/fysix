@@ -57,7 +57,7 @@ class WornWallEditorTest {
   }
 
   @Test
-  @Krav({"FX_R07.07", "FX_R11.04"})
+  @Krav("FX_R07.07")
   void aWallGivenAToughnessInThePanelIsSavedAndReadBackWithIt() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     ObjectId wall = wall(document);
@@ -76,7 +76,7 @@ class WornWallEditorTest {
   }
 
   @Test
-  @Krav({"FX_R07.07", "FX_R19.05"})
+  @Krav("FX_R07.07")
   void aToughnessBelowZeroIsNamedByTheCheck() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     ObjectId wall = wall(document);

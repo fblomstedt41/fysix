@@ -51,6 +51,10 @@ class WornMarksTest {
    * 1 at (5000, 10000).
    */
   private static Simulation match() throws IOException {
+    return match(new WallDef.Material(1, 1, 1, 25));
+  }
+
+  private static Simulation match(WallDef.Material material) throws IOException {
     WallDef wall =
         new WallDef(
             "klippa",
@@ -59,7 +63,7 @@ class WornMarksTest {
                 new Point(5264, 9952),
                 new Point(5264, 10048),
                 new Point(5200, 10048)),
-            new WallDef.Material(1, 1, 1, 25));
+            material);
     LevelDef level =
         new LevelDef(
             FormatVersion.LEVEL,
@@ -144,5 +148,35 @@ class WornMarksTest {
     WornMarks.add(sim.view(), new CameraState(5232, 10_000, 0.2), 1000, 1000, 1, far);
     assertEquals(0, grain(far));
     assertFalse(far.shapes().isEmpty());
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aWallThatWearsKeepsItsMaterialsMarksInTheGameAndOneColourOnTheMapAndRadar()
+      throws IOException {
+    // Springy and hurting: red and dotted along its edges in the game, as any such wall.
+    Simulation sim = match(new WallDef.Material(2, 1, 3, 25));
+    DrawList game = draw(sim);
+    long red = 0;
+    long springDots = 0;
+    for (DrawList.Shape shape : game.shapes()) {
+      if (shape instanceof DrawList.Polyline line) {
+        assertEquals(Palette.RED, line.colour());
+        red++;
+      } else if (shape instanceof DrawList.Dot dot && dot.strength() > 0.5f) {
+        springDots++;
+      }
+    }
+    assertTrue(red > 0);
+    assertTrue(springDots > 0, "dotted along its edges");
+    assertEquals(Palette.RED, WornMarks.colour(sim.view(), "klippa"), "its pieces' sparks");
+    // On the map and the radar every wall is drawn in one colour and without dots.
+    DrawList map = new DrawList();
+    WornMarks.addEdges(sim.view(), x -> x, y -> y, 0.8f, map);
+    assertFalse(map.shapes().isEmpty());
+    for (DrawList.Shape shape : map.shapes()) {
+      assertTrue(shape instanceof DrawList.Polyline line && line.colour() == Palette.SOLID);
+    }
+    assertEquals(Palette.SOLID, WornMarks.colour(match().view(), "klippa"));
   }
 }

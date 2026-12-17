@@ -89,6 +89,26 @@ class WornWallTest {
     assertEquals(0, worn.wall());
   }
 
+  /** Fires until the match has fired that many more shots, then lets them all land. */
+  private static List<SimEvent> fireShots(Simulation sim, int shots) {
+    List<SimEvent> events = new ArrayList<>();
+    while (events.stream().filter(SimEvent.Fired.class::isInstance).count() < shots) {
+      events.addAll(run(sim, 1, FIRE));
+    }
+    events.addAll(run(sim, 120, PlayerInput.NONE));
+    return events;
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void twoShotsOfTenLeaveAPieceOf25StandingAndTheThirdBreaksIt() {
+    Simulation sim = match(ahead(WEARS).build());
+    assertEquals(List.of(), brokeOff(fireShots(sim, 2)), "20 of 25 worn");
+    List<SimEvent.BrokeOff> third = brokeOff(fireShots(sim, 1));
+    assertEquals(1, third.size(), "the third shot: " + third);
+    assertEquals(712, third.get(0).x(), 1e-9);
+  }
+
   @Test
   @Krav("FX_R07.07")
   void aWornWallWearsTheSameInTwoRuns() {
@@ -282,10 +302,11 @@ class WornWallTest {
   @Test
   @Krav("FX_R07.07")
   void theHullLeftInAWallIsPartOfTheStateSum() {
-    // One shot that wears a piece without breaking it: the only difference from a wall that does
-    // not wear, where the same shot is spent the same way.
+    // One shot that wears a piece without breaking it, into two walls that wear and differ only by
+    // one point of toughness: the shot is spent the same way, and what tells the two worlds apart
+    // is the hull left in the piece it hit.
     List<Long> sums = new ArrayList<>();
-    for (WallDef.Material material : List.of(WEARS, WallDef.Material.STANDARD)) {
+    for (WallDef.Material material : List.of(WEARS, new WallDef.Material(1, 1, 1, TOUGH + 1))) {
       Simulation sim = match(ahead(material).build());
       run(sim, 1, FIRE);
       List<SimEvent> events = run(sim, 120, PlayerInput.NONE);

@@ -786,8 +786,6 @@ public final class LevelRules {
         problems.add("doors[" + door.id() + "]: outside the playing field");
       }
     }
-    // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
-    // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).
     // A wall that wears is cut into squares, each of whose pieces is followed through play: their
     // number is bounded, as the loose objects' is (FX_R07.07, docs/adr/0116).
     long squares = 0;
@@ -806,6 +804,8 @@ public final class LevelRules {
               + MAX_WEAR_SQUARES
               + " are followed: make them smaller or give fewer of them a toughness");
     }
+    // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
+    // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).
     // In a wrapping field an object is judged before it wraps: what comes over the seam in a step
     // must not land inside a mouth, where it would never pass (flight-lab review of part D, round
     // 2, R2-B1). The longest step is a shot's at the hard cap plus its muzzle speed.

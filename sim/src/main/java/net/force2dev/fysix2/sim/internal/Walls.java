@@ -326,9 +326,24 @@ final class Walls {
       double y1 = y0 + WEAR_CELL;
       int start = edges.size();
       List<double[]> piece = outlines.get(k);
+      List<double[]> stretches = new ArrayList<>();
       for (int i = 0; i < piece.size(); i++) {
         double[] a = piece.get(i);
         double[] b = piece.get((i + 1) % piece.size());
+        boolean alongSide =
+            (a[0] == b[0] && (a[0] == x0 || a[0] == x1))
+                || (a[1] == b[1] && (a[1] == y0 || a[1] == y1));
+        if (alongSide) {
+          // Along the square's side, the wall may lie under some stretches of the edge and not
+          // others (prongs either side of a narrow notch): split it where the outline crosses.
+          stretches.addAll(split(points, a, b));
+        } else {
+          stretches.add(new double[] {a[0], a[1], b[0], b[1]});
+        }
+      }
+      for (double[] stretch : stretches) {
+        double[] a = {stretch[0], stretch[1]};
+        double[] b = {stretch[2], stretch[3]};
         double dx = b[0] - a[0];
         double dy = b[1] - a[1];
         double length = StrictMath.sqrt(dx * dx + dy * dy);
@@ -373,6 +388,52 @@ final class Walls {
       }
       spans.add(new int[] {w, start, edges.size()});
     }
+  }
+
+  /**
+   * Splits an edge along a square's side where the wall's outline meets the side's line, so that
+   * each stretch lies wholly under wall or wholly outside it.
+   */
+  private static List<double[]> split(List<Point> points, double[] a, double[] b) {
+    boolean level = a[1] == b[1];
+    double line = level ? a[1] : a[0];
+    double from = level ? a[0] : a[1];
+    double to = level ? b[0] : b[1];
+    double low = StrictMath.min(from, to);
+    double high = StrictMath.max(from, to);
+    List<Double> cuts = new ArrayList<>();
+    for (int i = 0; i < points.size(); i++) {
+      Point p = points.get(i);
+      Point q = points.get((i + 1) % points.size());
+      double pa = level ? p.y() : p.x();
+      double qa = level ? q.y() : q.x();
+      double pb = level ? p.x() : p.y();
+      double qb = level ? q.x() : q.y();
+      double at;
+      if (pa == line) {
+        at = pb;
+      } else if ((pa - line) * (qa - line) < 0) {
+        at = pb + (qb - pb) * (line - pa) / (qa - pa);
+      } else {
+        continue;
+      }
+      if (at > low && at < high) {
+        cuts.add(at);
+      }
+    }
+    cuts.sort(
+        from < to ? java.util.Comparator.naturalOrder() : java.util.Comparator.reverseOrder());
+    List<double[]> stretches = new ArrayList<>();
+    double start = from;
+    cuts.add(to);
+    for (double end : cuts) {
+      if (end != start) {
+        stretches.add(
+            level ? new double[] {start, line, end, line} : new double[] {line, start, line, end});
+        start = end;
+      }
+    }
+    return stretches;
   }
 
   /** The piece of a wall that wears at a point, or -1 where it has none. */
