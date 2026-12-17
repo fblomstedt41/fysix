@@ -378,7 +378,8 @@ final class Ships {
       double wanted =
           StrictMath.min(
               rate, StrictMath.min(StrictMath.sqrt(2.0 * braking * distance) * 0.9, distance / DT));
-      target = StrictMath.signum(difference) * wanted;
+      // The side thrusters' turn adds to the pilot's, so the pilot asks for what is left of it.
+      target = StrictMath.signum(difference) * wanted - sideSpin[i];
       seconds = tuning.shipTurnRamp;
     } else {
       // A positive command turns right, which is clockwise: a decreasing angle.
@@ -391,7 +392,8 @@ final class Ships {
     heading[i] = StrictMath.IEEEremainder(heading[i] + turnRate[i] * DT, 2.0 * StrictMath.PI);
     thrust[i] = input.thrust();
     side[i] = 0;
-    if (classes[i] != null && classes[i].sideThrusters() != null) {
+    // A landed ship's thrusters do nothing until the engine lifts it, and so burn no fuel.
+    if (classes[i] != null && classes[i].sideThrusters() != null && (!landed(i) || thrust[i] > 0)) {
       side[i] =
           (input.isHeld(PlayerInput.BUTTON_SIDE_LEFT) ? 1 : 0)
               - (input.isHeld(PlayerInput.BUTTON_SIDE_RIGHT) ? 1 : 0);
@@ -401,9 +403,10 @@ final class Ships {
   /**
    * Turns a ship by its side thrusters in the step (FX_R03.14, docs/adr/0112). While they push,
    * their force, acting {@code offset} ahead of the centre of mass, turns the ship as it would a
-   * disc of the ship's radius and its whole mass, never faster than the class's full turn rate.
-   * Once they stop, the stabiliser takes the turn away at the full turn rate over the class's
-   * settling time. A class without side thrusters is not touched.
+   * disc of the ship's radius and its whole mass. Their turn and the pilot's together are never
+   * faster than the class's full turn rate. The point of action scales with the ship's size. Once
+   * they stop, the stabiliser takes the turn away at the full turn rate over the class's settling
+   * time. A class without side thrusters is not touched.
    */
   void turnBySideThrusters(int i, Tuning tuning) {
     if (classes[i] == null || classes[i].sideThrusters() == null) {
@@ -411,18 +414,22 @@ final class Ships {
     }
     SideThrustersDef thrusters = classes[i].sideThrusters();
     double most = maxTurnRate(i, tuning);
+    double spin;
     if (side[i] != 0) {
       double r = radius(i, tuning);
       double inertia = mass(i, tuning) * r * r / 2;
-      double turn = side[i] * thrusters.force() * thrusters.offset() / inertia;
-      sideSpin[i] = StrictMath.max(-most, StrictMath.min(most, sideSpin[i] + turn * DT));
+      double turn = side[i] * thrusters.force() * thrusters.offset() * sizeFactor[i] / inertia;
+      spin = sideSpin[i] + turn * DT;
     } else {
       double stop = most / thrusters.settle() * DT;
-      sideSpin[i] =
+      spin =
           StrictMath.abs(sideSpin[i]) <= stop
               ? 0
               : sideSpin[i] - StrictMath.signum(sideSpin[i]) * stop;
     }
+    double low = StrictMath.max(-most, -most - turnRate[i]);
+    double high = StrictMath.min(most, most - turnRate[i]);
+    sideSpin[i] = StrictMath.max(low, StrictMath.min(high, spin));
     heading[i] = StrictMath.IEEEremainder(heading[i] + sideSpin[i] * DT, 2.0 * StrictMath.PI);
   }
 
@@ -518,8 +525,8 @@ final class Ships {
     h = StateHash.mix(h, Double.doubleToLongBits(restX[i]));
     h = StateHash.mix(h, Double.doubleToLongBits(restY[i]));
     h = StateHash.mix(h, crushed[i] ? 1 : 0);
-    if (classes[i] != null && classes[i].sideThrusters() != null) {
-      // Only a class with side thrusters has these, so that every sum of before W9b holds.
+    if (side[i] != 0 || sideSpin[i] != 0) {
+      // Only while the side thrusters act, so that every sum of a match without them holds.
       h = StateHash.mix(h, side[i]);
       h = StateHash.mix(h, Double.doubleToLongBits(sideSpin[i]));
     }

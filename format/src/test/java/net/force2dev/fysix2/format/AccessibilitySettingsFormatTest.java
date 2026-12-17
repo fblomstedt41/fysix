@@ -6,17 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
@@ -39,32 +37,21 @@ class AccessibilitySettingsFormatTest {
   }
 
   /**
-   * The settings without the side thrusters' keys, which W9b added to the shipped file and which an
-   * older player's file gets from the client, not from the format (docs/adr/0112).
+   * The shipped settings file without the side thrusters' keys, which W9b added to it and which an
+   * older player's file gets from the client, not from the format (docs/adr/0112), read as the
+   * format reads any file.
    */
-  private static SettingsDef withoutKeysOfW9b(SettingsDef settings) throws IOException {
-    List<SettingsDef.PlayerControlsDef> players = new ArrayList<>();
-    for (SettingsDef.PlayerControlsDef p : settings.players()) {
-      Map<String, String> keys = new LinkedHashMap<>(p.keys());
-      keys.remove("SIDE_LEFT");
-      keys.remove("SIDE_RIGHT");
-      players.add(new SettingsDef.PlayerControlsDef(p.device(), p.steering(), keys));
+  private static SettingsDef shippedWithoutKeysOfW9b() throws IOException {
+    ObjectMapper json = new ObjectMapper();
+    JsonNode tree = json.readTree(Files.readString(SHIPPED));
+    int removed = 0;
+    for (JsonNode player : tree.get("players")) {
+      ObjectNode keys = (ObjectNode) player.get("keys");
+      removed += keys.remove("SIDE_LEFT") != null ? 1 : 0;
+      removed += keys.remove("SIDE_RIGHT") != null ? 1 : 0;
     }
-    RecordComponent[] parts = SettingsDef.class.getRecordComponents();
-    Object[] values = new Object[parts.length];
-    Class<?>[] types = new Class<?>[parts.length];
-    try {
-      for (int i = 0; i < parts.length; i++) {
-        types[i] = parts[i].getType();
-        values[i] =
-            parts[i].getName().equals("players")
-                ? players
-                : parts[i].getAccessor().invoke(settings);
-      }
-      return SettingsDef.class.getDeclaredConstructor(types).newInstance(values);
-    } catch (ReflectiveOperationException e) {
-      throw new IOException(e);
-    }
+    assertEquals(4, removed, "the two keyboard players' side thrusters' keys");
+    return Formats.readSettings(text(json.writeValueAsString(tree)), "settings.json");
   }
 
   @Test
@@ -82,12 +69,8 @@ class AccessibilitySettingsFormatTest {
     assertFalse(old.toggleThrust(), "thrust held, as before");
     assertFalse(old.toggleAbility(), "the ability held, as before");
     assertTrue(old.grid(), "the background grid is shown (docs/adr/0105)");
-    SettingsDef shipped;
-    try (InputStream in = Files.newInputStream(SHIPPED)) {
-      shipped = Formats.readSettings(in, "settings.json");
-    }
     assertEquals(
-        withoutKeysOfW9b(shipped),
+        shippedWithoutKeysOfW9b(),
         old,
         "the version 2 sample is the shipped settings of W8, without the keys W9b added");
     String two =

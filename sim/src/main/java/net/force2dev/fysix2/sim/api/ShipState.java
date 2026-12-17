@@ -8,7 +8,8 @@ package net.force2dev.fysix2.sim.api;
  * @param velocityX velocity to the right, in e/s
  * @param velocityY velocity upward, in e/s
  * @param heading direction of the nose in radians, counter-clockwise from the positive x axis
- * @param turnRate current rotation in radians per second, counter-clockwise positive
+ * @param turnRate current rotation in radians per second, counter-clockwise positive: the whole
+ *     turn, the pilot's and, for a class with side thrusters, theirs (docs/adr/0112)
  * @param thrust throttle applied in the latest step, 0 to 1
  * @param radius radius of the collision circle
  * @param landed true while the ship sits landed on a surface and follows it

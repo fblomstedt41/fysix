@@ -51,7 +51,6 @@ class ParticlesTest {
   }
 
   @Test
-  @Krav("FX_R03.14")
   void sideThrustersBlowOutOfTheSideAwayFromTheirPushInProportionToTheirForce() {
     Particles left = new Particles(1000, 3);
     // Pointing right, moving up at 300 e/s, pushed to its left, up, by half the engine's force.

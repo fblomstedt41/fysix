@@ -96,14 +96,17 @@ final class Abilities {
       ships.thrust[i] = 0;
       ships.side[i] = 0;
     }
-    // The engine burns fuel by its push, and the brake is the engine pushing the other way. The
-    // side thrusters burn by their force's share of the engine's (docs/adr/0112).
-    if (burns && ships.burst[i] == 0) {
-      double share = ships.thrust[i] + (ships.braking[i] ? 1 : 0);
+    // The engine burns fuel by its push, and the brake is the engine pushing the other way; in a
+    // burst the afterburner's rate stands in for both. The side thrusters burn by their force's
+    // share of the engine's, in a burst too (docs/adr/0112).
+    if (burns) {
+      double share = ships.burst[i] == 0 ? ships.thrust[i] + (ships.braking[i] ? 1 : 0) : 0;
       if (ships.side[i] != 0) {
         share += ships.classes[i].sideThrusters().force() / ships.classes[i].engineForce();
       }
-      ships.fuel[i] = StrictMath.max(0, ships.fuel[i] - tuning.fuelEngineRate * share * DT);
+      if (share > 0) {
+        ships.fuel[i] = StrictMath.max(0, ships.fuel[i] - tuning.fuelEngineRate * share * DT);
+      }
     }
   }
 
