@@ -96,6 +96,15 @@ final class LooseCollisions {
     this.nearby = new int[walls.edgeCount];
   }
 
+  /**
+   * Notes where a loose object is now as where it began the step: it went through a wormhole, and
+   * did not move there (docs/adr/0115).
+   */
+  void restart(int f) {
+    startX[f] = free.x[f];
+    startY[f] = free.y[f];
+  }
+
   /** Notes where the loose objects are before they move. */
   void rememberStart() {
     for (int f = 0; f < free.count; f++) {

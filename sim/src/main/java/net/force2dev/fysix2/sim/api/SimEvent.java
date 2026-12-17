@@ -499,7 +499,8 @@ public sealed interface SimEvent
    *
    * @param tick the step in which it happened
    * @param mover what kind of object went through
-   * @param moverIndex the ship's slot or the free body's index
+   * @param moverIndex the ship's slot or the free body's index, in the step it went through
+   * @param radius its radius, for what is drawn where it went in and came out
    * @param mouth the id of the mouth it went in at
    * @param pair the id of the mouth it came out at
    * @param fromX x where it was at the step's end, before it went through
@@ -511,6 +512,7 @@ public sealed interface SimEvent
       long tick,
       Mover mover,
       int moverIndex,
+      double radius,
       String mouth,
       String pair,
       double fromX,

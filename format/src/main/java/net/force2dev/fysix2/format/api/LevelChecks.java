@@ -671,8 +671,9 @@ public final class LevelChecks {
   }
 
   /**
-   * Checks the wormholes (FX_R07.03.15, docs/adr/0115): each mouth a circle, in pairs that name
-   * each other. Whether a mouth lies clear of the walls is the simulation's check.
+   * Checks the wormholes (FX_R07.03.15, docs/adr/0115): each mouth a circle with a name of its own
+   * and a pair, which may be empty while the level is built. Whether the pair is another mouth that
+   * names it back, and whether a mouth lies clear of the walls, is the simulation's check.
    */
   private static void wormholes(LevelDef level, List<String> ids, String source) {
     for (WormholeDef mouth : level.wormholes()) {

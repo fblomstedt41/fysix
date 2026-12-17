@@ -43,6 +43,9 @@ final class LevelMarks {
   /** How faint a zone's outline is: it marks an area, and must not hide the battle. */
   private static final float ZONE = 0.35f;
 
+  /** The fewest pixels a wormhole's outer ring is drawn across, at the reference height. */
+  private static final double SMALLEST_MOUTH = 6;
+
   /** How strong each of a wormhole's rings is drawn, from its edge inward. */
   private static final float[] MOUTH = {0.7f, 0.4f, 0.2f};
 
@@ -197,7 +200,8 @@ final class LevelMarks {
     for (WormholeDef mouth : level.wormholes()) {
       float x = camera.screenX(mouth.x(), width);
       float y = camera.screenY(mouth.y(), height);
-      double r = Math.max(2 * scale, mouth.radius() * camera.zoom());
+      // Never so small that its three rings run together (image review W9b part D, A4).
+      double r = Math.max(SMALLEST_MOUTH * scale, mouth.radius() * camera.zoom());
       for (int ring = 0; ring < MOUTH.length; ring++) {
         out.add(
             new DrawList.Disc(

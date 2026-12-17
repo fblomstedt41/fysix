@@ -426,11 +426,8 @@ public final class GameView {
         case SimEvent.WentThrough through -> {
           // A flash at the mouth it went in at and at the pair it came out at (FX_R07.03.15).
           if (flashShare > 0) {
-            double radius =
-                (through.mover() == SimEvent.Mover.SHIP
-                        ? view.ship(through.moverIndex()).radius()
-                        : view.freeBody(through.moverIndex()).radius())
-                    * JUMP_FLASH;
+            // Its radius as it went through: its index may have moved by the frame's end.
+            double radius = through.radius() * JUMP_FLASH;
             flashes.add(
                 through.fromX(), through.fromY(), radius, tuning.explosionFlashLife(), flashShare);
             flashes.add(

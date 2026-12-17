@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.WormholeDef;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -141,7 +142,7 @@ class WormholeTest {
   }
 
   @Test
-  @Krav({"FX_R07.03.15", "FX_R04.24"})
+  @Krav("FX_R07.03.15")
   void aTetherDoesNotReachThroughAWormholeButSnaps() {
     Simulation sim =
         Simulations.create(
@@ -212,7 +213,7 @@ class WormholeTest {
   }
 
   @Test
-  @Krav({"FX_R07.03.15", "FX_R07.09"})
+  @Krav("FX_R07.03.15")
   void aMouthThatLeadsNowhereOrNotBackIsAnErrorThatNamesIt() {
     LevelDef base = TestWorlds.level(4000, 4000).spawn(500, 500, 0).build();
     List<List<String>> found = new ArrayList<>();
@@ -230,5 +231,163 @@ class WormholeTest {
     assertEquals(
         List.of("wormholes[in].pair: a mouth leads to another mouth, not to itself"), found.get(1));
     assertEquals(List.of("wormholes[a].pair: 'b' leads to 'c', not back"), found.get(2));
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aStoneThatGoesInAtASlantComesOutOnItsLineAtThePairsSize() {
+    // East and north at 45 degrees, on a line 10 e to the right of the mouth's centre.
+    double ux = Math.sqrt(0.5);
+    double uy = Math.sqrt(0.5);
+    double ox = 10 * uy;
+    double oy = -10 * ux;
+    double startX = 1000 + ox - 200 * ux;
+    double startY = 1000 + oy - 200 * uy;
+    LevelDef level =
+        pair().spawn(500, 3500, 0).free("sten", startX, startY, 200 * ux, 200 * uy, 5, 2).build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    assertEquals(1, through(run(sim, 120, PlayerInput.NONE)).size());
+    // In at the rim, out where the line leaves the circle, at half the size; in 1 s it went
+    // 200 e, of which 200 - ROOT before the rim.
+    FreeBodyState after = sim.view().freeBody(0);
+    double on = 200 - (200 - ROOT);
+    assertEquals(3000 + (ox + ROOT * ux) / 2 + on * ux, after.x(), 1e-6);
+    assertEquals(2500 + (oy + ROOT * uy) / 2 + on * uy, after.y(), 1e-6);
+    assertEquals(200 * ux, after.velocityX(), 1e-9);
+    assertEquals(200 * uy, after.velocityY(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aStoneThatStartsInAMouthLeavesItWithoutPassing() {
+    LevelDef level = pair().spawn(500, 3500, 0).free("sten", 1000, 1000, 200, 0, 5, 2).build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    assertEquals(List.of(), through(run(sim, 120, PlayerInput.NONE)));
+    assertEquals(1200, sim.view().freeBody(0).x(), 1e-6);
+  }
+
+  @Test
+  void aFastStoneComesOutAtAPairBesideAWallAndStopsAtItsRim() {
+    // The pair's east rim at x 3020; a wall 7 e beyond it, as near as the level's check allows.
+    LevelDef level =
+        pair()
+            .box("vägg", 3027, 2000, 3200, 3000)
+            .spawn(500, 3500, 0)
+            .free("sten", 700, 1000, 1500, 0, 5, 2)
+            .build();
+    assertEquals(List.of(), Simulations.check(level, TestWorlds.tuning(), 1));
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent.WentThrough> passed = through(run(sim, 60, PlayerInput.NONE));
+    // It passes, and comes out between the rim and the wall; it may bounce back in afterwards.
+    assertTrue(!passed.isEmpty(), "at 1500 e/s it still passes");
+    assertEquals("in", passed.get(0).mouth());
+    assertTrue(passed.get(0).toX() >= 3020 - 1e-9 && passed.get(0).toX() <= 3022 + 1e-9);
+  }
+
+  @Test
+  void aShotFiredAtAMouthsRimHasNotFlownAStepAndDoesNotPassAsItIsFired() {
+    // A ship just west of the mouth's rim fires east. Where its shot is fired in the mouth, it has
+    // not come to the mouth from outside: it leaves it on the far side without passing. Tried at
+    // every place from 20 e out to the rim; at least one fires into the mouth.
+    int inside = 0;
+    for (int x = 940; x <= 960; x++) {
+      Simulation sim =
+          Simulations.create(
+              TestWorlds.match(
+                  pair().spawn(x, 1000, 0).spawn(3800, 300, 180).build(),
+                  TestWorlds.modern(),
+                  TestWorlds.fighter(),
+                  TestWorlds.fighter()));
+      run(sim, 1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      ShotState fired = sim.view().shot(0);
+      if (Math.hypot(fired.x() - 1000, fired.y() - 1000) > 40) {
+        // Fired outside the mouth, it may fly into it and pass.
+        continue;
+      }
+      inside++;
+      for (int t = 0; t < 30; t++) {
+        for (int s = 0; s < sim.view().shotCount(); s++) {
+          assertTrue(sim.view().shot(s).x() < 2000, x + ": not at the pair: " + sim.view().shot(s));
+        }
+        run(sim, 1, PlayerInput.NONE);
+      }
+    }
+    assertTrue(inside > 0, "some shot is fired in the mouth");
+  }
+
+  @Test
+  void aMouthThatReachesOverTheFieldsEdgeIsAnError() {
+    for (String edge : List.of(LevelDef.EDGE_WALL, LevelDef.EDGE_WRAP)) {
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .edge(edge)
+              .spawn(500, 500, 0)
+              .wormhole("in", 20, 2000, 30, "ut")
+              .wormhole("ut", 2000, 2000, 30, "in")
+              .build();
+      List<String> problems = Simulations.check(level, TestWorlds.tuning(), 1);
+      assertTrue(
+          problems.contains("wormholes[in]: reaches over the field's edge"), edge + problems);
+    }
+  }
+
+  @Test
+  void aStraightFlightThroughAPairAroundABodyIsNoSling() {
+    // A sling body, and a pair on either side of it in its near zone: a ship flies straight in at
+    // one and out at the other, half way round the body without flying round it.
+    LevelDef level =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, 4000, 0.15)
+            .spawn(14_000, 20_900, 0)
+            .wormhole("in", 19_000, 20_900, 120, "ut")
+            .wormhole("ut", 21_000, 19_100, 120, "in")
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> events = new ArrayList<>(TestWorlds.run(sim, 180, TestWorlds.thrust()));
+    events.addAll(TestWorlds.run(sim, 120 * 40, PlayerInput.NONE));
+    assertEquals(1, through(events).size());
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.SlingBonus bonus) {
+        assertTrue(bonus.sweptDegrees() < 10, "only what it flew after it came out: " + bonus);
+      }
+    }
+  }
+
+  @Test
+  void aStoneHeldByATetherSnapsItWhenItGoesThrough() {
+    // A ship holds a cargo; a blast below the cargo throws it down into a mouth beside the ship.
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.match(
+                TestWorlds.level(4000, 4000)
+                    .wormhole("in", 950, 950, 20, "ut")
+                    .wormhole("ut", 3000, 3000, 20, "in")
+                    .cargo("låda", 950, 1000, 6, 5, 0)
+                    .spawn(1000, 1000, 90)
+                    .spawn(3800, 300, 180)
+                    .build(),
+                TestWorlds.modern(),
+                TestWorlds.fighter(),
+                TestWorlds.fighter()));
+    run(sim, 1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_TETHER, Float.NaN));
+    assertEquals(1, sim.view().tethers().size(), "hooked");
+    List<SimEvent> events = new ArrayList<>();
+    List<PlayerInput> idle = List.of(PlayerInput.NONE, PlayerInput.NONE);
+    sim.step(
+        new TickInput(sim.tick(), idle, List.of(new Command.Explode(950, 1060, 300, 200))),
+        events::add);
+    events.addAll(run(sim, 120, PlayerInput.NONE));
+    List<SimEvent.WentThrough> passed = through(events);
+    assertEquals(1, passed.size(), passed.toString());
+    assertEquals(SimEvent.Mover.FREE_BODY, passed.get(0).mover());
+    List<SimEvent.TetherReleased> snapped =
+        events.stream()
+            .filter(SimEvent.TetherReleased.class::isInstance)
+            .map(SimEvent.TetherReleased.class::cast)
+            .toList();
+    assertEquals(1, snapped.size(), snapped.toString());
+    assertEquals(passed.get(0).tick(), snapped.get(0).tick());
+    assertTrue(snapped.get(0).broke());
+    assertEquals(List.of(), sim.view().tethers());
   }
 }

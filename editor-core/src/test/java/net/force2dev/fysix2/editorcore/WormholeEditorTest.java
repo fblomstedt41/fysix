@@ -81,7 +81,7 @@ class WormholeEditorTest {
   }
 
   @Test
-  @Krav({"FX_R07.03.15", "FX_R11.04"})
+  @Krav("FX_R07.03.15")
   void aMouthRenamedIsRenamedInItsPair() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     ObjectId first = place(document, 1000, 1000);

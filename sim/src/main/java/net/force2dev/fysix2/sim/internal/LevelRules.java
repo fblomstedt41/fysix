@@ -762,6 +762,14 @@ public final class LevelRules {
     // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
     // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).
     for (WormholeDef mouth : level.wormholes()) {
+      double room = mouth.radius() + radius;
+      if (mouth.x() - room < 0
+          || mouth.y() - room < 0
+          || mouth.x() + room > level.width()
+          || mouth.y() + room > level.height()) {
+        // What comes out at its rim would be over the edge, or across a wrapping field's seam.
+        problems.add("wormholes[" + mouth.id() + "]: reaches over the field's edge");
+      }
       placement(
           level,
           walls,

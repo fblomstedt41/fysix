@@ -9,14 +9,16 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * The level's wormholes (FX_R07.03.15, docs/adr/0115). What reaches a mouth's circle in a step
  * comes out at its pair, on the far side, with the velocity it had: as if the two circles were one
  * hole it flew through. A ship, a shot and a loose object pass; a destroyed or landed ship, a
- * mother ship, and an anchored object or a mother ship's part do not.
+ * mother ship and its parts, and a shot fired in the step, which has not moved yet, do not.
  *
  * <p>Nothing is remembered between steps. The step's path is taken back from where the object is,
- * by its velocity; it passes when that path comes to the mouth's circle from outside. It comes out
- * where its straight line would have left the circle, on the far side, but at the pair, scaled to
- * the pair's size, and goes on as far as it had left to go in the step. So it moves away from the
- * pair's centre and is not taken back in the next step. A place it cannot come out at, in a wall or
- * a body, leaves it where it is.
+ * by its velocity; it passes when that path comes to the mouth's circle from outside, at the first
+ * mouth the path reaches. It comes out at the pair's rim, where its straight line would have left
+ * the first circle on the far side, scaled to the pair's size; and goes on from there as far as it
+ * had left to go in the step, if the way is clear, or stays at the rim. So it moves away from the
+ * pair's centre and is not taken back in the next step. A rim it cannot come out at, in a wall or a
+ * body, leaves it where it was: it does not pass. What went through is told to the world, which
+ * forgets the ship's passages and the step's start (docs/adr/0115).
  */
 final class Wormholes {
 
@@ -26,6 +28,18 @@ final class Wormholes {
   interface Room {
     /** Tells whether a circle at a place touches no wall and no body. */
     boolean fits(double x, double y, double radius);
+
+    /** Tells whether no wall edge crosses the straight way between two places. */
+    boolean clear(double fromX, double fromY, double toX, double toY);
+  }
+
+  /** What is told of an object that went through, so that what follows its path starts anew. */
+  interface Moved {
+    /** A ship went through. */
+    void ship(int i);
+
+    /** A loose object went through. */
+    void freeBody(int f);
   }
 
   private final double[] x;
@@ -39,6 +53,7 @@ final class Wormholes {
   private final Tethers tethers;
   private final Tuning tuning;
   private final Room room;
+  private final Moved moved;
 
   /** Where the last object to pass came out: x, y. */
   private final double[] out = new double[2];
@@ -50,7 +65,8 @@ final class Wormholes {
       Shots shots,
       Tethers tethers,
       Tuning tuning,
-      Room room) {
+      Room room,
+      Moved moved) {
     int n = defs.size();
     this.x = new double[n];
     this.y = new double[n];
@@ -78,6 +94,7 @@ final class Wormholes {
     this.tethers = tethers;
     this.tuning = tuning;
     this.room = room;
+    this.moved = moved;
   }
 
   /** Lets what reached a mouth in the step come out at its pair. */
@@ -98,29 +115,34 @@ final class Wormholes {
         ships.y[i] = out[1];
         // A tether does not reach through a wormhole: it snaps at the mouth.
         tethers.snap(i, now, events);
+        moved.ship(i);
         events.add(
             new SimEvent.WentThrough(
-                now, SimEvent.Mover.SHIP, i, id[m], id[pair[m]], fromX, fromY, out[0], out[1]));
+                now, SimEvent.Mover.SHIP, i, r, id[m], id[pair[m]], fromX, fromY, out[0], out[1]));
       }
     }
     for (int f = 0; f < free.count; f++) {
-      if (free.anchored[f] || free.mother[f] >= 0) {
+      if (free.mother[f] >= 0) {
+        // A mother ship's part moves with its ship, which does not pass.
         continue;
       }
       double fromX = free.x[f];
       double fromY = free.y[f];
-      int m = passes(fromX, fromY, free.vx[f], free.vy[f], free.defs[f].radius());
+      double size = free.defs[f].radius();
+      int m = passes(fromX, fromY, free.vx[f], free.vy[f], size);
       if (m >= 0) {
         free.x[f] = out[0];
         free.y[f] = out[1];
         if (free.tetheredBy[f] >= 0) {
           tethers.snap(free.tetheredBy[f], now, events);
         }
+        moved.freeBody(f);
         events.add(
             new SimEvent.WentThrough(
                 now,
                 SimEvent.Mover.FREE_BODY,
                 f,
+                size,
                 id[m],
                 id[pair[m]],
                 fromX,
@@ -130,7 +152,7 @@ final class Wormholes {
       }
     }
     for (int s = 0; s < shots.count; s++) {
-      if (passes(shots.x[s], shots.y[s], shots.vx[s], shots.vy[s], 0) >= 0) {
+      if (shots.age[s] > 0 && passes(shots.x[s], shots.y[s], shots.vx[s], shots.vy[s], 0) >= 0) {
         shots.x[s] = out[0];
         shots.y[s] = out[1];
       }
@@ -148,28 +170,38 @@ final class Wormholes {
     double dy = vy * DT;
     double startX = px - dx;
     double startY = py - dy;
+    int first = -1;
+    double firstT = Double.POSITIVE_INFINITY;
     for (int m = 0; m < x.length; m++) {
       double t = Geometry.pathReachesCircle(startX - x[m], startY - y[m], dx, dy, radius[m]);
-      if (t <= 0 || t > 1) {
-        // It began the step in the mouth, or never came to it.
-        continue;
+      // It began the step in the mouth, or never came to it; or a mouth reached earlier takes it.
+      if (t > 0 && t <= 1 && t < firstT && pair[m] >= 0) {
+        first = m;
+        firstT = t;
       }
-      int p = pair[m];
-      double scale = radius[p] / radius[m];
-      // Where it met the mouth's rim, relative to the mouth's centre, and where its line leaves the
-      // circle again: the rim point mirrored across the line through the centre square to its way.
-      double rimX = startX + dx * t - x[m];
-      double rimY = startY + dy * t - y[m];
-      double along = 2 * (rimX * dx + rimY * dy) / (dx * dx + dy * dy);
-      double outX = x[p] + (rimX - along * dx) * scale + dx * (1 - t);
-      double outY = y[p] + (rimY - along * dy) * scale + dy * (1 - t);
-      if (!room.fits(outX, outY, size)) {
-        continue;
-      }
-      out[0] = outX;
-      out[1] = outY;
-      return m;
     }
-    return -1;
+    if (first < 0) {
+      return -1;
+    }
+    int m = first;
+    double t = firstT;
+    int p = pair[m];
+    double scale = radius[p] / radius[m];
+    // Where it met the mouth's rim, relative to the mouth's centre, and where its line leaves the
+    // circle again: the rim point mirrored across the line through the centre square to its way.
+    double rimX = startX + dx * t - x[m];
+    double rimY = startY + dy * t - y[m];
+    double along = 2 * (rimX * dx + rimY * dy) / (dx * dx + dy * dy);
+    double atX = x[p] + (rimX - along * dx) * scale;
+    double atY = y[p] + (rimY - along * dy) * scale;
+    if (!room.fits(atX, atY, size)) {
+      return -1;
+    }
+    double onX = atX + dx * (1 - t);
+    double onY = atY + dy * (1 - t);
+    boolean goesOn = room.fits(onX, onY, size) && room.clear(atX, atY, onX, onY);
+    out[0] = goesOn ? onX : atX;
+    out[1] = goesOn ? onY : atY;
+    return m;
   }
 }

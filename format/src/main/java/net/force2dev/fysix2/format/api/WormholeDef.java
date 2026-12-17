@@ -8,6 +8,7 @@ package net.force2dev.fysix2.format.api;
  * @param x x of the circle's centre
  * @param y y of the circle's centre
  * @param radius the circle's radius: what comes within it, by its centre, goes through
- * @param pair the id of the other mouth, which names this one
+ * @param pair the id of the other mouth, which names this one; empty for a mouth not yet paired,
+ *     which a level being built may hold and the simulation's check refuses
  */
 public record WormholeDef(String id, double x, double y, double radius, String pair) {}
