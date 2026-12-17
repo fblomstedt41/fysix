@@ -372,7 +372,7 @@ Sköld i riktningar, förstörbar terräng, maskhål och sidomotorer ändrar sim
 
 **Mål.** Spel över nätverk med servern som ägare av simuleringen.
 
-**Leveranser.** `net` och `server` (nya): protokoll med versionsnummer, UDP med en tillförlitlig kanal, reglage med löpnummer, världens läge begränsat till synfältet, utjämning i klienten, serversökning i lokalt nät, fristående server, banöverföring, chatt. Därefter förutsägelse av det egna skeppet. Fördröjningssimulator.
+**Leveranser.** `net` och `server` (nya): protokoll med versionsnummer, UDP med en tillförlitlig kanal, reglage med löpnummer, världens läge begränsat till synfältet, utjämning i klienten, serversökning i lokalt nät, fristående server, banöverföring, chatt. Därefter förutsägelse av det egna skeppet. Fördröjningssimulator. Kodeken för `sim.api`:s poster namnger fälten och förlitar sig aldrig på deras ordning, och bär `ShipState.side` (`docs/adr/0112`).
 
 **Automatiskt bevis.** Åtta botklienter fullföljer en match vid 150 ms, 2 % tappade paket och 20 ms variation. Klient med annan protokollversion nekas med besked.
 

@@ -171,3 +171,107 @@ No Hinder. Three Brist, six Notering.
 - `MatchDeterminismTest`, `DeterminismTest`, the flight lab, and whether the plan's "flyglabbets scener för de nya föremålen" (`docs/genomforandeplan.md` line 361) applies to side thrusters. That is the flight lab judge's call (`docs/waves/W9b/flyglabb-a.md`).
 - The format migration `ShipV5ToV6`, and the frozen interfaces, beyond what `SideThrustersFormatTest` and `NullsTest` show. That is `arkitekturvakt`'s.
 - That the customer's words in `0111` are his, and that he was told.
+
+## Round 2 (441bfe4e)
+
+Audited on 2026-12-17 against commit `441bfe4e` ("fix(sim): side thrusters answer the reviews of part A"). The scope is narrow: does the commit answer B1–B3 and N1–N6, and does FX_R03.14 `klar` still stand?
+
+### What I did
+
+- **What I read.**
+  - The whole diff of `441bfe4e` in `sim`, `client-core` and the docs.
+  - `0111`, `0112`, `0107`'s new line under answer 9, and the plan's W9b paragraph, as they stand at `441bfe4e`.
+- **The quote in `0111`.** I compared it with the builder's message as the lead builder gave it to me for this round. It matches word for word, including the bold, the six list items and the code marks.
+- **A scratch worktree.**
+  - I made a detached worktree at `441bfe4e` under my scratchpad (`wt-krav-a2`). I planted one fault at a time and reverted each with `git checkout -- .`.
+  - Two scratch probe tests ran there and were deleted after their runs. Neither was ever in the shared worktree.
+  - `git status` there was empty before I removed the worktree and pruned.
+- **Unfaulted runs.**
+  - `:sim:test` gave 0 failures for `SideThrustersTest` (10), `ShipControlTest` (16), `LandingTest` (12) and the other `*Landing*` matches.
+  - `:sim:test` gave 0 failures for `DeterminismTest` (3), and `:ai:test` gave 0 failures for `MatchDeterminismTest` (2).
+  - `:format:test` gave 0 failures for `SideThrustersFormatTest` (3).
+  - `:client-core:test` gave 0 failures for `InputMapperTest` (11) and `ParticlesTest` (9).
+  - `./gradlew kravCheck` reported `414 requirements, 271 done, 362 cited by tests`. That is the same as at `6cf2b6bd`: two tags were dropped and new tests were added to a requirement that was already cited.
+  - `./gradlew kravGenerate` left `git status` empty.
+- **Not run.** `quick`, `check`, `soak`, `labb` and `--rerun-tasks`.
+- **Not audited.** While I worked, the `w9b-a` worktree gained uncommitted changes. They touch `0112`, the plan, `arkitektur-a.md` and `SideThrustersTest.java`, and for a while also `Ships.java`. They appear to answer `arkitekturvakt`'s round 2. I have not audited them. The sentence in B4 below is still in the working copy of `0112`.
+
+### Faults planted
+
+| # | Fault | Ran | Result |
+|---|---|---|---|
+| S9 | As in round 1: the landed branch in `World.java` no longer zeroes `side` and `sideSpin` (lines 475–476 removed) | `SideThrustersTest`, `ShipControlTest`, `*Landing*` | **Not caught.** All tests pass. See B4. |
+| S9b | `Ships.steer` drops its new guard `(!landed(i) \|\| thrust[i] > 0)` | same | **Caught**: `aLandedShipsThrustersNeitherMoveItNorBurnFuel`, "no fuel burnt … expected 100.0 but was 99.545" |
+| S9c | S9 and S9b together | same | **Caught**: the same test, "no exhaust … expected 0.0 but was 0.4545" |
+| S13 | The whole-turn cap is removed: `low = -most`, `high = most` | same | **Caught**: `thePilotsTurnAndTheThrustersTurnTogether…`, "expected 5.236 but was 10.472" |
+| S14 | The burst exception is restored: `if (burns && ships.burst[i] == 0)` | same | **Caught**: `theThrustersBurnTheirShareInAnAfterburnerBurstToo`, "expected 89.75 but was 90.0" |
+| S15 | Aim steering no longer subtracts `sideSpin` | same | **Caught**: `withAimSteeringTheNoseStays…`, "18.5° off the aim" |
+| S16 | The point of action no longer scales with `sizeFactor` | same | Not caught. `0112` says so under "Not checked" ("A shrinking pickup … no test does it"), so this is not a finding. |
+| S17 | The state sum takes `side` and `sideSpin` for every class with thrusters again (the code of `6cf2b6bd`) | `DeterminismTest`, `MatchDeterminismTest` | Not caught. No reference sum flies a scout. See N5. |
+
+### Verdict per finding
+
+| Finding | Answered? | Grounds |
+|---|---|---|
+| B1 | **Yes** | `0111` now quotes the proposal word for word, with the question as its last line. It states the departure from `0107` answer 9 in bold, and says that the departure rests on the proposal and the answer and on nothing else. `0107` line 123 points to `0111`. The plan keeps "Den skulle byggas efter W9:s grind och före W10" and says why it no longer is. "Decides" now says "before W9's gate", and the quoted proposal covers that: "under tiden", "W9b byggs på en egen gren från `w9`, så din spelprovsversion av W9 ändras inte". One remark: "under tiden" refers back to the earlier part of the same message, which `0111` summarises ("with W9's gate waiting for the customer's frame-time run, playtest and signature") and does not quote. The quoted tail is enough on its own to show that W9's playtest is still waiting, so I accept this. **Assumed, not checked:** that the words are the customer's, and that he was told (`0111` line 56). |
+| B2 | **Yes** | `0111`'s "Decides" says "**utan egen kontroll**", and gives the reason: the proposal named six of the eight requirements ("bland annat") and none of the proof or human checks. I checked that: the six items are the ones listed. The plan says the same in Swedish, in `0009`'s words. |
+| B3 | **Code yes; test partly; note no** | `Ships.steer` gives a landed ship no side push unless the engine gives gas, so nothing is burnt. The new tagged test shows it, and it catches S9b and S9c. But `0112`'s "it keeps no turn from them" still rests only on `World.java` lines 475–476, and no test covers it (S9). `0112` line 85 says the reverse. See B4. |
+| N1 | **Yes** | The whole turn, the pilot's and the thrusters', is capped at the class's rate. S13 is caught. The 0.5 s that the thrusters' turn takes to die away against FX_R02.01's "upphör inom 0,05 s" is now Question 1 for the customer in `0112`. That is where it belongs. |
+| N2 | **Yes** | The thrusters now burn their share during a burst, `0112` says so, and S14 is caught. |
+| N3 | **Yes** | The FX_R03.14 tag on the particles test and the FX_R02.01 tag on the guard are both gone. `0112` lists both tests as untagged, and the matrix agrees. |
+| N4 | **Yes** | `0112` line 78 names `SideThrustersTest`, `SideThrustersFormatTest` and `InputMapperTest`. These are the three classes the matrix cites. |
+| N5 | **Yes** | The sum now takes `side` and `sideSpin` only while they are not zero (`Ships.java` line 528). The recording paragraph now says that an old recording parses but its playback is refused. Every reference sum holds: `DeterminismTest` and `MatchDeterminismTest` pass. The claim "a match with a scout included sums as before W9b" rests on reading the code, as S17 shows, because no committed test covers it. I wrote a probe that flew a scout-like class (radius 5, mass 6, fuel 80 at 0.01, 360°/s, thrusters 650/1/0.5) next to the same class without thrusters. It used 20 seeds, each 6 000 steps, with random turn, aim and throttle and no side buttons. Heading and `stateHash()` were identical at every step. That supports the claim, but it is not a committed test. |
+| N6 | **Yes** | The fuel test empties the tank with an offset of 0, switching sides. Its empty-tank leg no longer depends on the spin. |
+
+### Does FX_R03.14 `klar` still stand?
+
+**Yes.**
+
+- What showed the text in round 1 is unchanged: the push and turn test, the offset test (ahead, behind, through, the right side and both sides), the shipped scout's thrusters, and the keys.
+- The new tags (the combined cap, landing and the burst) add the builder's reading. They take nothing away.
+- S1–S12 were not planted again. The commit does not touch the code paths those tests measure, except for adding `sizeFactor` (1 for every unshrunk ship) and the cap, and all ten tests pass.
+
+FX_R02.01 also stands. `ShipControlTest` is unchanged and its 16 tests pass. The cap and the aim change act only on a class with side thrusters: `turnBySideThrusters` returns early otherwise, and `sideSpin` stays 0.
+
+### New findings
+
+No Hinder. One Brist and two Notering.
+
+#### B4 (Brist): `0112` says the new test catches fault S9, and it does not
+
+- **What.**
+  - `0112` line 85 says: "A landed ship burned fuel for thrusters that did nothing; now it does not. New test, which the reviewers' fault S9 would fail."
+  - S9 is my fault from round 1: `World.java` lines 475–476 removed. At `441bfe4e` it passes every test (table above).
+  - The new test lands a ship that has no turn from the thrusters, so the zeroing it would need to see never matters. It catches only the new guard in `steer` (S9b).
+  - What S9 breaks is the clause "it keeps no turn from them" (`0112` line 31). In my probe, a fighter with thrusters (200, offset 2, settle 100) held the left button while falling onto a floor and landed with a thruster turn of 0.556 rad/s.
+    - Unfaulted, the ship reports `turnRate` 0 after half a second landed, and lifts off with no turn.
+    - Under S9, the landed ship keeps reporting `turnRate` 0.556 rad/s while it sits still, and it turns 7.9° in its first 0.25 s after lift-off.
+    - The larger settle of 100 s makes the turn after lift-off easy to see. With the scout's 0.5 s it would die within a few steps, but the wrong `turnRate` while landed would remain for as long as the ship sits.
+- **Why it matters.** The decision note claims a test catches a fault that it does not catch. That is the kind of over-claim this review exists to stop. It does not touch FX_R03.14's text, so the requirement's verdict stands.
+- **Fix.** Either add a case to the landing test in which the ship touches down while it still has a turn from the thrusters, and assert that `turnRate` is 0 once landed and that the heading does not move after lift-off. Or correct line 85 to say that the test catches a landed ship burning fuel, and that "keeps no turn" rests on the code alone.
+
+#### N7 (Notering): two of the scout's figures in `0112` do not match a run
+
+- **What.** `0112` line 39 gives figures for the scout. I ran a probe class with the scout's numbers (radius 5, mass 6, fuel 80 at 0.01, 360°/s, thrusters 650, offset 1, settle 0.5) and the test tuning:
+
+  | Held for | Turn in the note | Turn measured | Sideways speed in the note | Sideways speed measured |
+  |---|---|---|---|---|
+  | 0.1 s | about 2° | 2.37° | about 7 e/s | 9.56 e/s |
+  | 0.5 s | about 56° | 55.7° | – | – |
+  | 1 s | about 225° | 213.6° | – | – |
+
+  - The 0.1 s figure is the note's own 96 e/s² × 0.1 s. The note's 7 e/s matches the laden 68 e/s² instead.
+  - The 1 s turn hits the class's cap of 6.28 rad/s at about 0.82 s.
+- **Why it matters.** These are the figures the customer will read before the human check. Neither changes a verdict.
+- **Fix.** Write about 10 e/s and about 215°, or say which load the figures are for.
+
+#### N8 (Notering): the fuel, landing and burst tests are tagged FX_R03.14, but they show the builder's reading, not the text
+
+- **What.** These tests are tagged FX_R03.14:
+  - `theThrustersBurnFuelByTheirShareOfTheEngineAndAreDeadOnAnEmptyTank`
+  - `aLandedShipsThrustersNeitherMoveItNorBurnFuel`
+  - `theThrustersBurnTheirShareInAnAfterburnerBurstToo`
+
+  FX_R03.14's text says nothing about fuel or landing. I let the fuel test's tag pass in round 1 while I flagged the particles test (N3). For consistency I note it here.
+- **Why it matters.** Rule 1: "Märk bara ett test med krav som det visar en del av". None of these tags makes the requirement look more done than it is, since it is shown without them. They do make the matrix row longer than the text it shows.
+- **Fix (optional).** Untag them, as with the particles test, or say in `0112` that FX_R03.14's tag covers the builder's reading of its fuel and landing as well.

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -159,40 +160,48 @@ class SideThrustersTest {
   }
 
   @Test
-  @Krav("FX_R03.14")
   void thePilotsTurnAndTheThrustersTurnTogetherAreNeverFasterThanTheClassesTurnRate() {
     Simulation sim = alone(withThrusters(1000, 6, 0.5));
     double full = Math.toRadians(300);
-    // The pilot turns left (a negative command) with the thrusters pushing left ahead of the
-    // centre, then lets the thrusters go and keeps turning while their turn dies away.
+    // The thrusters build a turn to the left of their own, the pilot then turns left (a negative
+    // command) with them, and then, with them let go, while their turn dies away.
     PlayerInput both = new PlayerInput(-1f, 0f, PlayerInput.BUTTON_SIDE_LEFT, Float.NaN);
     PlayerInput turnOnly = TestWorlds.turn(-1f);
+    List<PlayerInput> script = new ArrayList<>();
+    for (PlayerInput input : List.of(LEFT, both, PlayerInput.NONE, LEFT, turnOnly)) {
+      for (int t = 0; t < 120; t++) {
+        script.add(input);
+      }
+    }
     double fastest = 0;
-    for (int t = 0; t < 360; t++) {
-      hold(sim, 1, t < 240 ? both : turnOnly);
+    for (PlayerInput input : script) {
+      hold(sim, 1, input);
       fastest = Math.max(fastest, sim.view().ship(0).turnRate());
     }
     assertEquals(full, fastest, 1e-12, "the class's turn rate, reached and never passed");
     assertEquals(full, sim.view().ship(0).turnRate(), 1e-12, "the pilot's own turn is left");
   }
 
+  /** A floor with a weak pull, and a fighter with side thrusters just above it, nose up. */
+  private static Simulation aboveAFloor(double offset, double settle, double height) {
+    return Simulations.create(
+        new MatchSetup(
+            TestWorlds.level(4000, 4000)
+                .box("floor", 0, 0, 4000, 100)
+                .uniformGravity(0, -5)
+                .fuel(LevelDef.FUEL_PLENTY)
+                .spawn(2000, height, 90)
+                .build(),
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon()),
+            List.of(new Pilot(withThrusters(1000, offset, settle), 0, 3)),
+            0L));
+  }
+
   @Test
-  @Krav("FX_R03.14")
   void aLandedShipsThrustersNeitherMoveItNorBurnFuel() {
-    Simulation sim =
-        Simulations.create(
-            new MatchSetup(
-                TestWorlds.level(4000, 4000)
-                    .box("floor", 0, 0, 4000, 100)
-                    .uniformGravity(0, -5)
-                    .fuel(LevelDef.FUEL_PLENTY)
-                    .spawn(2000, 110, 90)
-                    .build(),
-                TestWorlds.tuning(),
-                TestWorlds.modern(),
-                List.of(TestWorlds.cannon()),
-                List.of(new Pilot(withThrusters(1000, 2, 0.5), 0, 3)),
-                0L));
+    Simulation sim = aboveAFloor(2, 0.5, 110);
     for (int t = 0; t < 120 * 10 && !sim.view().ship(0).landed(); t++) {
       hold(sim, 1, PlayerInput.NONE);
     }
@@ -210,7 +219,27 @@ class SideThrustersTest {
   }
 
   @Test
-  @Krav("FX_R03.14")
+  void aShipThatTouchesDownWhileTheThrustersTurnItKeepsNoTurnOnceLandedNorAfterLiftOff() {
+    // A stabiliser so slow that the turn of a short push is still there when the ship touches down.
+    Simulation sim = aboveAFloor(2, 100, 110);
+    hold(sim, 2, LEFT);
+    for (int t = 0; t < 120 * 10 && !sim.view().ship(0).landed(); t++) {
+      assertTrue(sim.view().ship(0).turnRate() > 0, "still turning before it lands");
+      hold(sim, 1, PlayerInput.NONE);
+    }
+    assertTrue(sim.view().ship(0).landed(), "landed on the floor");
+    // The step of the touchdown reports the turn it had; from the next, the ship sits still.
+    hold(sim, 1, PlayerInput.NONE);
+    assertEquals(0, sim.view().ship(0).turnRate(), "no turn once landed");
+    double heading = sim.view().ship(0).heading();
+    hold(sim, 30, PlayerInput.NONE);
+    assertEquals(heading, sim.view().ship(0).heading(), "nor while it sits");
+    hold(sim, 30, TestWorlds.thrust());
+    assertTrue(!sim.view().ship(0).landed(), "lifted off by the engine");
+    assertEquals(heading, sim.view().ship(0).heading(), 1e-12, "and with no turn left over");
+  }
+
+  @Test
   void theThrustersBurnTheirShareInAnAfterburnerBurstToo() {
     Simulation sim =
         Simulations.create(
@@ -243,6 +272,48 @@ class SideThrustersTest {
   }
 
   @Test
+  void withAimSteeringTheShipComesToRestOnTheAimWithoutPassingItOnceTheThrustersStop() {
+    Simulation sim = alone(withThrusters(1000, 6, 0.5));
+    float aim = (float) Math.toRadians(-170);
+    // The thrusters turn the ship left while the aim lies far to its right.
+    hold(sim, 60, new PlayerInput(0f, 0f, PlayerInput.BUTTON_SIDE_LEFT, aim));
+    // Let go: the whole turn stays within the class's rate, and the ship comes to rest on the aim
+    // without passing it.
+    hold(sim, 60, new PlayerInput(0f, 0f, 0, aim));
+    double full = Math.toRadians(300);
+    double before = Math.IEEEremainder(sim.view().ship(0).heading() - aim, 2 * Math.PI);
+    for (int t = 0; t < 240; t++) {
+      hold(sim, 1, new PlayerInput(0f, 0f, 0, aim));
+      ShipState ship = sim.view().ship(0);
+      assertTrue(Math.abs(ship.turnRate()) <= full + 1e-12, "step " + t + ": " + ship.turnRate());
+      double off = Math.IEEEremainder(ship.heading() - aim, 2 * Math.PI);
+      assertTrue(Math.signum(off) != -Math.signum(before), "passed the aim at step " + t);
+    }
+    double off = Math.IEEEremainder(sim.view().ship(0).heading() - aim, 2 * Math.PI);
+    assertEquals(0, off, 1e-6, "on the aim");
+    assertEquals(0, sim.view().ship(0).turnRate(), 1e-9, "and still");
+  }
+
+  @Test
+  void unusedThrustersLeaveTheStateSumAsAClassWithoutThemHasIt() {
+    Simulation with = alone(withThrusters(1000, 2, 0.5));
+    Simulation without = alone(TestWorlds.fighter());
+    PlayerInput[] script = {
+      TestWorlds.thrust(),
+      TestWorlds.turn(1f),
+      new PlayerInput(-0.5f, 0.7f, PlayerInput.BUTTON_FIRE, Float.NaN),
+      new PlayerInput(0f, 0f, 0, 2f),
+      PlayerInput.NONE
+    };
+    for (int t = 0; t < 1200; t++) {
+      PlayerInput input = script[(t / 37) % script.length];
+      hold(with, 1, input);
+      hold(without, 1, input);
+      assertEquals(without.stateHash(), with.stateHash(), "step " + t);
+    }
+  }
+
+  @Test
   void aClassWithoutSideThrustersTakesNoNoticeOfTheirButtons() {
     Simulation sim = alone(TestWorlds.fighter());
     hold(sim, 60, LEFT);
@@ -254,7 +325,6 @@ class SideThrustersTest {
   }
 
   @Test
-  @Krav("FX_R03.14")
   void theThrustersBurnFuelByTheirShareOfTheEngineAndAreDeadOnAnEmptyTank() {
     // Through the centre, so that the ship does not turn and the empty tank's push shows plainly.
     Simulation sim = alone(withThrusters(1100, 0, 0.5), LevelDef.FUEL_PLENTY);
