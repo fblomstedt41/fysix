@@ -145,3 +145,71 @@ No Hinder. One Brist, six Notering.
 - The team modes and the waves mode under "Bara laser", beyond reading (B1).
 - `MatchDeterminismTest`, `DeterminismTest`, the flight lab, and the `editor-core` check's copy of the rule set.
 - The frozen interfaces and the format's raise, beyond what the tests above show. That is `arkitekturvakt`'s.
+
+## Round 2 (d7512154)
+
+Audited: `git diff 23629a26 d7512154` (commits `e065fd89` and `d7512154`), 2026-12-17. I worked in my own detached worktree at `d7512154` under the scratchpad. It is removed and pruned. Faults were planted one at a time and reverted. Probes were deleted before removal.
+
+**Verdict: `klar` on FX_R06.12 still stands.** The Brist is answered. Four of the six Notering are answered, and two remain as documented open points. One new Notering: one claim in `0113` is only half guarded by its test (N7). No Hinder, no Brist.
+
+### What I ran
+
+- `./gradlew quick`: passed on the second run (the first failed in `kravCheck` on a race outside part B, `arkitektur-b.md` round 2 N7). It reports `414 requirements, 272 done, 363 cited by tests`, the same as at `23629a26`. FX_R06.12 now has five tagged tests: one more, in a requirement already counted.
+- `kravGenerate`: the tree is unchanged, so `matris.md` (FX_R06.12 with five tests) is what the tool makes.
+- `./gradlew labb`: exit 0, state sum 0x1e14f245d0ef8b0a.
+- Round 1's two main faults, re-planted against the changed tagged tests:
+  - **F1** (no arming in `World`): caught by both tagged `LaserOnlyTest` tests, two untagged ones and the tagged `inALaserOnlyMatch…`.
+  - **F2** (no one hit): caught by the tagged `LaserOnlyTest` test, two untagged ones and the tagged `inALaserOnlyMatch…`.
+- New faults:
+  - **P1** (`withTimeLimit` drops the two fields): caught by `LaserOnlyRulesFormatTest.aTimedCopyKeeps…` and the tagged `everyClassAPlayerMayFly…`.
+  - **P1b** (`GameMatch.timed` back to the format 1 constructor): caught by the tagged `everyClassAPlayerMayFly…`.
+  - **P2** (one hit whatever the cause): caught by the ramming test and the shrapnel test.
+  - **P3** (shrapnel destroys by one hit): caught by the shrapnel test.
+  - **P4** (the display unarmed): caught by the tagged `inALaserOnlyMatch…`.
+  - **P5** (neither field in the sum): caught by the state-sum test.
+  - **P5b** (`onlyWeapon` not in the sum): **not caught** (N7).
+
+### FX_R06.12 with the changed tagged tests
+
+| ID | Status | Verdict | Grounds |
+|---|---|---|---|
+| FX_R06.12 | klar | shown | Every part shown in round 1 is still shown, and F1 and F2 are still caught. The two changed or new tagged tests add to it. <br>• **`inALaserOnlyMatch…`** now asserts that each player's display names the laser and not the cannon (line 81), and that each slot fired (line 103). I re-measured the match on all five duel levels: every shot fired was the laser and every kill was by the slot that fired it. <br>• **`everyClassAPlayerMayFly…`** (line 122, tagged) arms the fighter, the bomber, the scout and the defender under the rule set as `GameMatch.timed` gives it to a team mode. Each carries `[laser]`, with the laser's magazine only, and keeps its hull, shield, engine and side thrusters. This answers "alla" for every class a player may fly. It does not play a team match, and `0113` lists that under "Not checked". <br>The tags remain where they belong: both new tagged tests show "alla" and "bara laser"; the shrapnel, ramming and state-sum tests, which show the builder's readings and not the requirement's text, are untagged. |
+
+### Round 1 findings
+
+| Finding | Verdict | Grounds |
+|---|---|---|
+| B1 (Brist): a team match could lose both fields unseen | **Answered** | `GameMatch.timed` and the editor's `Checks.timed` now call `RuleSet.withTimeLimit`. A drop there is caught by a `format` test and a tagged `client-core` test (P1). A hand copy put back in `GameMatch` is caught (P1b). One put back in the editor's check is not (`arkitektur-b.md` round 2, P1c), and is harmless today. |
+| N1: the menu's offer shown by reading only | **Open, now stated** | `0113` now says that no test moves the rules row. No test was added, so round 1's F9 (the row capped at two) would still pass. That is acceptable as a Notering, as in round 1. |
+| N2: "a ramming is no shot" not shown | **Answered** | The test asserts that the ramming's first blow takes less than shield plus hull (`LaserOnlyTest.java:189`). P2 is caught. |
+| N3: every ship firing not asserted | **Answered** | Each slot's `Fired` is asserted (`LaserOnlyInTheGameTest.java:103`). Checked by reading, and by my probe, in which both slots fired on four of five levels with this test's level among them. |
+| N4: "alla" tested with the fighter only | **Answered** | The new tagged test arms every class in `GameData.classes`. Two small gaps: the energy check reads the unarmed class (line 137), and mass and turn rate are not compared (`flyglabb-b.md` round 2, N5). Neither touches the requirement's text. |
+| N5: the hesitant bot; one hit for a projectile only untagged | **Unchanged** | Still for the human check and part H. Re-measured: 11 / 3 / 14 / 4 / 10 laser shots in two minutes on the five levels, none in Tvillingarna shot down, as `0113` says. Gruvan's 4 against round 1's 3 is the shrapnel fix letting the match run on. |
+| N6: uncommitted changes not audited | **Answered** | They are now `e065fd89` and `d7512154`, audited here. |
+
+### `0113`'s new claims
+
+| Claim | Checked how | Holds? |
+|---|---|---|
+| Shrapnel hurts by its damage and destroys no one by one hit | P3; scene probe: 0 of 720 shooters destroyed (`flyglabb-b.md` round 2) | Yes, tested |
+| Each player's display names the laser | P4; HUD on all five levels | Yes, tested |
+| The two fields enter the state sum only when set | P5, P5b, probe | `oneHit` yes. `onlyWeapon`: the code does it, but the test does not show it (N7) |
+| A copy keeps the two fields (`withTimeLimit`) | P1, P1b | Yes, tested |
+| Every class a player may fly carries the laser alone and keeps hull, shield, engine, side thrusters | read; P6 caught | Yes, tested for the components it names |
+| The fighter's mass 13.5 to 11.5, acceleration 163 to 191 e/s² | the HUD in my probe: 11.5 and 191 | Yes, measured |
+| A ramming hurts by its damage | P2 | Yes, tested |
+| Every ship fires (the match test) | read; probe | Yes |
+
+### New findings
+
+#### N7 (Notering): "the two fields enter the state sum" is tested for one of them
+
+- **What.** `LaserOnlyTest.theOneWeaponAndTheOneHitEnterTheStateSumOnlyWhenSet` passes with `onlyWeapon` taken out of `Rules.hash` (P5b). Its ships carry two weapons, and arming changes their rounds, which changes the sum anyway. With a one-weapon class the sums under no rule and under `onlyWeapon: laser` are then equal (measured, `arkitektur-b.md` round 2, N6).
+- **Why it matters.** `0113`'s Tests section lists this test for the claim, and the test's name says both. It is not part of FX_R06.12's text, so the verdict stands.
+- **Fix.** As in `arkitektur-b.md` round 2, N6.
+
+### Not checked
+
+- A team match, Waves or a recording played under the rule set.
+- The rules row moved in a running game.
+- How the mode plays: the W9b human check.

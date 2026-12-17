@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -67,6 +68,16 @@ class LaserOnlyRulesFormatTest {
     assertEquals("laser", timed.onlyWeapon());
     assertTrue(timed.oneHit());
     assertEquals(rules, timed.withTimeLimit(rules.timeLimit()), "and nothing else changes");
+  }
+
+  @Test
+  void aClassArmedWithItsOwnWeaponsIsTheClassAsItWas() throws IOException {
+    try (var files = Files.list(Path.of("..", "assets", "data", "ships"))) {
+      for (Path file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+        ShipDef ship = Formats.readShip(text(Files.readString(file)), file.toString());
+        assertEquals(ship, ship.withWeapons(ship.weapons(), ship.magazines()), file.toString());
+      }
+    }
   }
 
   @Test

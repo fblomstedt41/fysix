@@ -1,6 +1,6 @@
 # 0113 W9b part B: the laser alone, and one hit
 
-**Status:** in force. 2026-12-17, wave W9b, part B (`0111`). Written in English at the customer's request. Changes `format.api` (`RuleSet`, rule format 2) and `sim.api` (`Pilot.armedBy`).
+**Status:** in force. 2026-12-17, wave W9b, part B (`0111`). Written in English at the customer's request. Changes `format.api` (`RuleSet`, rule format 2, and `RuleSet.withTimeLimit`; `ShipDef.withWeapons`) and `sim.api` (`Pilot.armedBy`, and what `MatchSetup`, `Simulations.create` and `Simulations.check` say of the rules).
 
 ## Context
 
@@ -60,3 +60,5 @@ FX_R06.12 is shown by `LaserOnlyTest`, `LaserOnlyRulesFormatTest` and `LaserOnly
 - This note: the lighter ship, the computer's ships under the one hit, recordings, the setup's check, and that a later part rewrites `bara-laser.json`.
 
 `kravrevisor` (`docs/waves/W9b/krav-b.md`) found `klar` earned, with one shortcoming: nothing guarded the team mode's timed copy, so a copy that dropped the two fields went unseen. Now a format test and the game's test take the timed rule set. Its notes: every ship of the match test must fire, every class a player may fly is armed in a test, and the ramming test fails when a ramming destroys at once. That the menu offers the rule set is shown by the game's list of rule sets (`GameDataTest`), which the setup's rules row steps through; no test moves the row.
+
+Round 2 of the three reviews (in the same reports) found nothing left to mend in part B. After it: the state-sum test also shows the one weapon in the sum for ships the arming does not change, and a format test shows that `ShipDef.withWeapons` with a class's own weapons gives the class as it was, for every shipped class.

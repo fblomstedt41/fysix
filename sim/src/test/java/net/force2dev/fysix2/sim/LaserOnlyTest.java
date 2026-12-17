@@ -242,6 +242,20 @@ class LaserOnlyTest {
     long both = Simulations.create(duel(rules("laser", true), BOTH)).stateHash();
     assertEquals(modern, neither, "rules without them sum as before");
     assertEquals(4, java.util.stream.LongStream.of(neither, hit, laser, both).distinct().count());
+    // A ship that carries the one weapon alone already is not changed by the arming: the rules'
+    // own part of the sum tells the two apart.
+    MatchSetup plain = duel(rules(null, false), BOTH);
+    MatchSetup cannonOnly = duel(rules("cannon", false), BOTH);
+    List<Pilot> fighters =
+        List.of(new Pilot(TestWorlds.fighter(), 0, 3), new Pilot(TestWorlds.fighter(), 1, 3));
+    long without = Simulations.create(withPilots(plain, fighters)).stateHash();
+    long with = Simulations.create(withPilots(cannonOnly, fighters)).stateHash();
+    assertTrue(without != with, "the one weapon is in the sum");
+  }
+
+  private static MatchSetup withPilots(MatchSetup setup, List<Pilot> pilots) {
+    return new MatchSetup(
+        setup.level(), setup.tuning(), setup.rules(), setup.weapons(), pilots, setup.seed());
   }
 
   @Test

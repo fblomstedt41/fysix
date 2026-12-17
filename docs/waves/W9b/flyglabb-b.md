@@ -119,3 +119,69 @@ No. Part B changes no physics, and no lab scene uses a rule set with `onlyWeapon
 - How the mode feels: whether one laser shot as a kill is fun, and whether the shrapnel trade feels fair or random. That is for the human check.
 - Waves, Strid and the other team modes under Bara laser were not played; I only read the code for them.
 - Network play and replays of a Bara laser match were not run.
+
+## Round 2 (d7512154)
+
+Reviewed: `git diff 23629a26 d7512154` (commits `e065fd89` and `d7512154`) and `0113` as it now stands. I worked in my own detached worktree at `d7512154` under the scratchpad. It is removed and pruned. Probe tests and planted faults were made there only and reverted before removal.
+
+**Verdict.** Both Brister are answered, in the code and by a test that fails when the fix is taken out. The physics is untouched: the lab's state sum is unchanged. One new Notering: `ShipDef.withWeapons` is guarded only for some of the components it must keep, so an armed class could fly heavier or turn slower and no test would notice (N5). No Hinder, no Brist.
+
+### How it was checked
+
+- `./gradlew labb`: exit 0.
+- `./gradlew quick`: passed on its second run. The first run failed in `kravCheck` on a race that has nothing to do with part B (see `arkitektur-b.md`, round 2, N7).
+- I re-ran round 1's scene probe (probe 3) with the shipped fighter, tuning, weapons and `bara-laser.json`. Fighter A lasers B at distance *d*, at 120 bearings 3° apart, then 300 steps follow. I ran it at `d7512154` and again with the shrapnel exclusion taken out.
+- I re-ran round 1's game probe (probe 1). Every shipped duel level, two hard bots, 2 minutes under Bara laser through `DuelSetup.tournamentMatch` and `GameMatch`. It counted shots by slot and weapon and kills with cause and shooter, flagged every `SHOT` damage that did not destroy, and read slot 0's HUD.
+- I planted faults one at a time and ran the part's tests (table below).
+
+### Table
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: state sum after 120 s | 0x1e14f245d0ef8b0a | 0x1e14f245d0ef8b0a | none |
+| Lab exit | 0 | 0 | none |
+| Shooter destroyed by its victim's shrapnel, *d* = 50 / 100 / 150 / 200 / 300 / 450 e | 0 / 0 / 0 / 0 / 0 / 0 of 120 | 0 (`0113`: shrapnel is no hit) | none |
+| Shooter hit by that shrapnel, same distances | 53 / 27 / 19 / 15 / 9 / 7 of 120 | some; it hurts by its damage | none |
+| Same scene with the exclusion taken out | destroyed 53 / 27 / 19 / 15 / 9 / 7 (44 % … 6 %) | round 1's figures | none: reproduces round 1 exactly |
+| Target destroyed by the one laser shot | 120 of 120 at every distance | all | none |
+| HUD weapon line, fighter, Bara laser, all five duel levels | "Fart 0   Laser (energi)" | "Laser (energi)" | none |
+| HUD mass and acceleration, same | 11.5 / 191 e/s² | as `0113` now states | none |
+| Kills in 2 min, Bara laser (Tvillingarna / Grottan / Månringen / Gruvan / Bastionerna) | 0 / 3 / 3 / 4 / 5, every one cause `SHOT` by the slot that fired the laser | – | none |
+| Laser shots in 2 min, same levels | 11 / 3 / 14 / 4 / 10 | 3 to 14 (`0113`) | Gruvan 4, was 3. Slot 0 now survives step 2066, so the match runs on and slot 1 fires once. |
+| `SHOT` damage on a ship that did not destroy it | 1 (Gruvan: a shrapnel graze) | only shrapnel | none |
+| Gruvan: slot 0 destroyed at step 2066 by slot 1's wreck | does not happen | – | round 1's B1 case is gone |
+
+### Faults planted
+
+| # | Fault | Caught by |
+|---|---|---|
+| P2 | One hit for every cause (`Combat.hurt`, the cause check dropped) | `LaserOnlyTest.theOneHitDestroysByTheClassesOwnWeaponTooButNotByAnythingButAShot` (the new ramming assertion, line 189) and `aWrecksShrapnelHurtsByItsDamageAndDestroysNoOneByOneHit`. All 583 tests of `:sim:test` ran. |
+| P3 | Shrapnel destroys by one hit (the exclusion at `Combat.java:645` dropped) | `LaserOnlyTest.aWrecksShrapnelHurtsByItsDamageAndDestroysNoOneByOneHit` |
+| P4 | The display given the unarmed class (`GameMatch.java:206`, `flies.add(ship)`) | `LaserOnlyInTheGameTest.inALaserOnlyMatch…` (the display assertions, line 81) |
+| P9 | `ShipDef.withWeapons` doubles the mass and halves the turn rate | **Not caught.** All of `LaserOnlyTest` and `LaserOnlyInTheGameTest` pass. See N5. |
+
+### Round 1 findings
+
+| Finding | Verdict | Grounds |
+|---|---|---|
+| B1 (Brist): shrapnel as a one-hit shot | **Answered** | `Combat.hit` passes one hit only when the weapon is not `Explosions.SHRAPNEL` (`Combat.java:636–645`). That covers a wreck's pieces and a rock's, which use the same weapon. The scene now gives 0 shooter deaths where round 1 gave up to 44 %. The new test catches the fault (P3). `0113` states the decision. Beams (`Combat.java:228`) and turret shots still destroy by one hit. |
+| B2 (Brist): the HUD names the class's own weapon | **Answered** | `GameMatch.java:206` gives the picture the armed class. On all five levels the HUD reads "Laser (energi)". The tagged game test asserts the laser and the absence of the cannon, and catches P4. |
+| N1: the lighter armed ship; the setup still offers rounds | **Answered by the note** | `0113` now gives the mass (13.5 to 11.5) and acceleration (163 to 191 e/s²) and says the bombs row does nothing. The row is not hidden. That stays for the human check. |
+| N2: one hit for the computer's ships in Waves | **Answered by decision** | `0113` "What one hit is" says it holds for every ship, the computer's too. I did not play Waves. |
+| N3: the duel bot claim | **Still holds** | Re-measured as above. The only change, Gruvan's fourth shot, follows from B1's fix. |
+| N4: `armedBy` copies `ShipDef` by hand | **Partly answered** | The copy is now `ShipDef.withWeapons`, in the record, through its canonical constructor, with a Javadoc line that a new field is to be carried there. The test I suggested, that every other component is kept, is only partly there (N5). |
+
+### New findings
+
+#### N5 (Notering): `withWeapons` is guarded for some of what it must keep, not all
+
+- **What.** The new tagged test `LaserOnlyInTheGameTest.everyClassAPlayerMayFly…` (line 122) compares the armed class with the class on hull, shield, engine force and side thrusters. It checks the energy on the unarmed class, not the armed one (line 137). Nothing compares mass, turn rate, radius, shape, shield delay and rate, energy rate, fuel, fuel mass or `mother`. No `format` test calls `withWeapons` at all.
+- **Where.** `format/…/api/ShipDef.java:317`. Planted fault P9: a `withWeapons` that doubles the mass and halves the turn rate passes every test of the part.
+- **Why it matters.** Mass and turn rate are how the ship flies. A later W9b part that adds a component to ship format 6, such as FX_R06.11's directional shields, and keeps a 20-value constructor would compile here too. The armed ship would then fly or defend differently under Bara laser alone, and nothing would notice. `0112`'s condition 2 does not name `withWeapons`.
+- **Fix.** One line in a `format` test: for every shipped class, `ship.withWeapons(ship.weapons(), ship.magazines())` equals `ship`. That is the same round trip `LaserOnlyRulesFormatTest` line 69 already does for `withTimeLimit`.
+
+### Not checked
+
+- Waves and the team modes under Bara laser, played. I only read the code.
+- A recording of a Bara laser match played back.
+- How the mode feels. That is the human check.

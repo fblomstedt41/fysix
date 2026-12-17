@@ -177,3 +177,94 @@ There are three Brister:
 - A player flying a mother-ship class under `onlyWeapon`. `armedBy` keeps `mother()`, and I did not check whether a player can choose such a class.
 - How the mode plays, and the hesitant duel bot. These belong to the human check and `flyglabb-domare`.
 - Whether FX_R06.12 may be `klar` with B2 open. That is for `kravrevisor`.
+
+## Round 2 (d7512154)
+
+Reviewer: `arkitekturvakt`. Reviewed: `git diff 23629a26 d7512154` (commits `e065fd89` and `d7512154`), with `0113` as it now stands. I worked in my own detached worktree at `d7512154` under the scratchpad. It is removed and pruned. Probes and planted faults were made there only and reverted.
+
+### Verdict
+
+No Hinder, no Brist. All three round 1 Brister are answered in code and documents.
+
+- **State sum.** The rules now enter the state sum, but the new test guards only half of it: taking `onlyWeapon` out of the sum passes (N6).
+- **New API.** `RuleSet.withTimeLimit` and `ShipDef.withWeapons` are well placed and documented. `0113`'s status line does not name them (N8).
+- **Outside part B.** `quick` failed once on a race in `kravCheck` (N7).
+
+### What I ran
+
+- **`./gradlew quick`.**
+  - First run: failed in `:kravCheck`, `NoSuchFileException: …/testkit/build/test-results/test/binary` (N7).
+  - Second run: passed. `kravCheck: 414 requirements, 272 done, 363 cited by tests`.
+  - No rule is switched off or weakened: no file under `archtest/` or `build-logic/` is in the diff.
+- **`./gradlew labb`:** exit 0, state sum 0x1e14f245d0ef8b0a, as before.
+- **`:format:javadoc` and `:sim:javadoc`:** clean.
+- **`kravGenerate`:** left the tree unchanged.
+- **Faults planted,** one at a time:
+
+| # | Fault | Caught by |
+|---|---|---|
+| P1 | `RuleSet.withTimeLimit` drops `onlyWeapon` and `oneHit` | `LaserOnlyRulesFormatTest.aTimedCopyKeepsTheOneWeaponAndTheOneHit` and the tagged `LaserOnlyInTheGameTest.everyClassAPlayerMayFly…` |
+| P1b | `GameMatch.timed` goes back to a hand copy through the format 1 constructor | the tagged `LaserOnlyInTheGameTest.everyClassAPlayerMayFly…` |
+| P1c | `Checks.timed` (editor) goes back to such a copy | **Not caught.** All of `:editor-core:test` passes. Harmless today, see N1 below. |
+| P5 | `Rules.hash` mixes neither field | `LaserOnlyTest.theOneWeaponAndTheOneHitEnterTheStateSumOnlyWhenSet` |
+| P5b | `Rules.hash` mixes `oneHit` but not `onlyWeapon` | **Not caught.** See N6. |
+| P4 | The display given the unarmed class | `LaserOnlyInTheGameTest.inALaserOnlyMatch…` |
+| P6 | `ShipDef.withWeapons` drops `sideThrusters` | the tagged `everyClassAPlayerMayFly…` |
+| P7 | `withWeapons` drops `equipment` | `inALaserOnlyMatch…`, by `Pilot`'s own check ("cannot carry the afterburner") |
+| P9 | `withWeapons` changes mass and turn rate | **Not caught.** See `flyglabb-b.md`, round 2, N5. |
+
+### Round 1 findings
+
+| Finding | Verdict | Grounds |
+|---|---|---|
+| B1 (Brist): neither rule in the state sum | **Answered, half guarded** | `Rules.hash` (`Rules.java:99–108`) mixes a marker for `oneHit`, and a marker, the length and the characters for `onlyWeapon`, each only when set. `String.charAt` is deterministic, and Modern's sums hold (lab sum and `MatchDeterminismTest` in `quick`). `0113` states it. The test catches removing both (P5) but not removing `onlyWeapon` alone (N6). |
+| B2 (Brist): the display names the class's own weapon | **Answered** | `GameMatch.java:206` arms the pilot for the picture, as for the bot. For a mission's pilot under Modern, `armedBy` returns it unchanged, so nothing else moves. The test reads the HUD and catches P4. |
+| B3 (Brist): `sim.api` silent on arming and the new refusal | **Answered** | Javadoc now says it in three places: `MatchSetup` `@param rules` (arms each pilot; the weapon must be among `weapons`), `Simulations.check(MatchSetup)` (reports such rules) and `Simulations.create(MatchSetup)` (one ship per pilot "as the setup's rules arm it"). The `Simulations` row of `granssnitt.md` says the same. `@param pilots` was left as is. The clause sits on `rules`, which is enough. |
+| N1: hand copies of `RuleSet` | **Answered** | Both copies now call `RuleSet.withTimeLimit`. No `new RuleSet(` remains in main code outside `RuleSet.java`. The build rule was not taken: a hand copy put back in `Checks` passes (P1c). It is harmless there today, because the editor's check judges the unarmed pilots, so only the refusal of a missing weapon would be lost. A copy put back in `GameMatch` is caught (P1b). |
+| N2: the setup check judges unarmed pilots | **Answered by decision** | `0113`: the check judges the pilots as set up; for the laser that is stricter than the truth. |
+| N3: `armedBy` placement; the early return; the canonical constructor | **Answered** | `Pilot.armedBy`'s Javadoc now says that a class already carrying the weapon alone keeps the rounds it was given. The copy is `ShipDef.withWeapons` through the canonical constructor. Its "all else kept" is only partly tested (`flyglabb-b.md`, round 2, N5). |
+| N4: recordings | **Answered by the note** | `0113` "Recordings" says the setup's pilots are stored and playback arms them, and that no test plays one back. |
+| N5: one rule version for the wave | **Answered** | `0113` says a later part extends `RulesV1ToV2` and rewrites `bara-laser.json`. |
+
+### The new API
+
+- **`RuleSet.withTimeLimit(double)`** (`format.api`).
+  - Javadoc: purpose, `@param` with "0 for no limit", `@return`, and the rule that a new field is carried here.
+  - It goes through the canonical constructor, so it can only drop a field if someone adds a field and keeps a 20-value constructor.
+  - `LaserOnlyRulesFormatTest` line 69 round-trips `bara-laser.json` through it and compares with `equals`. That catches any dropped field that the shipped file sets to a non-default value.
+  - `RuleSet` is not frozen (`0069`, `0113`). The `granssnitt.md` row names it.
+- **`ShipDef.withWeapons(List, Map)`** (`format.api`).
+  - Javadoc: purpose, both `@param`s and `@return`.
+  - The compact constructor copies both collections and refuses a null map, so a caller cannot alias them.
+  - `ShipDef`'s format 5 was frozen at W8 (`0098`). A new method is an addition in `0034`'s sense, and the `granssnitt.md` row calls it one, citing `0113`.
+  - No round-trip test exists (`flyglabb-b.md`, round 2, N5).
+- **FX_R18.25.** `e065fd89` changes `format.api` and `sim.api` and carries `0113` in the same commit. `d7512154` changes tests and documents only.
+- **Determinism.** No new static state, collections or threads. `Rules.onlyWeapon` is read only by `hash`.
+
+### New findings
+
+#### N6 (Notering): the state-sum test passes without `onlyWeapon` in the sum
+
+- **What.** `LaserOnlyTest.theOneWeaponAndTheOneHitEnterTheStateSumOnlyWhenSet` (line 237) uses `duel`, whose fighters carry the cannon and the bomb (line 86). Arming them changes the rounds list from two mounts to one, and that reaches the sum by itself (round 1 measured the same path). So "laser" and "neither" differ whether or not `Rules.hash` mixes `onlyWeapon`. Planted fault P5b (the `onlyWeapon` block at `Rules.java:103–108` skipped) passes.
+- **Measured** (probe, two test fighters with the cannon alone, weapons cannon and laser; probe deleted):
+  - **At `d7512154`:** neither `0x75d8e4d09988700e`, `onlyWeapon` laser `0x565cd3e78f732d49`, `onlyWeapon` cannon `0x5462fb8a295fb442`.
+  - **With P5b:** all three `0x75d8e4d09988700e`, which is round 1's B1 again for any class whose arming leaves its rounds alike.
+- **Why it matters.** `0113` and the test's name claim the field enters the sum. W10's peers compare these sums, and the guard of half of round 1's B1 is incidental.
+- **Fix.** Run the test's duel with a class that carries one weapon (`TestWorlds.fighter()`), or compare `onlyWeapon` laser with `onlyWeapon` cannon.
+
+#### N7 (Notering, outside part B): `kravCheck` can race the test tasks
+
+- **What.** `quick` depends on `kravCheck` and every module's `test`, with no order between them (`build.gradle.kts:14–23`, `:70–81`). `TestScanner.scan` walks the whole tree with `Files.walk` and filters `build/` out only after walking it (`TestScanner.java:63–74`). When a test task replaces `*/build/test-results/test/binary` during the walk, the walk throws.
+- **Where.** My first `quick` in a fresh worktree: `NoSuchFileException …/testkit/build/test-results/test/binary`. The second run passed. `docs/waves/W1/arkitektur.md:376` saw the same and assumed another agent's build.
+- **Why it matters.** A red `quick` that is not about the code costs a rerun, and it teaches people to rerun red builds.
+- **Fix.** Skip `build` and hidden directories during the walk (`Files.walkFileTree` with `SKIP_SUBTREE`), or give `kravCheck` `mustRunAfter` every `test` task. A unit test of `TestScanner` with a vanishing directory would pin it.
+
+#### N8 (Notering): `0113`'s status line names less than the note changes
+
+- **What.** The status line says "Changes `format.api` (`RuleSet`, rule format 2) and `sim.api` (`Pilot.armedBy`)". Since `e065fd89` the note also adds `ShipDef.withWeapons` and `RuleSet.withTimeLimit` to `format.api`, and changes the contracts of `MatchSetup` and `Simulations` in `sim.api`. The body and `granssnitt.md` say all of it.
+- **Fix.** Extend the status line, so that a search of the ADRs by interface finds it.
+
+### Not checked
+
+- A team mode, Waves or a mission played under Bara laser; a recording played back.
+- Render tests of the setup screens.
