@@ -18,7 +18,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/ships/fighter.json` | Skeppsklass: jagaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/scout.json` | Skeppsklass: spanaren (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/bomber.json` | Skeppsklass: bombaren (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
-| `data/ships/defender.json` | Skeppsklass: försvararen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/defender.json` | Skeppsklass: försvararen (`docs/adr/0080`), with the shield in directions (`0114`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-drone.json` | Fiendetyp: drönaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-fighter.json` | Fiendetyp: jaktskeppet | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-bomber.json` | Fiendetyp: bombaren | Skriven för projektet | Projektets egen; beställaren äger |

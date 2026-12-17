@@ -99,6 +99,11 @@ public final class DataChecks {
     if (ship.mother() != null) {
       mother(ship, source);
     }
+    if (ship.directionalShield()) {
+      require(
+          ship.mother() == null, source, "directionalShield: a mother ship's shield is its own");
+      require(positive(ship.shield()), source, "directionalShield: the class has no shield");
+    }
     if (ship.sideThrusters() != null) {
       sideThrusters(ship, source);
     }

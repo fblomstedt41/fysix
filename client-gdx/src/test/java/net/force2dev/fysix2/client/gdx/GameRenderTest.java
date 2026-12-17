@@ -230,6 +230,12 @@ class GameRenderTest {
   }
 
   @Test
+  @Krav("FX_R06.11")
+  void aShieldInDirectionsShowsEachPartAsBrightAsItIsFullOutsideTheRingOfAFarShip() {
+    RenderChainTest.assertMatchesReference("game-shield-parts.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
   void aBattleOfTwoTeamsShowsEachShipsTeamRingAndThePointsWithEveryOwnShipClearOfTheDisplays() {
     RenderChainTest.assertMatchesReference("game-battle.png", MAX_DIFFERING_FRACTION);
   }

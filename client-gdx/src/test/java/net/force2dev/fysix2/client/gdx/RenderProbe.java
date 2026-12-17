@@ -137,7 +137,11 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       and the event to set off next
  *   <li>{@code game-classes.png}: W8's four ship classes on a probe level of their own
  *       (docs/adr/0080): player 1 a defender that has just fired its laser, player 2 a scout firing
- *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest
+ *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest;
+ *       the defender's shield in directions shows as four arcs (docs/adr/0114)
+ *   <li>{@code game-shield-parts.png}: the same match two seconds later, the defender's shield worn
+ *       down in front and on the right, its four parts drawn outside the ring of a ship too small
+ *       to read (docs/adr/0114)
  *   <li>{@code game-ranking.png}, {@code game-tournament.png}: W8's ranking list between four
  *       profiles, and the table of a tournament of five, a profile, two guests and two named bots,
  *       after four of its ten matches (docs/adr/0082)
@@ -1815,6 +1819,12 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(classes, 1280, 720, "game-classes.png");
     classes.input().keyUp(".");
+    // Two seconds on, the scout's fire has worn the defender's shield down in front and on the
+    // right, and the camera has drawn out on all four ships (docs/adr/0114).
+    for (int f = 0; f < 120; f++) {
+      classes.frame(1.0 / 60);
+    }
+    renderGameScreen(classes, 1280, 720, "game-shield-parts.png");
     classes.input().keyUp("L-Shift");
     classes.input().keyUp("R");
   }

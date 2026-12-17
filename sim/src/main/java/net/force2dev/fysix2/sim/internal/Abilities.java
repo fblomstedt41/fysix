@@ -226,7 +226,10 @@ final class Abilities {
     if (!rules.weapons || combat.fireForbidden(i) || ships.shield[i] <= 0) {
       return;
     }
-    double impulse = ships.shield[i] * tuning.pulseImpulsePerShield;
+    // A shield in directions holds the class's shield four times over; its pulse counts it once,
+    // so that a full defender pulses as hard as before it had parts (docs/adr/0114).
+    double shield = ships.directional(i) ? ships.shield[i] / Ships.SECTORS : ships.shield[i];
+    double impulse = shield * tuning.pulseImpulsePerShield;
     int w =
         waves.start(
             ships.x[i],
@@ -238,7 +241,7 @@ final class Abilities {
             now,
             out);
     waves.spare(w, i);
-    ships.shield[i] = 0;
+    ships.emptyShield(i);
     ships.sinceHurt[i] = 0;
     ships.invulnerable[i] = 0;
     out.add(new SimEvent.ShieldPulsed(now, i, ships.x[i], ships.y[i], impulse));

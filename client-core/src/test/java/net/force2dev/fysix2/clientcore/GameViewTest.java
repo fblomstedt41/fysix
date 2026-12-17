@@ -1970,6 +1970,90 @@ class GameViewTest {
     assertEquals(List.of(), shieldMarks(duel.panes().get(0).scene()), "faded after half a second");
   }
 
+  /**
+   * Two defenders, whose shield is in directions, 300 e apart in open space, nose to nose: slot 0
+   * points along x and slot 1 back at it.
+   */
+  private static Duel defenders() {
+    LevelDef near =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "near",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(5000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(5300, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    List<WeaponDef> weapons = new ArrayList<>();
+    for (String w : List.of("cannon", "bomb", "laser", "shrapnel")) {
+      weapons.add(read("data/weapons/" + w + ".json", Formats::readWeapon));
+    }
+    return new Duel(
+        new MatchSetup(
+            near,
+            read("data/tuning.json", Formats::readTuning),
+            read("data/rules/modern.json", Formats::readRules),
+            weapons,
+            List.of(new Pilot(defender, 0, 3), new Pilot(defender, 1, 3)),
+            0L));
+  }
+
+  /** The parts of a shield in directions drawn in a colour: open arcs of seven points. */
+  private static List<DrawList.Polyline> shieldParts(DrawList scene, Palette colour) {
+    List<DrawList.Polyline> found = new ArrayList<>();
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 7
+          && line.colour() == colour) {
+        found.add(line);
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void aShieldInDirectionsIsShownInFourPartsAndAPartKnockedOutIsNot() {
+    Duel duel = defenders();
+    duel.frames(2);
+    List<String> hud = duel.panes().get(0).hud().get(0).lines();
+    assertTrue(hud.contains("Skrov 210   Sköld F 85 V 85 B 85 H 85"), hud.toString());
+    DrawList scene = duel.panes().get(0).scene();
+    assertEquals(4, shieldParts(scene, Palette.MINT).size(), "four parts, all with shield");
+    // Slot 1 lasers slot 0's front three times, before it can recharge: 85, 45, 5, then out.
+    for (int shot = 0; shot < 3; shot++) {
+      duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      duel.frames(1);
+      duel.controls.set(1, PlayerInput.NONE);
+      duel.frames(119);
+    }
+    assertEquals(0, duel.sim.view().status(0).sectors().get(0), 1e-9, "the front is out");
+    hud = duel.panes().get(0).hud().get(0).lines();
+    assertTrue(hud.contains("Skrov 175   Sköld F 0 V 85 B 85 H 85"), hud.toString());
+    scene = duel.panes().get(0).scene();
+    List<DrawList.Polyline> parts = shieldParts(scene, Palette.MINT);
+    assertEquals(3, parts.size(), "the front part is not drawn");
+    DrawList.Polyline hull = outline(scene, Palette.MINT);
+    float shipX = 0;
+    for (int i = 0; i < hull.size(); i++) {
+      shipX += hull.x(i) / hull.size();
+    }
+    // The front part's middle would lie a shield's radius, at least 9 pixels, ahead of the ship;
+    // the side parts' lie beside it, the back part's behind.
+    for (DrawList.Polyline part : parts) {
+      assertTrue(
+          part.x(part.size() / 2) < shipX + 5,
+          "no part ahead of the nose: " + part.x(3) + " " + shipX);
+    }
+  }
+
   /** The open seven-point arcs in the shields' colour. */
   private static List<DrawList.Polyline> shieldMarks(DrawList scene) {
     List<DrawList.Polyline> found = new ArrayList<>();

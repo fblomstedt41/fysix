@@ -694,7 +694,24 @@ final class Combat {
       destroy(i, by, cause, now, out);
       return;
     }
-    double shieldLoss = StrictMath.min(ships.shield[i], amount);
+    double shieldLoss;
+    if (ships.directional(i) && x == ships.x[i] && y == ships.y[i]) {
+      // Damage from no side (a zone, a star's heat, a blast's wave) is told at the ship's centre:
+      // each part of a shield in directions takes a quarter of it, as far as it holds (0114).
+      shieldLoss = 0;
+      for (int part = 0; part < Ships.SECTORS; part++) {
+        double take = StrictMath.min(ships.sectors[i][part], amount / Ships.SECTORS);
+        ships.sectors[i][part] -= take;
+        shieldLoss += take;
+      }
+    } else if (ships.directional(i)) {
+      // Only the part of the shield that faces the hit takes it (FX_R06.11, docs/adr/0114).
+      int part = ships.sectorFacing(i, x, y);
+      shieldLoss = StrictMath.min(ships.sectors[i][part], amount);
+      ships.sectors[i][part] -= shieldLoss;
+    } else {
+      shieldLoss = StrictMath.min(ships.shield[i], amount);
+    }
     double hullLoss = StrictMath.min(ships.hull[i], amount - shieldLoss);
     ships.shield[i] -= shieldLoss;
     ships.hull[i] -= hullLoss;
@@ -739,7 +756,7 @@ final class Combat {
     out.add(
         new SimEvent.Damaged(
             now, i, by, cause, ships.shield[i], ships.hull[i], ships.x[i], ships.y[i]));
-    ships.shield[i] = 0;
+    ships.emptyShield(i);
     ships.hull[i] = 0;
     ships.sinceHurt[i] = 0;
     wreck(i, by, cause, now, out);
@@ -832,14 +849,40 @@ final class Combat {
       }
       ships.energy[i] = StrictMath.min(ship.energy(), ships.energy[i] + ship.energyRate() * DT);
       ships.sinceHurt[i] += DT;
-      if (ships.sinceHurt[i] >= ship.shieldDelay() && ships.shield[i] < ship.shield()) {
+      double full = ships.fullShield(i);
+      if (ships.sinceHurt[i] >= ship.shieldDelay() && ships.shield[i] < full) {
         double add =
             StrictMath.min(
-                ship.shieldRate() * DT,
-                StrictMath.min(ship.shield() - ships.shield[i], ships.energy[i]));
+                ship.shieldRate() * DT, StrictMath.min(full - ships.shield[i], ships.energy[i]));
         ships.shield[i] += add;
         ships.energy[i] -= add;
+        if (ships.directional(i)) {
+          fillWeakestFirst(i, ship.shield(), add);
+        }
       }
+    }
+  }
+
+  /**
+   * Puts recharged shield into a ship's parts, the weakest first (the first of equal ones), each up
+   * to the class's shield: a part knocked out comes back before the others (docs/adr/0114).
+   */
+  private void fillWeakestFirst(int i, double most, double amount) {
+    double left = amount;
+    while (left > 0) {
+      int weakest = 0;
+      for (int s = 1; s < Ships.SECTORS; s++) {
+        if (ships.sectors[i][s] < ships.sectors[i][weakest]) {
+          weakest = s;
+        }
+      }
+      double room = most - ships.sectors[i][weakest];
+      if (!(room > 0)) {
+        return;
+      }
+      double put = StrictMath.min(room, left);
+      ships.sectors[i][weakest] += put;
+      left -= put;
     }
   }
 }

@@ -168,14 +168,16 @@ final class GameScene {
       // A ship the computer flies has the outline of its own class (FX_R12.06), and so has a bot
       // in a team mode's free place, whose class is among the slots' (docs/adr/0083).
       boolean computer = slot >= players.size();
+      ShipDef shape =
+          slot < playerShapes.size()
+              ? playerShapes.get(slot)
+              : shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0));
       addShip(
           view.ship(slot),
           status,
           ahead,
           camera,
-          slot < playerShapes.size()
-              ? playerShapes.get(slot)
-              : shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0)),
+          shape,
           computer ? -1 : players.get(slot),
           computer || slot >= worn.size() ? ProfilesDef.STANDARD : worn.get(slot).shape(),
           strength,
@@ -183,6 +185,19 @@ final class GameScene {
           height,
           scale,
           out);
+      if (!status.sectors().isEmpty()) {
+        shieldParts(
+            view.ship(slot),
+            status.sectors(),
+            shape.shield(),
+            ahead,
+            colour(players, slot),
+            strength,
+            camera,
+            width,
+            height,
+            out);
+      }
       float mark = computer ? 0f : shieldHits.strength(slot);
       if (mark > 0) {
         shieldMark(
@@ -206,6 +221,58 @@ final class GameScene {
   private static final double MARK_RADIUS = 1.7;
 
   private static final double MARK_LEAST_PIXELS = 9;
+
+  /** How far round each part of a shield in directions is drawn, on each side of its middle. */
+  private static final double PART_HALF_ANGLE = Math.toRadians(30);
+
+  /** The faintest a part with shield left is drawn, and how much brighter a full one is. */
+  private static final float PART_FAINTEST = 0.15f;
+
+  private static final float PART_RANGE = 0.45f;
+
+  /** How far outside the ring of a ship too small to read the parts are drawn, in pixels. */
+  private static final double PART_CLEARANCE = 4.0;
+
+  /**
+   * The parts of a shield in directions (FX_R06.11, docs/adr/0114): an arc to the front, the left,
+   * the back and the right of the ship, turning with it, each as bright as it is full. A part
+   * knocked out is not drawn, so the side it leaves open can be seen.
+   */
+  private static void shieldParts(
+      ShipState ship,
+      List<Double> parts,
+      double full,
+      double ahead,
+      Palette colour,
+      float strength,
+      CameraState camera,
+      int width,
+      int height,
+      DrawList out) {
+    double cx = camera.screenX(ship.x() + ship.velocityX() * ahead, width);
+    double cy = camera.screenY(ship.y() + ship.velocityY() * ahead, height);
+    // Never inside the ring a ship too small to read is drawn as, which would hide the parts.
+    double radius =
+        Math.max(
+            ship.radius() * MARK_RADIUS * camera.zoom(),
+            (SceneBuilder.RING_RADIUS + PART_CLEARANCE) * Camera.screenScale(height));
+    int points = 7;
+    for (int part = 0; part < parts.size(); part++) {
+      double left = parts.get(part);
+      if (!(left > 0) || !(full > 0)) {
+        continue;
+      }
+      double middle = ship.heading() + part * Math.PI / 2;
+      float[] xy = new float[points * 2];
+      for (int i = 0; i < points; i++) {
+        double a = middle - PART_HALF_ANGLE + 2 * PART_HALF_ANGLE * i / (points - 1);
+        xy[i * 2] = (float) (cx + Math.cos(a) * radius);
+        xy[i * 2 + 1] = (float) (cy + Math.sin(a) * radius);
+      }
+      float bright = PART_FAINTEST + PART_RANGE * (float) Math.min(1.0, left / full);
+      out.add(new DrawList.Polyline(xy, false, colour, bright * strength));
+    }
+  }
 
   /** An arc of the shield on the side a hit came from (FX_R14.14). */
   private static void shieldMark(

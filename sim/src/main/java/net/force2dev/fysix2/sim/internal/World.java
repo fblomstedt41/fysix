@@ -1058,7 +1058,20 @@ public final class World implements Simulation {
           ships.massFactor[slot],
           ships.sizeFactor[slot],
           ships.changeLeft[slot] * DT,
-          ships.charge[slot] * DT);
+          ships.charge[slot] * DT,
+          sectors(slot));
+    }
+
+    /** The parts of a ship's shield in directions, or none for a shield that is one whole. */
+    private List<Double> sectors(int slot) {
+      if (!ships.directional(slot)) {
+        return List.of();
+      }
+      List<Double> parts = new ArrayList<>();
+      for (double part : ships.sectors[slot]) {
+        parts.add(part);
+      }
+      return parts;
     }
 
     @Override

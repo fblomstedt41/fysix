@@ -249,6 +249,7 @@
     "hud.respawn" : "Tillbaka om {0} s",
     "hud.out" : "Ute",
     "hud.hullShield" : "Skrov {0}   Sköld {1}",
+    "hud.hullSectors" : "Skrov {0}   Sköld F {1} V {2} B {3} H {4}",
     "hud.energyFuel" : "Energi {0}   Bränsle {1}",
     "hud.speedWeapon" : "Fart {0}   {1}",
     "hud.load" : "Massa {0}   Acceleration {1}",

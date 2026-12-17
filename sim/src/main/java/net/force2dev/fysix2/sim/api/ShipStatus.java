@@ -7,7 +7,8 @@ import java.util.List;
  * made of the tuning values, has no resources: everything is zero and it is never destroyed.
  *
  * @param hull hull points; at zero the ship is destroyed
- * @param shield shield points, taken before the hull
+ * @param shield shield points, taken before the hull; for a shield in directions, the sum of its
+ *     parts
  * @param energy energy points
  * @param fuel fuel in the tank
  * @param destroyed true from the step in which the hull ran out until the ship comes back
@@ -28,6 +29,8 @@ import java.util.List;
  * @param changeLeft seconds until the ship's mass and size are as they were; 0 when unchanged
  * @param abilityCharge seconds until the ability can be used again: the jump's charge
  *     (FX_R06.04.11); 0 when it is ready, or charges nothing
+ * @param sectors the parts of a shield in directions, front, left, back and right, each taking what
+ *     hits its side (FX_R06.11, docs/adr/0114); empty for a shield that is one whole
  */
 public record ShipStatus(
     double hull,
@@ -48,11 +51,79 @@ public record ShipStatus(
     double massChange,
     double sizeChange,
     double changeLeft,
-    double abilityCharge) {
+    double abilityCharge,
+    List<Double> sectors) {
 
-  /** Copies the list. */
+  /** Copies the lists. */
   public ShipStatus {
     rounds = List.copyOf(rounds);
+    sectors = List.copyOf(sectors);
+  }
+
+  /**
+   * A ship's status as W9 had it, with a shield that is one whole.
+   *
+   * @param hull hull points
+   * @param shield shield points
+   * @param energy energy points
+   * @param fuel fuel in the tank
+   * @param destroyed true while the ship is destroyed
+   * @param team the slot's team
+   * @param lives lives the slot has left
+   * @param respawnIn seconds until a destroyed ship comes back
+   * @param invulnerable seconds the ship cannot be hurt for
+   * @param afterburner true while an afterburner burst burns
+   * @param braking true while the brake is on
+   * @param ability the piece of equipment carried
+   * @param rounds the rounds left per weapon mount
+   * @param mass the ship's total mass
+   * @param acceleration the engine's force over that mass
+   * @param massChange what a pickup has multiplied the mass by
+   * @param sizeChange what a pickup has multiplied the size by
+   * @param changeLeft seconds until mass and size are as they were
+   * @param abilityCharge seconds until the ability can be used again
+   */
+  public ShipStatus(
+      double hull,
+      double shield,
+      double energy,
+      double fuel,
+      boolean destroyed,
+      int team,
+      int lives,
+      double respawnIn,
+      double invulnerable,
+      boolean afterburner,
+      boolean braking,
+      Ability ability,
+      List<Integer> rounds,
+      double mass,
+      double acceleration,
+      double massChange,
+      double sizeChange,
+      double changeLeft,
+      double abilityCharge) {
+    this(
+        hull,
+        shield,
+        energy,
+        fuel,
+        destroyed,
+        team,
+        lives,
+        respawnIn,
+        invulnerable,
+        afterburner,
+        braking,
+        ability,
+        rounds,
+        mass,
+        acceleration,
+        massChange,
+        sizeChange,
+        changeLeft,
+        abilityCharge,
+        List.of());
   }
 
   /**

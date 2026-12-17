@@ -218,7 +218,8 @@ public final class DuelBot implements Bot {
     this.beam = orders.gun() != null && orders.gun().firesBeam();
     this.gunReach = beam ? orders.gun().beam().range() : muzzleSpeed * shotLife;
     this.fullHull = ship.hull();
-    this.fullShield = ship.shield();
+    // A shield in directions holds the class's shield in each of its four parts (0114).
+    this.fullShield = ship.shield() * (ship.directionalShield() ? 4 : 1);
     this.thinkEvery =
         StrictMath.max(1, (int) StrictMath.round(level.reactionTime() / SimConstants.TICK_SECONDS));
     this.random = new SplittableRandom(seed);

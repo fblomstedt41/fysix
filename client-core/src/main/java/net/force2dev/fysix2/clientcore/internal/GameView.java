@@ -1279,9 +1279,21 @@ public final class GameView {
               ? texts.format("hud.respawn", Texts.number(status.respawnIn(), 1))
               : texts.get("hud.out"));
     } else {
+      // A shield in directions shows each part: front, left, back, right (FX_R06.11, 0114).
+      List<Double> parts = status.sectors();
       lines.add(
-          texts.format(
-              "hud.hullShield", Texts.number(status.hull(), 0), Texts.number(status.shield(), 0)));
+          parts.isEmpty()
+              ? texts.format(
+                  "hud.hullShield",
+                  Texts.number(status.hull(), 0),
+                  Texts.number(status.shield(), 0))
+              : texts.format(
+                  "hud.hullSectors",
+                  Texts.number(status.hull(), 0),
+                  Texts.number(parts.get(0), 0),
+                  Texts.number(parts.get(1), 0),
+                  Texts.number(parts.get(2), 0),
+                  Texts.number(parts.get(3), 0)));
       lines.add(
           texts.format(
               "hud.energyFuel", Texts.number(status.energy(), 0), Texts.number(status.fuel(), 0)));
