@@ -661,6 +661,11 @@ final class Combat {
         || !(amount > 0)) {
       return;
     }
+    if (rules.oneHit && cause == SimEvent.DamageCause.SHOT) {
+      // One hit destroys, whatever the shield and the hull (FX_R06.12, docs/adr/0113).
+      destroy(i, by, cause, now, out);
+      return;
+    }
     double shieldLoss = StrictMath.min(ships.shield[i], amount);
     double hullLoss = StrictMath.min(ships.hull[i], amount - shieldLoss);
     ships.shield[i] -= shieldLoss;

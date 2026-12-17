@@ -146,6 +146,14 @@ public final class LevelRules {
         }
       }
     }
+    if (setup.rules() != null
+        && setup.rules().onlyWeapon() != null
+        && !weapons.contains(setup.rules().onlyWeapon())) {
+      problems.add(
+          "rules.onlyWeapon: '"
+              + setup.rules().onlyWeapon()
+              + "', which the match does not have (docs/adr/0113)");
+    }
     List<String> missionProblems = new ArrayList<>();
     List<String> groups = List.of();
     if (!setup.isMission() && setup.mission() != null) {

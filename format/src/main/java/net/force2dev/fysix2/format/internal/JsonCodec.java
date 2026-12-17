@@ -22,6 +22,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -180,7 +181,8 @@ public final class JsonCodec {
           new Field(WeaponDef.class, "homing"),
           new Field(WeaponDef.class, "beam"),
           new Field(ShipDef.class, "mother"),
-          new Field(ShipDef.class, "sideThrusters"));
+          new Field(ShipDef.class, "sideThrusters"),
+          new Field(RuleSet.class, "onlyWeapon"));
 
   /** A field of a record of the formats: the record, and the field's name. */
   private record Field(Class<?> record, String name) {}

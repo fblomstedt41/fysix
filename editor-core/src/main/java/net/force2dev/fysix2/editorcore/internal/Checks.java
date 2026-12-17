@@ -340,7 +340,9 @@ public final class Checks {
         rules.autoZoom(),
         rules.gameSpeed(),
         rules.selfHit(),
-        rules.friendlyFire());
+        rules.friendlyFire(),
+        rules.onlyWeapon(),
+        rules.oneHit());
   }
 
   /** A time limit for the check's match of a team mode, in seconds: any will do. */

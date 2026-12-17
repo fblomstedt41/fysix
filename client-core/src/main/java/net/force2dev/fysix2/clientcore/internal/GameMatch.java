@@ -216,7 +216,8 @@ public final class GameMatch {
               ? Bots.rival(
                   data.bots,
                   level,
-                  ship,
+                  // The class as the rules arm it, as the match flies it (docs/adr/0113).
+                  pilots.get(slot).armedBy(rules).ship(),
                   data.weapons(),
                   slot,
                   data.personalities,
@@ -357,7 +358,9 @@ public final class GameMatch {
         r.autoZoom(),
         r.gameSpeed(),
         r.selfHit(),
-        r.friendlyFire());
+        r.friendlyFire(),
+        r.onlyWeapon(),
+        r.oneHit());
   }
 
   /**

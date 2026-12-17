@@ -1,0 +1,104 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The game's rule set "Bara laser" played as the game plays it (FX_R06.12, docs/adr/0113): two of
+ * the shipped classes, which carry other weapons, flown by the hardest bots on the first duel
+ * level.
+ */
+class LaserOnlyInTheGameTest {
+
+  private static final Path ASSETS = Path.of(System.getProperty("fysix.assets"));
+
+  private static byte[] asset(String path) {
+    try {
+      return Files.readAllBytes(ASSETS.resolve(path));
+    } catch (IOException e) {
+      return null;
+    }
+  }
+
+  @Test
+  @Krav("FX_R06.12")
+  void inALaserOnlyMatchEveryShipFiresTheLaserAloneAndEachHitOnAShipDestroysIt() {
+    GameData data = GameData.read(LaserOnlyInTheGameTest::asset);
+    SettingsDef settings = data.shippedSettings;
+    Texts texts = Texts.read(LaserOnlyInTheGameTest::asset).get(Texts.DEFAULT);
+    int laserOnly = data.ruleNames().indexOf("Bara laser");
+    assertTrue(laserOnly >= 0, "the game offers the rule set: " + data.ruleNames());
+    DuelSetup setup =
+        new DuelSetup(
+            data.levelNames("duel"), data.levelNames("race"), data.ruleNames(), data.ruleLives());
+    setup.carry(data.classes);
+    // Månringen: the duel bot fires the laser only when its nose lines up with the target, which
+    // on some levels it seldom does (docs/adr/0113).
+    int level = data.levelNames("duel").indexOf("Månringen");
+    assertTrue(level >= 0, "the duel levels: " + data.levelNames("duel"));
+    setup.tournamentMatch(
+        level,
+        laserOnly,
+        new DuelSetup.Seat[] {DuelSetup.Seat.BOT, DuelSetup.Seat.BOT},
+        new int[] {-1, -1},
+        new String[] {null, null},
+        DuelSetup.BOT_LEVELS.indexOf("hard"));
+    GameMatch match =
+        new GameMatch(
+            data,
+            setup,
+            new InputMapper(settings),
+            settings,
+            "test",
+            texts,
+            Collections.nCopies(4, null));
+    for (int slot = 0; slot < 2; slot++) {
+      assertTrue(
+          !setup.shipOf(match.players.get(slot)).weapons().contains("laser"),
+          "a class that carries no laser of its own: "
+              + setup.shipOf(match.players.get(slot)).weapons());
+    }
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0;
+        t < 120 * 120 && events.stream().noneMatch(LaserOnlyInTheGameTest::shotDown);
+        t++) {
+      match.match.step(events::add);
+    }
+    List<String> fired =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Fired)
+            .map(e -> ((SimEvent.Fired) e).weaponId())
+            .distinct()
+            .toList();
+    assertEquals(List.of("laser"), fired, "the weapons fired");
+    assertTrue(events.stream().anyMatch(LaserOnlyInTheGameTest::shotDown), "a ship was shot down");
+    for (SimEvent e : events) {
+      if (e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.SHOT) {
+        assertTrue(
+            events.stream()
+                .anyMatch(
+                    f ->
+                        f instanceof SimEvent.Destroyed x
+                            && x.slot() == d.slot()
+                            && x.tick() == d.tick()),
+            "the hit at step " + d.tick() + " destroyed ship " + d.slot());
+      }
+    }
+  }
+
+  private static boolean shotDown(SimEvent e) {
+    return e instanceof SimEvent.Destroyed d && d.cause() == SimEvent.DamageCause.SHOT;
+  }
+}

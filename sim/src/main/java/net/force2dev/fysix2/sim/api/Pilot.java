@@ -1,8 +1,11 @@
 package net.force2dev.fysix2.sim.api;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 
 /**
@@ -100,6 +103,53 @@ public record Pilot(ShipDef ship, int team, int lives, Ability ability, List<Int
     return start.rounds().isEmpty()
         ? new Pilot(ship, team, start.lives(), ability)
         : new Pilot(ship, team, start.lives(), ability, start.rounds());
+  }
+
+  /**
+   * The pilot as a rule set arms it (FX_R06.12, docs/adr/0113). Under rules that name one weapon
+   * ({@link RuleSet#onlyWeapon()}), the class carries that weapon alone, in its one mount, with the
+   * class's magazine for it if it has one, full; all else of the pilot and the class is kept. Under
+   * other rules, or none, it is this pilot. The simulation arms its pilots so itself; a bot that
+   * flies one is to be given the class armed so too.
+   *
+   * @param rules the match's rules, or null
+   * @return the pilot as the rules arm it
+   */
+  public Pilot armedBy(RuleSet rules) {
+    if (rules == null || rules.onlyWeapon() == null) {
+      return this;
+    }
+    String weapon = rules.onlyWeapon();
+    if (ship.weapons().equals(List.of(weapon))) {
+      return this;
+    }
+    Map<String, Integer> magazine = new LinkedHashMap<>();
+    if (ship.magazine(weapon) > 0) {
+      magazine.put(weapon, ship.magazine(weapon));
+    }
+    ShipDef armed =
+        new ShipDef(
+            ship.formatVersion(),
+            ship.id(),
+            ship.shape(),
+            ship.radius(),
+            ship.mass(),
+            ship.engineForce(),
+            ship.turnRate(),
+            ship.hull(),
+            ship.shield(),
+            ship.shieldDelay(),
+            ship.shieldRate(),
+            ship.energy(),
+            ship.energyRate(),
+            ship.fuel(),
+            ship.fuelMass(),
+            List.of(weapon),
+            ship.equipment(),
+            magazine,
+            ship.mother(),
+            ship.sideThrusters());
+    return new Pilot(armed, team, lives, ability, fullLoad(armed));
   }
 
   /**

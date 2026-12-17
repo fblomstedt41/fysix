@@ -116,9 +116,12 @@ public final class GameData {
           "data/weapons/missile.json",
           "data/weapons/laser.json");
 
-  /** The rule sets that ship with the game; the standard for duel is offered first. */
+  /**
+   * The rule sets that ship with the game; the standard for duel is offered first. Since W9b also
+   * the laser alone, where one hit destroys (FX_R06.12, docs/adr/0113).
+   */
   public static final List<String> RULE_SETS =
-      List.of("data/rules/modern.json", "data/rules/klassisk.json");
+      List.of("data/rules/modern.json", "data/rules/klassisk.json", "data/rules/bara-laser.json");
 
   final TuningSet tuning;
   final ShipDef fighter;

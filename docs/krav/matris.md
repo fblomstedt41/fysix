@@ -16,7 +16,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 32 | 30 | 31 | 0 |
 | W9 | 30 | 15 | 28 | 0 |
-| W9b | 8 | 1 | 1 | 0 |
+| W9b | 8 | 2 | 2 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -457,7 +457,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.13 | Kan | planerad | – | – |
 | FX_R03.14 | Kan | klar | `InputMapperTest.theSideThrustersHaveAKeyOfTheirOwnForEachSideAndEachPlayer`, `SideThrustersFormatTest.theShippedScoutHasSideThrustersThatActAheadOfItsCentre`, `SideThrustersFormatTest.eachWrongValueOfSideThrustersIsRefusedAndNamed`, `SideThrustersTest.heldLeftTheThrustersPushTheShipToItsLeftAndTurnItAsTheirForceActsAheadOfTheCentre`, `SideThrustersTest.behindTheCentreTheThrustersTurnTheShipTheOtherWayAndThroughItNotAtAll`, `SideThrustersTest.onceTheThrustersStopTheStabiliserStopsTheTurnAtTheClassesTurnRateOverItsSettlingTime`, `SideThrustersTest.theTurnFromTheThrustersIsNeverFasterThanTheClassesTurnRate` | – |
 | FX_R06.11 | Kan | planerad | – | – |
-| FX_R06.12 | Kan | planerad | – | – |
+| FX_R06.12 | Kan | klar | `LaserOnlyInTheGameTest.inALaserOnlyMatchEveryShipFiresTheLaserAloneAndEachHitOnAShipDestroysIt`, `LaserOnlyRulesFormatTest.theShippedLaserOnlyRulesGiveEveryoneTheLaserAndLetOneHitDestroy`, `LaserOnlyTest.underLaserOnlyEveryShipFiresTheLaserAndOneHitDestroysAShipWithItsShieldAndHullFull`, `LaserOnlyTest.underLaserOnlyTheSecondMountFiresNothing` | – |
 | FX_R07.03.15 | Kan | planerad | – | – |
 | FX_R07.07 | Kan | planerad | – | – |
 | FX_R11.20 | Kan | planerad | – | – |

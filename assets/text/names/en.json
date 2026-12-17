@@ -32,6 +32,7 @@
     "levels.vagbrytaren" : "The Breakwater",
     "levels.vagskalen" : "The Scales",
     "rules.modern" : "Modern",
-    "rules.klassisk" : "Classic"
+    "rules.klassisk" : "Classic",
+    "rules.baraLaser" : "Laser only"
   }
 }

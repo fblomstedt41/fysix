@@ -45,7 +45,11 @@ final class Rules {
   /** Whether any contact with a wall destroys a ship: the level's or the rule set's say. */
   final boolean deadlyWalls;
 
+  /** Whether one hit by a shot destroys a ship, whatever its shield and hull (FX_R06.12). */
+  final boolean oneHit;
+
   private Rules(RuleSet set, LevelDef level) {
+    this.oneHit = set != null && set.oneHit();
     this.gravityFactor = set == null ? 1.0 : set.gravityFactor();
     this.uniformX = level.uniformGravity().x();
     this.uniformY = level.uniformGravity().y();

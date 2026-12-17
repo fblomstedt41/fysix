@@ -697,7 +697,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.01
     text: "En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll."
     prio: Ska
