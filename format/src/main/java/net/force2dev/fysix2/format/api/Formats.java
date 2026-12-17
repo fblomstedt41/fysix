@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.internal.LevelV5ToV6;
 import net.force2dev.fysix2.format.internal.LevelV6ToV7;
 import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.LevelV8ToV9;
+import net.force2dev.fysix2.format.internal.LevelV9ToV10;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
 import net.force2dev.fysix2.format.internal.ProfilesV1ToV2;
@@ -75,7 +76,7 @@ public final class Formats {
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
    * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
    * modes' objects, and every start point every team's. 8 to 9: the music every older level is
-   * played to, and its star dust (docs/adr/0105).
+   * played to, and its star dust (docs/adr/0105). 9 to 10: no wormholes (docs/adr/0115).
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(
@@ -86,7 +87,8 @@ public final class Formats {
           new LevelV5ToV6(),
           new LevelV6ToV7(),
           new LevelV7ToV8(),
-          new LevelV8ToV9());
+          new LevelV8ToV9(),
+          new LevelV9ToV10());
 
   /**
    * Weapon format 1 to 2: a weapon that does not explode. 2 to 3: one that lays no mines. 3 to 4:

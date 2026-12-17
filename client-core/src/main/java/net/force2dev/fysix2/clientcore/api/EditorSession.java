@@ -145,6 +145,11 @@ public final class EditorSession {
     /** Draws decor in front of the play field, as {@link #DECOR_BACK} does behind it. */
     DECOR_FRONT,
     /**
+     * Places a wormhole's mouth, paired with the level's mouth that has no pair (FX_R07.03.15,
+     * docs/adr/0115).
+     */
+    WORMHOLE,
+    /**
      * Saves the chosen objects as a building block among the player's own files, and puts the block
      * chosen in the property panel where it is clicked (FX_R11.13, docs/adr/0106).
      */

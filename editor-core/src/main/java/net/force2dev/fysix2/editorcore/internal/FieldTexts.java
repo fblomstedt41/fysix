@@ -190,6 +190,11 @@ public final class FieldTexts {
         Unit.NONE,
         "Decor: lines behind and in front of the play field, without physics, each moving at a"
             + " speed of its own against the camera.");
+    put.put(
+        "LevelDef.wormholes",
+        Unit.NONE,
+        "Wormholes: mouths in pairs; what comes in at one comes out at the other, as fast as it"
+            + " came.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -532,6 +537,18 @@ public final class FieldTexts {
         "How strongly it is drawn: above 0 and at most "
             + DecorDef.MOST_STRENGTH
             + ", so that it is never taken for a wall.");
+    put.put("WormholeDef.id", Unit.NONE, "The mouth's name, which no other object has.");
+    put.put("WormholeDef.x", Unit.E, "x of the mouth's centre.");
+    put.put("WormholeDef.y", Unit.E, "y of the mouth's centre.");
+    put.put(
+        "WormholeDef.radius",
+        Unit.E,
+        "How far from the centre something is taken in; it comes out at the same share of the"
+            + " pair's.");
+    put.put(
+        "WormholeDef.pair",
+        Unit.NONE,
+        "The mouth it leads to, by name, which names this one back.");
     put.put("PathDef.id", Unit.NONE, "The path's name, which no other object has.");
     put.put("PathDef.points", Unit.E, "The points in order, at least two.");
     put.put(

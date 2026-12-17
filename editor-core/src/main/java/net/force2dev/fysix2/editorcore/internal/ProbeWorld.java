@@ -67,6 +67,7 @@ public final class ProbeWorld {
     fields.put("motherShips", List.of());
     fields.put("bodies", List.of());
     fields.put("gravityPoints", List.of());
+    fields.put("wormholes", List.of());
     fields.put("zones", List.of());
     fields.put("uniformGravity", new Point(0, 0));
     fields.put("modes", List.of(LevelDef.MODES.get(0)));

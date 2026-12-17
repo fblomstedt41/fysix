@@ -351,6 +351,21 @@ final class Mission {
   }
 
   /**
+   * Forgets the laps and the sling a player's ship was flying, for every goal: it went through a
+   * wormhole, and has not flown round on the way (docs/adr/0115).
+   */
+  void forget(int i) {
+    for (int g = 0; g < lapIn.length; g++) {
+      if (i < lapIn[g].length) {
+        lapIn[g][i] = false;
+        lapSwept[g][i] = 0;
+        slingIn[g][i] = false;
+        slingSwept[g][i] = 0;
+      }
+    }
+  }
+
+  /**
    * Sets an event off by hand in this step, after the events whose triggers come (FX_R11.21).
    *
    * @param event the event's name, one the mission has

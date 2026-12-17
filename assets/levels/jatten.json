@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "Jätten",
   "width" : 12400.0,
   "height" : 11600.0,
@@ -477,5 +477,6 @@
   "motherShips" : [ ],
   "music" : "drift",
   "decor" : [ ],
-  "dust" : 40.0
+  "dust" : 40.0,
+  "wormholes" : [ ]
 }

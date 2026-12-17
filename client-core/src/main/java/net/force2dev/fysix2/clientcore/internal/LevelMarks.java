@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.TurretState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -32,13 +33,21 @@ import net.force2dev.fysix2.sim.api.WorldView;
  *   <li>a cannon turret's ring and barrel in its team's colour, red when it aims at every ship, and
  *       the edges of its field of view (FX_R07.03.07);
  *   <li>a pickup as a white diamond, with a mark for each thing it gives (FX_R07.03.11);
- *   <li>a door as {@link DoorMarks} draws it (FX_R07.03.06).
+ *   <li>a door as {@link DoorMarks} draws it (FX_R07.03.06);
+ *   <li>a wormhole's mouth as three white rings, the outer at its edge, fainter inward
+ *       (FX_R07.03.15, docs/adr/0115).
  * </ul>
  */
 final class LevelMarks {
 
   /** How faint a zone's outline is: it marks an area, and must not hide the battle. */
   private static final float ZONE = 0.35f;
+
+  /** The fewest pixels a wormhole's outer ring is drawn across, at the reference height. */
+  private static final double SMALLEST_MOUTH = 6;
+
+  /** How strong each of a wormhole's rings is drawn, from its edge inward. */
+  private static final float[] MOUTH = {0.7f, 0.4f, 0.2f};
 
   /** How faint a gravity point's reach is. */
   private static final float REACH = 0.15f;
@@ -160,7 +169,7 @@ final class LevelMarks {
         out);
   }
 
-  /** The zones, the gravity points and the pads, which do not move. */
+  /** The zones, the gravity points, the wormholes and the pads, which do not move. */
   private static void addFixed(
       LevelDef level,
       WorldView view,
@@ -187,6 +196,22 @@ final class LevelMarks {
               0.8f));
       out.add(
           new DrawList.Disc(x, y, (float) (point.range() * camera.zoom()), false, colour, REACH));
+    }
+    for (WormholeDef mouth : level.wormholes()) {
+      float x = camera.screenX(mouth.x(), width);
+      float y = camera.screenY(mouth.y(), height);
+      // Never so small that its three rings run together (image review W9b part D, A4).
+      double r = Math.max(SMALLEST_MOUTH * scale, mouth.radius() * camera.zoom());
+      for (int ring = 0; ring < MOUTH.length; ring++) {
+        out.add(
+            new DrawList.Disc(
+                x,
+                y,
+                (float) (r * (MOUTH.length - ring) / MOUTH.length),
+                false,
+                Palette.WHITE,
+                MOUTH[ring]));
+      }
     }
     for (PadDef pad : level.pads()) {
       addPad(pad, view, camera, width, height, players, scale, out);

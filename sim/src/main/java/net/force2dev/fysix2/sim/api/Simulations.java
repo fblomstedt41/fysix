@@ -38,7 +38,11 @@ public final class Simulations {
    *   <li>since W7 (docs/adr/0068): a door whose end lies outside the field; anything placed where
    *       a door can come, every door counted as a wall closed; a cargo inside or touching a wall,
    *       a body or a door; an anchored loose object that starts moving, or an anchored loose
-   *       object or container in the path of a moving body; and cargo counted in level A.
+   *       object or container in the path of a moving body; and cargo counted in level A;
+   *   <li>since W9b (docs/adr/0115): a wormhole's mouth whose pair is no other mouth, or one that
+   *       does not lead back to it; and a mouth without room for the largest ship round its rim,
+   *       clear of the walls, the bodies and the paths of moving bodies, and inside the field; in a
+   *       wrapping field by one step more, the longest a shot takes.
    * </ul>
    *
    * <p>A wall here is every wall a ship meets in play: the level's own, the slab under each pad,

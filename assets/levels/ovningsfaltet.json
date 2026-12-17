@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "Övningsfältet",
   "width" : 11400.0,
   "height" : 5200.0,
@@ -247,5 +247,6 @@
   "motherShips" : [ ],
   "music" : "drift",
   "decor" : [ ],
-  "dust" : 30.0
+  "dust" : 30.0,
+  "wormholes" : [ ]
 }

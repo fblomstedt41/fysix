@@ -187,6 +187,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       C2's effects (docs/adr/0105): a heavy planet in thick star dust with the bending grid and
  *       the bent stars; player 1 diving past it at over 700 e/s with its speed lines; and a mine's
  *       wave rippling the grid on the light's probe level
+ *   <li>{@code game-wormhole.png}: W9b part D's wormhole (docs/adr/0115): its two mouths as rings,
+ *       player 1 just come out at the second, with a flash at each
  *   <li>{@code game-decor.png}: W9 part E's decor on a probe level of its own, the layers moved
  *       against the camera at their own speeds (docs/adr/0106)
  *   <li>{@code editor-decor.png}: the decor probe's level in the editor, its nebula chosen with the
@@ -258,6 +260,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderMissionTogether();
       renderClasses();
       renderShieldParts();
+      renderWormhole();
       renderStandings();
       renderW8Menus();
       renderMotherShip();
@@ -1809,6 +1812,35 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(shields, 1280, 720, "game-shield-parts.png");
     shields.input().keyUp("L-Shift");
     shields.input().keyUp("R");
+  }
+
+  /**
+   * W9b part D's wormhole (docs/adr/0115): a probe level with a mouth just above player 1 and its
+   * pair off to the right; both players fly up, and the picture is taken a few frames after player
+   * 1 came out at the pair, while both flashes still show.
+   */
+  private void renderWormhole() {
+    GameSession hole = openGame(replacing("wormholes.json"));
+    press(hole, "Enter");
+    select(hole, "Starta");
+    press(hole, "Enter");
+    hole.input().keyDown("Up");
+    hole.input().keyDown("W");
+    int after = -1;
+    for (int f = 0; f < 300 && after != 0; f++) {
+      hole.frame(1.0 / 60);
+      if (after < 0 && hole.view().ship(0).x() > 2600) {
+        after = 4;
+      } else if (after > 0) {
+        after--;
+      }
+    }
+    hole.input().keyUp("Up");
+    hole.input().keyUp("W");
+    if (after != 0) {
+      throw new IllegalStateException("player 1 never went through the probe's wormhole");
+    }
+    renderGameScreen(hole, 1280, 720, "game-wormhole.png");
   }
 
   /**

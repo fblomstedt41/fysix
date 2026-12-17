@@ -37,6 +37,7 @@ import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +47,7 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
-    return fixture("/levels/v9/minimal.json");
+    return fixture("/levels/v10/minimal.json");
   }
 
   /**
@@ -108,7 +109,11 @@ class FormatsTest {
   @Krav({"FX_R11.14", "FX_R07.01"})
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(9, level.formatVersion());
+    assertEquals(10, level.formatVersion());
+    assertEquals(
+        List.of(
+            new WormholeDef("in", 150, 400, 30, "ut"), new WormholeDef("ut", 600, 300, 20, "in")),
+        level.wormholes());
     assertEquals("orbit", level.music());
     assertEquals(new StarDef(10, 120), level.bodies().get(0).star());
     assertNull(level.bodies().get(1).star());
@@ -163,7 +168,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 9"), written);
+    assertTrue(written.contains("\"formatVersion\" : 10"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -241,6 +246,7 @@ class FormatsTest {
             "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3 }",
             "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1 }")
         .replaceAll("\"gravityPoints\" : \\[[^\\]]*\\]", "\"gravityPoints\" : [ ]")
+        .replaceAll("\"wormholes\" : \\[[^\\]]*\\]", "\"wormholes\" : [ ]")
         .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]")
         .replace(STAR, ", \"star\" : null")
         .replaceAll("\"turrets\" : \\[[^\\]]*\\]", "\"turrets\" : [ ]")
@@ -259,6 +265,11 @@ class FormatsTest {
 
   /** The planet of the example level is a star; this is how the file says so. */
   private static final String STAR = ",\n      \"star\" : { \"heat\" : 10, \"reach\" : 120 }";
+
+  /** The given level without what version 10 adds: the wormholes (docs/adr/0115). */
+  private static String withoutVersionTen(String level) {
+    return level.replaceAll("\"wormholes\" : \\[[^\\]]*\\]", "\"wormholes\" : [ ]");
+  }
 
   /** The example level of the current version without the objects that version 6 added. */
   private static String withoutVersionSix(String level) {
@@ -288,7 +299,7 @@ class FormatsTest {
     assertTrue(old.paths().isEmpty());
     assertTrue(old.waves().isEmpty());
     // Everything else is exactly as the file has it.
-    assertEquals(read(withoutVersionSix(minimal())), old);
+    assertEquals(read(withoutVersionSix(withoutVersionTen(minimal()))), old);
     // A version 5 file that already has a field of version 6 is wrong.
     assertRejected(minimalV5().replace("\"name\"", "\"mines\" : [ ], \"name\""), "mines");
     assertRejected(minimalV5().replace("\"name\"", "\"enemies\" : [ ], \"name\""), "enemies");
@@ -326,7 +337,8 @@ class FormatsTest {
     // Everything else is exactly as the file has it: the current sample is the same level, with a
     // container that is put back.
     assertEquals(
-        read(minimal().replace("\"resets\" : true", "\"resets\" : false")), read(minimalV6()));
+        read(withoutVersionTen(minimal()).replace("\"resets\" : true", "\"resets\" : false")),
+        read(minimalV6()));
     // A version 6 file that already has a field of version 7 is wrong, and so is the mode Mission.
     assertRejected(
         minimalV6().replace("\"name\"", "\"doors\" : [ ], \"name\""), "doors", "version 6");
@@ -566,12 +578,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 9", "\"formatVersion\" : 10"),
+        minimal().replace("\"formatVersion\" : 10", "\"formatVersion\" : 11"),
         "formatVersion",
-        "version 9",
-        "up to version 9");
-    assertRejected(minimal().replace("\"formatVersion\" : 9,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 9", "\"formatVersion\" : 0"), "0");
+        "version 11",
+        "up to version 10");
+    assertRejected(minimal().replace("\"formatVersion\" : 10,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 10", "\"formatVersion\" : 0"), "0");
   }
 
   @Test

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "Novan",
   "width" : 32000.0,
   "height" : 9000.0,
@@ -114,5 +114,6 @@
   "motherShips" : [ ],
   "music" : "pursuit",
   "decor" : [ ],
-  "dust" : 40.0
+  "dust" : 40.0,
+  "wormholes" : [ ]
 }

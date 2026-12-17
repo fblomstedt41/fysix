@@ -805,7 +805,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.16
     text: "Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning."
     prio: Ska

@@ -119,6 +119,8 @@ public final class World implements Simulation {
   /** The ships' tethers (FX_R04.24, FX_R06.04.08). */
   private final Tethers tethers;
 
+  private final Wormholes wormholes;
+
   private final Pads pads;
 
   /** The race, when the match is one (FX_R09.01.02). */
@@ -286,6 +288,31 @@ public final class World implements Simulation {
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships, level, zones);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, walls, bodies, tuning);
+    this.wormholes =
+        new Wormholes(
+            level.wormholes(),
+            ships,
+            free,
+            shots,
+            tethers,
+            tuning,
+            new Wormholes.Room() {
+              @Override
+              public boolean fits(double x, double y, double radius) {
+                return World.this.fits(x, y, radius);
+              }
+
+              @Override
+              public boolean clear(double fromX, double fromY, double toX, double toY) {
+                return !walls.edgeCrosses(fromX, fromY, toX, toY, nearEdges);
+              }
+            },
+            new Wormholes.Moved() {
+              @Override
+              public void ship(int i) {
+                wentThrough(i);
+              }
+            });
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
     combat.forbidFireIn(zones);
@@ -533,6 +560,8 @@ public final class World implements Simulation {
     waves.step(now, happened);
     // After every shot and wave: a ship whose core was lost breaks up; shields and hangars.
     motherShips.step(now, happened);
+    // After everything has moved, and before the edge: what reached a mouth comes out at its pair.
+    wormholes.step(now, happened);
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
       wrap();
     }
@@ -575,6 +604,19 @@ public final class World implements Simulation {
     tethers.letGo(i);
     passages.forget(i);
     feats.forget(i);
+  }
+
+  /**
+   * A ship went through a wormhole: it did not fly the way, so it has passed no body, flown no
+   * aerobatics and no mission's lap on it, and the step's start is where it came out, as after a
+   * jump (docs/adr/0115).
+   */
+  private void wentThrough(int i) {
+    combat.startX[i] = ships.x[i];
+    combat.startY[i] = ships.y[i];
+    passages.forget(i);
+    feats.forget(i);
+    mission.forget(i);
   }
 
   /** Tells whether a circle fits at a place: in no wall, and touching no wall or body. */

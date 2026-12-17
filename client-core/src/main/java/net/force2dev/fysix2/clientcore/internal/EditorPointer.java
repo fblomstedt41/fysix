@@ -232,6 +232,7 @@ final class EditorPointer {
       case FREE_BODY -> place(ObjectKind.FREE_BODY, wx, wy);
       case SPAWN -> place(ObjectKind.SPAWN, wx, wy);
       case GRAVITY_POINT -> place(ObjectKind.GRAVITY_POINT, wx, wy);
+      case WORMHOLE -> place(ObjectKind.WORMHOLE, wx, wy);
       case PAD -> place(ObjectKind.PAD, wx, wy);
       case GATE -> place(ObjectKind.GATE, wx, wy);
       case TURRET -> place(ObjectKind.TURRET, wx, wy);

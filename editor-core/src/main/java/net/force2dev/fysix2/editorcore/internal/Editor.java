@@ -22,6 +22,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WaveDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 
 /**
  * Carries out edits: each takes a state and gives a new one, or refuses with an {@link
@@ -254,7 +255,44 @@ public final class Editor {
     Record placed =
         transforms(state, List.of())
             .apply(prototype, Affine.translation(place.x() - middle.x(), place.y() - middle.y()));
-    return withImages(state, named(state, place.kind(), placed, List.of()));
+    LevelObject made = named(state, place.kind(), placed, List.of());
+    if (made.def() instanceof WormholeDef mouth) {
+      return pairedMouth(state, made.id(), mouth);
+    }
+    return withImages(state, made);
+  }
+
+  /**
+   * Places a wormhole's mouth paired with the first of the level's mouths that has no pair, which
+   * is paired with it back; with none such, it names none and waits for the next mouth placed
+   * (docs/adr/0115).
+   */
+  private State pairedMouth(State state, ObjectId id, WormholeDef mouth) {
+    List<LevelObject> objects = new ArrayList<>(state.objects());
+    String pair = "";
+    for (int i = 0; i < objects.size(); i++) {
+      if (objects.get(i).def() instanceof WormholeDef lone && !paired(objects, lone)) {
+        objects.set(
+            i, new LevelObject(objects.get(i).id(), RecordFields.with(lone, "pair", mouth.id())));
+        pair = lone.id();
+        break;
+      }
+    }
+    return withImages(
+        state.withObjects(objects), new LevelObject(id, RecordFields.with(mouth, "pair", pair)));
+  }
+
+  /** Whether a mouth names another mouth of the level that names it back. */
+  private static boolean paired(List<LevelObject> objects, WormholeDef mouth) {
+    for (LevelObject object : objects) {
+      if (object.def() instanceof WormholeDef other
+          && other.id().equals(mouth.pair())
+          && other.pair().equals(mouth.id())
+          && !other.id().equals(mouth.id())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private State addPolygon(State state, Edit.AddPolygon polygon) {

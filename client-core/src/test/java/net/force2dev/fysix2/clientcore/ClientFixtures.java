@@ -358,4 +358,52 @@ final class ClientFixtures {
         decor,
         level.dust());
   }
+
+  static net.force2dev.fysix2.format.api.LevelDef withWormholes(
+      net.force2dev.fysix2.format.api.LevelDef level,
+      List<net.force2dev.fysix2.format.api.WormholeDef> wormholes) {
+    return new net.force2dev.fysix2.format.api.LevelDef(
+        level.formatVersion(),
+        level.name(),
+        level.width(),
+        level.height(),
+        level.walls(),
+        level.bodies(),
+        level.freeBodies(),
+        level.spawns(),
+        level.uniformGravity(),
+        level.deadlyWalls(),
+        level.description(),
+        level.builder(),
+        level.edge(),
+        level.drag(),
+        level.fuel(),
+        level.modes(),
+        level.gravityRole(),
+        level.minView(),
+        level.maxView(),
+        level.gravityPoints(),
+        level.pads(),
+        level.zones(),
+        level.gates(),
+        level.turrets(),
+        level.pickups(),
+        level.containers(),
+        level.mines(),
+        level.enemies(),
+        level.paths(),
+        level.waves(),
+        level.doors(),
+        level.cargo(),
+        level.flags(),
+        level.balls(),
+        level.crystals(),
+        level.bases(),
+        level.holdZones(),
+        level.motherShips(),
+        level.music(),
+        level.decor(),
+        level.dust(),
+        wormholes);
+  }
 }

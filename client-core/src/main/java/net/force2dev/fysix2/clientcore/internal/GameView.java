@@ -423,6 +423,17 @@ public final class GameView {
             flashes.add(jump.toX(), jump.toY(), radius, tuning.explosionFlashLife(), flashShare);
           }
         }
+        case SimEvent.WentThrough through -> {
+          // A flash at the mouth it went in at and at the pair it came out at (FX_R07.03.15).
+          if (flashShare > 0) {
+            // Its radius as it went through: its index may have moved by the frame's end.
+            double radius = through.radius() * JUMP_FLASH;
+            flashes.add(
+                through.fromX(), through.fromY(), radius, tuning.explosionFlashLife(), flashShare);
+            flashes.add(
+                through.toX(), through.toY(), radius, tuning.explosionFlashLife(), flashShare);
+          }
+        }
         case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
             // Sparks in proportion to how hard the ship hit (FX_R14.14).
             particles.emitBurst(

@@ -337,4 +337,10 @@ class GameRenderTest {
   void aShieldInDirectionsShowsEachPartAsBrightAsItIsFullOutsideTheRingOfAFarShip() {
     RenderChainTest.assertMatchesReference("game-shield-parts.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aWormholesMouthsShowAsRingsAndAShipGoingThroughFlashesAtBoth() {
+    RenderChainTest.assertMatchesReference("game-wormhole.png", MAX_DIFFERING_FRACTION);
+  }
 }

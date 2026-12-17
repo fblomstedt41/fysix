@@ -1256,6 +1256,128 @@ class GameViewTest {
     return largest;
   }
 
+  /** A wormhole's unfilled white rings in a scene, largest first. */
+  private static List<DrawList.Disc> mouthRings(DrawList scene) {
+    return scene.shapes().stream()
+        .filter(
+            shape ->
+                shape instanceof DrawList.Disc disc
+                    && !disc.filled()
+                    && disc.colour() == Palette.WHITE)
+        .map(DrawList.Disc.class::cast)
+        .sorted((a, b) -> Float.compare(b.radius(), a.radius()))
+        .toList();
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aWormholesMouthsAreDrawnAsRingsAndAShipGoingThroughFlashesAtBoth() {
+    LevelDef level =
+        ClientFixtures.withWormholes(
+            stillSpace(),
+            List.of(
+                new net.force2dev.fysix2.format.api.WormholeDef("in", 5_150, 10_000, 30, "ut"),
+                new net.force2dev.fysix2.format.api.WormholeDef("ut", 5_000, 10_300, 45, "in")));
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    DrawList scene = duel.panes().get(0).scene();
+    List<DrawList.Disc> rings = mouthRings(scene);
+    assertEquals(6, rings.size(), "three rings at each mouth: " + rings);
+    // Each mouth's rings round its own centre: "in" to the right of "ut" and below it.
+    List<DrawList.Disc> in =
+        round(rings, rings.stream().max((a, b) -> Float.compare(a.x(), b.x())));
+    List<DrawList.Disc> out =
+        round(rings, rings.stream().min((a, b) -> Float.compare(a.x(), b.x())));
+    assertTrue(in.get(0).y() < out.get(0).y(), "the pair higher up: screen y is up");
+    for (List<DrawList.Disc> one : List.of(in, out)) {
+      // The outer ring at the edge and two inside it, fainter inward.
+      assertEquals(3, one.size(), one.toString());
+      assertEquals(one.get(0).radius() * 2 / 3, one.get(1).radius(), 1e-3);
+      assertEquals(one.get(0).radius() / 3, one.get(2).radius(), 1e-3);
+      assertTrue(one.get(0).strength() > one.get(1).strength());
+      assertTrue(one.get(1).strength() > one.get(2).strength());
+    }
+    // At its size: the pair is half as wide again, and 300 e apart is 300 e at the same zoom.
+    assertEquals(1.5, out.get(0).radius() / in.get(0).radius(), 1e-3);
+    double zoom = in.get(0).radius() / 30;
+    assertEquals(300 * zoom, out.get(0).y() - in.get(0).y(), 0.5, "300 e above");
+    assertEquals(0, flashRadius(scene), "no flash before");
+    // Flown east into the first mouth, the ship comes out at the second: a flash at each rim.
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    boolean flashed = false;
+    for (int f = 0; f < 120 && !flashed; f++) {
+      duel.frames(1);
+      flashed = flashRadius(duel.panes().get(0).scene()) > 0;
+    }
+    assertTrue(flashed, "a flash when it went through");
+    assertTrue(duel.sim.view().ship(0).y() > 10_250, "out at the second mouth");
+    DrawList after = duel.panes().get(0).scene();
+    List<DrawList.Disc> afterRings = mouthRings(after);
+    List<DrawList.Disc> flashes =
+        after.shapes().stream()
+            .filter(s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.WHITE)
+            .map(DrawList.Disc.class::cast)
+            .toList();
+    assertEquals(2, flashes.size(), "one where it went in, one where it came out");
+    for (List<DrawList.Disc> mouth :
+        List.of(
+            round(afterRings, afterRings.stream().max((a, b) -> Float.compare(a.x(), b.x()))),
+            round(afterRings, afterRings.stream().min((a, b) -> Float.compare(a.x(), b.x()))))) {
+      DrawList.Disc edge = mouth.get(0);
+      assertEquals(
+          1,
+          flashes.stream()
+              .filter(
+                  f -> Math.hypot(f.x() - edge.x(), f.y() - edge.y()) <= edge.radius() * 1.2 + 1)
+              .count(),
+          "a flash at the rim of each mouth: " + flashes + " " + edge);
+    }
+    // Each flash two and a half times the ship's radius, as a jump's.
+    double zoomAfter =
+        round(afterRings, afterRings.stream().max((a, b) -> Float.compare(a.x(), b.x())))
+                .get(0)
+                .radius()
+            / 30;
+    double flash = 2.5 * duel.sim.view().ship(0).radius() * zoomAfter;
+    for (DrawList.Disc one : flashes) {
+      assertEquals(flash, one.radius(), flash * 1e-3, "as large as a jump's flash");
+    }
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aSmallWormholesRingsKeepTheirLeastSizeApart() {
+    // Mouths of one e: the outer ring never smaller than six pixels in radius at the reference
+    // height, the others two thirds and one third of it, so the three do not run together.
+    LevelDef level =
+        ClientFixtures.withWormholes(
+            stillSpace(),
+            List.of(
+                new net.force2dev.fysix2.format.api.WormholeDef("in", 5_150, 10_000, 1, "ut"),
+                new net.force2dev.fysix2.format.api.WormholeDef("ut", 5_000, 10_300, 1, "in")));
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    double scale = net.force2dev.fysix2.clientcore.internal.Camera.screenScale(720);
+    List<DrawList.Disc> rings = mouthRings(duel.panes().get(0).scene());
+    assertEquals(6, rings.size(), rings.toString());
+    for (DrawList.Disc ring : rings) {
+      double r = ring.radius() / scale;
+      assertTrue(
+          Math.abs(r - 6) < 1e-3 || Math.abs(r - 4) < 1e-3 || Math.abs(r - 2) < 1e-3,
+          "six, four and two pixels: " + r);
+    }
+  }
+
+  /** The rings round the same centre as a ring, largest first. */
+  private static List<DrawList.Disc> round(
+      List<DrawList.Disc> rings, java.util.Optional<DrawList.Disc> one) {
+    DrawList.Disc centre = one.orElseThrow();
+    return rings.stream()
+        .filter(r -> Math.abs(r.x() - centre.x()) < 1e-3 && Math.abs(r.y() - centre.y()) < 1e-3)
+        .sorted((a, b) -> Float.compare(b.radius(), a.radius()))
+        .toList();
+  }
+
   /** How many of a duel's particles in flight are smoke, or are not. */
   private static long particles(Duel duel, boolean smoke) {
     var particles = duel.view.particles();

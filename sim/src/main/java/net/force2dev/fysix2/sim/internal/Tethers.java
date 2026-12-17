@@ -263,6 +263,21 @@ final class Tethers {
   }
 
   /**
+   * Snaps a ship's tether and any tether that tows it, each with its event: the ship has gone
+   * through a wormhole, and a tether does not reach through one (docs/adr/0115).
+   */
+  void snap(int s, long now, List<SimEvent> out) {
+    if (holds(s)) {
+      release(s, true, now, out);
+    }
+    for (int o = 0; o < ships.count; o++) {
+      if (towing[o] == s) {
+        release(o, true, now, out);
+      }
+    }
+  }
+
+  /**
    * Lets go of what a ship's tether holds, and of the tether that tows it, with no event: the ship
    * is brought back on an empty tank, put at its start point without flying there, and its {@link
    * SimEvent.Respawned} tells of it, as the destruction tells of a destroyed ship's

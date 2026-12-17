@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "New level",
   "width" : 6000,
   "height" : 4000,
@@ -258,5 +258,18 @@
     "colour" : "white",
     "strength" : 0.25
   } ],
-  "dust" : 30
+  "dust" : 30,
+  "wormholes" : [ {
+    "id" : "maskhål",
+    "x" : 0,
+    "y" : 0,
+    "radius" : 40,
+    "pair" : "maskhål-ut"
+  }, {
+    "id" : "maskhål-ut",
+    "x" : 600,
+    "y" : 0,
+    "radius" : 40,
+    "pair" : "maskhål"
+  } ]
 }

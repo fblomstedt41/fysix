@@ -57,7 +57,7 @@ class TeamFormatTest {
   void aLevelWithEveryTeamObjectIsReadWithEachFieldInPlace() throws IOException {
     LevelDef level = read(fixture("/levels/v8/everything.json"));
     assertEquals(FormatVersion.LEVEL, level.formatVersion());
-    assertEquals(9, FormatVersion.LEVEL);
+    assertEquals(10, FormatVersion.LEVEL);
     assertEquals(new FlagDef("flagga-a", 800, 1700, 6, 3, 0), level.flags().get(0));
     assertEquals(1, level.flags().get(1).team());
     assertEquals(List.of(new BallDef("boll", 2000, 3000, 12, 40)), level.balls());
