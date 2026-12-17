@@ -45,7 +45,15 @@ final class Rules {
   /** Whether any contact with a wall destroys a ship: the level's or the rule set's say. */
   final boolean deadlyWalls;
 
+  /** Whether one hit by a shot destroys a ship, whatever its shield and hull (FX_R06.12). */
+  final boolean oneHit;
+
+  /** The one weapon every player's ship carries, or null for the classes' own (FX_R06.12). */
+  final String onlyWeapon;
+
   private Rules(RuleSet set, LevelDef level) {
+    this.oneHit = set != null && set.oneHit();
+    this.onlyWeapon = set == null ? null : set.onlyWeapon();
     this.gravityFactor = set == null ? 1.0 : set.gravityFactor();
     this.uniformX = level.uniformGravity().x();
     this.uniformY = level.uniformGravity().y();
@@ -87,6 +95,16 @@ final class Rules {
           softCap, slingBonus, weapons, selfHit, friendlyFire, deadlyWalls, lastStanding, fuel
         }) {
       h = StateHash.mix(h, on ? 1 : 0);
+    }
+    // Only when set, so that every sum of a match under rules without them holds (0113).
+    if (oneHit) {
+      h = StateHash.mix(h, -1);
+    }
+    if (onlyWeapon != null) {
+      h = StateHash.mix(h, -2 - onlyWeapon.length());
+      for (int c = 0; c < onlyWeapon.length(); c++) {
+        h = StateHash.mix(h, onlyWeapon.charAt(c));
+      }
     }
     return h;
   }

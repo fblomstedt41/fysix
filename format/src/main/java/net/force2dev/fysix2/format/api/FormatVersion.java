@@ -55,8 +55,11 @@ public final class FormatVersion {
    */
   public static final int WEAPON = 4;
 
-  /** The rule set format this build writes. */
-  public static final int RULES = 1;
+  /**
+   * The rule set format this build writes. Version 2 may give every player one weapon only and let
+   * one hit destroy a ship (docs/adr/0113).
+   */
+  public static final int RULES = 2;
 
   /**
    * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);

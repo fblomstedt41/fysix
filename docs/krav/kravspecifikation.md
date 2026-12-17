@@ -335,7 +335,7 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.09 | Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare. | Ska | W3 | Fysix | klar |
 | FX_R06.10 | Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad. | Ska | W6 | FS-2007 | pågår |
 | FX_R06.11 | Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig. | Kan | W9b | FS-2007 | planerad |
-| FX_R06.12 | Ett läge där alla bara har laser och en träff förstör skeppet. | Kan | W9b | FS-2007 | planerad |
+| FX_R06.12 | Ett läge där alla bara har laser och en träff förstör skeppet. | Kan | W9b | FS-2007 | klar |
 <!-- /KRAV-TABELL -->
 
 ## 7. Värld och banobjekt

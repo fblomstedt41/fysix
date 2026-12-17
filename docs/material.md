@@ -10,6 +10,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/editor/defaults.json` | Editorns förval: en ny bana och vad placerade föremål börjar som, i banformatet (`docs/adr/0058`); since W8 also the atmosphere a body is given (its moon's, `docs/adr/0086`) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `data/editor/mission.json` | Editorns förval för uppdrag: ett nytt uppdrag och vad dess mål, händelser, villkor och åtgärder börjar som, i uppdragsformatet (`docs/adr/0071`) | Skriven för projektet i uppdragsformatet | Projektets egen; beställaren äger |
 | `data/personalities.json` | De namngivna botarna, deras personligheter (anfallslust, försiktighet) och vad dragen ändrar (`docs/adr/0082`); since `0085` the team modes' free places take their names too | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/rules/bara-laser.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/klassisk.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |

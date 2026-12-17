@@ -184,7 +184,6 @@ public final class GameMatch {
       // The class the player chose (FX_R03.04); a mission's player flies the fighter.
       ShipDef ship =
           mission == null && setup.shipOf(player) != null ? setup.shipOf(player) : data.fighter;
-      flies.add(ship);
       // The rounds of the second weapon the player chose, and the rest of the class's magazines
       // full (FX_R03.07).
       List<Integer> rounds = new ArrayList<>(Pilot.fullLoad(ship));
@@ -203,6 +202,8 @@ public final class GameMatch {
                   setup.lives[player],
                   setup.abilities[player],
                   rounds));
+      // The picture shows the class as the rules arm it: its weapons are the ones it fires (0113).
+      flies.add(pilots.get(slot).armedBy(rules).ship());
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
       // A fighting bot, of a seat or of a team mode's free place, flies at the level chosen for
@@ -216,7 +217,8 @@ public final class GameMatch {
               ? Bots.rival(
                   data.bots,
                   level,
-                  ship,
+                  // The class as the rules arm it, as the match flies it (docs/adr/0113).
+                  pilots.get(slot).armedBy(rules).ship(),
                   data.weapons(),
                   slot,
                   data.personalities,
@@ -339,25 +341,7 @@ public final class GameMatch {
   /** A rule set with a time limit, as a team mode is played (FX_R09.03). */
   static net.force2dev.fysix2.format.api.RuleSet timed(
       net.force2dev.fysix2.format.api.RuleSet r, double seconds) {
-    return new net.force2dev.fysix2.format.api.RuleSet(
-        r.formatVersion(),
-        r.id(),
-        r.name(),
-        r.standardFor(),
-        r.lives(),
-        seconds,
-        r.weapons(),
-        r.damageFactor(),
-        r.gravityFactor(),
-        r.fuel(),
-        r.deadlyWalls(),
-        r.slingBonus(),
-        r.softCap(),
-        r.predictedPath(),
-        r.autoZoom(),
-        r.gameSpeed(),
-        r.selfHit(),
-        r.friendlyFire());
+    return r.withTimeLimit(seconds);
   }
 
   /**

@@ -14,7 +14,8 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  *
  * @param level the level
  * @param tuning the tuning values
- * @param rules the rule set (FX_R09.10)
+ * @param rules the rule set (FX_R09.10); under one that names one weapon, the match arms each pilot
+ *     by it ({@link Pilot#armedBy}), and the weapon must be among {@code weapons}
  * @param weapons the weapons the ship classes may carry, by id
  * @param pilots one per player slot, in slot order; slot i starts at the level's start point i, but
  *     in a match of two teams, 0 and 1, each ship starts at a start point of its team, in slot

@@ -631,7 +631,18 @@ final class Combat {
     double rvy = shots.vy[s] - ships.vy[i];
     double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
     double damage = weapon.damage() + weapon.impactDamage() * energy;
-    hurt(i, slotOf(shots.owner[s]), SimEvent.DamageCause.SHOT, damage, x, y, now, out);
+    // Shrapnel is no hit in the rules' sense: a wreck's or a rock's pieces hurt by their damage
+    // (docs/adr/0113).
+    hurt(
+        i,
+        slotOf(shots.owner[s]),
+        SimEvent.DamageCause.SHOT,
+        damage,
+        x,
+        y,
+        now,
+        out,
+        rules.oneHit && !weapon.id().equals(Explosions.SHRAPNEL));
     // A hit with a shot gravity has turned is aerobatics of the one who fired it (FX_R13.05); a
     // seeking shot turns itself, so its hit is none.
     if (!weapon.seeks()) {
@@ -653,12 +664,34 @@ final class Combat {
       double y,
       long now,
       List<SimEvent> out) {
+    hurt(i, by, cause, damage, x, y, now, out, rules.oneHit && cause == SimEvent.DamageCause.SHOT);
+  }
+
+  /**
+   * Hurts a ship; when {@code destroys}, the hurt destroys it whatever its shield and hull, as one
+   * hit does under the rules (FX_R06.12, docs/adr/0113).
+   */
+  private void hurt(
+      int i,
+      int by,
+      SimEvent.DamageCause cause,
+      double damage,
+      double x,
+      double y,
+      long now,
+      List<SimEvent> out,
+      boolean destroys) {
     double amount = damage * rules.damageFactor;
     if (ships.classes[i] == null
         || ships.destroyed[i]
         || ships.invulnerable[i] > 0
         || spared(i)
         || !(amount > 0)) {
+      return;
+    }
+    if (destroys) {
+      // One hit destroys, whatever the shield and the hull (FX_R06.12, docs/adr/0113).
+      destroy(i, by, cause, now, out);
       return;
     }
     double shieldLoss = StrictMath.min(ships.shield[i], amount);

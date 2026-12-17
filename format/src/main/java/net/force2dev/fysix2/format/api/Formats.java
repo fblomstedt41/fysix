@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
 import net.force2dev.fysix2.format.internal.ProfilesV1ToV2;
 import net.force2dev.fysix2.format.internal.RecordsV1ToV2;
+import net.force2dev.fysix2.format.internal.RulesV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
@@ -184,7 +185,8 @@ public final class Formats {
    */
   public static RuleSet readRules(InputStream in, String source) {
     return DataChecks.rules(
-        JsonCodec.read(in, source, RuleSet.class, NO_MIGRATIONS, FormatVersion.RULES), source);
+        JsonCodec.read(in, source, RuleSet.class, List.of(new RulesV1ToV2()), FormatVersion.RULES),
+        source);
   }
 
   /**

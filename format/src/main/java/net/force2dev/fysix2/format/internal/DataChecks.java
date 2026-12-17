@@ -369,6 +369,10 @@ public final class DataChecks {
         rules.gameSpeed() >= 0.5 && rules.gameSpeed() <= 1.5,
         source,
         "gameSpeed: must be 0.5 to 1.5");
+    require(
+        rules.onlyWeapon() == null || !rules.onlyWeapon().isBlank(),
+        source,
+        "onlyWeapon: must name a weapon, or be null");
     return rules;
   }
 

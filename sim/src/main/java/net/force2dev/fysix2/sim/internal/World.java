@@ -188,7 +188,8 @@ public final class World implements Simulation {
         setup.level(),
         setup.tuning(),
         setup.pilots().size(),
-        setup.pilots(),
+        // Under rules that name one weapon, each player's class carries that alone (0113).
+        setup.pilots().stream().map(pilot -> pilot.armedBy(setup.rules())).toList(),
         setup.weapons(),
         Rules.of(setup.rules(), setup.level()),
         setup.seed(),

@@ -79,7 +79,8 @@ class NullsTest {
           "WeaponDef.homing",
           "WeaponDef.beam",
           "ShipDef.mother",
-          "ShipDef.sideThrusters");
+          "ShipDef.sideThrusters",
+          "RuleSet.onlyWeapon");
 
   /** A file of a format: its reader, and the record it reads into. */
   private record Kind(BiFunction<InputStream, String, Object> reader, Class<?> type) {}
