@@ -249,11 +249,14 @@ class ExtremeNumbersTest {
     places.put(ObjectKind.MOTHER_SHIP, new double[] {3500, 400});
     // W9's decor, which nothing touches (docs/adr/0106).
     places.put(ObjectKind.DECOR, new double[] {3000, 2000});
+    // W9b's wormhole: a mouth here, and its pair after (docs/adr/0115).
+    places.put(ObjectKind.WORMHOLE, new double[] {300, 2000});
     for (ObjectKind kind : ObjectKind.values()) {
       double[] at = places.get(kind);
       assertTrue(at != null, "a place for " + kind);
       document.apply(new Edit.Place(kind, at[0], at[1]));
     }
+    document.apply(new Edit.Place(ObjectKind.WORMHOLE, 300, 3000));
     document.apply(new Edit.Place(ObjectKind.BASE, 5600, 1000));
     document.apply(new Edit.SetField(last(document, ObjectKind.BASE), "team", 1));
     document.apply(new Edit.Place(ObjectKind.FLAG, 5600, 1000));

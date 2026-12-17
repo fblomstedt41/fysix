@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "Härden",
   "width" : 5400.0,
   "height" : 5600.0,
@@ -269,5 +269,6 @@
   "motherShips" : [ ],
   "music" : "drift",
   "decor" : [ ],
-  "dust" : 20.0
+  "dust" : 20.0,
+  "wormholes" : [ ]
 }

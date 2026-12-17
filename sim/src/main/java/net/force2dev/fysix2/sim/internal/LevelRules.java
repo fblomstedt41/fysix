@@ -31,6 +31,7 @@ import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -313,6 +314,23 @@ public final class LevelRules {
             || point.y() > level.height()) {
           problems.add("paths[" + path.id() + "].points[" + p + "]: outside the playing field");
         }
+      }
+    }
+    // Each wormhole's mouth leads to another, which leads back to it (docs/adr/0115).
+    for (WormholeDef mouth : level.wormholes()) {
+      String where = "wormholes[" + mouth.id() + "].pair: ";
+      WormholeDef other = null;
+      for (WormholeDef candidate : level.wormholes()) {
+        if (candidate.id().equals(mouth.pair())) {
+          other = candidate;
+        }
+      }
+      if (mouth.pair().equals(mouth.id())) {
+        problems.add(where + "a mouth leads to another mouth, not to itself");
+      } else if (other == null) {
+        problems.add(where + "no mouth named '" + mouth.pair() + "'");
+      } else if (!other.pair().equals(mouth.id())) {
+        problems.add(where + "'" + mouth.pair() + "' leads to '" + other.pair() + "', not back");
       }
     }
     for (int w = 0; w < level.waves().size(); w++) {
@@ -740,6 +758,20 @@ public final class LevelRules {
       if (!inField(level, door.x(), door.y()) || !inField(level, door.toX(), door.toY())) {
         problems.add("doors[" + door.id() + "]: outside the playing field");
       }
+    }
+    // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
+    // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).
+    for (WormholeDef mouth : level.wormholes()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          mouth.x(),
+          mouth.y(),
+          mouth.radius() + radius,
+          true,
+          "wormholes[" + mouth.id() + "]",
+          problems);
     }
     for (FreeBodyDef free : level.freeBodies()) {
       if (free.anchored() && (free.velocityX() != 0 || free.velocityY() != 0)) {

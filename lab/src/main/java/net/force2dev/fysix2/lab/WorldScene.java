@@ -10,15 +10,18 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
 
 /**
  * How a level's world behaves (W5): drag, a gravity point's pull by distance, a zone's current, the
- * soft edge's push, and what fuel costs against what a sling gives.
+ * soft edge's push, and what fuel costs against what a sling gives; and W9b's wormholes.
  */
 final class WorldScene implements Scene {
 
@@ -53,6 +56,53 @@ final class WorldScene implements Scene {
         List.of(),
         zones,
         List.of());
+  }
+
+  /** A level as it is, with the given wormholes (docs/adr/0115). */
+  private static LevelDef withWormholes(LevelDef level, List<WormholeDef> wormholes) {
+    return new LevelDef(
+        level.formatVersion(),
+        level.name(),
+        level.width(),
+        level.height(),
+        level.walls(),
+        level.bodies(),
+        level.freeBodies(),
+        level.spawns(),
+        level.uniformGravity(),
+        level.deadlyWalls(),
+        level.description(),
+        level.builder(),
+        level.edge(),
+        level.drag(),
+        level.fuel(),
+        level.modes(),
+        level.gravityRole(),
+        level.minView(),
+        level.maxView(),
+        level.gravityPoints(),
+        level.pads(),
+        level.zones(),
+        level.gates(),
+        level.turrets(),
+        level.pickups(),
+        level.containers(),
+        level.mines(),
+        level.enemies(),
+        level.paths(),
+        level.waves(),
+        level.doors(),
+        level.cargo(),
+        level.flags(),
+        level.balls(),
+        level.crystals(),
+        level.bases(),
+        level.holdZones(),
+        level.motherShips(),
+        level.music(),
+        level.decor(),
+        level.dust(),
+        wormholes);
   }
 
   private static void run(Simulation sim, int ticks, PlayerInput input) {
@@ -209,13 +259,58 @@ final class WorldScene implements Scene {
                 + Measurement.number((sling.exitSpeed - 250) / perUnit)
                 + " bränsleenheter"));
 
+    // A wormhole (FX_R07.03.15): a stone at 300 e/s, 20 e off the centre line of a mouth of
+    // radius 50, comes out at its pair of radius 25 as fast as it went in, and only once.
+    Simulation hole =
+        Simulations.create(
+            withWormholes(
+                level(
+                    LevelDef.EDGE_WALL,
+                    0,
+                    LevelDef.FUEL_PLENTY,
+                    List.of(new FreeBodyDef("sten", 9_700, 30_020, 300, 0, 5, 10)),
+                    List.of(),
+                    List.of()),
+                List.of(
+                    new WormholeDef("in", 10_000, 30_000, 50, "ut"),
+                    new WormholeDef("ut", 30_000, 10_000, 25, "in"))),
+            tuning,
+            1);
+    int passes = 0;
+    for (int t = 0; t < 120 * 2; t++) {
+      List<SimEvent> events = new ArrayList<>();
+      hole.step(new TickInput(hole.tick(), List.of(PlayerInput.NONE), List.of()), events::add);
+      passes += (int) events.stream().filter(SimEvent.WentThrough.class::isInstance).count();
+    }
+    FreeBodyState out = hole.view().freeBody(0);
+    measurements.add(
+        Measurement.near(
+            "Maskhål: farten ut för en sten in i 300 e/s",
+            Math.hypot(out.velocityX(), out.velocityY()),
+            "e/s",
+            300,
+            1e-9,
+            "FX_R07.03.15"));
+    measurements.add(
+        Measurement.near(
+            "Maskhål: stenens avstånd från parets mittlinje, in 20 e från mynningens (radie 50"
+                + " mot 25)",
+            out.y() - 10_000,
+            "e",
+            10,
+            1e-9,
+            "FX_R07.03.15"));
+    measurements.add(
+        Measurement.near("Maskhål: passager på två sekunder", passes, "", 1, 0, "FX_R07.03.15"));
+
     return new SceneResult(
         "varlden",
         "Banans värld",
         "Det som W5 lade till i banan (`docs/adr/0052`, `0054`): motstånd över hela banan, en"
             + " gravitationspunkt som drar med kvadraten på avståndet och tonar ut sista femtedelen,"
             + " en zon som för med sig det som ligger i den, den mjuka kanten som vänder tillbaka,"
-            + " och vad bränsle kostar mot vad en slunga ger.",
+            + " och vad bränsle kostar mot vad en slunga ger. Och W9b:s maskhål (`0115`): det"
+            + " som når en mynning kommer ut vid paret, lika fort, en gång.",
         measurements,
         List.of());
   }

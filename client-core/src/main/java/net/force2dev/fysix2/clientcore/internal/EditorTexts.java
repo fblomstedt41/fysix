@@ -347,6 +347,16 @@ final class EditorTexts {
     field(labels, help, "PathDef.id", "field.pathDef.id", "fieldHelp.pathDef.id");
     field(labels, help, "PathDef.points", "field.pathDef.points", "fieldHelp.pathDef.points");
     field(labels, help, "PathDef.loop", "field.pathDef.loop", "fieldHelp.pathDef.loop");
+    field(labels, help, "WormholeDef.id", "field.wormholeDef.id", "fieldHelp.wormholeDef.id");
+    field(labels, help, "WormholeDef.x", "field.wormholeDef.x", "fieldHelp.wormholeDef.x");
+    field(labels, help, "WormholeDef.y", "field.wormholeDef.y", "fieldHelp.wormholeDef.y");
+    field(
+        labels,
+        help,
+        "WormholeDef.radius",
+        "field.wormholeDef.radius",
+        "fieldHelp.wormholeDef.radius");
+    field(labels, help, "WormholeDef.pair", "field.wormholeDef.pair", "fieldHelp.wormholeDef.pair");
     field(labels, help, "DecorDef.id", "field.decorDef.id", "fieldHelp.decorDef.id");
     field(labels, help, "DecorDef.layer", "field.decorDef.layer", "fieldHelp.decorDef.layer");
     field(

@@ -23,9 +23,10 @@ public final class FormatVersion {
    * team of a start point (docs/adr/0081), the mother ships (docs/adr/0084) and a body's atmosphere
    * (docs/adr/0086), and version 9 what wave W9 adds, one version for the wave: the music the level
    * is played to (docs/adr/0101), its decor (docs/adr/0106) and how thick its star dust lies
-   * (docs/adr/0105). Raise together with a migration and a file in the old version among the tests.
+   * (docs/adr/0105), and version 10 what wave W9b adds, one version for the wave: the wormholes
+   * (docs/adr/0115). Raise together with a migration and a file in the old version among the tests.
    */
-  public static final int LEVEL = 9;
+  public static final int LEVEL = 10;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2

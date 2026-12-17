@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WormholeDef;
 
 /**
  * The list of a level's objects, with search by name and the place to go to for each (FX_R11.24).
@@ -82,6 +83,10 @@ public final class ObjectList {
         }
         case GravityPointDef point -> {
           width = 2 * point.coreRadius();
+          height = width;
+        }
+        case WormholeDef mouth -> {
+          width = 2 * mouth.radius();
           height = width;
         }
         case PadDef pad -> width = pad.width();

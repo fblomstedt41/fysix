@@ -313,6 +313,7 @@ public final class LevelChecks {
           where + "fragility: must not be negative; 0 for a cargo that cannot be hurt");
     }
     decor(level, ids, source);
+    wormholes(level, ids, source);
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);
@@ -666,6 +667,21 @@ public final class LevelChecks {
           source,
           where + "strength: above 0 and at most " + DecorDef.MOST_STRENGTH);
       require(decor.points().size() >= 2, source, where + "points: at least two");
+    }
+  }
+
+  /**
+   * Checks the wormholes (FX_R07.03.15, docs/adr/0115): each mouth a circle, in pairs that name
+   * each other. Whether a mouth lies clear of the walls is the simulation's check.
+   */
+  private static void wormholes(LevelDef level, List<String> ids, String source) {
+    for (WormholeDef mouth : level.wormholes()) {
+      unique(ids, mouth.id(), "wormholes", source);
+      String where = "wormholes[" + mouth.id() + "].";
+      require(mouth.radius() > 0, source, where + "radius: must be positive");
+      // Whether its pair is a mouth that names it back is the simulation's check, as for every
+      // name of another object: a level being built may hold a mouth not yet paired.
+      require(mouth.pair() != null, source, where + "pair: must be given");
     }
   }
 

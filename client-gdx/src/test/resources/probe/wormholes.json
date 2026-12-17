@@ -1,0 +1,103 @@
+{
+  "formatVersion": 10,
+  "name": "Maskhål",
+  "width": 4000,
+  "height": 2600,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "planet",
+      "x": 2000,
+      "y": 700,
+      "radius": 220,
+      "surfaceGravity": 40,
+      "falloff": 2,
+      "range": 900,
+      "orbit": null,
+      "slingBonus": 0,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 1700,
+      "y": 1300,
+      "headingDegrees": 90,
+      "team": -1
+    },
+    {
+      "x": 2300,
+      "y": 1300,
+      "headingDegrees": 90,
+      "team": -1
+    },
+    {
+      "x": 1700,
+      "y": 1000,
+      "headingDegrees": 90,
+      "team": -1
+    },
+    {
+      "x": 2300,
+      "y": 1000,
+      "headingDegrees": 90,
+      "team": -1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "",
+  "builder": "Provet",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "none",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [],
+  "bases": [],
+  "holdZones": [],
+  "motherShips": [],
+  "music": "orbit",
+  "decor": [],
+  "dust": 30,
+  "wormholes": [
+    {
+      "id": "in",
+      "x": 1700,
+      "y": 1520,
+      "radius": 40,
+      "pair": "ut"
+    },
+    {
+      "id": "ut",
+      "x": 2900,
+      "y": 1000,
+      "radius": 30,
+      "pair": "in"
+    }
+  ]
+}

@@ -1256,6 +1256,63 @@ class GameViewTest {
     return largest;
   }
 
+  /** A wormhole's unfilled white rings in a scene, largest first. */
+  private static List<DrawList.Disc> mouthRings(DrawList scene) {
+    return scene.shapes().stream()
+        .filter(
+            shape ->
+                shape instanceof DrawList.Disc disc
+                    && !disc.filled()
+                    && disc.colour() == Palette.WHITE)
+        .map(DrawList.Disc.class::cast)
+        .sorted((a, b) -> Float.compare(b.radius(), a.radius()))
+        .toList();
+  }
+
+  @Test
+  @Krav("FX_R07.03.15")
+  void aWormholesMouthsAreDrawnAsRingsAndAShipGoingThroughFlashesAtBoth() {
+    LevelDef level =
+        ClientFixtures.withWormholes(
+            stillSpace(),
+            List.of(
+                new net.force2dev.fysix2.format.api.WormholeDef("in", 5_150, 10_000, 30, "ut"),
+                new net.force2dev.fysix2.format.api.WormholeDef("ut", 5_000, 10_300, 30, "in")));
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    DrawList scene = duel.panes().get(0).scene();
+    List<DrawList.Disc> rings = mouthRings(scene);
+    assertEquals(6, rings.size(), "three rings at each mouth: " + rings);
+    // At each mouth the outer ring at its edge and two inside it, fainter inward.
+    for (int mouth = 0; mouth < 2; mouth++) {
+      final int m = mouth;
+      List<DrawList.Disc> one =
+          rings.stream()
+              .filter(r -> Math.abs(r.y() - rings.get(m == 0 ? 0 : 1).y()) < 1e-3)
+              .toList();
+      assertEquals(3, one.size(), one.toString());
+      assertEquals(one.get(0).radius() * 2 / 3, one.get(1).radius(), 1e-3);
+      assertEquals(one.get(0).radius() / 3, one.get(2).radius(), 1e-3);
+      assertTrue(one.get(0).strength() > one.get(1).strength());
+      assertTrue(one.get(1).strength() > one.get(2).strength());
+    }
+    assertEquals(0, flashRadius(scene), "no flash before");
+    // Flown east into the first mouth, the ship comes out at the second: a flash at each.
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    boolean flashed = false;
+    for (int f = 0; f < 120 && !flashed; f++) {
+      duel.frames(1);
+      flashed = flashRadius(duel.panes().get(0).scene()) > 0;
+    }
+    assertTrue(flashed, "a flash when it went through");
+    assertTrue(duel.sim.view().ship(0).y() > 10_250, "out at the second mouth");
+    long flashes =
+        duel.panes().get(0).scene().shapes().stream()
+            .filter(s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.WHITE)
+            .count();
+    assertEquals(2, flashes, "one where it went in, one where it came out");
+  }
+
   /** How many of a duel's particles in flight are smoke, or are not. */
   private static long particles(Duel duel, boolean smoke) {
     var particles = duel.view.particles();

@@ -33,6 +33,7 @@ import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 
 /**
@@ -125,6 +126,16 @@ public final class Transforms {
                   point.coreRadius() * s,
                   "range",
                   point.range() * s));
+      case WormholeDef mouth ->
+          RecordFields.copy(
+              mouth,
+              changes(
+                  "x",
+                  t.x(mouth.x(), mouth.y()),
+                  "y",
+                  t.y(mouth.x(), mouth.y()),
+                  "radius",
+                  mouth.radius() * s));
       case PadDef pad ->
           RecordFields.copy(
               pad,

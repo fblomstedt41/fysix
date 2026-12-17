@@ -119,6 +119,8 @@ public final class World implements Simulation {
   /** The ships' tethers (FX_R04.24, FX_R06.04.08). */
   private final Tethers tethers;
 
+  private final Wormholes wormholes;
+
   private final Pads pads;
 
   /** The race, when the match is one (FX_R09.01.02). */
@@ -286,6 +288,8 @@ public final class World implements Simulation {
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships, level, zones);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, walls, bodies, tuning);
+    this.wormholes =
+        new Wormholes(level.wormholes(), ships, free, shots, tethers, tuning, this::fits);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
     combat.forbidFireIn(zones);
@@ -533,6 +537,8 @@ public final class World implements Simulation {
     waves.step(now, happened);
     // After every shot and wave: a ship whose core was lost breaks up; shields and hangars.
     motherShips.step(now, happened);
+    // After everything has moved, and before the edge: what reached a mouth comes out at its pair.
+    wormholes.step(now, happened);
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
       wrap();
     }

@@ -84,17 +84,18 @@ class DustFormatTest {
 
   @Test
   @Krav("FX_R14.08")
-  void everyShippedLevelOfVersionNineGivesItsDust() throws IOException {
+  void everyShippedLevelOfVersionNineOrLaterGivesItsDust() throws IOException {
     int named = 0;
     try (Stream<Path> files = Files.list(Path.of("..", "assets", "levels"))) {
       for (Path file : files.filter(f -> f.toString().endsWith(".json")).toList()) {
         String json = Files.readString(file);
-        if (json.matches("(?s).*\"formatVersion\"\\s*:\\s*9.*")) {
+        // Version 9, or 10, which W9b moved the levels the editor saves to (docs/adr/0115).
+        if (json.matches("(?s).*\"formatVersion\"\\s*:\\s*(9|10)\\b.*")) {
           assertTrue(json.contains("\"dust\""), file + " names its dust");
           named++;
         }
       }
     }
-    assertTrue(named >= 17, "the seventeen levels of version 9: " + named);
+    assertTrue(named >= 17, "the seventeen levels of version 9 or 10: " + named);
   }
 }

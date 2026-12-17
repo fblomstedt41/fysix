@@ -7,12 +7,13 @@ import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 
 /**
- * The fields of a level's objects that name another object of the level: a moon's body, and a
- * computer ship's path, zone and escorted ship (FX_R12.07). An object renamed is renamed in them, a
- * copy names the copies of what its original names, and the panel offers the level's objects of the
- * kind as their choices.
+ * The fields of a level's objects that name another object of the level: a moon's body, a computer
+ * ship's path, zone and escorted ship (FX_R12.07), and a wormhole's pair (docs/adr/0115). An object
+ * renamed is renamed in them, a copy names the copies of what its original names, and the panel
+ * offers the level's objects of the kind as their choices.
  */
 public final class References {
 
@@ -32,7 +33,8 @@ public final class References {
           new Reference(EnemyDef.class, "path", ObjectKind.PATH),
           new Reference(EnemyDef.class, "zone", ObjectKind.ZONE),
           new Reference(EnemyDef.class, "escort", ObjectKind.ENEMY),
-          new Reference(MotherShipDef.class, "path", ObjectKind.PATH));
+          new Reference(MotherShipDef.class, "path", ObjectKind.PATH),
+          new Reference(WormholeDef.class, "pair", ObjectKind.WORMHOLE));
 
   private References() {}
 

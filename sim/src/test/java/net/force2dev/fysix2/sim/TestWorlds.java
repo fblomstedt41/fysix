@@ -38,6 +38,7 @@ import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -177,6 +178,7 @@ public final class TestWorlds {
     private final List<BaseDef> bases = new ArrayList<>();
     private final List<HoldZoneDef> holdZones = new ArrayList<>();
     private final List<MotherShipDef> motherShips = new ArrayList<>();
+    private final List<WormholeDef> wormholes = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -491,8 +493,18 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a wormhole's mouth, naming its pair (FX_R07.03.15). */
+    public Builder wormhole(String id, double x, double y, double radius, String pair) {
+      wormholes.add(new WormholeDef(id, x, y, radius, pair));
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
+      return withWormholes(plain(), wormholes);
+    }
+
+    private LevelDef plain() {
       return new LevelDef(
           FormatVersion.LEVEL,
           "test",
@@ -533,6 +545,53 @@ public final class TestWorlds {
           holdZones,
           motherShips);
     }
+  }
+
+  /** A level as it is, with the given wormholes. */
+  public static LevelDef withWormholes(LevelDef level, List<WormholeDef> wormholes) {
+    return new LevelDef(
+        level.formatVersion(),
+        level.name(),
+        level.width(),
+        level.height(),
+        level.walls(),
+        level.bodies(),
+        level.freeBodies(),
+        level.spawns(),
+        level.uniformGravity(),
+        level.deadlyWalls(),
+        level.description(),
+        level.builder(),
+        level.edge(),
+        level.drag(),
+        level.fuel(),
+        level.modes(),
+        level.gravityRole(),
+        level.minView(),
+        level.maxView(),
+        level.gravityPoints(),
+        level.pads(),
+        level.zones(),
+        level.gates(),
+        level.turrets(),
+        level.pickups(),
+        level.containers(),
+        level.mines(),
+        level.enemies(),
+        level.paths(),
+        level.waves(),
+        level.doors(),
+        level.cargo(),
+        level.flags(),
+        level.balls(),
+        level.crystals(),
+        level.bases(),
+        level.holdZones(),
+        level.motherShips(),
+        level.music(),
+        level.decor(),
+        level.dust(),
+        wormholes);
   }
 
   /** Starts a level of the given size. */

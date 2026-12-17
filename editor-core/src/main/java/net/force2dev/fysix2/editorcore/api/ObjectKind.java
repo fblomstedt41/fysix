@@ -22,6 +22,7 @@ import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 
 /** The kinds of object a level holds, in the order the level file lists them. */
@@ -74,7 +75,12 @@ public enum ObjectKind {
    * Decor: lines behind or in front of the play field, without physics (FX_R07.03.18, FX_R11.18,
    * docs/adr/0106).
    */
-  DECOR("decor", DecorDef.class);
+  DECOR("decor", DecorDef.class),
+  /**
+   * A wormhole's mouth, which names its pair: what comes in at one comes out at the other
+   * (FX_R07.03.15, docs/adr/0115).
+   */
+  WORMHOLE("wormholes", WormholeDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

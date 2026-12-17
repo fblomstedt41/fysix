@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "name" : "Depån",
   "width" : 6400.0,
   "height" : 3600.0,
@@ -203,5 +203,6 @@
   "motherShips" : [ ],
   "music" : "drift",
   "decor" : [ ],
-  "dust" : 30.0
+  "dust" : 30.0,
+  "wormholes" : [ ]
 }

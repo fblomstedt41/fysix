@@ -478,6 +478,11 @@ class TextWalkTest {
       editor.command(EditorSession.Command.UNDO);
     }
     seen.editor(editor);
+    // A wormhole's two mouths, the second paired with the first, and taken away (docs/adr/0115).
+    place(seen, editor, hand, EditorSession.Tool.WORMHOLE, 5600, 400);
+    place(seen, editor, hand, EditorSession.Tool.WORMHOLE, 400, 2400);
+    editor.command(EditorSession.Command.UNDO);
+    editor.command(EditorSession.Command.UNDO);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);

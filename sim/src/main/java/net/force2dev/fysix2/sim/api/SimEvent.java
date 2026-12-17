@@ -37,6 +37,7 @@ public sealed interface SimEvent
         SimEvent.Aerobatics,
         SimEvent.Beamed,
         SimEvent.Jumped,
+        SimEvent.WentThrough,
         SimEvent.ShieldPulsed,
         SimEvent.ObjectTaken,
         SimEvent.ObjectDropped,
@@ -490,6 +491,32 @@ public sealed interface SimEvent
    * @param toY y where it is now
    */
   record Jumped(long tick, int slot, double fromX, double fromY, double toX, double toY)
+      implements SimEvent {}
+
+  /**
+   * A ship or loose object went in at a wormhole's mouth and came out at its pair (FX_R07.03.15,
+   * docs/adr/0115). A shot passes with no event.
+   *
+   * @param tick the step in which it happened
+   * @param mover what kind of object went through
+   * @param moverIndex the ship's slot or the free body's index
+   * @param mouth the id of the mouth it went in at
+   * @param pair the id of the mouth it came out at
+   * @param fromX x where it was at the step's end, before it went through
+   * @param fromY y where it was at the step's end, before it went through
+   * @param toX x where it is now
+   * @param toY y where it is now
+   */
+  record WentThrough(
+      long tick,
+      Mover mover,
+      int moverIndex,
+      String mouth,
+      String pair,
+      double fromX,
+      double fromY,
+      double toX,
+      double toY)
       implements SimEvent {}
 
   /**

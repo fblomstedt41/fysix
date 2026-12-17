@@ -78,7 +78,7 @@ class MusicFormatTest {
       assertTrue(written.contains("\"music\""), written);
       assertEquals(level, level(written));
     }
-    assertEquals(9, FormatVersion.LEVEL);
+    assertEquals(10, FormatVersion.LEVEL);
     assertTrue(LevelDef.MUSIC.contains(LevelDef.MUSIC_NONE));
     assertTrue(LevelDef.MUSIC.contains(LevelDef.MUSIC_DEFAULT));
   }

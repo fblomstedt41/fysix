@@ -89,7 +89,7 @@ public final class EditorModel {
 
   /** The keys of the tools (FX_R11.17). */
   static final Map<Tool, String> TOOL_KEYS =
-      keys(Tool.class, "VREWZYBASGPOKLCIHDX234567890UJ1QT".split(""));
+      keys(Tool.class, "VREWZYBASGPOKLCIHDX23456789.0UJ1QT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -379,6 +379,7 @@ public final class EditorModel {
       case MOTHER_SHIP -> texts.get("tool.motherShip");
       case DECOR_BACK -> texts.get("tool.decorBack");
       case DECOR_FRONT -> texts.get("tool.decorFront");
+      case WORMHOLE -> texts.get("tool.wormhole");
       case BLOCK -> texts.get("tool.block");
       case GROUP -> texts.get("tool.group");
       case MISSION -> texts.get("tool.mission");
@@ -428,6 +429,7 @@ public final class EditorModel {
       case HOLD_ZONE -> texts.get("kind.holdZone");
       case MOTHER_SHIP -> texts.get("kind.motherShip");
       case DECOR -> texts.get("kind.decor");
+      case WORMHOLE -> texts.get("kind.wormhole");
     };
   }
 

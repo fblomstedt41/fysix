@@ -129,6 +129,11 @@ class TransformTest {
     role(Role.KEPT, "DecorDef.id", "DecorDef.layer", "DecorDef.parallax", "DecorDef.closed");
     role(Role.KEPT, "DecorDef.colour", "DecorDef.strength");
     role(Role.CORNERS, "DecorDef.points");
+    // W9b's wormholes (docs/adr/0115): a mouth's pair is kept, its radius scaled.
+    role(Role.KEPT, "WormholeDef.id", "WormholeDef.pair");
+    role(Role.X, "WormholeDef.x");
+    role(Role.Y, "WormholeDef.y");
+    role(Role.SIZE, "WormholeDef.radius");
     // W8's team modes (docs/adr/0081): a team, a mass and a body's name are kept.
     role(Role.KEPT, "SpawnDef.team");
     role(Role.KEPT, "FlagDef.id", "FlagDef.mass", "FlagDef.team");
