@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -239,7 +240,6 @@ class DirectionalShieldTest {
   }
 
   @Test
-  @Krav("FX_R06.11")
   void aShipDestroyedThroughOnePartKeepsNoShieldInTheOthers() {
     Simulation sim = target(180);
     for (int shot = 0; shot < 20 && !sim.view().status(1).destroyed(); shot++) {
@@ -336,6 +336,71 @@ class DirectionalShieldTest {
     assertTrue(parts.get(2) < 50, "the back took it: " + parts);
     assertEquals(List.of(50.0, 50.0), parts.subList(0, 2), "front and left hold: " + parts);
     assertEquals(50, parts.get(3), 1e-9, "the right holds: " + parts);
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void aRammingIsTakenByThePartOfEachShipThatFacedTheOther() {
+    // Slot 0 flies nose first into slot 1, which turns its left to it.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 50_000, 0)
+            .spawn(10_300, 50_000, 90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                inParts(),
+                List.of(TestWorlds.cannon(), TestWorlds.laser()),
+                List.of(new Pilot(fighter(), 0, 3), new Pilot(fighter(), 1, 3)),
+                0L));
+    List<SimEvent> events =
+        new ArrayList<>(TestWorlds.runAll(sim, 120, List.of(TestWorlds.thrust(), IDLE)));
+    for (int t = 0; t < 600 && events.stream().noneMatch(SimEvent.Damaged.class::isInstance); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)));
+    }
+    assertTrue(
+        events.stream()
+            .anyMatch(
+                e -> e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.SHIP),
+        "they rammed hard enough to hurt");
+    List<Double> rammer = sim.view().status(0).sectors();
+    List<Double> rammed = sim.view().status(1).sectors();
+    assertTrue(rammer.get(0) < 50, "the rammer's front: " + rammer);
+    assertEquals(List.of(50.0, 50.0, 50.0), rammer.subList(1, 4), "its other parts: " + rammer);
+    assertTrue(rammed.get(1) < 50, "the rammed one's left: " + rammed);
+    assertEquals(50, rammed.get(0), 1e-9, "its front: " + rammed);
+    assertEquals(List.of(50.0, 50.0), rammed.subList(2, 4), "its back and right: " + rammed);
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void theComputersShipsHaveTheirShieldInPartsUnderTheRulesToo() {
+    ShipDef drone = TestWorlds.shipClass("enemy-drone", 4, 4, 1000, 400);
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .spawn(3500, 500, 0)
+            .enemy(
+                new EnemyDef(
+                    "vakt", "enemy-drone", 2000, 2000, 90, 1, EnemyDef.HUNT, "", "", "", ""))
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                inParts(),
+                List.of(TestWorlds.cannon(), TestWorlds.laser()),
+                List.of(new Pilot(fighter(), 0, 1), new Pilot(fighter(), 1, 1)),
+                0L,
+                MatchSetup.DUEL,
+                List.of(drone)));
+    assertEquals(3, sim.view().shipCount());
+    assertEquals(List.of(50.0, 50.0, 50.0, 50.0), sim.view().status(2).sectors(), "the drone");
+    assertEquals(200, sim.view().status(2).shield(), 1e-9);
   }
 
   @Test

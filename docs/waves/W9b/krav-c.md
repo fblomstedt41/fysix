@@ -191,3 +191,144 @@ No Hinder. Two Brist, six Notering.
 - The state sum and the flight lab (`labb` not run), and `MatchDeterminismTest`.
 - The images beyond one look at `game-shield-parts.png`. That is `bildgranskare`'s job.
 - The format's raise and the frozen interfaces beyond what the tests above show. That is `arkitekturvakt`'s.
+
+## Round 2
+
+Audited at `14622e99` ("shield in directions as a rule set, each hit on its own side", on top of `9cb87953`, branch `w9b-c`), 2026-12-17, in a detached scratch worktree (`rev-krav-c2`). That worktree was removed and pruned afterwards. Nothing was built in the shared worktree, and this section is the only change I made there.
+
+**Verdict: FX_R06.11 is shown by the `sim`, `format` and `client-core` tests. The plan's image proof is still waiting for its `golden` commit.** No Hinder. One Brist is still open, and there are four new Notering.
+
+- **Round-1 B1 is closed.** A third shot at the open front now goes wholly into the hull, and the test asserts it. Both faults that let an open side be covered are caught.
+- **Round-1 B2 is still open, as planned.** Two images have no reference yet: the tagged `game-shield-parts.png` and the untagged `game-shield.png`. So `GameRenderTest` fails 2 of its 44 tests, and `check` stays red until the `golden` commit.
+- `klar` may stand on the conditions below.
+
+### What I did
+
+- **What I read.**
+  - The whole diff `9cb87953..14622e99` in `sim`, `ai`, `format`, `client-core` and the assets.
+  - All of `DirectionalShieldTest` and `DirectionalShieldRulesFormatTest`, the two tagged `GameViewTest` tests, the `GameRenderTest` and `RenderProbe` changes, and `riktad-skold.json`.
+  - `0114` as rewritten, and the plan's W9b proof lines (`genomforandeplan.md` lines 362 and 367).
+  - The image reviewer's round 2 in `bild-c.md`. It is uncommitted in the shared worktree, and I read it only for its verdict.
+- **Unfaulted runs.**
+  - `./gradlew quick`: passed. `kravCheck`: `414 requirements, 273 done, 364 cited by tests`, the same as round 1.
+  - `kravGenerate` left `git status` empty, so the matrix is current. FX_R06.11 lists ten tagged tests: six in `DirectionalShieldTest`, one in `DirectionalShieldRulesFormatTest`, two in `GameViewTest` and one in `GameRenderTest`.
+  - `:client-gdx:renderTest --tests '*GameRenderTest*'`: 44 tests, 2 failed, both with "no reference image" (`game-shield-parts.png`, `game-shield.png`). `game-classes.png` passes, so it is unchanged, as `0114` says.
+  - My two rendered images are byte-identical (`cmp`) to the ones in the shared worktree's `client-gdx/build/render/`, which the image review looked at.
+- **Faults planted.** I planted one fault at a time with a script and reverted each with `git checkout`.
+  - A `sim` fault ran all of `:sim:test`. A fault that `sim` did not catch also ran all of `:client-core:test`.
+  - A display fault ran all of `:client-core:test`. The asset fault ran `:format:test`, `:sim:test` and `:client-core:test`.
+  - Three faults also ran `GameRenderTest`. For those runs only, the two rendered images were copied in as references and removed afterwards.
+  - One probe test (`ZzProbeTest`, a ramming) was written and deleted in the scratch worktree.
+- **Not run.** No `check`, `labb`, `soak`, determinism or `ClassBalanceTest` run. I did not check the class-balance table in `0114`; that is `flyglabb-domare`'s.
+
+### Faults planted, round 2
+
+| # | Fault | Where | Result |
+|---|---|---|---|
+| S1 | Every hit goes to the front part | `Ships.sectorFacing` | **Caught** by five tagged tests (each part, knocked out, cannon, wall, blast) |
+| S2 | An open part still absorbs: the hit is taken from the shield's sum | `Combat.hurt` | **Caught**: `aPartKnockedOut…` "all 40 into the hull: expected 30 but was 70" |
+| S2b | The strongest part covers an open side (round 1's F2) | `Combat.hurt` | **Caught**, same assertion |
+| S3 | Left and right swapped in the simulation | `Ships.sectorFacing` | **Caught** by `eachPart…`, `aCannonShot…` and `aWall…` |
+| S4 | A ship that comes back has its sum filled, not its parts (round 1's F13) | `Ships.refill` | **Caught** by `aShipDestroyed…` |
+| S4b | A wreck keeps its other parts | `Combat.wreck` | **Caught** by `aShipDestroyed…` (150, not 0) |
+| S5a | The rule not applied to the computer's ships (slot ≥ players) | `Ships.directional` | **Not caught** by `sim`, `client-core` or `GameRenderTest`. See N8. |
+| S5b | The rule not applied to the scout | `Ships.directional` | Not caught by `sim` or `client-core`. **Caught by both new images** once they are references. See N8. |
+| S6 | A wall is taken on the side ahead of the flight | `Combat.impact` | **Caught** by `aWall…` |
+| S7 | A ramming always goes to the front part | `ShipCollisions` | **Not caught** by `sim` or `client-core`. My probe failed under it and passed without it (target's left 50 → 10.4, rammer's front 50 → 10.4). See N7. |
+| S8 | A blast always goes to the front part | `Waves` | **Caught** by `aBlast…` |
+| S9 | A projectile always goes to the front part (round 1's F8) | `Combat` shot path | **Caught** by `aCannonShot…` |
+| S10 | The simulation ignores the rule's field | `Rules` | **Caught** by every tagged `sim` test |
+| D1 | The shipped `riktad-skold.json` has the field false | asset | **Caught** by the tagged format test and both tagged `GameViewTest` tests |
+| C1 | The HUD's L and R figures swapped (round 1's C5) | `GameView` | **Caught** by `theLeftPart…` |
+| C2 | Arcs mirrored about the ship's axis: left drawn on the right (round 1's C3) | `GameScene.shieldParts` | **Caught** by `theLeftPart…` |
+| C3 | Arcs that do not turn with the ship (round 1's C4) | `GameScene.shieldParts` | **Caught** by `theLeftPart…` |
+| C4 | Arcs mirrored across the screen's x axis (sine negated) | `GameScene.shieldParts` | Not caught by `client-core`. **Caught by both new images** once they are references. See N9. |
+| C5 | A knocked-out part still drawn | `GameScene.shieldParts` | **Caught** by `aShieldInDirectionsIsShown…` |
+
+### Requirement audited, round 2
+
+| ID | Status | Wave | Verdict | Grounds |
+|---|---|---|---|---|
+| FX_R06.11 | klar | W9b | **shown** (image proof pending) | <br>• **Front, two sides, back:** `eachPart…` (laser), `aCannonShot…`, `aWall…`, `aBlast…`. S1, S3, S6, S8 and S9 are caught. <br>• **Knocked out:** `aPartKnockedOut…` now hits the open front again and asserts the whole 40 in the hull and the other three at 50. S2 and S2b are caught. <br>• **Each on its own:** the same test, turned, shows the full back taking the next hit, and every side test asserts that the other three keep theirs. <br>• **In the game:** the shipped rule set has it (`DirectionalShieldRulesFormatTest`; D1 is caught). The HUD and arcs show each part on its side, and a knocked-out part is not drawn (`GameViewTest`; C1, C2, C3 and C5 are caught). <br>• **Image proof (plan, "Bilder"):** approved by the image review in round 2, but not installed (B2). |
+
+### Round-1 findings
+
+| Finding | Now |
+|---|---|
+| B1: no hit on an open side | **Closed.** `DirectionalShieldTest.java` lines 125–129. S2 and S2b are caught. |
+| B2: tagged image test fails until the golden commit | **Open, as planned.** It is the same situation, now with two images (`game-shield.png` too). See the conditions below. |
+| N1: which part takes a hit, tested for the beam only | **Mostly closed.** The cannon, wall and blast are now tested (S6, S8, S9 caught). A ramming and a loose object are not (N7). |
+| N2: parts after respawn not guarded | **Closed.** S4 is caught. |
+| N3: display sides not checked | **Closed** for the HUD, a mirror about the ship and a missing turn (C1, C2, C3). A mirror across the screen's x axis rests on the images (N9). |
+| N4: tag on the shared-damage test | **Closed.** The tag is removed. The same point now applies to another test (N10). |
+| N5: the editor does not write the field | **Still open, in a new place.** `0114` says it "no longer applies: the field is in the rules". But the plan's line 362 asks the editor to read and write the new fields, "sköld per riktning" among them. No code writes a rule file either (no `writeRules`). This belongs to the W9b gate, not to FX_R06.11's text. |
+| N6: uncommitted changes not audited | **Closed.** They are in `14622e99` and audited here. |
+
+### May `klar` stand before the golden commit?
+
+Yes. The requirement's text rests on the `sim` tests, and the display rests on `GameViewTest`. These must still hold:
+
+1. The image review's round 2 (`bild-c.md`) is committed. It approves `game-shield.png` and `game-shield-parts.png`, and it is uncommitted in the shared worktree today.
+2. One `golden` commit installs exactly those two images under `client-gdx/src/test/resources/golden/macos-aarch64/`, rendered from `14622e99`'s drawing code. My renders are byte-identical to the reviewed ones.
+3. After it, `:client-gdx:renderTest` is green. I saw `GameRenderTest` pass 44 of 44 with the two images in place (in the S5a run, which changed neither image). I did not run the rest of `renderTest` that way.
+4. If anything changes either picture before it is installed, the images are rendered and reviewed again.
+5. If the `golden` commit does not come, the tag on `GameRenderTest` stays on a failing test, and the W9b gate is blocked.
+
+### Are the tags where they belong?
+
+Nine of the ten are right.
+
+- **The text itself:** `eachPart…`, `aPartKnockedOut…`, `aCannonShot…`, `aWall…` and `aBlast…`. Which side a wall or blast strikes is the plain meaning of "its side".
+- **The shipped game:** the tagged format test.
+- **The display:** the two `GameViewTest` tests and the image the plan asks for.
+- **Rightly untagged:** shared damage, recharge, pulse, one whole, the state sum and the other format tests.
+- **Questionable:** `aShipDestroyedThroughOnePartKeepsNoShieldInTheOthers` (N10).
+
+### New findings, round 2
+
+No Hinder. No new Brist. Four Notering.
+
+#### N7 (Notering): which part takes a ramming or a loose object is not tested
+
+- **What.** S7 sends every ramming to the front part. It passes all of `:sim:test` and `:client-core:test`.
+  - My probe shows that the committed code is right: a fighter rams a target's left, and the target's left part and the rammer's front part take it.
+  - `LooseCollisions` (the same `-nx, -ny` pattern) was read, not run or faulted.
+- **Why it matters.** `0114` claims "a ramming or a loose object: the side toward the other's centre". The requirement does not name the cause, and four other causes are tested, so the verdict does not rest on this.
+- **Fix (optional).** Add a ramming from one side to `DirectionalShieldTest`.
+
+#### N8 (Notering): that the rule reaches every ship is not guarded for the computer's ships
+
+- **What.** S5a lays the shield in parts only for the players' slots. It passes `sim`, `client-core` and `GameRenderTest`. No test runs a computer ship (Waves, a mission's group, a mother ship's fighter) under the rule set.
+  - S5b, which leaves out one class (the scout), is caught only by the two images. So it is guarded only once they are installed.
+- **Why it matters.** `0114`, "Who has it", says the rule covers the players' ships and the computer's. A Waves match under "Riktad sköld" where the enemies' shields were whole would pass every test. It is not in the requirement's text.
+- **Fix (optional).** A sim test of a Waves enemy under the rule set, with four parts.
+
+#### N9 (Notering): one mirror of the arcs is guarded only by the images
+
+- **What.** C4 negates the arcs' y offset. For a ship that points along x, that draws the left arc on the right.
+  - `GameViewTest` does not catch it. Its turned ship points along −y, where this mirror leaves the left arc where it was, and the first test checks only that nothing lies ahead of the nose.
+  - Both images catch it (793 and 114 pixels differ).
+- **Why it matters.** Little, once the `golden` commit is in. Until then nothing guards it.
+- **Fix.** None needed beyond the `golden` commit (condition 2).
+
+#### N10 (Notering): the tag on `aShipDestroyedThroughOnePartKeepsNoShieldInTheOthers` shows the builder's choice
+
+- **What.** The test shows two things: a wreck empties every part, and a ship that comes back has four full parts. Both are `0114`'s "Emptied and filled whole", answering the flight lab's B3 and my N2. The requirement's text says nothing about destruction or respawn.
+- **Why it matters.** It is the rule "märk bara ett test med krav som det visar en del av", and the same reasoning that removed N4's tag. The test itself is good (S4 and S4b are caught).
+- **Fix (optional).** Remove the tag, or say in `0114` why it is a part of FX_R06.11.
+
+### `0114` against what I saw
+
+- **Holds.**
+  - The "Tests" list matches the code, the tags and the matrix.
+  - "`game-classes.png` is as it was": its render test passes.
+- **Overstated.** The "Reviews" entries:
+  - "N1: … A cannon test was added" is accurate, but ramming is still untested (N7).
+  - "N5: No longer applies" is not quite so (see above).
+  - "B2: Answered by the `golden` commit" is still in the future.
+
+### Not checked, round 2
+
+- How the rule set plays, and whether the arcs read at speed. That is the W9b human check, and `0114`'s questions 1 and 2 for the customer.
+- `ClassBalanceTest` and the class-balance table in `0114`, the lab's state sum, and the duel bot's weakest-part rule. I read the bot's rule but did not run it.
+- A match under the rule set in Waves, a team mode or a recording.

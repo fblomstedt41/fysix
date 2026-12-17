@@ -118,7 +118,8 @@ public final class GameData {
 
   /**
    * The rule sets that ship with the game; the standard for duel is offered first. Since W9b also
-   * the laser alone, where one hit destroys (FX_R06.12, docs/adr/0113).
+   * the laser alone, where one hit destroys (FX_R06.12, docs/adr/0113), and Riktad sköld, where
+   * every shield lies in four parts (FX_R06.11, docs/adr/0114).
    */
   public static final List<String> RULE_SETS =
       List.of(

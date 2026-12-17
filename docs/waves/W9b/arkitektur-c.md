@@ -127,3 +127,117 @@ There are five Anmärkningar:
 - How the defender plays, whether 340 in all is too strong, and whether sharing a wave's damage over the four parts is fair, since a wave does have a direction. These belong to `flyglabb-domare` and the human check.
 - A defender in Waves, in a team mode or under "Bara laser" in play, and a recording of one played back. I read the code paths; I did not run them.
 - Whether the sum of the parts and `Ships.shield` can drift apart by rounding over a long match. They are updated by the same amounts in the same order. I did not measure it.
+
+## Round 2
+
+Reviewed: commit `14622e99` on top of `9cb87953` (branch `w9b-c`), with `docs/adr/0114` as rewritten. The design changed: the shield in directions is now a rule (`RuleSet.shieldsInDirections`, rule format 2) instead of a ship class field.
+
+### Verdict
+
+No Hinder, no Brist.
+
+- **The ship format is back to what part A left.** `git diff a724a463 14622e99` touches nothing under `format/` except `FormatVersion.java`, `RuleSet.java`, `RulesV1ToV2.java` and the new `DirectionalShieldRulesFormatTest`. `ShipDef`, `ShipV5ToV6`, `DataChecks`, `defender.json`, `scout.json`, the `v4`/`v5` ship samples and `SideThrustersFormatTest` are byte for byte as at `a724a463`. The `ShipDef` row in `granssnitt.md` is as before, and so is `FormatVersion.SHIP`'s Javadoc.
+- **The rule format change follows CLAUDE.md and `0113`'s two conditions.**
+  - The field joins rule format 2, which is still W9b's one version and not frozen.
+  - `RulesV1ToV2` gives a version 1 file false, and refuses one that names the field.
+  - The version 1 sample (`format/src/test/resources/data/v1/rules/modern.json`) is read through it by the new test.
+  - `bara-laser.json`, the one other version 2 file, gets the field.
+  - The 18-value and 20-value constructors are kept and give false.
+  - Nothing frozen is broken: `RuleSet` is not frozen (`0069`).
+- **No main code drops the field.**
+  - The only `new RuleSet(` in main code is `RuleSet.withTimeLimit` (`RuleSet.java:206`), and it carries the field.
+  - Every main-code copy goes through `withTimeLimit`: `GameMatch.java:344` and editor-core `Checks.java:325`.
+  - Nothing else in `client-core`, `session`, `editor-core` or the recordings builds a `RuleSet` field by field. They read it with `Formats.readRules` and pass it on whole.
+- `./gradlew quick` passes. Javadoc is clean. No module dependency changed.
+
+Of the round 1 findings:
+
+- **Closed:** A1, A2, A4, and the recordings half of A5.
+- **Partly closed:** A3.
+- **Still open:** the image half of A5, waiting on the `golden` commit.
+
+Two new Anmärkningar: A6 and A7.
+
+### Round 1 findings
+
+| # | Round 1 | State at `14622e99` |
+|---|---|---|
+| A1 | No test noticed if the parts left the state sum | **Closed.** `ShieldPartsSumTest` (`sim/src/test/…/internal/ShieldPartsSumTest.java`) builds two ships with the same total in different parts and asserts different sums. My planted fault P4 (the same as round 1's P5) is now caught by it. |
+| A2 | "From no side" was told by the hit point | **Closed.** `Combat.fromNoSide(cause)` (`Combat.java:772-774`) decides it by `ZONE` and `STAR`. A sided hit now carries its own direction through `hurtFrom` (`Combat.java:688`). Wall and body contacts take the surface normal from `Mover.ContactListener` (`Mover.java:20-29`). Planted fault P7 is caught. |
+| A3 | "Four parts, each the class's shield" restated outside `sim` | **Partly closed** (still an Anmärkning). `DuelBot`'s literal `4` is gone. But two places still re-derive "a full part holds the class's `shield`" on their own: `DuelBot.java:221-222` (`fullShield = ship.shield()`, compared with the weakest part) and `GameScene.java:192` (`shape.shield()` as a part's full value). `0114`'s question 2 to the customer, "split the class's shield over the parts?", would change `Ships.fillShield` (`Ships.java:519-524`) and not these two, and no test ties them together. The suggestion stands: a full value per part in `ShipStatus`, or one shared helper. |
+| A4 | `FormatVersion.SHIP` Javadoc | **Closed**, because the field left the ship format. The `RULES` Javadoc (`FormatVersion.java:58-62`) and the `FormatVersion` row in `granssnitt.md` both name `0114`. |
+| A5 | Recordings not mentioned; reference images not in the commit | **Recordings: closed.** `0114:47` says that a recording under "Bara laser" sums a changed file. With the ship files reverted, recordings under Modern and Klassisk sum exactly what they summed at `a724a463`. **Images: still open.** Neither `game-shield.png` nor `game-shield-parts.png` is in `14622e99`. `0114` names them, and FX_R06.11 cites `game-shield-parts.png`. The ADR says the `golden` commit will answer this. That commit is for `bildgranskare` and `kravrevisor`, and I note it so that it is not forgotten. |
+
+### New findings
+
+#### A6 (Anmärkning): no test fixes the side of a ramming or a loose object
+
+- **Where:**
+  - `sim/src/main/java/net/force2dev/fysix2/sim/internal/ShipCollisions.java:136-137`
+  - `sim/src/main/java/net/force2dev/fysix2/sim/internal/LooseCollisions.java:346-347`
+- **What:**
+  - I flipped the sign of the direction for ship `a` in each file (planted faults P10 and P9). All of `:sim:test` still passed.
+  - By reading, the code is right today. The normal is `a − b` (`ShipCollisions.java:93-94`, `LooseCollisions.java:274-275`), so `-n` points from `a` toward `b`.
+  - The shot, the wall, the blast and the zone are each pinned by a test (P7, P8, P11 caught). The ramming and the loose object are not.
+- **Why it matters:** `0114` lists "a ramming or a loose object: the side toward the other's centre" among the decided rules. A sign slip there would silently charge the wrong part. Round 1's `kravrevisor` N1 asked for a shot test and a ramming test, and only the shot test was added.
+- **Suggestion:** one test in `DirectionalShieldTest`. Two ships under "Riktad sköld" ram head-on, so each loses only its front. Optionally, a loose object strikes one ship's side.
+
+#### A7 (Anmärkning): comments and one ADR sentence still describe the class-based design
+
+- **`Ships.java:83`:** "each ship's shield whose class has a shield in directions".
+- **`Ships.java:613`:** "Only a class with a shield in directions has parts". Under the new design it is every shielded ship under the rule, `Ships.directional` (`Ships.java:507-512`).
+- **`Abilities.java:229-230`:** "so that a full defender pulses as hard as before it had parts". It is every ship now.
+- **`GameData.java:119-121`:** the Javadoc of `RULE_SETS` names the laser alone as W9b's addition, but not "Riktad sköld".
+- **`0114:47`:** "so the index a recording names still means the same rule set".
+  - A recording names the rule set by its path (`DuelRecording.java:63-76`), not by index. The index is used by the menus, `MatchSetup` and the tournament (`GameFlow.java:961`).
+  - Appending is right either way, and `GameDataTest` pins the order. Only the wording is off.
+- **Why it matters:** these are internal comments, so the Javadoc rule does not strictly apply. But they are the first thing the next reader of `Ships` and `Abilities` sees, and they now say the opposite of what the code does.
+
+### What I checked (round 2)
+
+- **The commit:** all of `git show 14622e99` in main code. I diffed `a724a463..14622e99` for `format/`, `assets/data/`, `editor-core/`, `session/` and `docs/arkitektur/`, and read `0114` in full.
+- **Every `new RuleSet(` in the repository:** 21 sites.
+  - Main code has one, `withTimeLimit`, which carries the field.
+  - The rest are tests in `format`, `sim`, `ai`, `client-core` and `session`. They use the 18-value or 20-value constructor, which means false, except `DirectionalShieldTest` and `DirectionalShieldRulesFormatTest`, which pass the field.
+- **Field-by-field copies in main code:** none. `GameMatch`, `BestTimes`, `GameView`, `DuelRecording`, editor-core `PlayData` and `Checks`, `StressMatch` and the lab scenes all read the record whole or copy it through `withTimeLimit`.
+- **JSON codec:**
+  - A version 2 file without the field is refused, naming it: I removed it from `bara-laser.json` and got "shieldsInDirections: the field is missing" from five tests, `NullsTest` among them.
+  - The field is primitive, so it has no place in `JsonCodec`'s `MAY_BE_NULL` (`JsonCodec.java:185`), and `NullsTest` covers the new file.
+- **Sim:**
+  - `Rules.shieldsInDirections` is mixed into the sum only when set (`Rules.java:113-116`).
+  - `Ships.directional` is the only gate (`Ships.java:507-512`). It is set once, through the `Ships` constructor from `World.java:239-241`.
+  - A mother ship is excluded, and so is a class without a shield.
+  - Every caller of `hurt`/`hurtFrom` passes a direction that matches `0114`'s list: shot, beam, wall/body by normal, ship, object, wave, zone, star.
+  - `StrictMath` throughout. No new static state that is not final. `archtest` passes.
+- **Recordings:**
+  - The rule set is recorded by path, so appending `riktad-skold.json` leaves every existing name valid.
+  - `DuelRecording.DATA` (`DuelRecording.java:32-50`) is unchanged, and so are the ship files in it.
+- **Names and material:**
+  - `rules.riktadSkold` is in `assets/text/names/en.json:37` (key from the id, as `0103` prescribes).
+  - `docs/material.md` has the new row.
+  - The round 1 `defender.json` row change is reverted with the file.
+- **`granssnitt.md`:** the rows `RuleSet` (the field, both kept constructors, `withTimeLimit`), `ShipStatus` (`sectors`), `ShipDef` (unchanged from part A/B) and `FormatVersion` (`regler 2 … 0114`; `skepp 6` side thrusters only) all match the code.
+- **Runs**, in my own detached worktree at `14622e99` under the scratchpad. It is removed and pruned.
+  - `./gradlew quick`: passed. `kravCheck: 414 requirements, 273 done, 364 cited by tests`. The 4 min 07 s wall time was a fresh worktree with a partly cold cache, not a measure of `quick`.
+  - `:format:javadoc`, `:sim:javadoc`, `:client-core:javadoc`: clean.
+  - Faults planted, one at a time, each reverted:
+
+| # | Fault | Caught by |
+|---|---|---|
+| P1 | `withTimeLimit` drops `shieldsInDirections` | `DirectionalShieldRulesFormatTest.aTimedCopyKeepsTheShieldInDirections` |
+| P2 | `bara-laser.json` (version 2) lacks the field | `DirectionalShieldRulesFormatTest`, `LaserOnlyRulesFormatTest` (3), `NullsTest`: "the field is missing" |
+| P3 | `RulesV1ToV2` does not add the field | `DirectionalShieldRulesFormatTest` (3), `FormatsTest` (3), `LaserOnlyRulesFormatTest` (2), `NullsTest` |
+| P4 | `Ships.hash` leaves out the parts | `ShieldPartsSumTest` (A1 closed) |
+| P5 | `Rules.hash` leaves out the flag | Not caught. Harmless: under the flag every shielded ship's parts enter `Ships.hash`, so the sum still differs. |
+| P6 | `World` builds `Ships` with the flag false | Nine tests of `DirectionalShieldTest` |
+| P7 | `fromNoSide` never true | `DirectionalShieldTest.damageFromNoSideIsSharedByTheFourParts` (A2 closed) |
+| P8 | A wall's direction not negated | `DirectionalShieldTest.aWallIsTakenByThePartThatStruckItNotByThePartAheadOfTheFlight` |
+| P9 | A loose object's direction for `a` flipped | **Not caught** (A6) |
+| P10 | A ramming's direction for `a` flipped | **Not caught** (A6) |
+| P11 | A blast's direction flipped | `DirectionalShieldTest.aBlastStrikesThePartThatFacesIt` |
+
+### What I did not check (round 2)
+
+- `./gradlew check`, the render tests and the two reference images, which are not yet installed (A5). That is `bildgranskare`'s work.
+- `ClassBalanceTest` beyond `quick`, and how a match under "Riktad sköld" plays. That is for `flyglabb-domare` and the human check.
+- A match under the rule set in Waves, a team mode or a tournament, and a recording of one played back. I read the paths; I did not run them.

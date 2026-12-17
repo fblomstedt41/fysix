@@ -262,7 +262,8 @@ final class GameScene {
       if (!(left > 0) || !(full > 0)) {
         continue;
       }
-      double middle = ship.heading() + part * Math.PI / 2;
+      // The heading the outline is drawn at, so that the arcs turn with it.
+      double middle = ship.heading() + ship.turnRate() * ahead + part * Math.PI / 2;
       float[] xy = new float[points * 2];
       for (int i = 0; i < points; i++) {
         double a = middle - PART_HALF_ANGLE + 2 * PART_HALF_ANGLE * i / (points - 1);

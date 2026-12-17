@@ -24,7 +24,7 @@ A ship's shield has so far been one number. It takes every hit before the hull, 
 
 The scout's steady fire and the bomber's heavy blows pull in opposite directions. A part large enough to stand the scout's stream is too large for the bomber to break, and the other way round. No value of the shield, the hull, the recharge rate or its delay brings all three pairings into the band. (The rows assume a blast strikes one part, as decided below.) Widening the band would weaken a verification rule, so it is not done.
 
-So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Directional shields" in English) lays every ship's shield in four parts. It has Modern's values in all else. It is no mode's standard, so the player chooses it, as "Bara laser" (`0113`). Every class has the same rule there, so no class gains on another by it. The classes, and the rule sets the balance is asserted under (Modern and Klassisk), are as they were. `ClassBalanceTest` gives exactly its earlier result: the scout takes 40.0 % against the defender.
+So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Directional shields" in English) lays every ship's shield in four parts. It has Modern's values in all else. It is no mode's standard, so the player chooses it, as "Bara laser" (`0113`). The classes, and the rule sets the balance is asserted under (Modern and Klassisk), are as they were. Under the rule set itself the classes are not in balance, and the band is not asserted there, as under "Bara laser". The flight-lab review measured 20 duels a pairing with the neutral pilot: the bomber took 17.5 % against the defender, the fighter 27.5 % against the bomber, and the scout 32.5 % against the defender. `ClassBalanceTest` gives exactly its earlier result: the scout takes 40.0 % against the defender.
 
 **Four parts, each the class's shield.** The front lies within 45 degrees of the nose and the back within 45 degrees of the tail; the left and the right lie between them. The requirement's "sidor" are two parts, one to each side. Each part holds the class's `shield`, so a full shield in directions holds four times the class's shield. The ship's shield is the sum of its parts. A ship attacked from one side meets the shield a whole one of its class had; one attacked from two sides meets twice that.
 
@@ -44,7 +44,7 @@ So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Direct
 
 **Who has it.** Under the rules, every ship whose class has a shield: the players' ships and the computer's (Waves, a mission's groups, a mother ship's fighters), as one hit is for every ship under "Bara laser". A mother ship keeps its own shield, which is its parts' (`0084`). One hit (`0113`) still destroys a ship whatever its parts hold, in a rule set with both.
 
-**Rule format 2, extended.** The field `shieldsInDirections` joins rule format 2, which part B opened for the wave (`0113`), on the same two conditions: it is not frozen until W9b's gate, and nothing ships from `w9b` before it. `RulesV1ToV2` gives a version 1 rule set false, and refuses a version 1 file that names the field. `bara-laser.json`, the one rule set already in version 2, gets the field false. The constructor of format 2 as part B left it stays, with false, and `withTimeLimit` carries the field. The new file comes last among the rule sets, so the index a recording names still means the same rule set. A recording of a match under "Bara laser" sums a rule file that has changed, as recordings are bound to their build (`0050`).
+**Rule format 2, extended.** The field `shieldsInDirections` joins rule format 2, which part B opened for the wave (`0113`), on the same two conditions: it is not frozen until W9b's gate, and nothing ships from `w9b` before it. `RulesV1ToV2` gives a version 1 rule set false, and refuses a version 1 file that names the field. `bara-laser.json`, the one rule set already in version 2, gets the field false. The constructor of format 2 as part B left it stays, with false, and `withTimeLimit` carries the field. A recording names its rule set by its path, so the new file changes no other recording. A recording of a match under "Bara laser" sums a rule file that has changed, as recordings are bound to their build (`0050`).
 
 **What the rest of the game sees.** `ShipStatus.sectors` gives the four parts in the order front, left, back, right. It is empty for a shield that is one whole, and `ShipStatus.shield` stays the sum. The constructor with W9's nineteen values stays, with no parts. The state sum takes the rule, and each ship's parts, only under rules that have it. Every other sum holds: the lab's is still `0x1e14f245d0ef8b0a`, and a test shows that two ships with the same sum of shield in different parts have different sums. The duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not yet turn a strong side to the enemy or aim at a weak one.
 
@@ -58,15 +58,16 @@ So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Direct
   - A cannon shot is taken by the part on the side it strikes.
   - A wall struck at a slant is taken by the side toward it, not the nose.
   - A blast is taken by the part facing it.
-  - A ship destroyed through one part keeps no shield in the others, and comes back with all four full.
-- `DirectionalShieldTest`, untagged: damage from no side (a zone) is shared; a knocked-out part comes back first; the pulse of a full shield in parts is as hard as the class's shield and empties every part; under Modern the shield is one whole and has no parts.
+  - A ramming is taken by the part of each ship that faced the other.
+  - The computer's ships have their shield in parts too.
+- `DirectionalShieldTest`, untagged: a ship destroyed through one part keeps no shield in the others, and comes back with all four full; damage from no side (a zone) is shared; a knocked-out part comes back first; the pulse of a full shield in parts is as hard as the class's shield and empties every part; under Modern the shield is one whole and has no parts.
 - `ShieldPartsSumTest` (`sim`): the parts are in the state sum.
 - `DirectionalShieldRulesFormatTest` (`format`):
   - Tagged FX_R06.11: the shipped rule set has the field and Modern's values in all else.
   - Untagged: the other rule sets do not have the field; a timed copy keeps it; a version 1 rule set does not have it, and one that names it is refused.
 - `GameViewTest` (`client-core`), tagged FX_R06.11:
   - The HUD line and four arcs, and a knocked-out front's arc missing.
-  - The left part, worn, is told as V in the HUD and drawn on the ship's left, beside it, after the ship has turned.
+  - The left part, worn, is told as V in the HUD and drawn on the ship's left, beside it, after the ship has turned, and above it once the ship points along x.
 - Reference images: `game-shield.png` (new: the classes' probe match under the rule set, every ship's four arcs full) and `game-shield-parts.png` (new, tagged FX_R06.11: two seconds later, the defender's front and right worn, the scout's front and right knocked out, the ships drawn as rings). `game-classes.png` is as it was.
 
 ## Not checked
@@ -77,7 +78,7 @@ So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Direct
 
 ## Questions for the customer, at W9b's human check
 
-1. Should the shield in directions be a rule set, as built, or a class's? A class with it does not fit the band of FX_R03.04 at any value the builder found; see the table.
+1. Should the shield in directions be a rule set, as built, or a class's? A class with it does not fit the band of FX_R03.04 at any value the builder found; see the table. Under the rule set the classes are out of balance (the bomber takes 17.5 % against the defender): should the band hold there too?
 2. Should each part hold the class's whole shield, as built, so that a shield in parts holds four times as much? Or should the class's shield be split over the parts?
 
 ## Requirements
@@ -113,3 +114,20 @@ Round 1 reviewed `9cb87953`, in which the defender's class had the shield in dir
   - **A1:** no image showed a part knocked out. The new `game-shield-parts.png` shows two on the scout.
   - **A2–A6:** notes on how faint a worn part is, the arrow across the front arc at far zoom, and the full arcs looking like a dashed ring. These are left to the human check.
   - Round 1's `game-classes.png` is withdrawn; that image is unchanged.
+
+Round 2 reviewed `14622e99`, the rule set. The round-2 sections of the same reports:
+
+- **The flight lab:** every round-1 finding closed. The class balance is the parent's in every cell. A wall, a cannon shot and a ramming take the right part in every measured case. A ship destroyed keeps no shield. Every sum under other rules is the parent's.
+  - **New Brist:** the text claimed no class gains under the rule set. The measured figures replace that claim above.
+- **The architecture review:** no Hinder or Brist.
+  - **A6:** no test of a ramming's part. Answered by a test.
+  - **A7:** comments of the class-based design. Rewritten.
+  - **A3:** the full part is still worked out in the bot and the picture apart from the simulation. Left as it is: all three take the class's shield.
+- **The requirements audit:** the requirement shown; the images wait for the `golden` commit (B2).
+  - **N7:** a ramming. Answered by a test.
+  - **N8:** the computer's ships. Answered by a test.
+  - **N9:** arcs mirrored top to bottom. Answered by the left part above the ship.
+  - **N10:** the tag on the destroyed ship's test. Removed.
+- **The image review:** both new images approved.
+  - **A7:** the arcs turned with the heading without the turn the outline is drawn ahead by. Answered: they use the same heading. Rendered again with it, both images are byte for byte the ones approved, so they stand.
+  - **A2–A6, A8:** left to the human check.

@@ -2106,6 +2106,22 @@ class GameViewTest {
         "the worn part toward the shooter: " + faintest.x(3) + " " + ship[0]);
     assertEquals(
         ship[1], faintest.y(faintest.size() / 2), 5, "level with the ship, beside it, not ahead");
+    // Turned back to point along x, the worn left lies above the ship: the screen's y is up.
+    duel.controls.set(0, new PlayerInput(0f, 0f, 0, 0f));
+    duel.frames(90);
+    assertEquals(0, duel.sim.view().ship(0).heading(), 0.05, "turned back");
+    scene = duel.panes().get(0).scene();
+    ship = middle(outline(scene, Palette.MINT));
+    faintest = null;
+    for (DrawList.Polyline arc : shieldParts(scene, Palette.MINT)) {
+      if (faintest == null || arc.strength() < faintest.strength()) {
+        faintest = arc;
+      }
+    }
+    assertTrue(
+        faintest.y(faintest.size() / 2) > ship[1] + 5,
+        "the worn left above the ship: " + faintest.y(3) + " " + ship[1]);
+    assertEquals(ship[0], faintest.x(faintest.size() / 2), 5, "over the ship, not ahead");
   }
 
   /** The middle of an outline's points. */

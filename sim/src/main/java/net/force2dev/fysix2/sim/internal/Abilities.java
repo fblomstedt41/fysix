@@ -227,7 +227,7 @@ final class Abilities {
       return;
     }
     // A shield in directions holds the class's shield four times over; its pulse counts it once,
-    // so that a full defender pulses as hard as before it had parts (docs/adr/0114).
+    // so that a full ship pulses as hard as under other rules (docs/adr/0114).
     double shield = ships.directional(i) ? ships.shield[i] / Ships.SECTORS : ships.shield[i];
     double impulse = shield * tuning.pulseImpulsePerShield;
     int w =

@@ -188,3 +188,124 @@ How each was checked is in brackets.
 - Waves, team modes and a recording played back with a defender.
 - How the arcs read in play, and whether turning a fresh side feels right. That is the human check.
 - The all-personalities balance report (`ClassBalanceTest`'s other test) was not run.
+
+## Round 2
+
+Reviewed: commit `14622e99` on `w9b-c` (on top of `9cb87953`), against `a724a463`, with `docs/adr/0114` ("A rule set, not a class" and "Reviews of part C").
+
+**Verdict.** All round-1 findings are closed: H1, B1, B2, B3 and N1–N4. I found no new Hinder. I found one new **Brist**, and it is in the text, not the physics. The ADR says that under "Riktad sköld" no class gains on another, but measured, the defender gains a lot there (bomber v defender 17.5 %). The physics of part C now does what `0114` says:
+
+- every hit I could build lands on the side that met it;
+- a wreck keeps no shield;
+- every state sum of a match under rules without the field is the parent's, bit for bit.
+
+### How it was checked
+
+- **Code read.** I read the diff `9cb87953..14622e99` in `sim` and `ai`. In context I read:
+  - `Combat`: `moveShots` (the shot's side at the contact fraction), `beam`, `hurt`, `hurtFrom`, `fromNoSide`, `impact`, `wreck`, `recharge` and `fillWeakestFirst`;
+  - `Mover`: `bounce` and the normals from edges, corners and bodies;
+  - `ShipCollisions.collide` and `LooseCollisions.collide`, with the sign of `n`;
+  - `Waves.step` and `inFront`, `Abilities.pulse`, `Rules`, and `Ships` (`directional`, `fillShield`, `emptyShield`, `sectorFacing`, `hash`);
+  - `Respawns.bringIn` and `place`, and `Computers` → `equip`;
+  - `DuelBot.shieldLeft` and the call sites of `fullShield`.
+- **Every damage entry point.** Each call to `hurt` or `hurtFrom` has a direction from the contact, with three exceptions:
+  - beams measure from the target's current centre, which is where the beam was traced against;
+  - zones and stars are shared by cause;
+  - `destroy` empties every part.
+- **Worktrees.** I made two detached scratch worktrees, at `14622e99` and at `a724a463`. Both are removed and pruned. Nothing in the main worktree was changed except this file.
+- **Runs.**
+  - `./gradlew :ai:slowTest --tests '*ClassBalanceTest*'` at `14622e99`: both tests, exit 0, 0 failures. The neutral pairing test also ran at `a724a463`.
+  - `./gradlew labb` and `./gradlew quick` at `14622e99`: exit 0.
+- **Probe 1** (`sim`, throwaway, in the `internal` test package). It used the shipped tuning, the shipped rule set `riktad-skold.json`, the shipped defender, fighter and weapons, and reflection to place ships.
+  - The hull was set to 1e9 so that the hit part can be read after the step.
+  - Half of the random cases were drawn within ±5° of a part's border.
+  - For shots and rams, a control column gives what round 1's end-of-step method would have chosen in the same cases. It shows that the probe would have caught B2.
+- **Probe 2** (`ai`, throwaway). It played:
+  - 120 duels under "Riktad sköld": the neutral pilot Dag, all six class pairs, five duel levels, both start places, medium and hard, 180 s each;
+  - three replays;
+  - four Waves matches on Vågbrytaren under the rule set.
+
+  Each step it checked every ship's parts against its shield, and it counted single hits that took shield from more than one part.
+- **Probe 3** (`ai`, throwaway, the same file at both commits). It played 36 bot duels and 2 Waves matches under Modern, Klassisk and Bara laser, and compared the final state sums.
+
+### Table
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| `ClassBalanceTest`, neutral pilot, at `14622e99` | scout v fighter 56.3 %, scout v bomber 42.5 %, scout v defender 40.0 % (16–24–0), fighter v bomber 52.5 %, fighter v defender 48.8 %, bomber v defender 53.8 %; 42 of 240 on the clock; passes | the same as `a724a463`, all in 35–65 % | none |
+| The same at `a724a463`, rerun | identical in every cell, win counts included | – | none |
+| `ClassBalanceTest`, every named personality | runs and reports, as at the parent; not asserted | – | – |
+| Wall hit, approach 0 / 20 / 40 / 60 / 70° from the normal, at 300, 450 and 1000 e/s, 36 headings each | wrong part 0 of 36 in all 15 cells; never more than one part | 0 (round 1: 8 / 16 / 24 / 28 of 36) | none |
+| Ship touching the wall at the start of the step, pushed at 400 e/s, 4 headings | the part facing the wall lost 85, the hull 75 (160 in all); the others kept 85 | the facing part takes it (round 1: 40 on each part) | none |
+| Wall corner, 450 e/s, 300 random cases (24 within 5° of a border) | wrong part 0 of 300 | 0 | none |
+| Cannon hit on a defender moving at 0 / 200 / 450 / 900 / 1500 e/s, 300 cases each, about 170 of them within 5° of a border | wrong part 0 / 0 / 0 / 0 / 1 (of 300 / 300 / 300 / 298 / 299) | 0 (round 1: 0 / 1.7 / 8.7 / 10.8 / 30.2 %) | see note 1 |
+| Same cases by round 1's end-of-step method (control) | wrong in 0 / 13.3 / 23.3 / 34.6 / 40.8 % | – | the probe is sensitive |
+| Ram between two defenders, each at 200 / 450 / 900 / 1500 e/s | wrong part 0 of 496 / 558 / 588 / 580 part choices; control 50 / 94 / 144 / 139 | 0 (round 1: 1.4 / 6.2 / 13.1 / 8.9 %) | none |
+| Turret shots of a mother ship on a player fighter with its nose west, north and east (turret at a bearing of about 215°) | 4 hits each, all on F, L and B in turn | F, L, B | none |
+| Shield pulse 22 e from a fighter, at 8 bearings | the facing part lost 6.885 each time, the others nothing | the facing part | none |
+| Pulse impulse of a full defender | 1275 = 85 × 15 | as under other rules | none |
+| Defender lasered through the front, 1 life | before: hull 15, parts [0, 85, 85, 85]; at once: shield 0, parts [0, 0, 0, 0]; the same 5 s later | 0 and [0, 0, 0, 0] (round 1: 255, [0, 85, 85, 85]) | none |
+| The same with 3 lives: back after 2 s | parts [85, 85, 85, 85], shield 340, hull 210 | full | none |
+| Bot duels under the rule set: 120 matches, 2,312,954 steps | largest \|shield − sum of parts\| 5.0e-11; parts outside [0, class shield] 0; destroyed with shield > 0: **0** steps (round 1: 16,340); single hits that took from several parts 0 | 0 up to rounding | none (see note 2) |
+| Shield hits in those duels, by cause | shot 8006, wave 538, ship 98, wall 19, body 18, object 3 | – | – |
+| Waves on Vågbrytaren under the rule set: medium and hard, 2 seeds each, up to 600 s | enemy fighters, bombers and minelayers in 4 parts; drones (shield 0) have none; largest \|shield − sum\| 5.7e-11; destroyed with shield 0; shielded ships without parts 0 | as `0114` | none |
+| Mother ship under the rule set (test carrier; launches a class with shield 50) | the launched fighters have 4 × 50 = 200; the carrier keeps 200, its own; the sum is exact | as `0114` | none |
+| Modern, Klassisk, Bara laser and the shipped rule set at the start | no parts, defender 85 and scout 50 under the first three; parts [85 × 4] and [50 × 4] under Riktad sköld | as `0114` | none |
+| Rules without the field: final state sums of 36 bot duels (Modern, Klassisk, Bara laser) and 2 Waves matches (Modern) | 38 of 38 identical at `a724a463` and `14622e99` | identical | none |
+| Replays under the rule set | 3 of 3 the same sum and length | the same | none |
+| Lab: state sum after 120 s | 0x1e14f245d0ef8b0a | 0x1e14f245d0ef8b0a | none |
+| Lab: checkpoints where the two runs differ | 0 of 120; no failed requirement row | 0 | none |
+| `quick` | BUILD SUCCESSFUL | – | none |
+| **Class duels under the rule set** (neutral pilot, 20 a pair, not asserted) | scout v fighter 50.0 % (8–8–4), scout v bomber 35.0 % (6–12–2), **scout v defender 32.5 %** (4–11–5), **fighter v bomber 27.5 %** (3–12–5), fighter v defender 37.5 % (6–11–3), **bomber v defender 17.5 %** (2–15–3) | not stated; `0114`: "no class gains on another by it" | see B-new |
+
+**Note 1.** The single case at 1500 e/s lay 0.27° from a border. In that case the ship's real path through the step was 0.025 e shorter than the probe assumed, because the probe set the velocity at the hard cap. The code interpolates the ship's real start and end, so the probe's "truth" is what is off here, not the code. I have not re-solved the case exactly, so this is inferred, not shown.
+
+**Note 2.** The largest drift between the shield and the sum of its parts is 5e-11, against 1.1e-13 in round 1. Every class now has four parts and longer partial recharges, and the drift resets each time the shield fills, because both sides are clamped to full. It is rounding, not a finding.
+
+### Round-1 findings
+
+- **H1: closed.** The defender's class is back as at `a724a463`: `defender.json` and `scout.json` do not differ from the parent. `DuelBot.fullShield` is the class's shield again. `shieldLeft` returns the whole shield when there are no parts, so under Modern and Klassisk the bot flies exactly as before. The test passes, and its table is identical to the parent's in every cell, win counts included.
+- **B1: closed.** `Mover` passes `hitNormalX/Y` of the contact (`Mover.java:332–342`), and `Combat.impact` measures the side from the negated normal (`Combat.java:798`).
+  - At all 15 combinations of speed and angle, the right part takes the hit.
+  - A ship that touches the wall at the start of the step loses the facing part, not a quarter on each.
+  - Corners are right as well.
+  - "No side" is now decided by cause (`Combat.fromNoSide`: zone and star), not by comparing coordinates.
+- **B2: closed.**
+  - **Shots** are measured from the target's centre interpolated to the contact fraction `first`. That is the same linear path the hit test uses (`Combat.java:503–504`).
+  - **Rams and loose objects** take `∓n`, the unit vector between the centres at contact (`ShipCollisions.java:136–137`, `LooseCollisions.java:346–347`). I checked the sign: `n = a − b`, so `a` is hit on the side toward `b`.
+  - **Measured:** 1 wrong of 1497 shot hits (see note 1), and 0 wrong of 2222 ram part choices. The control shows that round 1's method would have been wrong in up to 41 % of the same cases.
+  - **Loose objects** follow the same construction. I read it but did not measure it.
+- **B3: closed.**
+  - `wreck` empties every part (`Combat.java:893`). I measured this directly, and also over 2.3 million duel steps and four Waves matches.
+  - Under rules without the field, a wrecked ship's shield was already 0: the hull is reached only after the shield is spent. So the new call changes no sum there. The 38 identical sums confirm this.
+- **N1: closed.** `0114` now states that a ship attacked from two sides meets twice the shield. The gain from turning a fresh side is for the human check.
+- **N2: closed.** Blast waves are now taken on the side toward the wave's centre. Zones and stars are still shared, by decision.
+- **N3: closed.** `0114` states that the pulse spends four times the shield for the same push.
+- **N4: closed.** The bot counts its weakest part (`DuelBot.shieldLeft`).
+
+### New findings
+
+#### B-new (Brist): the ADR says no class gains under "Riktad sköld"; measured, the defender gains a lot
+
+- **What.** `0114`, "A rule set, not a class": "Every class has the same rule there, so no class gains on another by it." Measured, that is not so.
+  - Under the rule set, with the neutral pilot and Modern's values otherwise, bomber v defender is 17.5 % (2–15–3), against 53.8 % under Modern and Klassisk.
+  - Fighter v bomber is 27.5 % and scout v defender 32.5 %.
+  - The cause is that every part holds the class's whole shield. A class with a large shield and slow hard weapons, the defender, gains most from four of them.
+- **Where.** This is probe 2, with 20 duels a pair: half of `ClassBalanceTest`'s 40, because only one rule set was played. The direction and size are clear even so (2–15–3). The same ADR lists the balance under the rule set as not checked, which contradicts the sentence quoted above.
+- **Why it matters.**
+  - `CLAUDE.md` rule 1 forbids writing that something holds when it is not shown.
+  - The sentence is the ADR's argument that the rule set is fair. The customer will read it when answering the ADR's questions 1 and 2, and the figures bear directly on question 2: the whole shield in each part, or the shield split.
+  - The band of FX_R03.04 (W8's plan) is asserted under Modern and Klassisk only, as for "Bara laser". So this is not a broken requirement, and it is not a Hinder.
+- **Fix.** Replace the sentence with the measured figures, or with "not checked". Put the figures with questions 1 and 2 for the customer. Changing the balance under the rule set is the customer's call, not a must.
+
+### What holds, briefly
+
+- **A blast exactly at a ship's centre** cannot hurt it or give it a side. `Waves.inFront` requires `d > 0` (`Waves.java:270`), which was already so before this part, and the pulser is spared (`waves.spare`). No other cause can produce a zero direction, with one exception: two ship centres that coincide exactly at contact, where the old fallback `n = (1, 0)` applies.
+- **Computer ships** under the rule set get their parts through `equip` → `bringIn` → `place` → `refill` → `fillShield`. Waves enemies, a mission's groups and mother-ship fighters all take that path. A mother ship is excluded by `classes[i].mother() == null` and keeps its own shield.
+- **The state sum** takes the parts only under the rule set (`Ships.hash`, `directional(i)`) and the rule only when set (`Rules.hash`). Every sum under rules without the field holds (38 of 38 matches). The lab's sum is unchanged.
+
+### Not checked
+
+- Loose objects (asteroids, mines, mother-ship parts) striking a ship were read but not measured. They use the same construction as rams.
+- The team modes and missions under the rule set, and a recording of it played back.
+- The client's arcs, and how a match under the rule set feels. That is the human check.

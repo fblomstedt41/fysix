@@ -80,7 +80,7 @@ final class Ships {
   final double[] shield;
 
   /**
-   * The four parts of each ship's shield whose class has a shield in directions (FX_R06.11,
+   * The four parts of each ship's shield under rules that lay it in directions (FX_R06.11,
    * docs/adr/0114), in the order {@link #FRONT}, {@link #LEFT}, {@link #BACK}, {@link #RIGHT};
    * their sum is {@link #shield}. All zero for a ship whose shield is one whole.
    */
@@ -610,7 +610,8 @@ final class Ships {
       h = StateHash.mix(h, Double.doubleToLongBits(hull[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(shield[i]));
       if (directional(i)) {
-        // Only a class with a shield in directions has parts, so every other sum holds.
+        // Only under rules that lay shields in directions are there parts, so every other sum
+        // holds.
         for (int s = 0; s < SECTORS; s++) {
           h = StateHash.mix(h, Double.doubleToLongBits(sectors[i][s]));
         }
