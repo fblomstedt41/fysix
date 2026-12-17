@@ -84,10 +84,8 @@ class SideThrustersFormatTest {
             .replace("\"formatVersion\": 5", "\"formatVersion\": 6")
             .replace(
                 "\"mother\":",
-                """
-                "sideThrusters": { "force": 10, "offset": 0, "settle": 1 },
-                  "directionalShield": false,
-                  "mother":"""),
+                "\"sideThrusters\": { \"force\": 10, \"offset\": 0, \"settle\": 1 },\n"
+                    + "  \"mother\":"),
         "a mother ship has none");
   }
 }

@@ -86,6 +86,9 @@ final class Ships {
    */
   final double[][] sectors;
 
+  /** Whether the rules lay every shield in four parts (docs/adr/0114). */
+  private final boolean inDirections;
+
   /** The parts of a shield in directions, counter-clockwise from the nose. */
   static final int FRONT = 0;
 
@@ -180,13 +183,16 @@ final class Ships {
    * The players' ships at their start points, and after them the computer's slots, out of play.
    *
    * @param computers how many slots the computer's ships have
+   * @param inDirections whether the rules lay every shield in four parts (docs/adr/0114)
    */
   Ships(
       List<SpawnDef> spawns,
       int players,
       List<Pilot> pilots,
       List<WeaponDef> weapons,
-      int computers) {
+      int computers,
+      boolean inDirections) {
+    this.inDirections = inDirections;
     int all = players + computers;
     count = all;
     x = new double[all];
@@ -494,9 +500,15 @@ final class Ships {
     placeHeading[i] = headingRadians;
   }
 
-  /** Whether a ship's shield lies in four parts, one to each side (FX_R06.11). */
+  /**
+   * Whether a ship's shield lies in four parts, one to each side (FX_R06.11): under rules that say
+   * so, for a ship whose class has a shield and is no mother ship, whose shield is its parts'.
+   */
   boolean directional(int i) {
-    return classes[i] != null && classes[i].directionalShield();
+    return inDirections
+        && classes[i] != null
+        && classes[i].shield() > 0
+        && classes[i].mother() == null;
   }
 
   /** The most shield a ship holds: its class's, in each of the four parts when it has them. */
@@ -521,12 +533,11 @@ final class Ships {
   }
 
   /**
-   * The part of a ship's shield that faces a point: the front within 45 degrees of the nose, the
-   * back within 45 degrees of the tail, and the left or the right between them. Damage from no
-   * side, told at the ship's centre, does not ask (see {@code Combat.hurt}).
+   * The part of a ship's shield that faces a direction from its centre: the front within 45 degrees
+   * of the nose, the back within 45 degrees of the tail, and the left or the right between them.
    */
-  int sectorFacing(int i, double px, double py) {
-    double towards = StrictMath.atan2(py - y[i], px - x[i]);
+  int sectorFacing(int i, double towardX, double towardY) {
+    double towards = StrictMath.atan2(towardY, towardX);
     double off = StrictMath.IEEEremainder(towards - heading[i], 2.0 * StrictMath.PI);
     double quarter = StrictMath.PI / 4;
     if (StrictMath.abs(off) <= quarter) {

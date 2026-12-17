@@ -29,7 +29,7 @@ class MoverTest {
         mover.y = 2000;
         mover.vx = speed;
         mover.vy = 0;
-        mover.move(6, 0, (body, surface, x, y, impact) -> {});
+        mover.move(6, 0, (body, surface, x, y, nx, ny, impact) -> {});
         String what = depth + " e in, at " + speed + " e/s into the wall";
         assertEquals(994, mover.x, 1e-9, what + ": back out, touching the face");
         assertEquals(2000, mover.y, 1e-9, what);

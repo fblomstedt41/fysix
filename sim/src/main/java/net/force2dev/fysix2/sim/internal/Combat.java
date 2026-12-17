@@ -499,7 +499,10 @@ final class Combat {
         double hitX = px + dx * first;
         double hitY = py + dy * first;
         if (target >= 0 && first <= 1 && loose < 0) {
-          hit(s, target, now, hitX, hitY, out);
+          // The side the shot strikes, from where the ship's centre was as they met.
+          double towardX = hitX - (startX[target] + (ships.x[target] - startX[target]) * first);
+          double towardY = hitY - (startY[target] + (ships.y[target] - startY[target]) * first);
+          hit(s, target, now, hitX, hitY, towardX, towardY, out);
           push(s, target);
         } else if (loose >= 0) {
           // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13); an
@@ -625,7 +628,15 @@ final class Combat {
    * A shot hits a ship: the weapon's damage plus a share for the kinetic energy of the hit,
    * measured against the ship's own motion (FX_R06.06).
    */
-  private void hit(int s, int i, long now, double x, double y, List<SimEvent> out) {
+  private void hit(
+      int s,
+      int i,
+      long now,
+      double x,
+      double y,
+      double towardX,
+      double towardY,
+      List<SimEvent> out) {
     WeaponDef weapon = shots.weapon[s];
     double rvx = shots.vx[s] - ships.vx[i];
     double rvy = shots.vy[s] - ships.vy[i];
@@ -640,6 +651,8 @@ final class Combat {
         damage,
         x,
         y,
+        towardX,
+        towardY,
         now,
         out,
         rules.oneHit && !weapon.id().equals(Explosions.SHRAPNEL));
@@ -664,7 +677,37 @@ final class Combat {
       double y,
       long now,
       List<SimEvent> out) {
-    hurt(i, by, cause, damage, x, y, now, out, rules.oneHit && cause == SimEvent.DamageCause.SHOT);
+    hurtFrom(i, by, cause, damage, x, y, x - ships.x[i], y - ships.y[i], now, out);
+  }
+
+  /**
+   * Hurts a ship from a side: as {@link #hurt}, with the direction from the ship's centre toward
+   * where the hit came from, which decides the part of a shield in directions that takes it
+   * (FX_R06.11, docs/adr/0114).
+   */
+  void hurtFrom(
+      int i,
+      int by,
+      SimEvent.DamageCause cause,
+      double damage,
+      double x,
+      double y,
+      double towardX,
+      double towardY,
+      long now,
+      List<SimEvent> out) {
+    hurt(
+        i,
+        by,
+        cause,
+        damage,
+        x,
+        y,
+        towardX,
+        towardY,
+        now,
+        out,
+        rules.oneHit && cause == SimEvent.DamageCause.SHOT);
   }
 
   /**
@@ -678,6 +721,8 @@ final class Combat {
       double damage,
       double x,
       double y,
+      double towardX,
+      double towardY,
       long now,
       List<SimEvent> out,
       boolean destroys) {
@@ -695,9 +740,9 @@ final class Combat {
       return;
     }
     double shieldLoss;
-    if (ships.directional(i) && x == ships.x[i] && y == ships.y[i]) {
-      // Damage from no side (a zone, a star's heat, a blast's wave) is told at the ship's centre:
-      // each part of a shield in directions takes a quarter of it, as far as it holds (0114).
+    if (ships.directional(i) && fromNoSide(cause)) {
+      // Damage from no side (a zone, a star's heat): each part of a shield in directions takes a
+      // quarter of it, as far as it holds (docs/adr/0114).
       shieldLoss = 0;
       for (int part = 0; part < Ships.SECTORS; part++) {
         double take = StrictMath.min(ships.sectors[i][part], amount / Ships.SECTORS);
@@ -706,7 +751,7 @@ final class Combat {
       }
     } else if (ships.directional(i)) {
       // Only the part of the shield that faces the hit takes it (FX_R06.11, docs/adr/0114).
-      int part = ships.sectorFacing(i, x, y);
+      int part = ships.sectorFacing(i, towardX, towardY);
       shieldLoss = StrictMath.min(ships.sectors[i][part], amount);
       ships.sectors[i][part] -= shieldLoss;
     } else {
@@ -723,11 +768,17 @@ final class Combat {
     }
   }
 
+  /** Damage that surrounds a ship rather than striking one side of it: a zone, a star's heat. */
+  private static boolean fromNoSide(SimEvent.DamageCause cause) {
+    return cause == SimEvent.DamageCause.ZONE || cause == SimEvent.DamageCause.STAR;
+  }
+
   /**
    * A ship hit a wall or a body: free below the threshold, then damage that grows with the speed
    * toward the surface (FX_R02.08), times the wall's material (FX_R07.06).
    *
    * @param material the wall's damage factor; 1 for a body
+   * @param normalX the surface's normal at the contact, toward the ship
    */
   void impact(
       int i,
@@ -736,12 +787,25 @@ final class Combat {
       double speed,
       double x,
       double y,
+      double normalX,
+      double normalY,
       long now,
       List<SimEvent> out) {
     double over = speed - tuning.wallDamageThreshold;
     if (over > 0) {
       SimEvent.DamageCause cause = body ? SimEvent.DamageCause.BODY : SimEvent.DamageCause.WALL;
-      hurt(i, -1, cause, over * tuning.wallDamageFactor * material, x, y, now, out);
+      // The side that struck the surface takes it (docs/adr/0114).
+      hurtFrom(
+          i,
+          -1,
+          cause,
+          over * tuning.wallDamageFactor * material,
+          x,
+          y,
+          -normalX,
+          -normalY,
+          now,
+          out);
     }
   }
 
@@ -825,6 +889,8 @@ final class Combat {
       explosions.ship(i, by, now, out);
     }
     ships.destroyed[i] = true;
+    // What the other parts of a shield in directions held goes with the ship (docs/adr/0114).
+    ships.emptyShield(i);
     ships.landedOn[i] = Ships.NOT_LANDED;
     ships.vx[i] = 0;
     ships.vy[i] = 0;

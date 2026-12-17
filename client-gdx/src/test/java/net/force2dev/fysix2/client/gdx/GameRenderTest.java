@@ -230,12 +230,6 @@ class GameRenderTest {
   }
 
   @Test
-  @Krav("FX_R06.11")
-  void aShieldInDirectionsShowsEachPartAsBrightAsItIsFullOutsideTheRingOfAFarShip() {
-    RenderChainTest.assertMatchesReference("game-shield-parts.png", MAX_DIFFERING_FRACTION);
-  }
-
-  @Test
   void aBattleOfTwoTeamsShowsEachShipsTeamRingAndThePointsWithEveryOwnShipClearOfTheDisplays() {
     RenderChainTest.assertMatchesReference("game-battle.png", MAX_DIFFERING_FRACTION);
   }
@@ -328,5 +322,19 @@ class GameRenderTest {
   @Test
   void theEditorShowsABodysAirInTheCanvasAndItsFieldsInThePanel() {
     RenderChainTest.assertMatchesReference("editor-atmosphere.png", MAX_DIFFERING_FRACTION);
+  }
+
+  // W9b's images (docs/adr/0114). Each fails while it has no reference, until the image review
+  // approves its first one and it is installed in a commit of its own.
+
+  @Test
+  void underRiktadSkoldEveryShipsShieldShowsAsFourArcs() {
+    RenderChainTest.assertMatchesReference("game-shield.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void aShieldInDirectionsShowsEachPartAsBrightAsItIsFullOutsideTheRingOfAFarShip() {
+    RenderChainTest.assertMatchesReference("game-shield-parts.png", MAX_DIFFERING_FRACTION);
   }
 }

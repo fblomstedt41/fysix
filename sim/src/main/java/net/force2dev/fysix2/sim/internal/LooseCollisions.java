@@ -342,8 +342,9 @@ final class LooseCollisions {
     double over = energy - tuning.shipDamageThreshold;
     if (over > 0) {
       double damage = over * tuning.shipDamageFactor;
-      hurt(a, b, damage, cx, cy, now, out);
-      hurt(b, a, damage, cx, cy, now, out);
+      // Each takes it on the side that faced the other as they met (docs/adr/0114).
+      hurt(a, b, damage, cx, cy, -nx, -ny, now, out);
+      hurt(b, a, damage, cx, cy, nx, ny, now, out);
     }
   }
 
@@ -517,10 +518,19 @@ final class LooseCollisions {
    * nothing more, so that its layer and the ships near it are safe from it (flight lab W6, B1).
    */
   private void hurt(
-      int k, int by, double damage, double x, double y, long now, List<SimEvent> out) {
+      int k,
+      int by,
+      double damage,
+      double x,
+      double y,
+      double towardX,
+      double towardY,
+      long now,
+      List<SimEvent> out) {
     int slot = ship(by) ? by : -1;
     if (ship(k)) {
-      combat.hurt(k, slot, SimEvent.DamageCause.OBJECT, damage, x, y, now, out);
+      combat.hurtFrom(
+          k, slot, SimEvent.DamageCause.OBJECT, damage, x, y, towardX, towardY, now, out);
     } else if (free.arming[k - ships.count] > 0) {
       return;
     } else {

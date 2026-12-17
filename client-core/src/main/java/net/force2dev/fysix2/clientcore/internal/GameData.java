@@ -121,7 +121,11 @@ public final class GameData {
    * the laser alone, where one hit destroys (FX_R06.12, docs/adr/0113).
    */
   public static final List<String> RULE_SETS =
-      List.of("data/rules/modern.json", "data/rules/klassisk.json", "data/rules/bara-laser.json");
+      List.of(
+          "data/rules/modern.json",
+          "data/rules/klassisk.json",
+          "data/rules/bara-laser.json",
+          "data/rules/riktad-skold.json");
 
   final TuningSet tuning;
   final ShipDef fighter;

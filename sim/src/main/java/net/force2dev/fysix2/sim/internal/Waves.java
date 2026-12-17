@@ -198,8 +198,18 @@ final class Waves {
           double hurtWithin = tuning.waveDamageReach * reach[w];
           if (d < hurtWithin) {
             double damage = impulse[w] * hurtRate[w] * (1 - d / hurtWithin);
-            combat.hurt(
-                i, by[w], SimEvent.DamageCause.WAVE, damage, ships.x[i], ships.y[i], now, out);
+            // A blast strikes the side that faces it (docs/adr/0114).
+            combat.hurtFrom(
+                i,
+                by[w],
+                SimEvent.DamageCause.WAVE,
+                damage,
+                ships.x[i],
+                ships.y[i],
+                -dx,
+                -dy,
+                now,
+                out);
           }
         }
       }

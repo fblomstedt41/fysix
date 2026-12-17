@@ -1,53 +1,115 @@
 # 0114 W9b part C: the shield in directions
 
-**Status:** in force. 2026-12-17, wave W9b, part C (`0111`). Written in English at the customer's request. Changes `format.api` (`ShipDef.directionalShield`, ship format 6) and `sim.api` (`ShipStatus.sectors`).
+**Status:** in force. 2026-12-17, wave W9b, part C (`0111`). Written in English at the customer's request. Changes `format.api` (`RuleSet.shieldsInDirections`, rule format 2) and `sim.api` (`ShipStatus.sectors`).
 
 ## Context
 
-FX_R06.11 (Kan, FS-2007): "Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig." The plan's delivery 3 for W9b says the same, and asks for "provbilder av riktad sköld … godkända av `bildgranskare`".
+FX_R06.11 (Kan, FS-2007): "Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig." The plan's delivery 3 for W9b says the same. It asks for "provbilder av riktad sköld … godkända av `bildgranskare`".
 
-A ship's shield has so far been one number: it takes every hit before the hull, recharges after `shieldDelay` seconds without a hit at `shieldRate` a second for energy, and is emptied by destruction and by the shield pulse (`0080`). The requirement does not say how many parts there are, how large each is, which classes have them, or how a part recharges. Each choice below is the builder's (`0111`), for the customer to change.
+A ship's shield has so far been one number. It takes every hit before the hull, recharges `shieldRate` a second for energy once `shieldDelay` seconds have passed without a hit, and is emptied by destruction and by the shield pulse (`0080`). The requirement does not say how many parts there are, how large each is, who has them, or how a part recharges. Each choice below is the builder's (`0111`), for the customer to change.
 
 ## Decision
 
-**Four parts, each the class's shield.** A class with `directionalShield` has four parts: the front within 45 degrees of the nose, the back within 45 degrees of the tail, and the left and the right between them. The requirement's "sidor" are two parts, one to each side. Each part holds the class's `shield`, so a full shield in directions holds four times the class's shield, and the ship's shield is the sum of its parts. A ship attacked from one side meets the shield of a whole ship of its class, as before; one attacked from two sides meets twice as much.
+**A rule set, not a class.** The first version of this part gave the shield in directions to the defender alone, through a field of ship format 6. The flight-lab review found that this broke the class balance that FX_R03.04 asserts: each pairing of classes must win 35–65 % of its duels with the neutral bot (`ClassBalanceTest`). The builder then measured the defender with the shield in parts at many values. Each row is 40 duels per pairing, with the defender's share against it as the attacker's:
 
-**A hit is taken by the part that faces it.** The point a hit is told at (where a shot or a beam struck, where two ships or a ship and an object touched, where a ship struck a wall) decides the part: the part facing that point from the ship's centre takes the shield's loss, up to what it holds, and the rest goes to the hull. The other parts keep theirs. A part at zero is knocked out: a hit on its side goes into the hull, while the other sides still hold.
+| Defender: shield per part, hull, other | scout v defender | fighter v defender | bomber v defender |
+|---|---|---|---|
+| 85, 210 (the class's values) | 7.5 % | 8.8 % | 13.8 % |
+| 30, 210 | 56.3 % | 60.0 % | 76.3 % |
+| 38, 230 | 36.3 % | 42.5 % | 66.3 % |
+| 38, 240 | 32.5 % | 40.0 % | 63.7 % |
+| 39, 235 | 36.3 % | 40.0 % | 68.8 % |
+| 42, 250, recharge 8 a second | 38.8 % | 23.8 % | 55.0 % |
+| 38, 230, delay 1.5 s | 21.3 % | 36.3 % | 70.0 % |
 
-**Damage from no side is shared.** A zone, a star's heat and a blast's wave are told at the ship's own centre. Such damage comes from no one side, so each of the four parts takes a quarter of it, as far as it holds, and the rest goes to the hull.
+The scout's steady fire and the bomber's heavy blows pull in opposite directions. A part large enough to stand the scout's stream is too large for the bomber to break, and the other way round. No value of the shield, the hull, the recharge rate or its delay brings all three pairings into the band. (The rows assume a blast strikes one part, as decided below.) Widening the band would weaken a verification rule, so it is not done.
 
-**Recharge, weakest first.** The recharge is the class's: it starts `shieldDelay` seconds after the last hit on any part, and adds `shieldRate` a second, for energy, to the whole shield. The amount goes to the weakest part first, up to the class's shield, then to the next. So a knocked-out part comes back first, as fast as a whole shield of the class would, and a shield emptied on all four sides takes four times as long to fill.
+So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Directional shields" in English) lays every ship's shield in four parts. It has Modern's values in all else. It is no mode's standard, so the player chooses it, as "Bara laser" (`0113`). Every class has the same rule there, so no class gains on another by it. The classes, and the rule sets the balance is asserted under (Modern and Klassisk), are as they were. `ClassBalanceTest` gives exactly its earlier result: the scout takes 40.0 % against the defender.
 
-**Emptied and filled whole.** Destruction empties every part, and a ship that comes back has every part full. The shield pulse empties every part. Its impulse counts the sum of the parts over four, so a full defender pulses as hard as it did before it had parts, and a half-spent one as hard as half a full shield; without this the defender's pulse would be four times as strong.
+**Four parts, each the class's shield.** The front lies within 45 degrees of the nose and the back within 45 degrees of the tail; the left and the right lie between them. The requirement's "sidor" are two parts, one to each side. Each part holds the class's `shield`, so a full shield in directions holds four times the class's shield. The ship's shield is the sum of its parts. A ship attacked from one side meets the shield a whole one of its class had; one attacked from two sides meets twice that.
 
-**One hit still destroys.** Under rules with `oneHit` (`0113`) a shot destroys a ship whatever its parts hold.
+**A hit is taken by the part on its side.** That part takes the shield's loss, up to what it holds, and the rest goes to the hull. The other parts keep theirs. A part at zero is knocked out: a hit on its side goes whole into the hull, while the other sides still hold. What "its side" is depends on what hits:
 
-**The defender alone.** The format's checks refuse the field on a mother ship (its shield is its own parts', `0084`) and on a class with no shield. Of the shipped classes only the defender has it; it was the class with the heaviest shield and the laser. Its file goes from version 4 to 6, with `mother` and `sideThrusters` null. Its values do not change: hull 210, shield 85, `shieldDelay` 3 s, `shieldRate` 15 a second, energy 200. It now holds 85 on each side, 340 in all, and an emptied shield takes about 23 s to fill where it took about 6.
+- **A shot:** where it struck the ship, measured from the ship's centre as the two met during the step.
+- **A beam:** where it ended on the ship.
+- **A wall or a body:** the side toward the surface, by the surface's normal where the ship touched it. A ship that strikes a wall at a slant takes the blow on the side that met the wall, not on the nose it flew with.
+- **A ramming or a loose object:** the side toward the other's centre as they met.
+- **A blast's wave** (a bomb, a wreck, a shield pulse): the side toward the blast's centre.
 
-**Ship format 6, extended.** The field `directionalShield` joins ship format 6, which part A opened for the wave (`0112`), on the same two conditions: it is not frozen until W9b's gate, and nothing ships from `w9b` before it. `ShipV5ToV6` gives a version 5 class false, and refuses a version 5 file that names the field. `scout.json`, the one class already in version 6, gets the field false. The constructor of format 6 as it stood after part A stays, with false. `ShipDef.withWeapons` (`0113`) carries the field.
+**Damage from no side is shared.** A zone and a star's heat surround the ship. Each of the four parts takes a quarter of such damage, as far as it holds, and the rest goes to the hull.
 
-**What the rest of the game sees.** `ShipStatus.sectors` gives the four parts in the order front, left, back, right; it is empty for a shield that is one whole, and `ShipStatus.shield` stays the sum. The constructor with W9's nineteen values stays, with no parts. The state sum takes the parts only for a ship whose shield is in directions, so every other sum holds (the lab's is still `0x1e14f245d0ef8b0a`). The duel bot judges its shield against the four parts' full sum; it does not yet turn a strong side to the enemy or aim at a weak one.
+**Recharge, weakest first.** The recharge is the class's. It starts `shieldDelay` seconds after the last hit on any part, and adds `shieldRate` a second, for energy, to the whole shield. The amount goes to the weakest part first, up to the class's shield, then to the next. So a knocked-out part comes back first, as fast as a whole shield of the class would. A shield emptied on all four sides takes four times as long to fill.
 
-**The display.** The ship's HUD line reads `Skrov 210   Sköld F 85 V 85 B 85 H 85` ("Hull … Shield F … L … B … R …" in English) in place of the one shield figure. In the picture each part is an arc around the ship in its colour, turning with it, 60 degrees wide with 30 degrees between the arcs, as bright as the part is full: from 0.15 for a part nearly spent to 0.6 for a full one. A part knocked out is not drawn, so the open side shows. The arcs keep outside the ring a ship too small to read is drawn as (FX_R08.10), which would otherwise hide them. The hit's own mark on the shield (FX_R14.14) is unchanged.
+**Emptied and filled whole.** A ship destroyed, by its hull running out or outright, loses every part. A ship that comes back has every part full. The shield pulse empties every part. Its impulse counts the sum of the parts over four, so a full ship pulses as hard as it does under other rules. The pulse thus spends four times the shield for the same push.
+
+**Who has it.** Under the rules, every ship whose class has a shield: the players' ships and the computer's (Waves, a mission's groups, a mother ship's fighters), as one hit is for every ship under "Bara laser". A mother ship keeps its own shield, which is its parts' (`0084`). One hit (`0113`) still destroys a ship whatever its parts hold, in a rule set with both.
+
+**Rule format 2, extended.** The field `shieldsInDirections` joins rule format 2, which part B opened for the wave (`0113`), on the same two conditions: it is not frozen until W9b's gate, and nothing ships from `w9b` before it. `RulesV1ToV2` gives a version 1 rule set false, and refuses a version 1 file that names the field. `bara-laser.json`, the one rule set already in version 2, gets the field false. The constructor of format 2 as part B left it stays, with false, and `withTimeLimit` carries the field. The new file comes last among the rule sets, so the index a recording names still means the same rule set. A recording of a match under "Bara laser" sums a rule file that has changed, as recordings are bound to their build (`0050`).
+
+**What the rest of the game sees.** `ShipStatus.sectors` gives the four parts in the order front, left, back, right. It is empty for a shield that is one whole, and `ShipStatus.shield` stays the sum. The constructor with W9's nineteen values stays, with no parts. The state sum takes the rule, and each ship's parts, only under rules that have it. Every other sum holds: the lab's is still `0x1e14f245d0ef8b0a`, and a test shows that two ships with the same sum of shield in different parts have different sums. The duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not yet turn a strong side to the enemy or aim at a weak one.
+
+**The display.** The ship's HUD line reads `Skrov 210   Sköld F 85 V 85 B 85 H 85` ("Hull … Shield F … L … B … R …" in English) in place of the one shield figure. In the picture each part is an arc around the ship, in its colour and turning with it. The arcs are 60 degrees wide with 30 degrees between them, and each is as bright as its part is full: from 0.15 for a part nearly spent to 0.6 for a full one. A part knocked out is not drawn, so the open side shows. The arcs keep outside the ring that a ship too small to read is drawn as (FX_R08.10), which would otherwise hide them. The hit's own mark on the shield (FX_R14.14) is unchanged.
 
 ## Tests
 
-- `DirectionalShieldTest` (`sim`), tagged FX_R06.11: each of the four parts takes a hit on its side and the others keep theirs; a part knocked out lets its side's hit through to the hull while the others hold, and the same ship, turned, takes the next hit on its back; damage from no side (a zone) is shared by the four parts. Untagged: a knocked-out part comes back first; the pulse of a full shield in directions is as hard as the class's shield and empties every part; a shield that is one whole has no parts.
-- `DirectionalShieldFormatTest` (`format`), tagged FX_R06.11: the shipped defender has the shield in directions and no other class has it; a version 5 class has none and one that names the field is refused; the field is refused on a mother ship and on a class without a shield.
-- `GameViewTest.aShieldInDirectionsIsShownInFourPartsAndAPartKnockedOutIsNot` (`client-core`), tagged FX_R06.11: the HUD line, and four arcs of which a knocked-out part's is missing.
-- Reference images: `game-classes.png` (changed: the defender's four arcs, full) and `game-shield-parts.png` (new, tagged FX_R06.11: two seconds later in the same match, the front and the right worn down, the arcs outside the ring of a ship too small to read).
+- `DirectionalShieldTest` (`sim`), tagged FX_R06.11:
+  - Under the rule set, each of the four parts takes a laser hit on its side and the others keep theirs.
+  - A part knocked out lets the next hit on its side go whole into the hull, while the others hold. The same ship, turned, takes the next hit on its back.
+  - A cannon shot is taken by the part on the side it strikes.
+  - A wall struck at a slant is taken by the side toward it, not the nose.
+  - A blast is taken by the part facing it.
+  - A ship destroyed through one part keeps no shield in the others, and comes back with all four full.
+- `DirectionalShieldTest`, untagged: damage from no side (a zone) is shared; a knocked-out part comes back first; the pulse of a full shield in parts is as hard as the class's shield and empties every part; under Modern the shield is one whole and has no parts.
+- `ShieldPartsSumTest` (`sim`): the parts are in the state sum.
+- `DirectionalShieldRulesFormatTest` (`format`):
+  - Tagged FX_R06.11: the shipped rule set has the field and Modern's values in all else.
+  - Untagged: the other rule sets do not have the field; a timed copy keeps it; a version 1 rule set does not have it, and one that names it is refused.
+- `GameViewTest` (`client-core`), tagged FX_R06.11:
+  - The HUD line and four arcs, and a knocked-out front's arc missing.
+  - The left part, worn, is told as V in the HUD and drawn on the ship's left, beside it, after the ship has turned.
+- Reference images: `game-shield.png` (new: the classes' probe match under the rule set, every ship's four arcs full) and `game-shield-parts.png` (new, tagged FX_R06.11: two seconds later, the defender's front and right worn, the scout's front and right knocked out, the ships drawn as rings). `game-classes.png` is as it was.
 
 ## Not checked
 
 - Whether the arcs read in play, at speed and among effects, and whether a worn part is told apart from a full one at a glance. That is the W9b human check.
-- Whether the defender is now too strong, and whether a quarter-shared zone or star is fair to it.
-- A defender in Waves or in a team mode; a recording of a match with one played back.
+- How a match under the rule set plays, and the balance of the classes under it. That balance is not asserted.
+- Waves and the team modes played under the rule set, and a recording of it played back.
 
 ## Questions for the customer, at W9b's human check
 
-1. Four parts, each of the class's shield, so that the defender holds 340 in all: is that the shield the customer meant, or should the class's shield be split over the parts (21.25 each)?
-2. Should more classes than the defender have it, or should it be a piece of equipment to choose?
+1. Should the shield in directions be a rule set, as built, or a class's? A class with it does not fit the band of FX_R03.04 at any value the builder found; see the table.
+2. Should each part hold the class's whole shield, as built, so that a shield in parts holds four times as much? Or should the class's shield be split over the parts?
 
 ## Requirements
 
-FX_R06.11 is shown by `DirectionalShieldTest`, `DirectionalShieldFormatTest`, `GameViewTest` and the image `game-shield-parts.png`.
+FX_R06.11 is shown by `DirectionalShieldTest`, `DirectionalShieldRulesFormatTest`, `GameViewTest` and the image `game-shield-parts.png`.
+
+## Reviews of part C
+
+Round 1 reviewed `9cb87953`, in which the defender's class had the shield in directions. The reports are `docs/waves/W9b/flyglabb-c.md`, `arkitektur-c.md`, `krav-c.md` and `bild-c.md`.
+
+- **The flight lab (`flyglabb-domare`):**
+  - **H1:** the class balance broke. The scout took 16.3 % against the defender. Answered by the rule set above.
+  - **B1:** a wall took the part ahead of the flight; and a ship touching a wall at the start of a step had the damage shared. Answered by the surface's normal, and by naming damage from no side by its cause.
+  - **B2:** shots and rammings judged the side from the ship's centre at the end of the step. Answered by the contact's own geometry.
+  - **B3:** a ship destroyed through its hull kept its other parts. Answered by emptying them.
+  - **N4:** the bot judged its shield by the sum. Answered by its weakest part.
+  - **N1–N3:** taken into the text above.
+- **The architecture review (`arkitekturvakt`):** no Hinder or Brist.
+  - **A1:** the parts were not shown to be in the state sum. Answered by a test.
+  - **A2:** damage from no side was told by the centre's coordinates. Answered by its cause.
+  - **A3:** the bot's literal 4. Removed.
+  - **A4:** `FormatVersion`'s Javadoc. Answered.
+  - **A5:** the recordings' sum and the uninstalled images. Answered above and by the `golden` commit.
+- **The requirements audit (`kravrevisor`):**
+  - **B1:** no test hit a side already knocked out. Answered.
+  - **B2:** the image test fails until its reference is installed. Answered by the `golden` commit after the image review.
+  - **N1:** no test of a shot's or a ramming's part. A cannon test was added.
+  - **N2:** no test of the parts after respawn. Answered.
+  - **N3:** the display's sides were not tested. Answered by the left-part test.
+  - **N4:** the tag on the shared damage test. Removed.
+  - **N5:** the editor writes no ship files. No longer applies: the field is in the rules.
+- **The image review (`bildgranskare`)** approved both images of round 1, with notes:
+  - **A1:** no image showed a part knocked out. The new `game-shield-parts.png` shows two on the scout.
+  - **A2–A6:** notes on how faint a worn part is, the arrow across the front arc at far zoom, and the full arcs looking like a dashed ring. These are left to the human check.
+  - Round 1's `game-classes.png` is withdrawn; that image is unchanged.

@@ -218,8 +218,8 @@ public final class DuelBot implements Bot {
     this.beam = orders.gun() != null && orders.gun().firesBeam();
     this.gunReach = beam ? orders.gun().beam().range() : muzzleSpeed * shotLife;
     this.fullHull = ship.hull();
-    // A shield in directions holds the class's shield in each of its four parts (0114).
-    this.fullShield = ship.shield() * (ship.directionalShield() ? 4 : 1);
+    // A shield in directions holds the class's shield in each of its parts (docs/adr/0114).
+    this.fullShield = ship.shield();
     this.thinkEvery =
         StrictMath.max(1, (int) StrictMath.round(level.reactionTime() / SimConstants.TICK_SECONDS));
     this.random = new SplittableRandom(seed);
@@ -859,7 +859,7 @@ public final class DuelBot implements Bot {
           pressAbility =
               open(view)
                   && distance < values.standoff() / 2
-                  && me.shield() >= values.dodgeBelow() * fullShield;
+                  && shieldLeft(me) >= values.dodgeBelow() * fullShield;
       case NONE -> {}
     }
   }
@@ -1014,6 +1014,18 @@ public final class DuelBot implements Bot {
   // ---- 2. Dodge fire ----
 
   /**
+   * The shield a ship can count on: the whole of it, or for a shield in directions its weakest
+   * part, the side a shot may find open (docs/adr/0114).
+   */
+  private static double shieldLeft(ShipStatus me) {
+    double least = me.shield();
+    for (double part : me.sectors()) {
+      least = StrictMath.min(least, part);
+    }
+    return least;
+  }
+
+  /**
    * Where to point to get out of the way of the shot of another team that will come within reach
    * soonest, or NaN when none will within the dodge time, or its shield is still strong enough to
    * take it and it carries no flag. It thrusts across the shot's line, to the side it already lies
@@ -1021,7 +1033,7 @@ public final class DuelBot implements Bot {
    */
   private double dodge(WorldView view, int slot, ShipState ship) {
     ShipStatus me = view.status(slot);
-    if (me.shield() >= values.dodgeBelow() * fullShield && !TeamTasks.carriesFlag(view, slot)) {
+    if (shieldLeft(me) >= values.dodgeBelow() * fullShield && !TeamTasks.carriesFlag(view, slot)) {
       // The shield takes it: trade fire. A flag's carrier does not trade (docs/adr/0092).
       return Double.NaN;
     }

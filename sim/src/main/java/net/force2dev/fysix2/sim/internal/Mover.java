@@ -13,9 +13,19 @@ import net.force2dev.fysix2.sim.api.SimConstants;
  */
 final class Mover {
 
-  /** Called once per contact. */
+  /**
+   * Called once per contact, with the circle's centre as it touched and the surface's normal there,
+   * pointing toward the circle.
+   */
   interface ContactListener {
-    void contact(boolean body, int surfaceIndex, double x, double y, double impactSpeed);
+    void contact(
+        boolean body,
+        int surfaceIndex,
+        double x,
+        double y,
+        double normalX,
+        double normalY,
+        double impactSpeed);
   }
 
   private static final int MAX_CONTACTS_PER_STEP = 6;
@@ -322,7 +332,14 @@ final class Mover {
       vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
     }
     if (!resting && impact >= REPORT_SPEED) {
-      listener.contact(hitIsBody, hitIsBody ? hitIndex : walls.wallOf[hitIndex], x, y, impact);
+      listener.contact(
+          hitIsBody,
+          hitIsBody ? hitIndex : walls.wallOf[hitIndex],
+          x,
+          y,
+          hitNormalX,
+          hitNormalY,
+          impact);
     }
   }
 

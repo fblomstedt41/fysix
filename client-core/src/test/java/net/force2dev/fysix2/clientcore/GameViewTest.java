@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
@@ -1971,8 +1972,8 @@ class GameViewTest {
   }
 
   /**
-   * Two defenders, whose shield is in directions, 300 e apart in open space, nose to nose: slot 0
-   * points along x and slot 1 back at it.
+   * Two defenders under Riktad sköld, 300 e apart in open space, nose to nose: slot 0 points along
+   * x and slot 1 back at it.
    */
   private static Duel defenders() {
     LevelDef near =
@@ -1998,7 +1999,7 @@ class GameViewTest {
         new MatchSetup(
             near,
             read("data/tuning.json", Formats::readTuning),
-            read("data/rules/modern.json", Formats::readRules),
+            read("data/rules/riktad-skold.json", Formats::readRules),
             weapons,
             List.of(new Pilot(defender, 0, 3), new Pilot(defender, 1, 3)),
             0L));
@@ -2021,14 +2022,26 @@ class GameViewTest {
   @Test
   @Krav("FX_R06.11")
   void aShieldInDirectionsIsShownInFourPartsAndAPartKnockedOutIsNot() {
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    String part = String.format(Locale.ROOT, "%.0f", defender.shield());
     Duel duel = defenders();
     duel.frames(2);
     List<String> hud = duel.panes().get(0).hud().get(0).lines();
-    assertTrue(hud.contains("Skrov 210   Sköld F 85 V 85 B 85 H 85"), hud.toString());
+    assertTrue(
+        hud.contains(
+            String.format(
+                Locale.ROOT,
+                "Skrov %.0f   Sköld F %s V %s B %s H %s",
+                defender.hull(),
+                part,
+                part,
+                part,
+                part)),
+        hud.toString());
     DrawList scene = duel.panes().get(0).scene();
     assertEquals(4, shieldParts(scene, Palette.MINT).size(), "four parts, all with shield");
-    // Slot 1 lasers slot 0's front three times, before it can recharge: 85, 45, 5, then out.
-    for (int shot = 0; shot < 3; shot++) {
+    // Slot 1 lasers slot 0's front, a shot each second, until the front is out.
+    for (int shot = 0; shot < 6 && duel.sim.view().status(0).sectors().get(0) > 0; shot++) {
       duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
       duel.frames(1);
       duel.controls.set(1, PlayerInput.NONE);
@@ -2036,22 +2049,74 @@ class GameViewTest {
     }
     assertEquals(0, duel.sim.view().status(0).sectors().get(0), 1e-9, "the front is out");
     hud = duel.panes().get(0).hud().get(0).lines();
-    assertTrue(hud.contains("Skrov 175   Sköld F 0 V 85 B 85 H 85"), hud.toString());
+    String open = "Sköld F 0 V " + part + " B " + part + " H " + part;
+    assertTrue(hud.stream().anyMatch(line -> line.contains(open)), hud.toString());
     scene = duel.panes().get(0).scene();
     List<DrawList.Polyline> parts = shieldParts(scene, Palette.MINT);
     assertEquals(3, parts.size(), "the front part is not drawn");
-    DrawList.Polyline hull = outline(scene, Palette.MINT);
-    float shipX = 0;
-    for (int i = 0; i < hull.size(); i++) {
-      shipX += hull.x(i) / hull.size();
-    }
+    float shipX = middle(outline(scene, Palette.MINT))[0];
     // The front part's middle would lie a shield's radius, at least 9 pixels, ahead of the ship;
     // the side parts' lie beside it, the back part's behind.
-    for (DrawList.Polyline part : parts) {
+    for (DrawList.Polyline arc : parts) {
       assertTrue(
-          part.x(part.size() / 2) < shipX + 5,
-          "no part ahead of the nose: " + part.x(3) + " " + shipX);
+          arc.x(arc.size() / 2) < shipX + 5,
+          "no part ahead of the nose: " + arc.x(3) + " " + shipX);
     }
+  }
+
+  @Test
+  @Krav("FX_R06.11")
+  void theLeftPartIsDrawnAndToldOnTheShipsLeftAndTurnsWithIt() {
+    ShipDef defender = read("data/ships/defender.json", Formats::readShip);
+    Duel duel = defenders();
+    // Slot 0 turns its nose down the screen, so that its left faces slot 1, on its right.
+    duel.controls.set(0, new PlayerInput(0f, 0f, 0, (float) (-Math.PI / 2)));
+    duel.frames(90);
+    duel.controls.set(0, PlayerInput.NONE);
+    assertEquals(-Math.PI / 2, duel.sim.view().ship(0).heading(), 0.05, "turned");
+    duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.frames(1);
+    duel.controls.set(1, PlayerInput.NONE);
+    duel.frames(1);
+    List<Double> sectors = duel.sim.view().status(0).sectors();
+    assertTrue(sectors.get(1) < defender.shield(), "the left took it: " + sectors);
+    String part = String.format(Locale.ROOT, "%.0f", defender.shield());
+    String told =
+        "Sköld F "
+            + part
+            + " V "
+            + String.format(Locale.ROOT, "%.0f", sectors.get(1))
+            + " B "
+            + part
+            + " H "
+            + part;
+    List<String> hud = duel.panes().get(0).hud().get(0).lines();
+    assertTrue(hud.stream().anyMatch(line -> line.contains(told)), told + " in " + hud);
+    DrawList scene = duel.panes().get(0).scene();
+    float[] ship = middle(outline(scene, Palette.MINT));
+    DrawList.Polyline faintest = null;
+    for (DrawList.Polyline arc : shieldParts(scene, Palette.MINT)) {
+      if (faintest == null || arc.strength() < faintest.strength()) {
+        faintest = arc;
+      }
+    }
+    // Slot 1 lies to the right on the screen: the worn part is drawn on that side of the ship.
+    assertTrue(
+        faintest.x(faintest.size() / 2) > ship[0] + 5,
+        "the worn part toward the shooter: " + faintest.x(3) + " " + ship[0]);
+    assertEquals(
+        ship[1], faintest.y(faintest.size() / 2), 5, "level with the ship, beside it, not ahead");
+  }
+
+  /** The middle of an outline's points. */
+  private static float[] middle(DrawList.Polyline line) {
+    float x = 0;
+    float y = 0;
+    for (int i = 0; i < line.size(); i++) {
+      x += line.x(i) / line.size();
+      y += line.y(i) / line.size();
+    }
+    return new float[] {x, y};
   }
 
   /** The open seven-point arcs in the shields' colour. */

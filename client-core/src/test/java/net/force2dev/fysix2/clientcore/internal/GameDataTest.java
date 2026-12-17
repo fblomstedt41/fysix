@@ -59,7 +59,7 @@ class GameDataTest {
         data.rules.stream().noneMatch(set -> set.standardFor().contains(MatchSetup.MISSION)));
     assertEquals(0, data.standardRules(MatchSetup.MISSION));
     assertEquals("Modern", data.rules.get(0).name());
-    assertEquals(List.of("Modern", "Klassisk", "Bara laser"), data.ruleNames());
+    assertEquals(List.of("Modern", "Klassisk", "Bara laser", "Riktad sköld"), data.ruleNames());
   }
 
   @Test

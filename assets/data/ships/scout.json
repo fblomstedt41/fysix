@@ -29,6 +29,5 @@
     "force" : 650,
     "offset" : 1,
     "settle" : 0.5
-  },
-  "directionalShield" : false
+  }
 }

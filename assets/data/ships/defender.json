@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 6,
+  "formatVersion" : 4,
   "id" : "defender",
   "shape" : [ { "x" : 9.5, "y" : 0 }, { "x" : 5, "y" : 6 }, { "x" : -5, "y" : 7.5 }, { "x" : -9.5, "y" : 3.5 }, { "x" : -9.5, "y" : -3.5 }, { "x" : -5, "y" : -7.5 }, { "x" : 5, "y" : -6 } ],
   "radius" : 9.5,
@@ -23,8 +23,5 @@
   },
   "magazines" : {
     "bomb" : 4
-  },
-  "mother" : null,
-  "sideThrusters" : null,
-  "directionalShield" : true
+  }
 }

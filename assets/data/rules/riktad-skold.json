@@ -1,0 +1,23 @@
+{
+  "formatVersion" : 2,
+  "id" : "riktad-skold",
+  "name" : "Riktad sköld",
+  "standardFor" : [ ],
+  "lives" : 3,
+  "timeLimit" : 0,
+  "weapons" : true,
+  "damageFactor" : 1,
+  "gravityFactor" : 1,
+  "fuel" : true,
+  "deadlyWalls" : false,
+  "slingBonus" : true,
+  "softCap" : true,
+  "predictedPath" : true,
+  "autoZoom" : true,
+  "gameSpeed" : 1,
+  "selfHit" : true,
+  "friendlyFire" : false,
+  "onlyWeapon" : null,
+  "oneHit" : false,
+  "shieldsInDirections" : true
+}
