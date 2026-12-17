@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.SplittableRandom;
+import java.util.function.Consumer;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -526,6 +527,84 @@ class TurningObjectsTest {
         random ->
             restsInTurningAsInPlace(binUnderAMoon(random, 1, 2000, 150), 120 * 120, 120 * 60));
     Props.forAll(1, 2, random -> restsInTurningAsInPlace(planetHeap(random), 120 * 120, 120 * 60));
+  }
+
+  /**
+   * A moon of radius 200 and surface gravity 80 going round a point 1 000 e away at 42 e/s, and on
+   * it the stones {@code stones} adds, which start at the moon's speed. The moon starts at phase 0,
+   * at (11 000, 10 000), going up.
+   */
+  private static LevelDef onAMoonInOrbit(Consumer<TestWorlds.Builder> stones) {
+    TestWorlds.Builder level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(500, 500, 0)
+            .orbiting("moon", 200, 80, 4000, 10_000, 10_000, 1000, 2 * Math.PI * 1000 / 42, 0);
+    stones.accept(level);
+    return level.build();
+  }
+
+  /** A stone of radius {@code r} at a distance {@code d} from the moon's start, at an angle. */
+  private static void stoneOnTheMoon(
+      TestWorlds.Builder level, String id, double d, double angle, double r) {
+    level.free(
+        id, 11_000 + d * Math.cos(angle), 10_000 + d * Math.sin(angle), 0, 42, r, r * r / 20);
+  }
+
+  /**
+   * Lets the stones on the moon settle, then watches them a minute in the moon's frame: names each
+   * stone that moves 0.1 e or more against the moon, and each that lies still and turns 0.01 rad or
+   * more.
+   */
+  private static String[] watchOnTheMoon(LevelDef level) {
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 120 * 120);
+    int n = sim.view().freeBodyCount();
+    double[] x = new double[n];
+    double[] y = new double[n];
+    double[] a = new double[n];
+    for (int i = 0; i < n; i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      x[i] = f.x() - sim.view().body(0).x();
+      y[i] = f.y() - sim.view().body(0).y();
+      a[i] = f.angle();
+    }
+    TestWorlds.coast(sim, 120 * 60);
+    StringBuilder moving = new StringBuilder();
+    StringBuilder turning = new StringBuilder();
+    for (int i = 0; i < n; i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      double moved =
+          Math.hypot(f.x() - sim.view().body(0).x() - x[i], f.y() - sim.view().body(0).y() - y[i]);
+      double turned = Math.abs(f.angle() - a[i]);
+      String line =
+          String.format(
+              Locale.ROOT, " %s moved %.3f e and turned %.3f rad;", f.id(), moved, turned);
+      if (moved >= 0.1) {
+        moving.append(line);
+      } else if (turned >= 0.01) {
+        turning.append(line);
+      }
+    }
+    return new String[] {moving.toString(), turning.toString()};
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void stonesLyingOnAMoonInOrbitLieStillOnItAndDoNotTurn() {
+    // Requirements audit round 3, N4: no test had an object at rest on a moving body. Ten stones
+    // lying on a moon going round at 42 e/s lie still on it and do not turn. They would whatever
+    // they were judged against: the contact's own still rules hold for one layer. What they are
+    // judged against is read in internal.WhatAnObjectLiesOnTest.
+    LevelDef layer =
+        onAMoonInOrbit(
+            level -> {
+              for (int i = 0; i < 10; i++) {
+                stoneOnTheMoon(level, "s" + i, 211, 2 * Math.PI * i / 10, 10);
+              }
+            });
+    String[] one = watchOnTheMoon(layer);
+    assertTrue(one[0].isEmpty(), "the layer lies still on the moon:" + one[0]);
+    assertTrue(one[1].isEmpty(), "and no stone of it turns:" + one[1]);
   }
 
   @Test

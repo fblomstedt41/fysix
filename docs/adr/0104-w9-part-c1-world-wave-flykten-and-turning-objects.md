@@ -641,3 +641,22 @@ Since what an object lies on is in the sum when it is a body, an unchanged sum s
 ### What only a person can judge
 
 - Whether a heap near a moon's path looks at rest while the moon goes by.
+
+## Addendum 2026-12-17: what an object lies on, tested (the W9 gate's requirements audit, round 3, N4)
+
+The audit (`docs/waves/W9/krav-runda-3.md`, N4) planted two faults in the rules above, one at a time: an object that touched only other objects never takes what they lie on (B), and every touched body counts as the level (C). Both passed all of `:sim:test`, and B also passed the slow test. No test had an object at rest on a moving body.
+
+**No behaviour shows the two rules today.** In a probe of my own (not committed), a moon of radius 150 and surface gravity 80 carried one, two or three rings of stones, seeds 1 to 3, on an orbit of radius 1 000 at 42 e/s and on orbits of radius 100 000 at 42 and 120 e/s, almost straight. Each heap settled two minutes and was watched one, in the moon's frame:
+
+- One ring lies still on the moon and no stone turns, with the code as it is and with B or with C: the contact's own still rules hold for one layer.
+- Two and three rings slide over the moon on every orbit, the almost straight ones too, so it is not the orbit's turning that moves them (R2-N3). Only a few stones lie still in them, and some of those turn with the code as it is (up to 0.96 rad in the minute), and with B or C (up to 3.5 rad).
+- So no heap on a moving body comes to rest in which the two rules decide whether a still stone turns.
+
+**Tests.** Both are in `quick` and tagged FX_R04.25.
+
+- `TurningObjectsTest.stonesLyingOnAMoonInOrbitLieStillOnItAndDoNotTurn`: ten stones on a moon going round at 42 e/s, settled two minutes and watched one in the moon's frame. None moves 0.1 e against the moon, and none turns 0.01 rad. It shows what one layer does, and it passes with B and with C.
+- `internal.WhatAnObjectLiesOnTest.stonesOnAMoonInOrbitLieOnTheMoonThoughTheTopOneTouchesOnlyStones` reads the rules' result. What an object lies on is not in the view, so the test reads the world's loose objects past its interface. Sixty stones of radius 11 lie round the same moon in a ring, all but touching, so that none can roll off the curve, and one lies on two of them. After 10 s every ring stone and the top stone lie on the moon, and each drifts less than 1 e/s against it. With C it fails on the first ring stone; with B on the top stone, 229.6 e from the moon's centre, which lies on the level.
+
+A first try with heaps of three, two stones side by side and one on them, failed to catch B: on a round moon the two lower stones roll apart and the top one comes down onto the moon.
+
+Nothing in `sim`'s main code changed, so the gate's suites at `226b2d8` stand.
