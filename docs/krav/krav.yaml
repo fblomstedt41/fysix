@@ -253,7 +253,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R03.15
     text: "Skeppet ska ha resursen bränsle, som förbrukas av gas och tankas på platta eller plockas upp."
     prio: Ska

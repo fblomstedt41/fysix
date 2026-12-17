@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,6 +36,24 @@ class AccessibilitySettingsFormatTest {
     return new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8));
   }
 
+  /**
+   * The shipped settings file without the side thrusters' keys, which W9b added to it and which an
+   * older player's file gets from the client, not from the format (docs/adr/0112), read as the
+   * format reads any file.
+   */
+  private static SettingsDef shippedWithoutKeysOfW9b() throws IOException {
+    ObjectMapper json = new ObjectMapper();
+    JsonNode tree = json.readTree(Files.readString(SHIPPED));
+    int removed = 0;
+    for (JsonNode player : tree.get("players")) {
+      ObjectNode keys = (ObjectNode) player.get("keys");
+      removed += keys.remove("SIDE_LEFT") != null ? 1 : 0;
+      removed += keys.remove("SIDE_RIGHT") != null ? 1 : 0;
+    }
+    assertEquals(4, removed, "the two keyboard players' side thrusters' keys");
+    return Formats.readSettings(text(json.writeValueAsString(tree)), "settings.json");
+  }
+
   @Test
   void aVersionTwoSettingsFileGetsStyleBsOwnColoursAndEveryFlash() throws IOException {
     SettingsDef old;
@@ -48,11 +69,10 @@ class AccessibilitySettingsFormatTest {
     assertFalse(old.toggleThrust(), "thrust held, as before");
     assertFalse(old.toggleAbility(), "the ability held, as before");
     assertTrue(old.grid(), "the background grid is shown (docs/adr/0105)");
-    SettingsDef shipped;
-    try (InputStream in = Files.newInputStream(SHIPPED)) {
-      shipped = Formats.readSettings(in, "settings.json");
-    }
-    assertEquals(shipped, old, "the version 2 sample is the shipped settings of W8");
+    assertEquals(
+        shippedWithoutKeysOfW9b(),
+        old,
+        "the version 2 sample is the shipped settings of W8, without the keys W9b added");
     String two =
         Files.readString(Path.of("src", "test", "resources", "data", "v2", "settings.json"));
     assertThrows(

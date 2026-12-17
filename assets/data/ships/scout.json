@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 4,
+  "formatVersion" : 6,
   "id" : "scout",
   "shape" : [ { "x" : 6, "y" : 0 }, { "x" : -4, "y" : 3.5 }, { "x" : -2.5, "y" : 0 }, { "x" : -4, "y" : -3.5 } ],
   "radius" : 5,
@@ -23,5 +23,11 @@
   },
   "magazines" : {
     "missile" : 6
+  },
+  "mother" : null,
+  "sideThrusters" : {
+    "force" : 650,
+    "offset" : 1,
+    "settle" : 0.5
   }
 }

@@ -339,7 +339,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 ### W9b De åtta Kan-kraven (8 krav)
 
-Vågen lades till 2026-12-11 på beställarens svar "Build all eight in a wave of their own" (`docs/adr/0107`, svar 8 och 9). Den byggs före W10. **Avsnittet är byggarens förslag.** Den 2026-12-17 svarade beställaren "ja, bygg W9b" på frågan om vågen skulle byggas enligt förslaget, medan W9:s grind väntar på spelprovet (`docs/adr/0111`). Svaret avgör att vågen byggs som avsnittet står; detaljer som avsnittet lämnar öppna väljer byggaren i varje dels beslutsnotering, och beställaren kan ändra dem och den mänskliga kontrollen vid W9b:s grind.
+Vågen lades till 2026-12-11 på beställarens svar "Build all eight in a wave of their own" (`docs/adr/0107`, svar 8 och 9). Den skulle byggas efter W9:s grind och före W10. **Avsnittet är byggarens förslag.** Den 2026-12-17 föreslog byggaren att bygga vågen medan W9:s grind väntar på spelprovet, på en egen gren från `w9`, och beställaren svarade "ja, bygg W9b" (`docs/adr/0111`). Därför byggs den före W9:s grind och före W10. Beställaren godtog avsnittet utan egen kontroll: svaret säger inte att beställaren har läst målet, leveranserna, bevisen och den mänskliga kontrollen nedan. Svaret avgör att vågen byggs som avsnittet står; detaljer som avsnittet lämnar öppna väljer byggaren i varje dels beslutsnotering, och beställaren kan ändra dem och den mänskliga kontrollen vid W9b:s grind.
 
 **Mål.** De åtta krav med prioritet Kan som W8 lämnade obyggda, så att det kompletta spelet har dem innan nätverket kommer.
 
@@ -372,7 +372,7 @@ Sköld i riktningar, förstörbar terräng, maskhål och sidomotorer ändrar sim
 
 **Mål.** Spel över nätverk med servern som ägare av simuleringen.
 
-**Leveranser.** `net` och `server` (nya): protokoll med versionsnummer, UDP med en tillförlitlig kanal, reglage med löpnummer, världens läge begränsat till synfältet, utjämning i klienten, serversökning i lokalt nät, fristående server, banöverföring, chatt. Därefter förutsägelse av det egna skeppet. Fördröjningssimulator.
+**Leveranser.** `net` och `server` (nya): protokoll med versionsnummer, UDP med en tillförlitlig kanal, reglage med löpnummer, världens läge begränsat till synfältet, utjämning i klienten, serversökning i lokalt nät, fristående server, banöverföring, chatt. Därefter förutsägelse av det egna skeppet. Fördröjningssimulator. Kodeken för `sim.api`:s poster namnger fälten och förlitar sig aldrig på deras ordning, och bär `ShipState.side` (`docs/adr/0112`).
 
 **Automatiskt bevis.** Åtta botklienter fullföljer en match vid 150 ms, 2 % tappade paket och 20 ms variation. Klient med annan protokollversion nekas med besked.
 

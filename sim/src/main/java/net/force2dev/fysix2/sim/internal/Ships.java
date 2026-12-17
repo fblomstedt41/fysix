@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SideThrustersDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Ability;
@@ -33,6 +34,19 @@ final class Ships {
   final double[] heading;
   final double[] turnRate;
   final double[] thrust;
+
+  /**
+   * Which way each ship's side thrusters push in the step: 1 to its left, -1 to its right, 0 not at
+   * all (FX_R03.14, docs/adr/0112).
+   */
+  final int[] side;
+
+  /**
+   * How fast each ship turns from its side thrusters, in radians per second, counter-clockwise
+   * positive: added to the turn its pilot steers, and stopped by the class's stabiliser once the
+   * thrusters stop (docs/adr/0112).
+   */
+  final double[] sideSpin;
 
   /** What each ship sits landed on: {@link #NOT_LANDED}, {@link #ON_WALL}, or a body's index. */
   final int[] landedOn;
@@ -164,6 +178,8 @@ final class Ships {
     heading = new double[all];
     turnRate = new double[all];
     thrust = new double[all];
+    side = new int[all];
+    sideSpin = new double[all];
     landedOn = new int[all];
     restX = new double[all];
     restY = new double[all];
@@ -362,7 +378,8 @@ final class Ships {
       double wanted =
           StrictMath.min(
               rate, StrictMath.min(StrictMath.sqrt(2.0 * braking * distance) * 0.9, distance / DT));
-      target = StrictMath.signum(difference) * wanted;
+      // The side thrusters' turn adds to the pilot's, so the pilot asks for what is left of it.
+      target = StrictMath.signum(difference) * wanted - sideSpin[i];
       seconds = tuning.shipTurnRamp;
     } else {
       // A positive command turns right, which is clockwise: a decreasing angle.
@@ -374,6 +391,54 @@ final class Ships {
     turnRate[i] += StrictMath.max(-maxChange, StrictMath.min(maxChange, change));
     heading[i] = StrictMath.IEEEremainder(heading[i] + turnRate[i] * DT, 2.0 * StrictMath.PI);
     thrust[i] = input.thrust();
+    side[i] = 0;
+    // A landed ship's thrusters do nothing until the engine lifts it, and so burn no fuel.
+    if (classes[i] != null && classes[i].sideThrusters() != null && (!landed(i) || thrust[i] > 0)) {
+      side[i] =
+          (input.isHeld(PlayerInput.BUTTON_SIDE_LEFT) ? 1 : 0)
+              - (input.isHeld(PlayerInput.BUTTON_SIDE_RIGHT) ? 1 : 0);
+    }
+  }
+
+  /**
+   * Turns a ship by its side thrusters in the step (FX_R03.14, docs/adr/0112). While they push,
+   * their force, acting {@code offset} ahead of the centre of mass, turns the ship as it would a
+   * disc of the ship's radius and its whole mass. Their turn and the pilot's together are never
+   * faster than the class's full turn rate. The point of action scales with the ship's size. Once
+   * they stop, the stabiliser takes the turn away at the full turn rate over the class's settling
+   * time. A class without side thrusters is not touched.
+   */
+  void turnBySideThrusters(int i, Tuning tuning) {
+    if (classes[i] == null || classes[i].sideThrusters() == null) {
+      return;
+    }
+    SideThrustersDef thrusters = classes[i].sideThrusters();
+    double most = maxTurnRate(i, tuning);
+    double spin;
+    if (side[i] != 0) {
+      double r = radius(i, tuning);
+      double inertia = mass(i, tuning) * r * r / 2;
+      double turn = side[i] * thrusters.force() * thrusters.offset() * sizeFactor[i] / inertia;
+      spin = sideSpin[i] + turn * DT;
+    } else {
+      double stop = most / thrusters.settle() * DT;
+      spin =
+          StrictMath.abs(sideSpin[i]) <= stop
+              ? 0
+              : sideSpin[i] - StrictMath.signum(sideSpin[i]) * stop;
+    }
+    double low = StrictMath.max(-most, -most - turnRate[i]);
+    double high = StrictMath.min(most, most - turnRate[i]);
+    sideSpin[i] = StrictMath.max(low, StrictMath.min(high, spin));
+    heading[i] = StrictMath.IEEEremainder(heading[i] + sideSpin[i] * DT, 2.0 * StrictMath.PI);
+  }
+
+  /**
+   * The push of a ship's side thrusters in the step, as an acceleration to its left in e/s²: their
+   * force over the ship's mass, negative to its right, 0 when they do not push.
+   */
+  double sidePush(int i, Tuning tuning) {
+    return side[i] == 0 ? 0 : side[i] * classes[i].sideThrusters().force() / mass(i, tuning);
   }
 
   /** Tells whether a slot is still in the match: in play, or destroyed with a life left. */
@@ -435,7 +500,16 @@ final class Ships {
 
   ShipState state(int i, double radius) {
     return new ShipState(
-        x[i], y[i], vx[i], vy[i], heading[i], turnRate[i], thrust[i], radius, landed(i));
+        x[i],
+        y[i],
+        vx[i],
+        vy[i],
+        heading[i],
+        turnRate[i] + sideSpin[i],
+        thrust[i],
+        radius,
+        landed(i),
+        side[i] == 0 ? 0 : side[i] * classes[i].sideThrusters().force() / classes[i].engineForce());
   }
 
   /** Adds one ship's state to a state sum, in a fixed order. */
@@ -451,6 +525,11 @@ final class Ships {
     h = StateHash.mix(h, Double.doubleToLongBits(restX[i]));
     h = StateHash.mix(h, Double.doubleToLongBits(restY[i]));
     h = StateHash.mix(h, crushed[i] ? 1 : 0);
+    if (side[i] != 0 || sideSpin[i] != 0) {
+      // Only while the side thrusters act, so that every sum of a match without them holds.
+      h = StateHash.mix(h, side[i]);
+      h = StateHash.mix(h, Double.doubleToLongBits(sideSpin[i]));
+    }
     if (classes[i] != null) {
       // The flight lab's ship has no tank; its state is what it was before ship classes came.
       h = StateHash.mix(h, Double.doubleToLongBits(fuel[i]));

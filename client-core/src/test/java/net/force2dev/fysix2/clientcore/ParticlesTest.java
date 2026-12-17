@@ -51,6 +51,32 @@ class ParticlesTest {
   }
 
   @Test
+  void sideThrustersBlowOutOfTheSideAwayFromTheirPushInProportionToTheirForce() {
+    Particles left = new Particles(1000, 3);
+    // Pointing right, moving up at 300 e/s, pushed to its left, up, by half the engine's force.
+    ShipState ship = new ShipState(99_000, 50_000, 0, 300, 0, 0, 0, 6, false, 0.5);
+    left.emitSideExhaust(ship, 1.0, 0.5, TUNING, Palette.YELLOW);
+    assertEquals(60, left.count(), "half the engine's 240 a second for half a second");
+    for (int i = 0; i < left.count(); i++) {
+      assertEquals(50_000 - 6, left.y(i), 1e-9, "born at the right side");
+      assertEquals(99_000, left.x(i), 1e-9);
+      double down = left.velocityY(i) - 300;
+      assertTrue(down < -140 && down > -290, "blown out to the right: " + down);
+    }
+    Particles right = new Particles(1000, 3);
+    right.emitSideExhaust(
+        new ShipState(99_000, 50_000, 0, 0, 0, 0, 0, 6, false, -0.5),
+        1.0,
+        0.5,
+        TUNING,
+        Palette.YELLOW);
+    assertTrue(right.y(0) > 50_000, "pushed to the right, it blows out of the left side");
+    Particles none = new Particles(1000, 3);
+    none.emitSideExhaust(new ShipState(0, 0, 0, 0, 0, 0, 1, 6), 1.0, 1.0, TUNING, Palette.YELLOW);
+    assertEquals(0, none.count(), "thrusters that do not push blow nothing");
+  }
+
+  @Test
   @Krav("FX_R05.06")
   void exhaustMovesFreelyAndFallsInTheGravityField() {
     Simulation sim = ClientFixtures.simulation();

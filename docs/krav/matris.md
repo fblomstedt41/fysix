@@ -16,7 +16,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 32 | 30 | 31 | 0 |
 | W9 | 30 | 15 | 28 | 0 |
-| W9b | 8 | 0 | 0 | 0 |
+| W9b | 8 | 1 | 1 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -125,7 +125,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R01.04 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
 | FX_R02.04 | Ska | pågår | `InputMapperTest.aGamepadGivesThrottleWithoutStepsAndSteersByTurningOrByPointing` | – |
-| FX_R02.05 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aSettingsFileFromBeforeTheBombGetsTheBombsShippedKey`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.theTetherHasAKeyOfItsOwnForEachPlayer`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R02.05 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aSettingsFileFromBeforeTheBombGetsTheBombsShippedKey`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.theTetherHasAKeyOfItsOwnForEachPlayer`, `InputMapperTest.theSideThrustersHaveAKeyOfTheirOwnForEachSideAndEachPlayer`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R02.06 | Ska | pågår | `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys`, `InputMapperTest.everyActionAKeyboardPlayerHasReachesTheShipFromAGamepad` | – |
 | FX_R02.07 | Ska | klar | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aPlayerWithAGamepadIsShownTheControlOfItsGamepadForEveryAction`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `HelpLinesTest.everyHelpLineNamesOnlyTheKeysAndButtonsThatActInTheMenus`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.anObliqueHitIsHurtByTheSpeedTowardTheWallOnly`, `DamageTest.aPlanetHurtsLikeAWall`, `DamageTest.onlyTheSpeedTowardTheWallHurtsNotTheSpeedAlongIt` | – |
@@ -455,7 +455,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R03.13 | Kan | planerad | – | – |
-| FX_R03.14 | Kan | planerad | – | – |
+| FX_R03.14 | Kan | klar | `InputMapperTest.theSideThrustersHaveAKeyOfTheirOwnForEachSideAndEachPlayer`, `SideThrustersFormatTest.theShippedScoutHasSideThrustersThatActAheadOfItsCentre`, `SideThrustersFormatTest.eachWrongValueOfSideThrustersIsRefusedAndNamed`, `SideThrustersTest.heldLeftTheThrustersPushTheShipToItsLeftAndTurnItAsTheirForceActsAheadOfTheCentre`, `SideThrustersTest.behindTheCentreTheThrustersTurnTheShipTheOtherWayAndThroughItNotAtAll`, `SideThrustersTest.onceTheThrustersStopTheStabiliserStopsTheTurnAtTheClassesTurnRateOverItsSettlingTime`, `SideThrustersTest.theTurnFromTheThrustersIsNeverFasterThanTheClassesTurnRate` | – |
 | FX_R06.11 | Kan | planerad | – | – |
 | FX_R06.12 | Kan | planerad | – | – |
 | FX_R07.03.15 | Kan | planerad | – | – |

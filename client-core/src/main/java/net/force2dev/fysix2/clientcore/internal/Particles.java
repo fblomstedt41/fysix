@@ -51,6 +51,9 @@ public final class Particles {
   private int count;
   private double owed;
 
+  /** The side thrusters' exhaust owed, as {@link #owed} is the engine's (docs/adr/0112). */
+  private double sideOwed;
+
   /**
    * Creates an empty particle store.
    *
@@ -117,6 +120,41 @@ public final class Particles {
       spawn(
           ship.x() + Math.cos(ship.heading() + Math.PI) * nozzle,
           ship.y() + Math.sin(ship.heading() + Math.PI) * nozzle,
+          ship.velocityX() + Math.cos(direction) * speed,
+          ship.velocityY() + Math.sin(direction) * speed,
+          tuning.exhaustLife() * (0.6 + 0.8 * random.nextDouble()),
+          false,
+          flame);
+    }
+  }
+
+  /**
+   * Emits the side thrusters' exhaust (FX_R03.14, docs/adr/0112): out of the ship's side opposite
+   * the way they push, square to its nose, in proportion to their force as the engine's exhaust is
+   * to its force, and in the engine's colours.
+   *
+   * @param ship the ship, whose {@link ShipState#side} tells the push
+   * @param share how much of the exhaust the player's settings draw, 0 to 1
+   * @param seconds the time to emit for
+   * @param tuning the client's values
+   * @param flame the colour between white and red
+   */
+  public void emitSideExhaust(
+      ShipState ship, double share, double seconds, ClientTuning tuning, Palette flame) {
+    if (ship.side() == 0) {
+      return;
+    }
+    // Pushed to the left, the gas leaves to the right.
+    double out = ship.heading() - Math.signum(ship.side()) * Math.PI / 2;
+    sideOwed += Math.abs(ship.side()) * share * tuning.exhaustRate() * seconds;
+    while (sideOwed >= 1.0) {
+      sideOwed -= 1.0;
+      double spread = Math.toRadians(tuning.exhaustSpread()) * (random.nextDouble() * 2.0 - 1.0);
+      double direction = out + spread;
+      double speed = tuning.exhaustSpeed() * (0.7 + 0.6 * random.nextDouble());
+      spawn(
+          ship.x() + Math.cos(out) * ship.radius(),
+          ship.y() + Math.sin(out) * ship.radius(),
           ship.velocityX() + Math.cos(direction) * speed,
           ship.velocityY() + Math.sin(direction) * speed,
           tuning.exhaustLife() * (0.6 + 0.8 * random.nextDouble()),

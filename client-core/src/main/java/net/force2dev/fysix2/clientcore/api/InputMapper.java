@@ -413,6 +413,8 @@ public final class InputMapper {
     layout.put(Action.ZOOM_FULL, List.of(PadControl.Y));
     layout.put(Action.ZOOM_IN, List.of(PadControl.DPAD_UP));
     layout.put(Action.ZOOM_OUT, List.of(PadControl.DPAD_DOWN));
+    layout.put(Action.SIDE_LEFT, List.of(PadControl.DPAD_LEFT));
+    layout.put(Action.SIDE_RIGHT, List.of(PadControl.DPAD_RIGHT));
     layout.put(Action.MAP, List.of(PadControl.BACK));
     return Collections.unmodifiableMap(layout);
   }
@@ -513,7 +515,9 @@ public final class InputMapper {
         (now.contains(Action.FIRE) ? PlayerInput.BUTTON_FIRE : 0)
             | (ability ? PlayerInput.BUTTON_ABILITY : 0)
             | (now.contains(Action.SECONDARY) ? PlayerInput.BUTTON_SECONDARY : 0)
-            | (now.contains(Action.TETHER) ? PlayerInput.BUTTON_TETHER : 0);
+            | (now.contains(Action.TETHER) ? PlayerInput.BUTTON_TETHER : 0)
+            | (now.contains(Action.SIDE_LEFT) ? PlayerInput.BUTTON_SIDE_LEFT : 0)
+            | (now.contains(Action.SIDE_RIGHT) ? PlayerInput.BUTTON_SIDE_RIGHT : 0);
     SettingsDef.PlayerControlsDef controls = players.get(player);
     boolean retro = now.contains(Action.RETRO);
     if (controls.device().startsWith("gamepad")) {

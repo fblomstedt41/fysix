@@ -24,6 +24,7 @@ import net.force2dev.fysix2.format.api.ProgressDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SideThrustersDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.SpreadDef;
@@ -98,7 +99,26 @@ public final class DataChecks {
     if (ship.mother() != null) {
       mother(ship, source);
     }
+    if (ship.sideThrusters() != null) {
+      sideThrusters(ship, source);
+    }
     return ship;
+  }
+
+  /**
+   * Checks a class's side thrusters (FX_R03.14, docs/adr/0112): a force that pushes, a point of
+   * action inside the ship's circle, and a stabiliser that stops the turn in a time. A mother ship
+   * has none: it is no ship a player flies.
+   */
+  private static void sideThrusters(ShipDef ship, String source) {
+    SideThrustersDef side = ship.sideThrusters();
+    require(ship.mother() == null, source, "sideThrusters: a mother ship has none");
+    require(positive(side.force()), source, "sideThrusters.force: must be positive");
+    require(
+        Double.isFinite(side.offset()) && StrictMath.abs(side.offset()) <= ship.radius(),
+        source,
+        "sideThrusters.offset: within the ship's radius, " + ship.radius() + " e, of its centre");
+    require(positive(side.settle()), source, "sideThrusters.settle: must be positive");
   }
 
   /** The most fighters a mother ship may have in play at once: they take slots (docs/adr/0084). */

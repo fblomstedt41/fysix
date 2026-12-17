@@ -120,6 +120,7 @@ Answer 8 was unclear. The lead builder asked again in round 3, and answer 9 is t
   - What the wave delivers in detail, how each requirement is proven, and what its human check is. **The section "W9b De åtta Kan-kraven" in `docs/genomforandeplan.md` is the builder's proposal, pending the customer.** The customer has not seen it.
   - The order of the eight within the wave.
   - Anything of W9's gate, which still comes first.
+- **Later:** on 2026-12-17 the customer answered "ja, bygg W9b" to the builder's proposal to build W9b while W9's gate waits, on a branch of its own. W9b is therefore built before W9's gate, not after it (`0111`).
 - **Settles:** question 8 of the W8 gate report ("keep for later, or strike?"): neither, they are built next.
 
 ### 10. Belägringen's body

@@ -32,5 +32,9 @@ public enum PadControl {
   /** The d-pad pressed up. */
   DPAD_UP,
   /** The d-pad pressed down. */
-  DPAD_DOWN
+  DPAD_DOWN,
+  /** The d-pad pressed left. */
+  DPAD_LEFT,
+  /** The d-pad pressed right. */
+  DPAD_RIGHT
 }

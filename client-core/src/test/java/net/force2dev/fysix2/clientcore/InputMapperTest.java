@@ -126,6 +126,27 @@ class InputMapperTest {
   }
 
   @Test
+  @Krav({"FX_R03.14", "FX_R02.05"})
+  void theSideThrustersHaveAKeyOfTheirOwnForEachSideAndEachPlayer() {
+    InputMapper mapper = new InputMapper(shipped());
+    mapper.keyDown("O");
+    mapper.keyDown("C");
+    assertEquals(PlayerInput.BUTTON_SIDE_LEFT, input(mapper, 0).buttons(), "player 1's O");
+    assertEquals(PlayerInput.BUTTON_SIDE_RIGHT, input(mapper, 1).buttons(), "player 2's C");
+    mapper.keyUp("O");
+    mapper.keyDown("P");
+    assertEquals(PlayerInput.BUTTON_SIDE_RIGHT, input(mapper, 0).buttons(), "player 1's P");
+    mapper.keyDown("Z");
+    assertEquals(
+        PlayerInput.BUTTON_SIDE_LEFT | PlayerInput.BUTTON_SIDE_RIGHT,
+        input(mapper, 1).buttons(),
+        "player 2's Z with C: both, which push neither way");
+    assertEquals("O", mapper.keyFor(0, Action.SIDE_LEFT), "as the menus show it");
+    assertEquals("Z", mapper.keyFor(1, Action.SIDE_LEFT));
+    assertEquals(List.of(), InputMapper.conflicts(shipped()));
+  }
+
+  @Test
   @Krav({"FX_R02.05", "FX_R02.07"})
   void everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce() {
     SettingsDef shipped = shipped();
@@ -206,6 +227,8 @@ class InputMapperTest {
             case ABILITY -> pad(0f, 0f, 0f, PadControl.B);
             case SECONDARY -> pad(0f, 0f, 0f, PadControl.X);
             case TETHER -> leftTrigger;
+            case SIDE_LEFT -> pad(0f, 0f, 0f, PadControl.DPAD_LEFT);
+            case SIDE_RIGHT -> pad(0f, 0f, 0f, PadControl.DPAD_RIGHT);
             case ZOOM_FULL -> pad(0f, 0f, 0f, PadControl.Y);
             case ZOOM_IN -> pad(0f, 0f, 0f, PadControl.DPAD_UP);
             case ZOOM_OUT -> pad(0f, 0f, 0f, PadControl.DPAD_DOWN);
@@ -225,6 +248,8 @@ class InputMapperTest {
         case ABILITY -> assertEquals(PlayerInput.BUTTON_ABILITY, in.buttons(), what);
         case SECONDARY -> assertEquals(PlayerInput.BUTTON_SECONDARY, in.buttons(), what);
         case TETHER -> assertEquals(PlayerInput.BUTTON_TETHER, in.buttons(), what);
+        case SIDE_LEFT -> assertEquals(PlayerInput.BUTTON_SIDE_LEFT, in.buttons(), what);
+        case SIDE_RIGHT -> assertEquals(PlayerInput.BUTTON_SIDE_RIGHT, in.buttons(), what);
         // The view's actions: the picture asks whether they are held.
         case ZOOM_FULL, ZOOM_IN, ZOOM_OUT, MAP -> assertEquals(0, in.buttons(), what);
       }
