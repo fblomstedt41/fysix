@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -180,6 +181,57 @@ class LaserOnlyTest {
         crash.stream()
             .anyMatch(
                 e -> e instanceof SimEvent.Destroyed d && d.cause() == SimEvent.DamageCause.SHOT));
+  }
+
+  @Test
+  void aWrecksShrapnelHurtsByItsDamageAndDestroysNoOneByOneHit() {
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 50_000, 0)
+            .spawn(10_300, 50_000, 180)
+            .spawn(10_300, 50_020, 180)
+            .build();
+    WeaponDef shrapnel =
+        new WeaponDef(
+            FormatVersion.WEAPON, "shrapnel", 300, 1, 0.02, 1, 4, 0.0005, 1.5, 1, 0, 0, 64);
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                rules("laser", true),
+                List.of(TestWorlds.cannon(), TestWorlds.bomb(), TestWorlds.laser(), shrapnel),
+                List.of(
+                    new Pilot(cannonAndBomb(), 0, 3),
+                    new Pilot(cannonAndBomb(), 1, 3),
+                    new Pilot(cannonAndBomb(), 2, 3)),
+                0L));
+    List<SimEvent> events = TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE, IDLE));
+    assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed d && d.slot() == 1));
+    events.addAll(TestWorlds.runAll(sim, 240, List.of(IDLE, IDLE, IDLE)));
+    assertTrue(
+        events.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.Damaged d
+                        && d.slot() == 2
+                        && d.by() == 1
+                        && d.cause() == SimEvent.DamageCause.SHOT),
+        "the wreck's shrapnel hit the ship beside it: " + events);
+    assertFalse(
+        events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed d && d.slot() == 2),
+        "and did not destroy it");
+  }
+
+  @Test
+  void theOneWeaponAndTheOneHitEnterTheStateSumOnlyWhenSet() {
+    long modern = Simulations.create(duel(TestWorlds.modern(), BOTH)).stateHash();
+    long neither = Simulations.create(duel(rules(null, false), BOTH)).stateHash();
+    long hit = Simulations.create(duel(rules(null, true), BOTH)).stateHash();
+    long laser = Simulations.create(duel(rules("laser", false), BOTH)).stateHash();
+    long both = Simulations.create(duel(rules("laser", true), BOTH)).stateHash();
+    assertEquals(modern, neither, "rules without them sum as before");
+    assertEquals(4, java.util.stream.LongStream.of(neither, hit, laser, both).distinct().count());
   }
 
   @Test

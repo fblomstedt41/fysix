@@ -305,4 +305,36 @@ public record ShipDef(
   public double totalMass(double fuelLeft) {
     return mass + fuelLeft * fuelMass;
   }
+
+  /**
+   * This class with other weapons and magazines, and all else as it is: as a rule set that gives
+   * everyone one weapon arms it (docs/adr/0113). A field the class gains is to be carried here.
+   *
+   * @param weapons the weapon ids, one per mount
+   * @param magazines the most rounds the class carries, by weapon id
+   * @return the class so armed
+   */
+  public ShipDef withWeapons(List<String> weapons, Map<String, Integer> magazines) {
+    return new ShipDef(
+        formatVersion,
+        id,
+        shape,
+        radius,
+        mass,
+        engineForce,
+        turnRate,
+        hull,
+        shield,
+        shieldDelay,
+        shieldRate,
+        energy,
+        energyRate,
+        fuel,
+        fuelMass,
+        weapons,
+        equipment,
+        magazines,
+        mother,
+        sideThrusters);
+  }
 }

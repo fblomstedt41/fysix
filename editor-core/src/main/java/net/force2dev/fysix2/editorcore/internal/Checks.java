@@ -322,27 +322,7 @@ public final class Checks {
     if (rules.timeLimit() > 0) {
       return rules;
     }
-    return new RuleSet(
-        rules.formatVersion(),
-        rules.id(),
-        rules.name(),
-        rules.standardFor(),
-        rules.lives(),
-        ANY_TIME,
-        rules.weapons(),
-        rules.damageFactor(),
-        rules.gravityFactor(),
-        rules.fuel(),
-        rules.deadlyWalls(),
-        rules.slingBonus(),
-        rules.softCap(),
-        rules.predictedPath(),
-        rules.autoZoom(),
-        rules.gameSpeed(),
-        rules.selfHit(),
-        rules.friendlyFire(),
-        rules.onlyWeapon(),
-        rules.oneHit());
+    return rules.withTimeLimit(ANY_TIME);
   }
 
   /** A time limit for the check's match of a team mode, in seconds: any will do. */

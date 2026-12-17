@@ -120,4 +120,35 @@ public record RuleSet(
         null,
         false);
   }
+
+  /**
+   * This rule set with another time limit, and all else as it is: as a team mode is played
+   * (FX_R09.03). A field the rule set gains is to be carried here.
+   *
+   * @param seconds the length of a match in seconds; 0 for no limit
+   * @return the rule set so timed
+   */
+  public RuleSet withTimeLimit(double seconds) {
+    return new RuleSet(
+        formatVersion,
+        id,
+        name,
+        standardFor,
+        lives,
+        seconds,
+        weapons,
+        damageFactor,
+        gravityFactor,
+        fuel,
+        deadlyWalls,
+        slingBonus,
+        softCap,
+        predictedPath,
+        autoZoom,
+        gameSpeed,
+        selfHit,
+        friendlyFire,
+        onlyWeapon,
+        oneHit);
+  }
 }

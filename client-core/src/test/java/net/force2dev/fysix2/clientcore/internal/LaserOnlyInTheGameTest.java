@@ -70,6 +70,16 @@ class LaserOnlyInTheGameTest {
           "a class that carries no laser of its own: "
               + setup.shipOf(match.players.get(slot)).weapons());
     }
+    for (int slot = 0; slot < 2; slot++) {
+      List<String> hud = match.picture.hud(match.match.view(), slot, slot, 1920, 1080).lines();
+      String weapon = texts.get("weapon.laser");
+      assertTrue(
+          hud.stream().anyMatch(line -> line.contains(weapon)),
+          "the display names the laser: " + hud);
+      assertTrue(
+          hud.stream().noneMatch(line -> line.contains(texts.get("weapon.cannon"))),
+          "and not the class's own cannon: " + hud);
+    }
     List<SimEvent> events = new ArrayList<>();
     for (int t = 0;
         t < 120 * 120 && events.stream().noneMatch(LaserOnlyInTheGameTest::shotDown);

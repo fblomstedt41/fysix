@@ -109,8 +109,9 @@ public record Pilot(ShipDef ship, int team, int lives, Ability ability, List<Int
    * The pilot as a rule set arms it (FX_R06.12, docs/adr/0113). Under rules that name one weapon
    * ({@link RuleSet#onlyWeapon()}), the class carries that weapon alone, in its one mount, with the
    * class's magazine for it if it has one, full; all else of the pilot and the class is kept. Under
-   * other rules, or none, it is this pilot. The simulation arms its pilots so itself; a bot that
-   * flies one is to be given the class armed so too.
+   * other rules, or none, and for a class that carries that weapon alone already, it is this pilot,
+   * with the rounds it was given. The simulation arms its pilots so itself; a bot that flies one is
+   * to be given the class armed so too.
    *
    * @param rules the match's rules, or null
    * @return the pilot as the rules arm it
@@ -127,28 +128,7 @@ public record Pilot(ShipDef ship, int team, int lives, Ability ability, List<Int
     if (ship.magazine(weapon) > 0) {
       magazine.put(weapon, ship.magazine(weapon));
     }
-    ShipDef armed =
-        new ShipDef(
-            ship.formatVersion(),
-            ship.id(),
-            ship.shape(),
-            ship.radius(),
-            ship.mass(),
-            ship.engineForce(),
-            ship.turnRate(),
-            ship.hull(),
-            ship.shield(),
-            ship.shieldDelay(),
-            ship.shieldRate(),
-            ship.energy(),
-            ship.energyRate(),
-            ship.fuel(),
-            ship.fuelMass(),
-            List.of(weapon),
-            ship.equipment(),
-            magazine,
-            ship.mother(),
-            ship.sideThrusters());
+    ShipDef armed = ship.withWeapons(List.of(weapon), magazine);
     return new Pilot(armed, team, lives, ability, fullLoad(armed));
   }
 
