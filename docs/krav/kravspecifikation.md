@@ -177,7 +177,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.11 | Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik. | Ska | W1 | FS-2007 | klar |
 | FX_R03.12 | Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig. | Ska | W8 | FS-2007 | klar |
 | FX_R03.13 | Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen. | Kan | W9b | FS-2007 | planerad |
-| FX_R03.14 | Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt. | Kan | W9b | FS-2007 | planerad |
+| FX_R03.14 | Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt. | Kan | W9b | FS-2007 | klar |
 | FX_R03.15 | Skeppet ska ha resursen bränsle, som förbrukas av gas och tankas på platta eller plockas upp. | Ska | W5 | Förslag | klar |
 <!-- /KRAV-TABELL -->
 

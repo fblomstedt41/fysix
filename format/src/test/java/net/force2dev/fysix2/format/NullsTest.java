@@ -65,7 +65,8 @@ class NullsTest {
    * planet or moon that is no star, an orbit round a fixed point, and a weapon that fires shots;
    * since W8 a weapon that fires one shot, that flies where it is fired, and that is no beam
    * (0080), and since W8 a ship of one piece, which is no mother ship (0084), and a body without
-   * air (0086). A field added here needs a decision note.
+   * air (0086); since W9b a class without side thrusters (0112). A field added here needs a
+   * decision note.
    */
   private static final List<String> NULL_BY_DESIGN =
       List.of(
@@ -77,7 +78,8 @@ class NullsTest {
           "WeaponDef.spread",
           "WeaponDef.homing",
           "WeaponDef.beam",
-          "ShipDef.mother");
+          "ShipDef.mother",
+          "ShipDef.sideThrusters");
 
   /** A file of a format: its reader, and the record it reads into. */
   private record Kind(BiFunction<InputStream, String, Object> reader, Class<?> type) {}

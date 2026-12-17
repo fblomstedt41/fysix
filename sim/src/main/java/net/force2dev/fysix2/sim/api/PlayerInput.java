@@ -28,11 +28,28 @@ public record PlayerInput(float turn, float thrust, int buttons, float aimAngle)
   public static final int BUTTON_TETHER = 1 << 3;
 
   /**
+   * The side thrusters push the ship to its left, for a class that has them (FX_R03.14,
+   * docs/adr/0112).
+   */
+  public static final int BUTTON_SIDE_LEFT = 1 << 4;
+
+  /**
+   * The side thrusters push the ship to its right, for a class that has them (FX_R03.14,
+   * docs/adr/0112).
+   */
+  public static final int BUTTON_SIDE_RIGHT = 1 << 5;
+
+  /**
    * Every button there is. A new button is a new constant and a new bit here; bits outside are
    * refused, so that an input can never carry something no version of the game gave a meaning.
    */
   private static final int ALL_BUTTONS =
-      BUTTON_FIRE | BUTTON_SECONDARY | BUTTON_ABILITY | BUTTON_TETHER;
+      BUTTON_FIRE
+          | BUTTON_SECONDARY
+          | BUTTON_ABILITY
+          | BUTTON_TETHER
+          | BUTTON_SIDE_LEFT
+          | BUTTON_SIDE_RIGHT;
 
   /** No controls touched. */
   public static final PlayerInput NONE = new PlayerInput(0f, 0f, 0, Float.NaN);

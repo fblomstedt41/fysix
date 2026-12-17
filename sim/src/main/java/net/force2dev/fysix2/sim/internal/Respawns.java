@@ -160,6 +160,8 @@ final class Respawns {
     ships.heading[i] = StrictMath.toRadians(spawn.headingDegrees());
     ships.turnRate[i] = 0;
     ships.thrust[i] = 0;
+    ships.side[i] = 0;
+    ships.sideSpin[i] = 0;
     ships.landedOn[i] = Ships.NOT_LANDED;
     ships.crushed[i] = false;
     ships.destroyed[i] = false;

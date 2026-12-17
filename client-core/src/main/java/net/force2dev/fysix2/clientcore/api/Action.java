@@ -21,6 +21,10 @@ public enum Action {
   SECONDARY,
   /** Hook a cargo or another ship with the tether, or let go of it (FX_R06.04.08). */
   TETHER,
+  /** Push the ship to its left with its side thrusters, for a class that has them (FX_R03.14). */
+  SIDE_LEFT,
+  /** Push the ship to its right with its side thrusters, for a class that has them (FX_R03.14). */
+  SIDE_RIGHT,
   /** Zoom all the way out while held (FX_R08.11). */
   ZOOM_FULL,
   /** Zoom in while held. */

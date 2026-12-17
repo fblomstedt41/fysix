@@ -9,9 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
@@ -33,6 +38,35 @@ class AccessibilitySettingsFormatTest {
     return new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8));
   }
 
+  /**
+   * The settings without the side thrusters' keys, which W9b added to the shipped file and which an
+   * older player's file gets from the client, not from the format (docs/adr/0112).
+   */
+  private static SettingsDef withoutKeysOfW9b(SettingsDef settings) throws IOException {
+    List<SettingsDef.PlayerControlsDef> players = new ArrayList<>();
+    for (SettingsDef.PlayerControlsDef p : settings.players()) {
+      Map<String, String> keys = new LinkedHashMap<>(p.keys());
+      keys.remove("SIDE_LEFT");
+      keys.remove("SIDE_RIGHT");
+      players.add(new SettingsDef.PlayerControlsDef(p.device(), p.steering(), keys));
+    }
+    RecordComponent[] parts = SettingsDef.class.getRecordComponents();
+    Object[] values = new Object[parts.length];
+    Class<?>[] types = new Class<?>[parts.length];
+    try {
+      for (int i = 0; i < parts.length; i++) {
+        types[i] = parts[i].getType();
+        values[i] =
+            parts[i].getName().equals("players")
+                ? players
+                : parts[i].getAccessor().invoke(settings);
+      }
+      return SettingsDef.class.getDeclaredConstructor(types).newInstance(values);
+    } catch (ReflectiveOperationException e) {
+      throw new IOException(e);
+    }
+  }
+
   @Test
   void aVersionTwoSettingsFileGetsStyleBsOwnColoursAndEveryFlash() throws IOException {
     SettingsDef old;
@@ -52,7 +86,10 @@ class AccessibilitySettingsFormatTest {
     try (InputStream in = Files.newInputStream(SHIPPED)) {
       shipped = Formats.readSettings(in, "settings.json");
     }
-    assertEquals(shipped, old, "the version 2 sample is the shipped settings of W8");
+    assertEquals(
+        withoutKeysOfW9b(shipped),
+        old,
+        "the version 2 sample is the shipped settings of W8, without the keys W9b added");
     String two =
         Files.readString(Path.of("src", "test", "resources", "data", "v2", "settings.json"));
     assertThrows(

@@ -476,6 +476,7 @@ public final class GameView {
             seconds,
             tuning,
             flame(slot));
+        particles.emitSideExhaust(state, particleShare, seconds, tuning, flame(slot));
       }
       int player = players.get(slot);
       boolean person = !bots.get(slot);

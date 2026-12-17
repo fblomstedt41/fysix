@@ -146,6 +146,8 @@ public final class SettingsEditor {
       case START -> "pad.start";
       case DPAD_UP -> "pad.dpadUp";
       case DPAD_DOWN -> "pad.dpadDown";
+      case DPAD_LEFT -> "pad.dpadLeft";
+      case DPAD_RIGHT -> "pad.dpadRight";
     };
   }
 
@@ -160,6 +162,8 @@ public final class SettingsEditor {
       case ABILITY -> "action.ability";
       case SECONDARY -> "action.secondary";
       case TETHER -> "action.tether";
+      case SIDE_LEFT -> "action.sideLeft";
+      case SIDE_RIGHT -> "action.sideRight";
       case ZOOM_FULL -> "action.zoomFull";
       case ZOOM_IN -> "action.zoomIn";
       case ZOOM_OUT -> "action.zoomOut";

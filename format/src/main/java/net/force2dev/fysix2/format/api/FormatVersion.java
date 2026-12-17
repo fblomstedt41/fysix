@@ -43,9 +43,10 @@ public final class FormatVersion {
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),
    * version 3 the mass of each piece of equipment and the magazines (docs/adr/0060), version 4 the
    * jump and the shield pulse among the equipment (docs/adr/0080), version 5 the mother ship: its
-   * parts, motion and fighters (docs/adr/0084).
+   * parts, motion and fighters (docs/adr/0084), version 6 what wave W9b adds, one version for the
+   * wave: the side thrusters (docs/adr/0112).
    */
-  public static final int SHIP = 5;
+  public static final int SHIP = 6;
 
   /**
    * The weapon format this build writes. Version 2 lets a shot explode where it ends

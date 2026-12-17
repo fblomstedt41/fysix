@@ -54,6 +54,8 @@ public final class GdxGamepads {
       held(controller, map.buttonStart, PadControl.START, buttons);
       held(controller, map.buttonDpadUp, PadControl.DPAD_UP, buttons);
       held(controller, map.buttonDpadDown, PadControl.DPAD_DOWN, buttons);
+      held(controller, map.buttonDpadLeft, PadControl.DPAD_LEFT, buttons);
+      held(controller, map.buttonDpadRight, PadControl.DPAD_RIGHT, buttons);
       input.gamepad(
           pad + 1,
           new GamepadState(

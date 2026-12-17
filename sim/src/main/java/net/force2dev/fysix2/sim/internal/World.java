@@ -471,6 +471,9 @@ public final class World implements Simulation {
           landing.rideVelocity(i);
           ships.landedOn[i] = Ships.NOT_LANDED;
         } else {
+          // A landed ship's side thrusters do nothing: it lifts off by its engine (0112).
+          ships.side[i] = 0;
+          ships.sideSpin[i] = 0;
           landing.rideAlong(i);
           passages.follow(i, now, ships.landedOn[i], ships, bodies, happened);
           abilities.afterStep(i);
@@ -831,9 +834,11 @@ public final class World implements Simulation {
     pull.at(ships.x[i], ships.y[i], gravity);
     double gx = gravity[0] * tuning.gravityShipFactor;
     double gy = gravity[1] * tuning.gravityShipFactor;
+    ships.turnBySideThrusters(i, tuning);
     double thrust = abilities.thrustShare(i) * ships.acceleration(i, tuning);
-    double tx = StrictMath.cos(ships.heading[i]) * thrust;
-    double ty = StrictMath.sin(ships.heading[i]) * thrust;
+    double side = ships.sidePush(i, tuning);
+    double tx = StrictMath.cos(ships.heading[i]) * thrust - StrictMath.sin(ships.heading[i]) * side;
+    double ty = StrictMath.sin(ships.heading[i]) * thrust + StrictMath.cos(ships.heading[i]) * side;
     // Velocity first, then position with the new velocity (FX_R04.02). Thrust and gravity are
     // added to the velocity; nothing ever overwrites it (FX_R02.02).
     velocity[0] = ships.vx[i] + gx * DT;

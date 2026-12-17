@@ -165,8 +165,9 @@ public final class JsonCodec {
    * names no body ({@link OrbitDef#around}), a weapon that fires shots lays no mine ({@link
    * WeaponDef#mine}), a weapon of one shot fires no fan ({@link WeaponDef#spread}), one that is not
    * guided seeks nothing ({@link WeaponDef#homing}) and one that fires shots has no beam ({@link
-   * WeaponDef#beam}), and a ship of one piece is no mother ship ({@link ShipDef#mother}). Any other
-   * field given as null is refused.
+   * WeaponDef#beam}), a ship of one piece is no mother ship ({@link ShipDef#mother}), and a class
+   * without side thrusters has none ({@link ShipDef#sideThrusters}). Any other field given as null
+   * is refused.
    */
   private static final List<Field> MAY_BE_NULL =
       List.of(
@@ -178,7 +179,8 @@ public final class JsonCodec {
           new Field(WeaponDef.class, "spread"),
           new Field(WeaponDef.class, "homing"),
           new Field(WeaponDef.class, "beam"),
-          new Field(ShipDef.class, "mother"));
+          new Field(ShipDef.class, "mother"),
+          new Field(ShipDef.class, "sideThrusters"));
 
   /** A field of a record of the formats: the record, and the field's name. */
   private record Field(Class<?> record, String name) {}

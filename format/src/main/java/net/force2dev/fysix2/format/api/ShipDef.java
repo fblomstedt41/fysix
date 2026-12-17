@@ -36,6 +36,9 @@ import java.util.Map;
  * @param mother what makes the class a mother ship: its parts, how it moves and what it launches
  *     (FX_R03.12, docs/adr/0084); null for a ship of one piece, which every class flown in a slot
  *     is. Came in format 5
+ * @param sideThrusters the side thrusters, which push the ship sideways and turn it as they do
+ *     (FX_R03.14, docs/adr/0112); null for a class without them, which turns only as its pilot
+ *     steers (FX_R02.01). A mother ship has none. Came in format 6
  */
 public record ShipDef(
     int formatVersion,
@@ -56,7 +59,8 @@ public record ShipDef(
     List<String> weapons,
     Map<String, Double> equipment,
     Map<String, Integer> magazines,
-    MotherDef mother) {
+    MotherDef mother,
+    SideThrustersDef sideThrusters) {
 
   /** The afterburner, which gives a short burst of the engine (FX_R06.04.09). */
   public static final String AFTERBURNER = "afterburner";
@@ -82,6 +86,72 @@ public record ShipDef(
     }
     equipment = Collections.unmodifiableMap(new LinkedHashMap<>(equipment));
     magazines = Collections.unmodifiableMap(new LinkedHashMap<>(magazines));
+  }
+
+  /**
+   * A class as format 5 had it: no side thrusters.
+   *
+   * @param formatVersion version of the file format
+   * @param id name of the ship class
+   * @param shape outline as a closed polygon in e
+   * @param radius radius of the collision circle, in e
+   * @param mass mass of the hull
+   * @param engineForce the engine's force at full throttle
+   * @param turnRate full rotation speed, in degrees per second
+   * @param hull hull points
+   * @param shield shield points
+   * @param shieldDelay seconds without damage before the shield recharges
+   * @param shieldRate shield points recharged per second
+   * @param energy energy points
+   * @param energyRate energy points recharged per second
+   * @param fuel how much fuel the tank holds
+   * @param fuelMass the mass of one unit of fuel
+   * @param weapons the weapons on the ship's mounts, by id
+   * @param equipment the equipment the class can carry, with the mass of each
+   * @param magazines the most rounds the class carries, by weapon id
+   * @param mother what makes the class a mother ship; null for a ship of one piece
+   */
+  public ShipDef(
+      int formatVersion,
+      String id,
+      List<Point> shape,
+      double radius,
+      double mass,
+      double engineForce,
+      double turnRate,
+      double hull,
+      double shield,
+      double shieldDelay,
+      double shieldRate,
+      double energy,
+      double energyRate,
+      double fuel,
+      double fuelMass,
+      List<String> weapons,
+      Map<String, Double> equipment,
+      Map<String, Integer> magazines,
+      MotherDef mother) {
+    this(
+        formatVersion,
+        id,
+        shape,
+        radius,
+        mass,
+        engineForce,
+        turnRate,
+        hull,
+        shield,
+        shieldDelay,
+        shieldRate,
+        energy,
+        energyRate,
+        fuel,
+        fuelMass,
+        weapons,
+        equipment,
+        magazines,
+        mother,
+        null);
   }
 
   /**
