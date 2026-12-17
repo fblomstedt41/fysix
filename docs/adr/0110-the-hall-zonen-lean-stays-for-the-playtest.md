@@ -4,7 +4,7 @@
 
 ## Context
 
-The W9 gate's telemetry review, round 2 (`docs/waves/W9/telemetri-runda-2.md`, D1), traced the lean in Håll zonen that `0109` left untraced. When one person plays with bots, the person's side wins 62–74 % among bots, and with the team order's halves swapped between the teams the same rows drop to 38–53 %. The cause is the team order, by which the named bots are dealt to the teams (`0096` chose it for Strid), not the person's seat.
+The W9 gate's telemetry review, round 2 (`docs/waves/W9/telemetri-runda-2.md`, D1), traced the lean in Håll zonen that `0109` left untraced. When one person plays with bots, the person's side wins 62–74 % among bots on four of the six level and size rows (on Vågskålen four a side 54.6 %, on Månkarusellen two a side 50.0 %), and with the team order's halves swapped between the teams the same rows drop to 38–53 %. The cause is the team order, by which the named bots are dealt to the teams (`0096` chose it for Strid), not the person's seat.
 
 On 2026-12-11 the lead builder asked the customer in the lead builder's session. The question, the answer and the text of the option chosen are copied word for word below, as `0009` asks.
 

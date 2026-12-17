@@ -1,6 +1,109 @@
-# W9 gate report
+# W9 Polish and package: gate report
 
-**Not written yet.** W9's gate has not been run. This file exists so that requirements waiting for W9's human check can point to it (`manuell:` in `docs/krav/krav.yaml`); the gate report proper is written here at the gate (`/vaggrind W9`). Written in English at the customer's request.
+Date: 2026-12-16 and 2026-12-17. Commit: `226b2d8` for every suite; the commit after it adds this report, the playtest protocol checked against `226b2d8`, the requirements audit's round 3 and README's W9 rows. Computer: Apple M1, macOS. Written in English at the customer's request.
+
+**State: the gate is not passed.** The wave is built and reviewed, and every Obstacle and Defect the reviews found is fixed and checked again, or carried below with the customer's answer. The gate waits for the customer's playtest and signature at the end of this report. No person has seen, played or heard W9. The customer has asked for W4 to W9 to be built before the human checks (`docs/adr/0037`). The gates of W2 to W8 are not signed either.
+
+## Suites
+
+All were run one after the other on `226b2d8`, in two sittings, while other programs loaded the machine. `check` and `labb` ran on the night of 2026-12-16 in the worktree, with Docker, browser tests and a data replay in other projects running (load average 80 when they started). The builder's session was then cut off and the rest ran on 2026-12-17. `soak` ran in the worktree from 11:36; the requirements audit's targeted Gradle runs in its own scratch worktree overlapped it from 11:39 to 11:49 (round 3, N6). From 11:36:52 the editor's Java extension ran Gradle 9.7.1 on the worktree's `build-logic` beside the project's Gradle 9.9.3, and the two overwrote each other's generated files: `perf`, `smoke` and `packageCheck` failed in `build-logic`'s compilation before any test ran, and again after its output was cleared. They, `kravCheck` and the frame time were then run in a clean worktree of `226b2d8` outside the editor (load average 14 when they started, the editor's Java extension still taking about one processor), and `quick` after them (load average 68 to 85).
+
+| Suite | Result |
+|---|---|
+| `./gradlew quick` | Green at every commit (the commit hook runs it). With every task forced, in the clean worktree: green in 7 min 6 s, under a load average of 68 to 85 (open point 4). |
+| `./gradlew check --rerun-tasks` | Green: 1,865 tests, none skipped or failed, in 1 h 6 min 43 s, every task forced: 1,770 fast (among them the 3 of `SoundCheckTest`), 76 image tests, 14 slow and 5 timed. |
+| `./gradlew labb` | 98 of 98 requirements, 6 of 6 guide values within tolerance. The state sum after 120 s is `0x1e14f245d0ef8b0a`; it moved from round 1's `0x2b919ad11f9020d8` with the heaps at rest, as `0104`'s addendum records, and the reference sums there hold. |
+| `./gradlew soak` | Green in 21 min 30 s. The duels: 1,000 bot matches, 17,034,797 steps (39.4 hours of game time): 887 decided, 113 drawn, 321 ended by the 180 s limit; no problem; as in the telemetry review's rounds 1 and 2. W8's part: 1,680 team matches and 1,920 class duels; no problem. |
+| `./gradlew perf` | Green. A step at the full load of FX_R19.02: 2.501 ms on average (at most 4 ms; W8's gate measured 1.382 ms on a quieter machine); with eight live waves 1.804 ms. 20,000 particles: 1.224 ms a frame (at most 4 ms). Memory: −0.23 bytes per object and step (at most 1). |
+| `./gradlew :desktop:smoke` | Green. A duel between two bots in the real window for 60 s: 4,286 frames in 68.8 s, the main menu drawn 4.80 s after the program started and the duel 0.12 s after its key (FX_R19.04: at most 5 s and 2 s), 144 sounds started, no warning or error logged. The menu's 4.80 s is near the limit under this load. |
+| `./gradlew :desktop:packageCheck` | Green; see the plan's proof below. |
+
+## The plan's automatic proof
+
+From `docs/genomforandeplan.md`, W9:
+
+| The plan says | Shown by | Result |
+|---|---|---|
+| "Bildtiden enligt FX_R19.01 på referensdatorn." | `./gradlew :desktop:frameTime`, the stress level in the real window at 1920 × 1080 for a minute after ten seconds' warm-up (`docs/adr/0102`) | **Over the limit in every run today; the machine was not quiet enough for the measurement to say anything about the code.** Three runs at `226b2d8`: 2.07 %, 3.44 % and 9.38 % of frames over 16.7 ms (at most 1 %); 99th percentile 20.56, 21.13 and 32.22 ms; 114, 101 and 90 frames a second on average; load average 15, 9 and 11 rising to 17 at their starts. A run at `a839665` between them, the commit `0105` measured at 0.09 % on a quiet machine, gave 1.64 % today (99th percentile 19.03 ms, 119 frames a second). The editor's Java extension took about one processor and its window most of another through all four. So today's load alone puts the old build over the limit, and these runs cannot tell whether W9's later parts cost frame time. The measurement must be run again on a quiet machine, the editor and other programs closed, before it can count as the gate's (question 1). |
+| "Ljudfilerna klarar kontrollen." | `SoundCheckTest` in `client-core`, part of `check` (`docs/adr/0101`): every sound and every music layer is 16 bit mono PCM at 22 050 Hz, of its parameters' length, peak at most 0.95, mean near zero, clean ends or loops; each planted fault is found | Green: its 3 tests passed in `check` at `226b2d8` |
+| "Paketet startar och når menyn i en skriptad körning." | `./gradlew :desktop:packageCheck` (`docs/adr/0102`): the package built, started from an empty folder with a home folder of its own, the main menu drawn within 5 s, nothing logged as an error, no native code for another system | Green, in the clean worktree: `Fysix2.app` 67.1 MB, of which the Java runtime 51.4 MB; only macOS arm64's native code in it, and the check named all 12 planted others; started on its own Java (21.0.11), the main menu drawn 3.68 s after the start (at most 5 s), 91 frames in 4.5 s, no warning or error logged |
+
+## The requirements of the wave
+
+30 requirements: **15 done, 15 in progress, 0 planned.** The matrix is `docs/krav/matris.md`, section W9. W9b's eight Kan requirements are planned in a wave of their own (`docs/adr/0107`).
+
+Done: FX_R04.25 (loose objects turn), FX_R05.07 (particles at walls and bodies), FX_R07.03.18, FX_R07.11 and FX_R11.18 (decor), FX_R08.17 (panes join), FX_R09.06 (the best lap's ghost), FX_R11.13 (building blocks), FX_R14.06 (waves damped behind walls), FX_R14.08 (star dust), FX_R14.11 (bent starlight), FX_R14.12 (glow and light), FX_R14.18 (the slowdown), FX_R14.20 (the world wave), FX_R16.19 (help lines name the device's buttons).
+
+**Ska requirements of W9 that are not done:**
+
+| Requirement | Status | What is missing |
+|---|---|---|
+| FX_R18.26, Windows, macOS and Linux | in progress | Only macOS is built and run. Windows and Linux are neither built nor run, and the CI job has never run, as the repository has no remote (question 12.11) |
+| FX_R19.01, 60 frames a second in the stress level | in progress | The gate's measurement is above. It is a measurement and not a test: it does not fail on the time, and CLAUDE.md's rule 1 asks for a test or a signed human check. Whether the customer accepts the gate's measurement as the proof is the customer's question (below, question 1) |
+| FX_R19.08, a package with its own Java | in progress | The human check "Paketet går på en annan dator" (below) |
+
+**The other requirements in progress:**
+
+| Requirement | What is missing |
+|---|---|
+| FX_R14.10 (the grid), FX_R14.15 (speed's sound and lines), FX_R15.04, FX_R15.05, FX_R15.06 (the gravity tone, a passing wave, the music) | The human check below: only a person can hear and see them |
+| FX_R16.10 (colour vision, fewer flashes) | The human check below, which needs people with impaired colour vision |
+| FX_R16.16, FX_R16.17, FX_R16.18, FX_R16.20 (one look, the font, wording, backdrops) | The human check below |
+| FX_R13.12 (looks to unlock) | The human check below, **and** a test that a profile's stunt points reach the profile's file; no signature makes it done without that test |
+| FX_R16.13 (the demo behind the main menu, and credits) | The credits are built and tested; the demo is not built (question 12.9) |
+
+Requirements of other waves whose human check is here: FX_R14.19 (W1, Ska: players and teams told apart), in progress. FX_R16.15 and FX_R16.09 are in progress without a `manuell:` line: the questions on text size and wording below touch them, but a signature does not move them (`0103` names what else each lacks: the editor's and the flight lab's text size, and the missions in English).
+
+`./gradlew kravCheck` at `226b2d8`: green, 414 requirements, 270 done, 361 cited by tests.
+
+## Reviews
+
+The gate ran in three rounds: round 1 on `f37d628`, round 2 on `853f5bf4`, and round 3 on the last fix. Each report lies in `docs/waves/W9/`.
+
+| Reviewer | Reports | Verdict |
+|---|---|---|
+| `arkitekturvakt` | `arkitektur.md`, `arkitektur-runda-2.md` | Round 1 (`f37d628`): 0 Obstacles, 0 Defects, 7 notes. Round 2 (`853f5bf4`): 0 Obstacles, 0 Defects, 3 notes (R2-N1 the soak's limits belong in a data file, R2-N2 two constructors only tests call, R2-N3 the heap test's weight in `quick`). The last fix, `f908772`, changes `sim`'s internals only, no interface or build; the flight lab judged it. |
+| `kravrevisor` | `krav.md`, `krav-runda-2.md`, `krav-runda-3.md` | Round 1 (`f37d628`): 0 Obstacles, 2 Defects: B1 the decor's parallax untested in the game, fixed by a test (`7b49db8`); B2 this report cited an audit file the repository never held, fixed in this rewrite. Round 2 (`853f5bf4`): B1 closed, B2 open until this report, 5 notes. Round 3 (`226b2d8` and this report's draft): 0 Obstacles, 0 Defects, 6 notes; round 2's B2 and round 1's N2 closed. N1 (a cited levels review held no D1), N2 (the lean's 62–74 % held on four of six rows), N3 and N5 (the heaps' open points) are fixed in this report and `0110`; N4 (no test has an object at rest on a moving body) is carried under open point 3; N6 (the suites' overlap and date) is answered under Suites. |
+| `bildgranskare` | `bilder.md`, `bilder-runda-2.md` | Round 1: all 50 references approved, 1 Defect (B1, the two teams told apart by colour only, against FX_R14.19), 7 notes. Round 2 (`96cea23`): the six team scenes with the new marks, a red circle and a blue square 4 px clear of the player's ring, all approved and installed (`56dfe1a`). |
+| `flyglabb-domare` | `flyglabb.md`, `flyglabb-runda-2.md`, `flyglabb-runda-3.md` | Round 1: 1 Defect (B1, heaps two or more deep keep turning), fixed (`809543a`). Round 2: R2-B1, a heap in a moving moon's reach kept turning, fixed (`f908772`). Round 3 (`43e3e01`): R2-B1 fixed; every guide value, course and reference sum holds; nothing blocks the gate. Notes R2-N1 to R2-N3, R3-N1 and R3-N2 stand. |
+| `telemetrianalytiker` | `telemetri.md`, `telemetri-runda-2.md` | Round 1 (`f37d628`): no Obstacle; D1, W8's three proposals for the team bots never put to the customer; the customer chose "All three now" (`0108`), built in `0109`. Round 2 (`f6f4121`): no Obstacle; D1, the Håll zonen lean traced to the team order; the customer chose to carry it to the playtest (`0110`). |
+| `ban-och-uppdragskritiker` | `banor.md`, `banor-runda-2.md` | Round 1: passes; Novan, Flykten, Belägringen and the campaign stand, no mission can lock, 5 notes. Round 2 (`f6f4121`): passes; all 13 missions win by their scripts with three stars, the team levels play as their gravity roles say with the new bots; notes N6 and N7. |
+| `spelprovsledare` | `spelprov.md` | The protocol: a core of about 85 minutes, a 55-minute short version, the decisions left to the customer gathered in its section 12. Checked against `f37d628`, and again against `226b2d8` for this report: no key, menu row, text or level changed; the protocol now also asks about the teams' marks by shape, the Håll zonen lean when one person plays with bots (new part 8 E) and whether heaps look at rest, and gathers 18 decisions; 3 notes (N6 no heap can be seen from the menus, N7 this report's draft out of step, fixed here, N8 one person cannot measure the lean). |
+
+## Fixed after the reviews
+
+- **The teams' marks** (`0100`, addendum 2026-12-11; images B1): the red team's mark is a circle and the blue team's a square, 4 px clear of the player's ring, so the teams differ by shape as well as colour. Six references approved and installed.
+- **Decor in the game** (requirements B1): a test plays two real panes 300 e apart and shows the layer behind moving 0.4 and the layer in front 1.3 times as far as a wall (`7b49db8`).
+- **The bots in the team modes** (`0108`, `0109`; telemetry round 1 D1): on the customer's answer "All three now", the team's bots share their tasks by personality, contest crystals in Samlarkamp, and the soak plays every team mode at the game's own limits.
+- **Heaps at rest** (`0104`, two addenda; flight lab B1 and R2-B1): a heap at rest stops turning, judged by how it drifts against what it lies on, also near a moving moon.
+- **This report** (requirements B2 and round 1's N2): it cites the requirement audits and the tests, and marks the builder's own choices as the builder's.
+
+## Open points
+
+1. **The Håll zonen lean** (`0110`, `telemetri-runda-2.md` D1, N5): when one person plays with bots, the person's side wins 62–74 % of Håll zonen among bots on four of the six level and size rows (Fyrklövern two and four a side, Vågskålen two a side, Månkarusellen four a side), because of the team order chosen for Strid (`0096`); on Vågskålen four a side it is 54.6 % and on Månkarusellen two a side 50.0 %, even. Carried to the playtest on the customer's answer. Not asked: the start side's lean (team 0 wins 57 % on Fyrklövern, 44 % on Månkarusellen) and Samlarkamp's slower pace.
+2. **Heaps** (flight lab R2-N1 to R2-N3, R3-N1, R3-N2): wedged stones store speed and throw it; a struck stone at rest loses the hit's turn; for a few steps after what an object lies on changes, its drift is still judged in the old frame, so a stone scraped between a moving moon and a wall can lose its turn; a heap two or more deep on an orbiting moon never comes to rest; an object keeps an old idea of what it lies on when it rests only on a ship or on laid mines. Rare in today's levels; how a heap looks is for the playtest.
+3. **Tests that show less than their names** (requirements round 2, N1 to N3): the two hold tests show "by personality", not which way caution counts; the heap test takes three chosen heaps, one seed each, beside the slow test's unpicked seeds, and the slow test's bound of 20 e/s for a heap at rest was read off those same seeds, leaving out the one heap whose still stone turns (seed 6: 25.2 e/s); two of the three rules of the fix `f908772` have no test, as no test has an object at rest on a moving body (requirements round 3, N3 and N4); "an object that touches nothing keeps its spin" has no test for slow objects.
+4. **`quick`'s time** (architecture R2-N3, requirements N5): the heap test and the bot tests add up to a minute of test time when `sim`, `ai` and `client-core` all change; nothing measures the 90 s rule. With every task forced, `quick` took 7 min 6 s today under a load average of 68 to 85; that says more about the machine than about the rule, which concerns the hook's ordinary runs.
+5. **The package** (`0102`): unsigned, for Apple silicon only, so it needs the Gatekeeper step and runs on no Intel Mac (question 12.10); a first start draws the menu close to FX_R19.04's 5 s limit (requirements round 1, N3; this gate's run is above). No gamepad was connected in the start check. The package saves no recordings and shows no log unless started from Terminal (protocol N1).
+6. **No remote repository:** the build has only run on this machine; no CI has run, and Windows and Linux are untried (FX_R18.26).
+7. **Architecture notes** (`arkitektur.md` N1–N7, `arkitektur-runda-2.md` R2-N1, R2-N2): two static mutable maps in `format`'s migrations; two comments that disagree with the code; public `api` constructors only tests call; `StressMatch` ships in the game (question 12.12); clean merges bypass the commit hook; packaging logic tested only in `packageCheck`; the reference replay's hash changes outside `golden` commits; the soak's limits read from another module's source. Each comes with a build rule proposed; for W9b or W10.
+8. **Images' notes** (`bilder.md` N1–N7): the Defender's ring and nose hard to read; the editor's object list cuts its last row; English machine messages in the Swedish interface; the ranking's columns not quite straight; player 2's ship over a full stop in the display; two references with text still being typed; the mission's goal arrow in player 2's yellow.
+9. **Levels' notes** (`banor.md` N1–N5, `banor-runda-2.md` N6, N7): in Flykten a ship struck by Novan just after 6.5 s is told it was the wave, and Novan still stands, pulls and burns after it explodes; Belägringen's lee lies where the goals do not; Kometen's probe can come to rest on Glöden where nothing puts it back; at the default limits Håll zonen on Vågskålen never reaches 60.
+10. **Carried from earlier gates:** W8's questions 4, 7 and 9 and its open points (`docs/waves/W8/grindrapport.md`); the protocols of W4, W6 and W7 to be checked against the final build.
+
+## Questions for the customer
+
+The protocol gathers the questions the decision notes leave to the customer (`spelprov.md`, section 12, numbered 12.1 to 12.18): among them one gravity tone for all players, the builder's reading of style B, fewer flashes as one switch, the credits' licences, the demo behind the main menu, the unsigned package, Windows and Linux, the W9b plan, which the customer has not seen, and the shapes of the teams' marks (12.18). None stops the build. One more:
+
+1. **FX_R19.01's proof.** The plan names "Bildtiden enligt FX_R19.01 på referensdatorn" as W9's automatic proof, and the gate measured it (above), but today's runs were over the limit under a load that put the build of `0105`'s 0.09 % over it too; the builder will run it again on a quiet machine. The measurement is not a test, so the requirement stays in progress. Should the gate's measurement count as the proof once you sign this report (the requirement would get `manuell:` pointing here), or should the builder make it a test that fails on the time, which only means something on the reference computer with nothing else running?
+
+## The human check
+
+From the plan (`docs/genomforandeplan.md`, W9): **"Ljud och känsla. Paketet går på en annan dator. Uppdraget "Flykten" ser ut och känns som tänkt."**
+
+The protocol is `spelprov.md`. Its core, about an hour and a half: start, sound and music, Flykten, the picture in motion, and the package on a second Mac with Apple silicon and no Java. Optional parts: menus and text, Belägringen's moon, decor, looks, the ghost and panes joining, colour vision and fewer flashes. The sections below say what each requirement waiting here must answer.
+
+**What a builder cannot verify:** whether anything is fun, fair or understood by a person; any sound; how the glow, light, dust, grid, waves, slowdown and the teams' marks look in motion; the font on the customer's screen; whether colour-blind players can tell the players apart; the package on another computer; gamepads in the hand.
 
 ## The human check "Ljud och känsla": what it must answer
 
@@ -26,7 +129,7 @@ FX_R16.10 is `pågår` until a person has answered here. The tests show that the
 
 - **FX_R16.10, colour vision.** With "Färgseende" set to *rött-grönt* or *blått-gult*, can a player with that colour vision tell the four players and the computer's red apart, in play and on the radar?
 - **FX_R16.10, fewer flashes.** With "Färre blixtar" on, does anything in play still flash in a way that troubles a player who is sensitive to it?
-- **FX_R14.19, players and teams told apart.** At play zoom, under the glow, can the four players and the two teams be told apart by both colour and shape: each player's mark, and the team's ring? Can a planet be told from a wall, by shape alone, as style B draws them? This is style B's named risk (`docs/adr/0099`, `0100`); the decor questions of part E below also belong here. FX_R14.19 stays `pågår` until this is signed.
+- **FX_R14.19, players and teams told apart.** At play zoom, under the glow, can the four players and the two teams be told apart by both colour and shape: each player's mark, and the team's mark, a red circle or a blue square 4 px clear of the player's ring (`0100`, addendum 2026-12-11)? Can a planet be told from a wall, by shape alone, as style B draws them? This is style B's named risk (`docs/adr/0099`, `0100`); the decor questions of part E below also belong here. FX_R14.19 stays `pågår` until this is signed.
 
 ## The menu and text pass: what only a person can judge
 
@@ -52,13 +155,13 @@ Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, sp
 
 ## The human check "Flykten ser ut och känns som tänkt": what it must answer
 
-Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. After the customer's answer of 2026-12-11 ("Make it a little easier") the star explodes 6.5 s after the start (was 5.5 s), before any ship can be out, and its wave chases every flight to the system's edge; the warning "Starta nu!" comes at 2 s (`0104`, addendum 2026-12-11). When the star explodes the camera goes to it for 1.5 s, so that every win sees the flash and the ring (`0104`, the later addendum of 2026-12-11). The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 2 000 e behind it at the win; the levels review measured 2 044 e), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, that a ship that has won is not destroyed while the end is shown (the gate's levels review, D1), and that it never locks; not whether it is fair or feels as meant.
+Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. After the customer's answer of 2026-12-11 ("Make it a little easier") the star explodes 6.5 s after the start (was 5.5 s), before any ship can be out, and its wave chases every flight to the system's edge; the warning "Starta nu!" comes at 2 s (`0104`, addendum 2026-12-11). When the star explodes the camera goes to it for 1.5 s, so that every win sees the flash and the ring (`0104`, the later addendum of 2026-12-11). The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 2 000 e behind it at the win; an earlier levels probe measured 2 044 e, `0104`), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, that a ship that has won is not destroyed while the end is shown (`FlyktenTest.aShipThatHasWonIsWholeWhileTheEndIsShownThoughTheWavePassesIt`, `0104`'s addendum), and that it never locks; not whether it is fair or feels as meant.
 
 - **Time and understanding.** The briefing is read before the start. Are 6.5 s, the short start text and the warning to start at 2 s enough to act on? In the probes a rough run (the throttle held, the nose at a point beside the star until past it) wins if it starts by about **3.3 s** (3.2 s turning first and only then thrusting, 2.0 s with the throttle on 70 % of the time), aimed 500–700 e from the star's centre; started at 1.5 s, after reading the start text, it wins aimed 500–1 200 e out (250–950 e above the surface). At the gate, before the change, the last start was about 2 s and the warning came after it; 51 of the reviewer's 72 held flights win now, against 28. Is that fair for a first try, or right for the end of a branch?
 - **The chase.** Is the wave seen coming behind the ship, and does it feel like being chased? Does the 1.5 s cut to the exploding star read as the start of the chase, and is the jump back to the ship clear? A fast run's ship is out of the picture for that time, in open space. Is the warning ("Starta nu! Tätt norr om Novan, sedan österut!", typed whole by 3.1 s) read in time? A late win is thrown on by the wave after the end and is not hurt: does that look like an escape?
 - **Fairness.** Is it fair that the wave destroys a ship it catches inside the system's edge?
 - **The look.** Do the star's explosion and the wave sweeping the whole level look as meant (part C2's effects)? Is the star's heat near the pass clear enough to avoid?
-- **Things that turn.** Since C1 every loose object that is not anchored turns by the friction of its contacts: asteroids (drawn turned), and also cargo, mines, and the ball, flags and crystals of the team modes, which are not drawn turned. Does a ball or a cargo that rolls look and play right?
+- **Things that turn.** Since C1 every loose object that is not anchored turns by the friction of its contacts: asteroids (drawn turned), and also cargo, mines, and the ball, flags and crystals of the team modes, which are not drawn turned. Does a ball or a cargo that rolls look and play right? Does a heap of stones come to rest and look at rest, also near a moving moon (`0104`, addenda "a heap at rest stops turning" and "a heap near a moving moon")? No shipped level or menu shows a heap of shaped stones, so this is answered only on a level the builder gives (`spelprov.md`, 4.6 and its N6).
 
 ## Belägringen's moon: what only a person can judge
 
@@ -68,11 +171,17 @@ After the customer's answer of 2026-12-11 ("Yes, add a body"), Belägringen has 
 - Would the path bending round the moon play better?
 - How does the moon look beside the mother ship?
 
+## The Håll zonen lean: for the playtest
+
+On the customer's answer of 2026-12-11 ("Open point for the playtest (Recommended)"; `docs/adr/0110`), Håll zonen keeps Strid's team order, and the lean it gives is carried here. When one person plays with bots, the person's side wins 62–74 % among bots on four of the six level and size rows (Fyrklövern two a side 74 % and four a side 67 %, Vågskålen two a side 62 %, Månkarusellen four a side 66 %); on Vågskålen four a side it wins 54.6 % and on Månkarusellen two a side 50.0 % (`telemetri-runda-2.md`, D1).
+
+- Playing Håll zonen alone with bots, does the person's team feel favoured, or do the matches feel even?
+
 ## Part E: what only a person can judge, and what still lacks a test
 
 Part E (`docs/adr/0106`) leaves these questions to W9's human check and play test. The tests show the decor's layers, speeds, order, place and strength, the ghost's place, and the looks' lines and colours. They cannot show how any of it looks or feels.
 
-- **Decor, under FX_R14.19 and the play test.** FX_R07.03.18, FX_R07.11 and FX_R11.18 are `klar`: their texts are shown whole by tests (the requirements audit of part E, `docs/waves/W9/krav-del-e.md`, N1). What is left is a question for FX_R14.19, the picture's colours and shapes, which is `pågår`, and for the play test.
+- **Decor, under FX_R14.19 and the play test.** FX_R07.03.18, FX_R07.11 and FX_R11.18 are `klar`: their texts are shown by tests, among them `DecorTest.inAMatchDecorMovesAgainstTheFieldAsTheCameraMovesBehindSlowerAndInFrontFaster`, which plays two real panes (`docs/waves/W9/krav.md`, `krav-runda-2.md`). What is left is a question for FX_R14.19, the picture's colours and shapes, which is `pågår`, and for the play test.
   - In a level with decor behind and in front of the field, does the decor read as far behind and near in front as the camera moves?
   - Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow?
   - Does decor in front of the field hide a ship or a shot too much?
@@ -84,11 +193,19 @@ Part E (`docs/adr/0106`) leaves these questions to W9's human check and play tes
   - Are the players still told apart by colour and mark when they wear them?
   - Are the thresholds in `assets/data/looks.json` fair: 3, 6 and 12 stars; 1500, 3000 and 6000 points of aerobatics?
 - **Still without a test: FX_R13.12 stays `pågår` whatever is signed here.** No test plays a match in which a profile's player flies stunts and then finds the points in the profile's file (`GameFlow.keepProfileStats`). A person can only fly a stunt by hand. A signature on the questions above does not make FX_R13.12 `klar`; a test of that link does.
-- **FX_R09.06, answered by the customer on 2026-12-11** ("Per profile (Recommended)"; `docs/adr/0107`, answer 3): the ghost of the best lap is now kept and shown per profile, each player racing their own; the people without a profile share one. The best times stay the computer's. Built and tested in `docs/adr/0106`'s addendum of 2026-12-11; FX_R09.06 stays `klar`.
+- **FX_R09.06, answered by the customer on 2026-12-11** ("Per profile (Recommended)"; `docs/adr/0107`, answer 3): the ghost of the best lap is now kept and shown per profile, each player racing their own. That the people without a profile share one ghost is the builder's choice (`0106`'s addendum), not the answer's (protocol question 12.16). The best times stay the computer's. Built and tested in `docs/adr/0106`'s addendum of 2026-12-11; FX_R09.06 stays `klar`.
 - **Not requirements, but for the play test:**
   - Is the ghost of the best lap (`ghost.strength` 0.3) ever taken for a ship?
   - Is the cut between one pane and two (`camera.joinShare` 0.8) too abrupt?
 
 ## Signatures
 
-None yet.
+None yet. The gate is passed when the customer has played and signed here (`docs/waves/W9/spelprov.md`, section 17, has the form).
+
+| | |
+|---|---|
+| Played by | |
+| Date | |
+| Build (commit) | |
+| Result | |
+| Signature of the customer | |

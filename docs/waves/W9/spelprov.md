@@ -1,10 +1,10 @@
 # Playtest W9: sound, feel, the package and Flykten
 
-You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silicon and no Java installed. Part 8 D needs **a second person** for five minutes. The first half of part 9 needs **a person with impaired colour vision**. The core takes about an hour and a half and is all the gate needs. Everything takes about two and a half hours. It splits into two sittings (see "On one page").
+You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silicon and no Java installed. Part 8 D needs **a second person** for five minutes. The first half of part 9 needs **a person with impaired colour vision**. The core takes about an hour and a half and is all the gate needs. Everything takes a little over two and a half hours. It splits into two sittings (see "On one page").
 
 **All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you do. Answer in the chat whenever you like, for example "1: 4, 2: yes 3, 3: 4/3/4, 6: yes yes yes yes no pad". Or write in `docs/waves/W9/spelprov-anteckningar.md`. A form to copy is in section 16, and the signature line is in section 17.
 
-**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-11 in the files and code of commit `f37d628`, the tip of branch `w9`. I did not start the game, build the package or run Gradle. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers.
+**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-11 in the files and code of commit `f37d628`, and checked again on 2026-12-16 against commit `226b2d88`, the tip of branch `w9`. The commits between them change no file under `assets/`, no screen text, no menu row and no key. What a player sees changed in three ways: the teams' marks (4.5, 8 E), the team bots' tasks (8 E), and heaps at rest (4.6). I did not start the game, build the package or run Gradle. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers.
 
 **Already settled, so not asked again** (`docs/adr/0107`, your answers of 2026-12-11): the five menu and text requirements are yours; Titillium Web stays; the ghost is kept per profile; the slowdown happens with one person at the screen and never with fewer flashes; Flykten was made a little easier; Belägringen got a body. This protocol asks only what those answers left open: how each thing sounds, looks and feels.
 
@@ -19,18 +19,18 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
 | 5 **The package on another Mac** | 20 min | you, a second Mac | **decides the gate** |
 | 6 Menus and text | 15 min | you | requirements |
 | 7 Belägringen's moon | 12 min | you | optional |
-| 8 Decor, looks, the ghost, panes joining | 25 min | you; a second person for D | optional |
+| 8 Decor, looks, the ghost, panes joining, Håll zonen with bots | 35 min | you; a second person for D | optional |
 | 9 Colour vision and fewer flashes | 10 min | a person with impaired colour vision, for A | optional |
 | 10 Questions | 10 min | you | |
 
 **Sitting 1 (about 80 min, at the builder's computer):** parts 1, 2, 3, 4, 6 and the questions for them.
-**Sitting 2 (about 70 min):** part 5 on the second Mac, then parts 7, 8 and 9 on either computer.
+**Sitting 2 (about 80 min):** part 5 on the second Mac, then parts 7, 8 and 9 on either computer.
 
 **The core (about 85 min):** parts 1–5 and questions 1–8.
 
 **Short version (55 min).** Part 1, part 2 A (the duel only), part 3, part 5, then questions 1–4, 6 and 7. That answers the plan's check, but not the picture (question 5).
 
-**What is new in W9, in a sentence each.** Style B, made for the glow: eight colours, glow in two steps, light from engines, explosions and suns. Sound: a gravity tone, a thump when a pressure wave passes, a rising tone for a sling and for speed, and music in three pieces of three layers each. The picture: star dust that falls toward bodies, a background grid that bends, starlight bent near heavy bodies, speed lines, particles that bounce off walls, and a short slowdown at a huge explosion. A new font and a pass over every menu in Swedish and English, with backdrops behind text over the world. A new mission, Flykten, with a world wave. Decor, building blocks, looks to unlock, the ghost of the best lap. Settings for colour vision, fewer flashes, hold or toggle, the ghost and the grid. A package with its own Java.
+**What is new in W9, in a sentence each.** Style B, made for the glow: eight colours, glow in two steps, light from engines, explosions and suns. Sound: a gravity tone, a thump when a pressure wave passes, a rising tone for a sling and for speed, and music in three pieces of three layers each. The picture: star dust that falls toward bodies, a background grid that bends, starlight bent near heavy bodies, speed lines, particles that bounce off walls, and a short slowdown at a huge explosion. A new font and a pass over every menu in Swedish and English, with backdrops behind text over the world. A new mission, Flykten, with a world wave. Decor, building blocks, looks to unlock, the ghost of the best lap. Settings for colour vision, fewer flashes, hold or toggle, the ghost and the grid. A package with its own Java. Since 2026-12-11: the two teams' marks differ in shape, a team's bots share its tasks by personality, and a heap of loose objects at rest stops turning.
 
 ## Decided in advance
 
@@ -47,7 +47,7 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
   - **The package did not start or play:** it becomes a fix, and part 5 is repeated with the new package.
   - **Flykten not won in ten minutes, or rated 1–2:** its timing or texts are changed (one number or one line in `assets/missions/flykten.json`), and part 3 is played again, if possible by someone who has not seen it.
   - **A fault:** it becomes a fix, with a test that shows it.
-- **The rest decides nothing** for the gate. Questions R1–R16 and the decisions in section 12 become fixes, values to try, or proposed changes to requirements. They also move statuses: a requirement whose `manuell:` points to `docs/waves/W9/grindrapport.md` becomes `klar` only when you have answered its question and signed. **FX_R13.12 stays `pågår` whatever you answer.** It lacks a test (gate report, part E).
+- **The rest decides nothing** for the gate. Questions R1–R17 and the decisions in section 12 become fixes, values to try, or proposed changes to requirements. They also move statuses: a requirement whose `manuell:` points to `docs/waves/W9/grindrapport.md` becomes `klar` only when you have answered its question and signed. **FX_R13.12 stays `pågår` whatever you answer.** It lacks a test (gate report, part E).
 - **No answer stops the build.** The W9 gate is passed only when you have answered questions 1–7 and signed section 17.
 
 ## What to note while you play
@@ -193,8 +193,8 @@ Slowdown: (weight / stutter / not noticed)
 2. **The grid** (FX_R14.10). The faint blue square grid behind the field bends toward the bodies and ripples as a wave passes. Does it make gravity seen? Is it too busy, or too faint? Then set `Bakgrundsnät` to `av` in `Inställningar`, play a minute, and set it back to `på`. Which do you prefer?
 3. **Bent starlight** (FX_R14.11). `Bana` Right twice from `Tvillingarna`: `Månringen`, whose middle body is large. Fly past it and watch the stars behind its edge. They are pushed out from it, as through a lens. Do you notice it at all? Does it read as light bent by gravity, or as a fault in the picture?
 4. **Particles at walls.** `Bana` `Grottan` (Right once from `Tvillingarna`). Fire at a wall and thrust along one. Do the sparks and exhaust bounce naturally? Do they swirl aside as a ship passes through them?
-5. **Players told apart** (FX_R14.19, style B's named risk). With a bot or a second person at play zoom, under the glow: can you tell the ships apart by colour and by the mark (none, a dot, a bar across, a tail behind)? Can you tell a planet from a wall by shape alone? In style B they share one colour.
-6. **Things that turn.** Since W9 every loose object that is not anchored turns by the friction of its contacts. Asteroids are drawn turned; cargo, mines, the ball, flags and crystals turn but are not drawn turned. If you play Budet or Boll later, does a cargo or the ball that rolls look and play right?
+5. **Players told apart** (FX_R14.19, style B's named risk). With a bot or a second person at play zoom, under the glow: can you tell the ships apart by colour and by the mark (none, a dot, a bar across, a tail behind)? Can you tell a planet from a wall by shape alone? In style B they share one colour. In a match of two teams each ship also has its team's mark: a **red circle** or a **blue square**, standing clear outside the player's ring (new since 2026-12-11; you see it in 8 E, or in the Strid of 2 C). Can you tell the two teams apart by that shape as well as by colour?
+6. **Things that turn.** Since W9 every loose object that is not anchored turns by the friction of its contacts. Asteroids are drawn turned; cargo, mines, the ball, flags and crystals turn but are not drawn turned. If you play Budet or Boll later, does a cargo or the ball that rolls look and play right? Since 2026-12-11 an object that touches something and has nearly stopped moving (under 1 e/s, averaged over half a second) also stops turning, so a heap of stones at rest should lie still. **No shipped level has a heap**, and the flight lab's `1` and the editor's `A` make round objects, which do not show a turn. If you want to judge it, ask the builder before the sitting for a level with a heap of asteroids. It goes in `~/.fysix2/banor/` and shows in the setup's `Bana` row as `… (egen)`. Does the heap, once settled, look at rest? Does a stone that is struck start turning naturally? Otherwise answer "not tested".
 7. **Smoothness.** Did anything stutter or jerk?
 
 ```
@@ -202,6 +202,7 @@ Glow and light 1-5: …   dust 1-5: …   tiring: …
 Grid: shows gravity (yes / no)   busy / right / faint   on or off: …
 Bent stars: (noticed / not noticed)   reads as (bending / a fault)
 Sparks at walls: …   told apart by colour and mark: …   planet from wall by shape: …
+Heap at rest looks at rest: (yes / no / not tested)
 Stutter: …   must change before the game is handed over: …
 ```
 
@@ -265,7 +266,7 @@ Won: …   stars: …   hid behind Klippan: (yes / tried / no)   useful: …
 Bend instead: (yes / no / cannot say)   the moon's look: …
 ```
 
-## 8. Decor, looks, the ghost, and panes joining (25 min, optional)
+## 8. Decor, looks, the ghost, panes joining, and Håll zonen with bots (35 min, optional)
 
 ### A. Decor in the editor (10 min)
 
@@ -313,16 +314,28 @@ Looks are unlocked by a profile's stars and points of aerobatics (`assets/data/l
 A duel of two people on `Månringen`. Fly far apart until the screen splits, then come together until it joins (below 0.8 of the widest view; `camera.joinShare`).
 - Is the cut between one pane and two too abrupt?
 
+### E. Håll zonen, alone with bots (10 min)
+
+**Why.** When one person plays Håll zonen with bots, the person's side wins about three matches in four among bots on Fyrklövern (`docs/adr/0109`, `0110`). The cause is the order in which the named bots are dealt to the teams, not your seat. You chose to keep it and let the playtest ask whether it feels wrong (`0110`). Since 2026-12-11 a team's least cautious bot holds the zone and the others contest; on a level with one zone, such as Fyrklövern, that does not change the lean.
+
+`Spela`, `Läge` Right nine times from `Duell`: `Håll zonen`. `Bana` Right twice from `Månkarusellen`: `Fyrklövern`. Keep `Mål` `först till 60 poäng`, `Tid` `3 min`, `Skepp` `4` and `Lag` `två lag`. On `Spelare 2` press Right until it reads `ingen`. You fly with one bot against two. Play two or three matches. The score line reads `Röda … - Blå …`; you are on the red team.
+
+- Does your side seem to win too easily, or the other side's bots seem weak? Does a win feel earned?
+- Can you tell your team from the other by the marks alone: red circles round yours, blue squares round theirs (4.5)?
+- *If you have time:* one `Samlarkamp` on `Månkarusellen` (`Läge` Left twice from `Håll zonen`), seated the same way. Your bot teammate may leave its crystals to chase a carrier of the other team. Help, or desertion? (`0109`)
+
 ```
 Decor: depth reads: …   taken for something solid: …   hides a ship: …   tools easy: …
 Looks worth unlocking: …   still told apart: …   thresholds: …   Flygkonst grew: (yes / no / not tried)
 Ghost taken for a ship: …   join/split cut: (fine / abrupt)
+Håll zonen: matches won … of …   too easy: (yes / no / cannot say)   teams told apart by circle and square: …
+Samlarkamp teammate chasing: (help / desertion / not tried)
 ```
 
 ## 9. Colour vision and fewer flashes (10 min, optional)
 
 **A. Colour vision** (FX_R16.10). Only a person with impaired colour vision can answer this. If none is at hand, answer "not tested". FX_R16.10 then stays `pågår`. In `Inställningar`, set `Färgseende` to `rött-grönt` (for red-green weakness) or `blått-gult` (for blue-yellow). Play a Strid of four ships against bots on `Dubbelstjärnan` for two minutes, and look at the radar too.
-- Can the player tell the four players and the computer's red apart, in play and on the radar?
+- Can the player tell the four players and the computer's red apart, in play and on the radar? And the two teams, now also by shape: a circle for red, a square for blue (4.5)?
 
 **B. Fewer flashes** (FX_R16.10). Set `Färre blixtar` to `på`. Then the picture does not shake, the flash of an explosion and its light are 0.3 as bright, a protected ship does not blink, the grid's ripple is calmer, and there is no slowdown. Play a duel with many explosions, and fly Flykten once.
 - Does anything in play still flash in a way that would trouble a player sensitive to it?
@@ -350,7 +363,7 @@ Fewer flashes: still flashing: …
 **The requirements.** These move statuses, not the gate.
 
 - **R1 FX_R14.10 the grid** (4.2). Makes gravity seen? Busy, right or faint?
-- **R2 FX_R14.19 told apart** (4.5, 8 A, 8 B). Players and teams by colour and shape at play zoom; a planet from a wall by shape; decor never taken for something solid.
+- **R2 FX_R14.19 told apart** (4.5, 8 A, 8 B, 8 E). Players and teams by colour and shape at play zoom, the teams by a red circle and a blue square; a planet from a wall by shape; decor never taken for something solid.
 - **R3 FX_R16.10** (9). Colour vision told apart; fewer flashes enough.
 - **R4 FX_R16.16** (6.1, 6.3). Menus, displays, results and radar read well through the glow? The editor's panel belongs?
 - **R5 FX_R16.17** (6.1). The font reads well at the standard size and at the largest, and is sharp at every size on your screen?
@@ -360,11 +373,12 @@ Fewer flashes: still flashing: …
 - **R9 FX_R16.13** (6.6). See decision 12.8.
 - **R10 FX_R14.18** (3). The slowdown: weight or stutter.
 - **R11 FX_R14.11** (4.3). Bent starlight noticed; bending or fault.
-- **R12 Things that turn** (4.6). A rolling ball or cargo looks and plays right.
+- **R12 Things that turn** (4.6). A rolling ball or cargo looks and plays right; a heap at rest looks at rest (or "not tested").
 - **R13 Belägringen** (7). Klippan seen and used; the bend; the moon's look.
 - **R14 Decor** (8 A). Depth; never solid; hides too much; tools easy.
 - **R15 FX_R13.12 looks** (8 B). Worth unlocking; told apart; thresholds. Stays `pågår`.
 - **R16 The ghost and the panes** (8 C, 8 D). Ghost never taken for a ship; the join/split cut.
+- **R17 Håll zonen alone with bots** (8 E, `0110`). Does your side's lean among bots feel wrong? Samlarkamp's chasing teammate: help or desertion?
 
 ## 11. Where each question of the gate report is met
 
@@ -378,7 +392,7 @@ The gate report is `docs/waves/W9/grindrapport.md`.
 | | FX_R14.15 sound half, visual half | 2 A, 3, 4.1 | 4 |
 | Paketet | FX_R19.08 | 5 | 6 |
 | Colour vision and fewer flashes | FX_R16.10 colour vision, fewer flashes | 9 | R3 |
-| | FX_R14.19 players and teams; planet and wall | 4.5 | R2 |
+| | FX_R14.19 players and teams (circle and square); planet and wall | 4.5, 8 E | R2 |
 | The menu and text pass | FX_R16.17 the font | 6.1 | R5 |
 | | FX_R16.16 one look through the glow; the editor's panel | 6.1, 6.3 | R4 |
 | | FX_R16.20 backdrops | 6.2 | R7 |
@@ -390,11 +404,12 @@ The gate report is `docs/waves/W9/grindrapport.md`.
 | | FX_R14.11 bent starlight | 4.3 | R11 |
 | | FX_R14.18 how the slowdown feels (its reading is settled, `0107` 4) | 3 | R10 |
 | Flykten | time and understanding; the chase; fairness; the look | 3 | 7 |
-| | things that turn | 4.6 | R12 |
+| | things that turn; a heap at rest | 4.6 | R12 |
 | Belägringen's moon | seen and used; the bend; the look | 7 | R13 |
 | Part E | decor (FX_R14.19 and play) | 8 A | R14, R2 |
 | | FX_R13.12 looks | 8 B | R15 |
 | | the ghost; the join | 8 C, 8 D | R16 |
+| Open points (`0110`) | the Håll zonen lean, alone with bots | 8 E | R17 |
 
 **Requirements with `manuell: docs/waves/W9/grindrapport.md`** (`docs/krav/krav.yaml`): FX_R13.12, FX_R14.10, FX_R14.15, FX_R14.19, FX_R15.04, FX_R15.05, FX_R15.06, FX_R16.10, FX_R16.16, FX_R16.17, FX_R16.18, FX_R16.20, FX_R19.08. FX_R16.15 and FX_R16.09 are `pågår` without such a line. Answering R6 and R8 informs them but does not by itself move them (section 15, N4).
 
@@ -421,6 +436,7 @@ These are questions the decision notes leave to you, the customer, rather than t
 | 12.15 | **Panes join all at once** (`0106`): three or four players' panes join into one together, not two of them while the others stay apart. Right reading of FX_R08.17? |
 | 12.16 | **Guests share one ghost** (`0106`, the builder's choice under `0107` answer 3). Keep? |
 | 12.17 | **The W9b plan** (`docs/genomforandeplan.md`, "W9b De åtta Kan-kraven"): its goal, deliveries, proofs and human check are the builder's proposal, which you have not seen (`0107`, answers 8 and 9). Approve, or change? |
+| 12.18 | **The teams' marks by shape** (`0100`, addendum 2026-12-11, the builder's choice, not asked): a circle for red, a square for blue, 4 px outside the player's ring. Keep, or other shapes? |
 
 **Open from W8, not asked here.** `0107` leaves W8's gate questions 4 (the gamepad's layout, `0095`), 7 (the class values against chapter 3's table) and 9 (the builder's two choices in `0098`) open. So are a sound for a dry return and a dry ship in Håll zonen (`0107`, answer 12). They belong to W8's protocol: `docs/waves/W8/spelprov.md`, decisions 95.1, 80.1 and 93.2, 90.1 and 90.3.
 
@@ -437,12 +453,13 @@ No gate from W2 to W8 is signed. These could be done in the same sitting, each w
 
 ## 14. What only a person can judge
 
-Said once, plainly. I have not started the game. Nothing in this protocol was seen, heard or flown by me. Every fact was read in the files and code at `f37d628`, or taken from the decision notes, whose figures are the builders' probes. The decision notes say the same of themselves: the builders cannot hear, and flew nothing by hand.
+Said once, plainly. I have not started the game. Nothing in this protocol was seen, heard or flown by me. Every fact was read in the files and code at `f37d628`, checked again at `226b2d88`, or taken from the decision notes, whose figures are the builders' probes. The decision notes say the same of themselves: the builders cannot hear, and flew nothing by hand.
 
 - **How anything sounds:** the tone, the thump, the dip, the music and its layers, on real speakers.
 - **How the picture feels in motion:** glow, light, dust, grid, bent stars, speed lines, the slowdown, the cut to the star.
 - **Whether a person understands Flykten in time,** and whether it is fair.
 - **Whether text reads well,** in either language and at any size, through the glow.
+- **Whether the teams' marks are told apart at play zoom, whether a heap looks at rest, and whether Håll zonen feels lopsided** when one person plays with bots.
 - **Whether people with impaired colour vision can tell the colours apart.** Only such people can say.
 - **Whether the package starts on a Mac that has never had Java,** and whether a gamepad works from it.
 
@@ -462,11 +479,18 @@ Said once, plainly. I have not started the game. Nothing in this protocol was se
 - in `sim`: `Waves` (a world wave gives an `Exploded` event);
 - in `desktop`: `DesktopLauncher`, `HomeDirectory`, and `desktop/build.gradle.kts` (the package's name and launcher).
 
+**Checked again, at `226b2d88`, on 2026-12-16:**
+- `git log` and `git diff f37d628..226b2d88`: no file under `assets/`, `desktop/` or `tools/` changed, and in `client-gdx` only six team scenes' reference images, so no screen text, row, key or level;
+- the diffs of `0d54d50e`, `56dfe1a2` and `ea779614` (`TeamMarks`, `0100`'s addendum of 2026-12-11), of `fdfcf5f7` and `134a7b2d` (`GameMatch`, `0108`, `0109`), of `809543a3` and `f908772e` (`0104`'s two addenda on heaps), `0110`, and `7b49db82` (a test only);
+- for 8 E: `DuelSetup` (the modes' order, `Håll zonen` ninth to the right; the team rows and their defaults; the seats' choices), `GameData.LEVELS` (Håll zonen's levels: Månkarusellen, Vågskålen, Fyrklövern), `team.red`, `hud.teamScore`;
+- for 4.6: the loose objects of every shipped level and of `assets/stress/level.json`, `assets/data/editor/defaults.json`, `SandboxActions.objectInFront`, and how `SceneBuilder` draws a loose object.
+
 **Not done:**
 - The game was not started, no Gradle task was run, and the package was not built.
 - No image was looked at; no sound was heard.
 - The menu counts ("Right eight times") are worked out from the code's lists, not pressed.
 - The two `sed` lines of part 8 B and the `java_home` check of part 5 were not run.
+- Part 8 E's counts and defaults, and that a level in `~/.fysix2/banor/` shows as `… (egen)`, are read from the code, not tried. The new marks were not looked at, not even in the references.
 
 **Findings:**
 
@@ -481,6 +505,13 @@ Said once, plainly. I have not started the game. Nothing in this protocol was se
   - *What:* the gate report asks "FX_R16.15, text size" in its menu section. In `docs/krav/krav.yaml` both FX_R16.15 and FX_R16.09 are `pågår` without `manuell:`.
   - *Why it matters:* a signature on R6 and R8 does not by itself move either. The builder should say what else each lacks. `0103` names the editor's and the flight lab's text size for FX_R16.15, and the missions in English for FX_R16.09.
 - **N5. No shipped level has decor.** **Notering.** Every shipped level's `decor` is empty (script). Part E's decor questions can be answered only on a level the person draws (part 8 A) or from the probe pictures. `0106` says so.
+- **N6. No heap can be seen from the menus.** **Notering.**
+  - *What:* no shipped level has more than one loose object, and those of `ovningsfaltet` and `skuggsidan` are anchored. The flight lab's `1` (`SandboxActions.java:41–50`, no shape) and the editor's `A` (`assets/data/editor/defaults.json`, `"shape": []`) make round objects, drawn as discs with no turn (`SceneBuilder.java:402–410`). The only shaped asteroids are the stress level's 196 (`assets/stress/level.json`), which no menu offers.
+  - *Why it matters:* `0104` (addendum on heaps, "What only a person can judge") asks whether a heap at rest looks at rest. 4.6 can ask it only if the builder gives a level; otherwise R12's heap half stays "not tested".
+- **N7. The gate report still names the team's ring, and does not yet carry the Håll zonen lean.** **Notering.**
+  - *What:* `docs/waves/W9/grindrapport.md:29` asks for "the team's ring"; since `0d54d50e` the mark is a red circle or a blue square. `0110` ("Decides") says the lean is an open point in the gate report; at `226b2d88` the report has no such point.
+  - *Why it matters:* the protocol asks both (R2, R17, and section 11's row "Open points"). The gate report should ask them the same way when it is written.
+- **N8. One person cannot measure the lean, only say whether it feels wrong.** **Notering.** The shares are from 40 matches a row, with a standard error of about 8 points (`0109`). Two or three matches in 8 E say nothing about the share. R17 asks only what `0110` leaves to the playtest: whether it feels wrong.
 
 ## 16. Answers
 
@@ -502,7 +533,7 @@ Reading of "känsla" (as in "Decided in advance", or changed to: …):
 8:
 R1:      R2:      R3:      R4:      R5:      R6:
 R7:      R8:      R10:     R11:     R12:     R13:
-R14:     R15:     R16:
+R14:     R15:     R16:     R17:
 Decisions (the number, then the answer; leave out what you do not want to answer):
   12.…
 Anything else:
