@@ -57,6 +57,19 @@ class LaserOnlyRulesFormatTest {
   }
 
   @Test
+  void aTimedCopyKeepsTheOneWeaponAndTheOneHit() throws IOException {
+    RuleSet rules =
+        Formats.readRules(
+            text(Files.readString(RULES.resolve("bara-laser.json"))), "bara-laser.json");
+    // As a team mode is played: with a time limit (FX_R09.03).
+    RuleSet timed = rules.withTimeLimit(300);
+    assertEquals(300, timed.timeLimit());
+    assertEquals("laser", timed.onlyWeapon());
+    assertTrue(timed.oneHit());
+    assertEquals(rules, timed.withTimeLimit(rules.timeLimit()), "and nothing else changes");
+  }
+
+  @Test
   void theOtherShippedRulesKeepTheClassesWeaponsAndTheirDamage() throws IOException {
     for (String file : List.of("modern.json", "klassisk.json")) {
       RuleSet rules = Formats.readRules(text(Files.readString(RULES.resolve(file))), file);

@@ -34,9 +34,9 @@ The two are apart, so that a rule set may have either without the other. The che
 ## Tests
 
 - `LaserOnlyTest` (`sim`), tagged FX_R06.12: under the rule set, a fighter whose class carries the cannon and the bomb fires the laser, and one hit destroys a ship with full shield and hull, either way round; the second mount fires nothing.
-- `LaserOnlyTest`, untagged: the laser alone without the one hit hurts by its damage; the one hit with the classes' own weapons destroys by the cannon too, and a ramming is no shot; a wreck's shrapnel hurts the ship beside it but does not destroy it; the two fields enter the state sum only when set; a match without the weapon the rules name is refused.
-- `LaserOnlyRulesFormatTest` (`format`): the shipped rule set (tagged FX_R06.12); the other shipped rule sets have neither field; a version 1 rule set gets neither and one that names them is refused; a blank weapon is refused.
-- `LaserOnlyInTheGameTest` (`client-core`), tagged FX_R06.12: the game's rule set played as the game plays it, two shipped fighters, which carry no laser, flown by the hardest bots on Månringen. Each player's display names the laser and not the class's cannon, every ship fires the laser alone, a ship is shot down, and each hit on a ship destroys it in the same step.
+- `LaserOnlyTest`, untagged: the laser alone without the one hit hurts by its damage; the one hit with the classes' own weapons destroys by the cannon too, and a ramming is no shot: its first blow hurts by its damage; a wreck's shrapnel hurts the ship beside it but does not destroy it; the two fields enter the state sum only when set; a match without the weapon the rules name is refused.
+- `LaserOnlyRulesFormatTest` (`format`): the shipped rule set (tagged FX_R06.12); a timed copy keeps both fields; the other shipped rule sets have neither field; a version 1 rule set gets neither and one that names them is refused; a blank weapon is refused.
+- `LaserOnlyInTheGameTest` (`client-core`), tagged FX_R06.12: the game's rule set played as the game plays it, two shipped fighters, which carry no laser, flown by the hardest bots on Månringen. Each player's display names the laser and not the class's cannon, every ship fires, and fires the laser alone, a ship is shot down, and each hit on a ship destroys it in the same step. A second test, also tagged, takes the rule set as a team mode plays it, with a time limit, and arms every class a player may fly: each carries the laser alone, keeps its hull, shield, engine and side thrusters, and has the energy to fire it.
 
 ## Not checked
 
@@ -58,3 +58,5 @@ FX_R06.12 is shown by `LaserOnlyTest`, `LaserOnlyRulesFormatTest` and `LaserOnly
 - `sim.api` and `granssnitt.md` say that a match arms its pilots and that the check refuses a weapon the match lacks.
 - The hand copies of a rule set and a ship class became `RuleSet.withTimeLimit` and `ShipDef.withWeapons`, in the records.
 - This note: the lighter ship, the computer's ships under the one hit, recordings, the setup's check, and that a later part rewrites `bara-laser.json`.
+
+`kravrevisor` (`docs/waves/W9b/krav-b.md`) found `klar` earned, with one shortcoming: nothing guarded the team mode's timed copy, so a copy that dropped the two fields went unseen. Now a format test and the game's test take the timed rule set. Its notes: every ship of the match test must fire, every class a player may fly is armed in a test, and the ramming test fails when a ramming destroys at once. That the menu offers the rule set is shown by the game's list of rule sets (`GameDataTest`), which the setup's rules row steps through; no test moves the row.

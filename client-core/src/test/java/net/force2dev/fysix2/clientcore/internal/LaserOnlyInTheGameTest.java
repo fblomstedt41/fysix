@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -93,6 +96,12 @@ class LaserOnlyInTheGameTest {
             .distinct()
             .toList();
     assertEquals(List.of("laser"), fired, "the weapons fired");
+    for (int slot = 0; slot < 2; slot++) {
+      int shooter = slot;
+      assertTrue(
+          events.stream().anyMatch(e -> e instanceof SimEvent.Fired f && f.slot() == shooter),
+          "ship " + slot + " fired");
+    }
     assertTrue(events.stream().anyMatch(LaserOnlyInTheGameTest::shotDown), "a ship was shot down");
     for (SimEvent e : events) {
       if (e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.SHOT) {
@@ -105,6 +114,33 @@ class LaserOnlyInTheGameTest {
                             && x.tick() == d.tick()),
             "the hit at step " + d.tick() + " destroyed ship " + d.slot());
       }
+    }
+  }
+
+  @Test
+  @Krav("FX_R06.12")
+  void everyClassAPlayerMayFlyCarriesTheLaserAloneUnderTheRuleSetAsATeamModePlaysIt() {
+    GameData data = GameData.read(LaserOnlyInTheGameTest::asset);
+    // A team mode plays the rule set with a time limit (FX_R09.03).
+    RuleSet rules = GameMatch.timed(data.rules.get(data.ruleNames().indexOf("Bara laser")), 300);
+    assertEquals("laser", rules.onlyWeapon());
+    assertTrue(rules.oneHit());
+    for (ShipDef ship : data.classes) {
+      Pilot armed = new Pilot(ship, 0, 3).armedBy(rules);
+      assertEquals(List.of("laser"), armed.ship().weapons(), ship.id());
+      assertEquals(List.of(ship.magazine("laser")), armed.rounds(), ship.id());
+      assertEquals(ship.hull(), armed.ship().hull(), ship.id());
+      assertEquals(ship.shield(), armed.ship().shield(), ship.id());
+      assertEquals(ship.engineForce(), armed.ship().engineForce(), ship.id());
+      assertEquals(ship.sideThrusters(), armed.ship().sideThrusters(), ship.id());
+      assertTrue(
+          ship.energy()
+              >= data.weapons().stream()
+                  .filter(w -> w.id().equals("laser"))
+                  .findFirst()
+                  .orElseThrow()
+                  .energyCost(),
+          ship.id() + " can fire it");
     }
   }
 

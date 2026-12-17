@@ -177,6 +177,16 @@ class LaserOnlyTest {
                         && d.cause() == SimEvent.DamageCause.SHIP
                         && d.hullLoss() + d.shieldLoss() > 0),
         "the ships met: " + crash);
+    // The first blow of the ramming takes what its damage takes, not all of the shield and hull.
+    SimEvent.Damaged first =
+        crash.stream()
+            .filter(e -> e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.SHIP)
+            .map(e -> (SimEvent.Damaged) e)
+            .findFirst()
+            .orElseThrow();
+    double full = TestWorlds.fighter().shield() + TestWorlds.fighter().hull();
+    assertTrue(
+        first.shieldLoss() + first.hullLoss() < full, "a ramming hurts by its damage: " + first);
     assertFalse(
         crash.stream()
             .anyMatch(
