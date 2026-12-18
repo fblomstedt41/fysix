@@ -68,7 +68,7 @@ class TeamLevelsTest {
                         pilots,
                         0L,
                         mode,
-                        List.of(),
+                        ShippedMatches.enemyShips(data),
                         null,
                         "medium",
                         3))) {
@@ -238,6 +238,29 @@ class TeamLevelsTest {
                 return off < planet.radius();
               }),
           new Claim(
+              "levels/moderskeppen.json",
+              "två lag med var sitt moderskepp",
+              f ->
+                  f.level().motherShips().size() == 2
+                      && f.level().motherShips().get(0).team() == 0
+                      && f.level().motherShips().get(1).team() == 1),
+          new Claim(
+              "levels/moderskeppen.json",
+              "planeten i mitten skyddar mot tornens eld",
+              f -> {
+                // The planet stands on the line between the two mother ships, between them.
+                var a = f.level().motherShips().get(0);
+                var b = f.level().motherShips().get(1);
+                BodyDef planet = f.level().bodies().get(0);
+                double dx = b.x() - a.x();
+                double dy = b.y() - a.y();
+                double length = Math.hypot(dx, dy);
+                double off =
+                    Math.abs(dx * (planet.y() - a.y()) - dy * (planet.x() - a.x())) / length;
+                double along = (dx * (planet.x() - a.x()) + dy * (planet.y() - a.y())) / length;
+                return off < planet.radius() && along > 0 && along < length;
+              }),
+          new Claim(
               "levels/vagskalen.json",
               "där den som står still faller",
               f -> f.inTheZone()[0] > f.engine() / 10));
@@ -272,7 +295,7 @@ class TeamLevelsTest {
                   pilots,
                   0L,
                   mode,
-                  List.of(),
+                  ShippedMatches.enemyShips(data),
                   null,
                   "medium",
                   3));

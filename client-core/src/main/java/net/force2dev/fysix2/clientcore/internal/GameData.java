@@ -56,7 +56,8 @@ public final class GameData {
           "levels/mankarusellen.json",
           "levels/brunnarna.json",
           "levels/vagskalen.json",
-          "levels/fyrklovern.json");
+          "levels/fyrklovern.json",
+          "levels/moderskeppen.json");
 
   /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
   static final List<String> MODES =

@@ -249,17 +249,19 @@ public final class GameMatch {
                     mission,
                     setup.difficulty())
                 : new MatchSetup(
-                    level,
-                    data.tuning,
-                    rules,
-                    data.weapons(),
-                    pilots,
-                    0L,
-                    setup.modeName(),
-                    data.enemyShips,
-                    null,
-                    net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
-                    setup.scoreLimit()));
+                        level,
+                        data.tuning,
+                        rules,
+                        data.weapons(),
+                        pilots,
+                        0L,
+                        setup.modeName(),
+                        data.enemyShips,
+                        null,
+                        net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+                        setup.scoreLimit())
+                    // In a team mode, the first people of a mother ship's team go aboard it.
+                    .withCrews(Crews.of(level, pilots, flown, setup.modeName())));
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
     for (Rival rival : rivals) {

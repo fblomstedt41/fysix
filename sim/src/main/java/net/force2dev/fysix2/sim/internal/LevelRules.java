@@ -35,6 +35,7 @@ import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.Ability;
+import net.force2dev.fysix2.sim.api.Crew;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -183,6 +184,9 @@ public final class LevelRules {
     }
     if (problems.isEmpty()) {
       motherShips(setup, groups, problems);
+    }
+    if (problems.isEmpty()) {
+      crews(setup, problems);
     }
     if (problems.isEmpty() && setup.isMission()) {
       MissionRules.places(setup, problems);
@@ -338,6 +342,53 @@ public final class LevelRules {
       for (String group : level.waves().get(w).groups()) {
         if (level.enemies().stream().noneMatch(e -> e.group().equals(group))) {
           problems.add("waves[" + w + "].groups: no ship is of the group '" + group + "'");
+        }
+      }
+    }
+  }
+
+  /**
+   * The players aboard the mother ships (FX_R03.13, docs/adr/0117): each crew names a mother ship
+   * of the level, no ship twice; each post a player's slot or none, at least one taken, not the
+   * same slot at both; no slot in two crews; and each player aboard on the ship's team.
+   */
+  private static void crews(MatchSetup setup, List<String> problems) {
+    List<Integer> ships = new ArrayList<>();
+    List<Integer> aboard = new ArrayList<>();
+    for (int k = 0; k < setup.crews().size(); k++) {
+      Crew crew = setup.crews().get(k);
+      String where = "crews[" + k + "]";
+      int m = crew.motherShip();
+      if (m < 0 || m >= setup.level().motherShips().size()) {
+        problems.add(where + ": the level has no mother ship " + m);
+        continue;
+      }
+      if (ships.contains(m)) {
+        problems.add(where + ": the mother ship " + m + " has another crew");
+      }
+      ships.add(m);
+      if (crew.helm() == Crew.NONE && crew.gunner() == Crew.NONE) {
+        problems.add(where + ": no one is aboard");
+      }
+      if (crew.helm() != Crew.NONE && crew.helm() == crew.gunner()) {
+        problems.add(where + ": one player at both the helm and the guns");
+      }
+      for (int slot : new int[] {crew.helm(), crew.gunner()}) {
+        if (slot == Crew.NONE) {
+          continue;
+        }
+        if (slot < 0 || slot >= setup.pilots().size()) {
+          problems.add(where + ": no player's slot " + slot);
+          continue;
+        }
+        if (aboard.contains(slot) && crew.helm() != crew.gunner()) {
+          problems.add(where + ": the player " + slot + " is aboard another mother ship");
+        }
+        aboard.add(slot);
+        int team = setup.level().motherShips().get(m).team();
+        if (setup.pilots().get(slot).team() != team) {
+          problems.add(
+              where + ": the player " + slot + " is not on the mother ship's team " + team);
         }
       }
     }

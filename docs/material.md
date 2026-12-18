@@ -66,6 +66,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/brunnarna.json` | Level: Brunnarna (Erövra flaggan, Samlarkamp, Boll; `docs/adr/0081`) | Written for the project in the level format, mirrored left to right | The project's own; the customer owns it |
 | `levels/dubbelstjarnan.json` | Level: Dubbelstjärnan (Strid, Erövra flaggan, Boll; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `levels/fyrklovern.json` | Level: Fyrklövern (Strid, Boll, Håll zonen; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
+| `levels/moderskeppen.json` | Level: Moderskeppen (Strid, two mother ships to crew; `docs/adr/0117`) | Written for the project in the level format | The project's own; the customer owns it |
 | `levels/mankarusellen.json` | Level: Månkarusellen (Strid, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `levels/vagskalen.json` | Level: Vågskålen (Erövra flaggan, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `music/drift.json` | The parameters of the music Drift, slow and open (A minor, 76 beats a minute): three layers, calm, tension and battle (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |

@@ -361,17 +361,19 @@ public final class DuelRecording {
     }
     MatchSetup setup =
         new MatchSetup(
-            data.levels.get(level),
-            data.tuning,
-            played,
-            data.weapons(),
-            pilots,
-            replay.header().seed(),
-            mode,
-            data.enemyShips,
-            null,
-            net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
-            limit);
+                data.levels.get(level),
+                data.tuning,
+                played,
+                data.weapons(),
+                pilots,
+                replay.header().seed(),
+                mode,
+                data.enemyShips,
+                null,
+                net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+                limit)
+            // The crews its seats give, as the game gave them (FX_R03.13, docs/adr/0117).
+            .withCrews(Crews.of(data.levels.get(level), pilots, flown, mode));
     // A line this game cannot have written, such as a team the mode does not have: refused as a
     // damaged recording, as a mission's is (docs/adr/0088).
     List<String> problems = Simulations.check(setup);

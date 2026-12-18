@@ -1326,6 +1326,8 @@
     "fieldHelp.motherShipDef.behaviour" : "Hur det rör sig: håller platsen, följer en väg eller jagar närmaste skepp det ser.",
     "field.motherShipDef.path" : "Väg",
     "fieldHelp.motherShipDef.path" : "Vägen det följer, med namn, när det ska följa en. Tomt annars.",
+    "hud.helm" : "Rorsman på {0}, fart {1}",
+    "hud.gunner" : "Skytt på {0}",
     "hud.motherShip" : "{0}: sköld {1}",
     "hud.motherCore" : "Kärna {0} %, motor {1} %",
     "hud.motherParts" : "Torn {0}/{1}, skrov {2}/{3}, hangar {4}",

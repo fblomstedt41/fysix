@@ -247,7 +247,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R03.14
     text: "Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt."
     prio: Kan
