@@ -16,7 +16,11 @@ final class Landing {
   private final Walls walls;
   private final List<WallDef> wallDefs;
   private final Tuning tuning;
-  private final int[] scratch;
+
+  /** The normal of the wall each ship landed on, where it touched: the way out of its ground. */
+  private final double[] groundX;
+
+  private final double[] groundY;
 
   Landing(Ships ships, Bodies bodies, Walls walls, List<WallDef> wallDefs, Tuning tuning) {
     this.ships = ships;
@@ -24,23 +28,45 @@ final class Landing {
     this.walls = walls;
     this.wallDefs = wallDefs;
     this.tuning = tuning;
-    this.scratch = new int[walls.edgeCount];
+    this.groundX = new double[ships.restX.length];
+    this.groundY = new double[ships.restX.length];
   }
 
   /**
-   * Tells whether the ground under a ship landed on a wall has worn away: no edge in play is left
-   * within a ship's touch of where it sits (FX_R07.07, docs/adr/0116). Asked only once a piece of a
-   * wall has broken off, so that a level with no wall that wears plays as it did.
+   * Tells whether the ground under a ship landed on a wall has worn away: no wall is left just
+   * beyond where it touched, against the normal it landed on (FX_R07.07, docs/adr/0116). A wall
+   * beside it does not hold it up. Asked only once a piece of a wall has broken off, so that a
+   * level with no wall that wears plays as it did.
    */
   boolean groundIsGone(int i) {
-    return ships.landedOn[i] == Ships.ON_WALL
-        && walls.goneCount() > 0
-        && !walls.edgeWithin(
-            ships.restX[i], ships.restY[i], ships.radius(i, tuning) + GROUND_REACH, scratch);
+    if (ships.landedOn[i] != Ships.ON_WALL || walls.goneCount() == 0) {
+      return false;
+    }
+    double depth = ships.radius(i, tuning) + GROUND_DEPTH;
+    return !walls.contains(
+        ships.restX[i] - groundX[i] * depth, ships.restY[i] - groundY[i] * depth);
   }
 
-  /** How far beyond a ship's radius the ground it sits on may lie, in e. */
-  private static final double GROUND_REACH = 1;
+  /** How far into the ground beyond its touch a landed ship's ground is looked for, in e. */
+  private static final double GROUND_DEPTH = 1;
+
+  /**
+   * Adds the normals the ships on walls landed on to a state sum, on a level with a wall that
+   * wears, the only one that asks them.
+   */
+  long hash(long hash) {
+    if (walls.pieces == 0) {
+      return hash;
+    }
+    long h = hash;
+    for (int i = 0; i < groundX.length; i++) {
+      if (ships.landedOn[i] == Ships.ON_WALL) {
+        h = StateHash.mix(h, Double.doubleToLongBits(groundX[i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(groundY[i]));
+      }
+    }
+    return h;
+  }
 
   /** Gives a landed ship the velocity of what it sits on. */
   void rideVelocity(int i) {
@@ -134,6 +160,8 @@ final class Landing {
     ships.landedOn[i] = on;
     ships.restX[i] = restX;
     ships.restY[i] = restY;
+    groundX[i] = mover.touchNormalX;
+    groundY[i] = mover.touchNormalY;
     if (on == Ships.ON_WALL) {
       out.add(
           new SimEvent.Landed(

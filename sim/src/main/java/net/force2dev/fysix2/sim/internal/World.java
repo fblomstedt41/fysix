@@ -1104,6 +1104,7 @@ public final class World implements Simulation {
     hash = motherShips.hash(hash);
     // Nor for a level without a wall that wears (docs/adr/0116).
     hash = terrain.hash(hash);
+    hash = landing.hash(hash);
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;

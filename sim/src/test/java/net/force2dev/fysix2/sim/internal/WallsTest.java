@@ -263,4 +263,54 @@ class WallsTest {
     }
     assertEquals(96 * 80 - 8 * 60, area, 1e-9);
   }
+
+  @Test
+  @Krav("FX_R07.07")
+  void wallsWithTheirCornersOnTheGridWithPiecesBrokenOffAreClosedByTheirEdgesInPlay() {
+    // Skylines whose corners lie on a grid of 8 or 4, as the editor's snapping lays them: many
+    // corners lie on the squares' lines, where the cut must meet them exactly.
+    for (long seed = 0; seed < 40; seed++) {
+      SplittableRandom random = new SplittableRandom(seed);
+      int grid = seed < 20 ? 8 : 4;
+      List<Point> outline = new ArrayList<>();
+      outline.add(new Point(400, 400));
+      double x = 400;
+      int columns = 192 / grid;
+      outline.add(new Point(400 + columns * grid, 400));
+      double previous = -1;
+      for (int c = columns - 1; c >= 0; c--) {
+        double top = 400 + grid * (1 + random.nextInt(160 / grid));
+        x = 400 + (c + 1) * grid;
+        if (top != previous) {
+          if (previous >= 0) {
+            outline.add(new Point(x, previous));
+          }
+          outline.add(new Point(x, top));
+        }
+        previous = top;
+      }
+      outline.add(new Point(400, previous));
+      Walls walls =
+          new Walls(
+              List.of(new WallDef("trappa", outline, new WallDef.Material(1, 1, 1, 10))),
+              0,
+              1024,
+              1024,
+              true);
+      boolean[][] gone = new boolean[64][64];
+      for (int p = 0; p < walls.pieces; p++) {
+        if (random.nextDouble() < 0.3) {
+          walls.breakOff(p);
+          gone[(int) (walls.pieceX[p] / 16)][(int) (walls.pieceY[p] / 16)] = true;
+        }
+      }
+      for (double px = 390.37; px < 600; px += 3) {
+        for (double py = 390.53; py < 570; py += 3) {
+          boolean left =
+              Geometry.inPolygon(outline, px, py) && !gone[(int) (px / 16)][(int) (py / 16)];
+          assertEquals(left, insideEdges(walls, px, py), "seed " + seed + " at " + px + "," + py);
+        }
+      }
+    }
+  }
 }

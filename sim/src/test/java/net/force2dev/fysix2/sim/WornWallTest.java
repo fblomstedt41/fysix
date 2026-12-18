@@ -244,16 +244,28 @@ class WornWallTest {
     assertTrue(whole.view().ship(0).x() < 704, "stopped by the wall: " + whole.view().ship(0));
   }
 
-  @Test
-  @Krav("FX_R07.07")
-  void aShipLandedOnAPieceThatBreaksOffFalls() {
-    // Player 1 lands on a pillar of two pieces; player 2, on a shelf below, shoots it away from
-    // under it.
+  /**
+   * Player 1 lands on a pillar of two pieces, beside a wall of rock that stands that far from it;
+   * player 2, on a shelf below, shoots the pillar away from under it.
+   */
+  private static Simulation pillar(double besideGap) {
+    double side = 1006 + besideGap;
     LevelDef level =
         TestWorlds.level(4000, 4000)
             .uniformGravity(0, -100)
             .wall("pelare", WEARS, 992, 944, 1008, 944, 1008, 976, 992, 976)
             .wall("hylla", WallDef.Material.STANDARD, 980, 784, 1020, 784, 1020, 800, 980, 800)
+            .wall(
+                "sida",
+                WallDef.Material.STANDARD,
+                side,
+                977,
+                side + 40,
+                977,
+                side + 40,
+                1100,
+                side,
+                1100)
             .spawn(1000, 983, 90)
             .spawn(1000, 807, 90)
             .build();
@@ -266,9 +278,19 @@ class WornWallTest {
     }
     assertEquals(2, brokeOff(events).size(), "both pieces shot away: " + events.size());
     TestWorlds.runAll(sim, 60, List.of(PlayerInput.NONE, PlayerInput.NONE));
-    assertFalse(sim.view().ship(0).landed(), "nothing under it: " + sim.view().ship(0));
-    assertTrue(sim.view().ship(1).landed(), "the other on its shelf: " + sim.view().ship(1));
-    assertTrue(sim.view().ship(0).y() < 972, "it falls: " + sim.view().ship(0));
+    return sim;
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aShipLandedOnAPieceThatBreaksOffFalls() {
+    // With the rock beside it far off, and half an e beside it: a wall beside it holds it not up.
+    for (double gap : new double[] {200, 0.5}) {
+      Simulation sim = pillar(gap);
+      assertFalse(sim.view().ship(0).landed(), gap + ": nothing under it: " + sim.view().ship(0));
+      assertTrue(sim.view().ship(0).y() < 972, gap + ": it falls: " + sim.view().ship(0));
+      assertTrue(sim.view().ship(1).landed(), "the other on its shelf: " + sim.view().ship(1));
+    }
   }
 
   @Test
