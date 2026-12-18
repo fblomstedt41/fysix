@@ -10,7 +10,8 @@ import java.util.Map;
  * matter relative to each other; a force divided by a mass is an acceleration in e/s².
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
- * @param id name of the ship class
+ * @param id name of the ship class: letters, digits, '-' and '_' only, as the format checks
+ *     (docs/adr/0118)
  * @param shape outline as a closed polygon in e, with the nose along the positive x axis and the
  *     origin at the centre of mass (FX_R03.11)
  * @param radius radius of the circle the ship collides and is hit with, in e (FX_R03.03)
@@ -73,6 +74,15 @@ public record ShipDef(
 
   /** The shield pulse, which empties the shield in a small shockwave (FX_R06.04.12). */
   public static final String SHIELD_PULSE = "shieldPulse";
+
+  /** The most corners a class's outline may have (FX_R11.20, docs/adr/0118). */
+  public static final int MOST_CORNERS = 24;
+
+  /**
+   * How far a corner of a class's outline may lie from its centre of mass, in radii of the circle
+   * the ship collides with (FX_R11.20, docs/adr/0118).
+   */
+  public static final double MOST_REACH = 1.5;
 
   /** The equipment a class can carry. The jump and the shield pulse came in format 4. */
   public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE, JUMP, SHIELD_PULSE);

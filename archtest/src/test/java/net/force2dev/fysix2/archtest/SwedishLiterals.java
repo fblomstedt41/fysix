@@ -53,6 +53,12 @@ final class SwedishLiterals {
               "the folder of the player's own missions among the player's files, as banor is of"
                   + " the own levels (docs/adr/0078); a folder's name, the same in every language"),
           new Exemption(
+              "GameFlow.java",
+              "skepp",
+              "the folder of the player's own ship classes among the player's files, as banor is"
+                  + " of the own levels (docs/adr/0118); a folder's name, the same in every"
+                  + " language"),
+          new Exemption(
               "BlockRows.java",
               "byggblock",
               "the folder of the player's building blocks among the player's files, as banor is of"

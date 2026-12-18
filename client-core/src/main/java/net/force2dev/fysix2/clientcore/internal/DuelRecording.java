@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -20,11 +21,12 @@ import net.force2dev.fysix2.sim.api.Simulations;
 /**
  * How a duel is recorded and played back (FX_R18.09): the recording's header names the level, the
  * rule set and each slot's lives, ability, rounds and who flew it, and carries the program version
- * and the checksums of the level and of the data the duel was played with (FX_R18.23). Each slot
- * flies its class with the game's weapons, on its own team, or in the mode Waves all on one. A
- * bot's controls are recorded like a person's, and so are those of the computer's ships in the
- * slots after the players', so a recording plays back without the bots. A mission is recorded too,
- * its setup line naming the mission, the rule set and the level of difficulty (docs/adr/0070).
+ * and the checksums of the level and of the data the duel was played with (FX_R18.23), the player's
+ * own classes it was flown in included (FX_R11.20). Each slot flies its class with the game's
+ * weapons, on its own team, or in the mode Waves all on one. A bot's controls are recorded like a
+ * person's, and so are those of the computer's ships in the slots after the players', so a
+ * recording plays back without the bots. A mission is recorded too, its setup line naming the
+ * mission, the rule set and the level of difficulty (docs/adr/0070).
  */
 public final class DuelRecording {
 
@@ -108,6 +110,7 @@ public final class DuelRecording {
       String mode,
       int slots) {
     ByteArrayOutputStream all = data(data, rules);
+    ownClasses(data, pilots, all);
     StringBuilder setup =
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (int slot = 0; slot < pilots.size(); slot++) {
@@ -175,6 +178,23 @@ public final class DuelRecording {
     }
     all.writeBytes(data.file(rules));
     return all;
+  }
+
+  /**
+   * Adds to the data the player's own classes the slots fly (FX_R11.20, FX_R18.23), each once in
+   * the order the slots name them, in its written form: an own class decides the match as the
+   * game's do, so a recording played back after it changed is refused by its data checksum. A match
+   * flown in the game's classes alone has the data checksum it had before own classes were.
+   */
+  private static void ownClasses(GameData data, List<Pilot> pilots, ByteArrayOutputStream all) {
+    List<String> added = new ArrayList<>();
+    for (Pilot pilot : pilots) {
+      ShipDef ship = pilot.ship();
+      if (classIndex(data, ship.id()) >= GameData.CLASSES.size() && !added.contains(ship.id())) {
+        added.add(ship.id());
+        Formats.writeShip(ship, all);
+      }
+    }
   }
 
   /**

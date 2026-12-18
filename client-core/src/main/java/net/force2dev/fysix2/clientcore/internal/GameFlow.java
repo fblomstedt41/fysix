@@ -25,6 +25,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RecordsDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TournamentDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
@@ -213,6 +214,7 @@ public final class GameFlow {
     }
     if (data != null) {
       loadOwnLevels(data, environment);
+      loadOwnShips(data, environment);
     }
     this.setup = data == null ? null : makeSetup(data);
     this.state = data == null ? State.FAILED : State.MAIN;
@@ -388,6 +390,9 @@ public final class GameFlow {
       } else if (editor.takeLeave()) {
         if (editor.takeSavedOwn()) {
           reloadOwnLevels();
+        }
+        if (editor.takeSavedShip()) {
+          reloadOwnShips();
         }
         editor = null;
         go(State.MAIN);
@@ -807,6 +812,8 @@ public final class GameFlow {
    * checkpoint an earlier test play saved (FX_R11.28).
    */
   private void startTestPlay(Point from, GameMatch.Checkpoint resume) {
+    // The ship class being built, when the test play was asked for with the ship tool in hand.
+    ShipDef ship = editor.takeTestShip();
     try {
       match =
           new GameMatch(
@@ -818,7 +825,8 @@ public final class GameFlow {
               settings,
               texts(),
               from,
-              resume);
+              resume,
+              ship == null ? data.fighter : ship);
     } catch (IllegalArgumentException | FormatException e) {
       failed(e);
       return;
@@ -854,6 +862,18 @@ public final class GameFlow {
     match = null;
     testPlay = false;
     go(State.EDITOR);
+  }
+
+  /**
+   * Reads the player's own ship classes again, after the editor saved one, so that the setup offers
+   * it at once (FX_R11.20).
+   */
+  private void reloadOwnShips() {
+    data.dropOwnClasses();
+    brokenOwnShips.clear();
+    loadOwnShips(data, environment);
+    // The setup keeps the players' choices where it can; its list of classes changes.
+    setup.carry(data.classes);
   }
 
   /**
@@ -2102,6 +2122,9 @@ public final class GameFlow {
   /** What was wrong with the player's own levels that could not be read, file by file. */
   private final List<String> brokenOwnLevels = new ArrayList<>();
 
+  /** What was wrong with the player's own ship classes that the game left out, file by file. */
+  private final List<String> brokenOwnShips = new ArrayList<>();
+
   /**
    * The folder of the player's own levels in the player's directory (FX_R18.14). The game's own lie
    * under {@code levels/}: no folder of the player's files has the name of one of the game's, so
@@ -2122,6 +2145,12 @@ public final class GameFlow {
   static final String OWN_CAMPAIGNS = "kampanjer";
 
   /**
+   * The folder of the player's own ship classes among the player's files, which the ship editor
+   * saves (FX_R11.20, docs/adr/0118); the game's own lie under {@code data/ships/}.
+   */
+  static final String OWN_SHIPS = "skepp";
+
+  /**
    * Reads the player's own levels and offers them after the shipped ones. One that cannot be read
    * or played is left out and named in the main menu; it is the player's work, so it is not moved.
    */
@@ -2140,6 +2169,33 @@ public final class GameFlow {
         // Whatever goes wrong with one of the player's files, the game goes on without it
         // (FX_R19.05); the file is named, and the log keeps the cause.
         failed(path, path + ": " + e.getMessage(), e, environment);
+      }
+    }
+  }
+
+  /**
+   * Reads the player's own ship classes and offers them after the game's (FX_R11.20). One that
+   * cannot be read or flown, a mother ship, or one named as a class of the game's is left out and
+   * named in the main menu; it is the player's work, so it is not moved.
+   */
+  private void loadOwnShips(GameData data, GameSession.Environment environment) {
+    for (String name : environment.home().list(OWN_SHIPS)) {
+      if (!name.endsWith(".json")) {
+        continue;
+      }
+      String path = OWN_SHIPS + "/" + name;
+      try {
+        byte[] content = environment.home().read(path);
+        data.addOwnClass(path, content == null ? new byte[0] : content);
+      } catch (RuntimeException e) {
+        // Whatever goes wrong with one of the player's files, the game goes on without it
+        // (FX_R19.05); the file is named, with what the format refuses, and the log keeps the
+        // cause.
+        brokenOwnShips.add(
+            e instanceof FormatException ? e.getMessage() : path + ": " + e.getMessage());
+        environment
+            .logger()
+            .log(System.Logger.Level.WARNING, "ett eget skepp gick inte att läsa: " + path, e);
       }
     }
   }
@@ -2176,6 +2232,9 @@ public final class GameFlow {
                 tournament == null ? "" : tournament.notice(texts)));
     for (String broken : brokenOwnLevels) {
       all.add(texts.format("notice.ownLevel", broken));
+    }
+    for (String broken : brokenOwnShips) {
+      all.add(texts.format("notice.ownShip", broken));
     }
     for (String notice : all) {
       if (!notice.isEmpty()) {

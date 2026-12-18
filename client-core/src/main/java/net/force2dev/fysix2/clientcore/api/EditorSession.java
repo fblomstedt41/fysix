@@ -20,6 +20,10 @@ import net.force2dev.fysix2.format.api.MissionDef;
  * with any tool: {@link Command#NEW}, {@link Command#SAVE} and {@link #saveAsOwn}. The campaign is
  * made new and saved by buttons of its own page.
  *
+ * <p>A ship class is built the same way, in a document of its own (FX_R11.20, docs/adr/0118): while
+ * the ship tool is in hand ({@link Tool#SHIP}), the same five things are the class's, the canvas
+ * shows the class and not the level, and a test play flies the class on the level.
+ *
  * <p>The canvas is in pixels with the origin in its lower left corner, as a {@link DrawList} is;
  * the window gives the mouse in the same pixels. The game gives the editor through {@link
  * GameSession#editor()} while the player is in it.
@@ -178,7 +182,18 @@ public final class EditorSession {
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */
-    TEST
+    TEST,
+    /**
+     * Builds a ship class (FX_R11.20, docs/adr/0118): the property panel shows the class's page,
+     * the class it starts from among the game's player classes and the player's own, its name, the
+     * values it flies by, each corner of its outline with buttons that add a corner after it and
+     * remove it, and buttons that save the class among the player's own files and start a new one;
+     * the canvas shows the ship large, with its radius, the reach its corners may have, its centre
+     * and its nose. The class is a file of its own beside the level: while the tool is in hand,
+     * {@link Command#UNDO} and {@link Command#REDO} are the class's, the check's list begins with
+     * what the format refuses in it, and {@link Command#TEST_PLAY} flies it on the level.
+     */
+    SHIP
   }
 
   /** What a button of the editor does. */
@@ -191,13 +206,13 @@ public final class EditorSession {
      */
     SAVE,
     /**
-     * Undoes the latest change: of the level, or of the campaign while the campaign tool is in
-     * hand.
+     * Undoes the latest change: of the level, of the campaign while the campaign tool is in hand,
+     * or of the ship class while the ship tool is.
      */
     UNDO,
     /**
-     * Does the latest undone change again: of the level, or of the campaign while the campaign tool
-     * is in hand.
+     * Does the latest undone change again: of the level, of the campaign while the campaign tool is
+     * in hand, or of the ship class while the ship tool is.
      */
     REDO,
     /** Copies the chosen objects. */
@@ -212,7 +227,10 @@ public final class EditorSession {
     FIELD,
     /** Shows the whole level. */
     FIT,
-    /** Test plays the level from its first start point (FX_R11.01). */
+    /**
+     * Test plays the level from its first start point (FX_R11.01), in the ship class being built
+     * while the ship tool is in hand (FX_R11.20).
+     */
     TEST_PLAY,
     /** Leaves the editor for the main menu. */
     LEAVE

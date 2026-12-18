@@ -120,6 +120,26 @@ class EditorPanelFitTest {
   }
 
   @Test
+  void noLabelButtonOrListOfTheShipPageIsWiderThanThePanelInEitherLanguage() {
+    for (String language : List.of("sv", "en")) {
+      MemoryHome home = new MemoryHome();
+      home.files.put(
+          "skepp/ett-eget-skepp-med-ett-langt-filnamn.json", "{".getBytes(StandardCharsets.UTF_8));
+      GameSessionTest.Game game =
+          new GameSessionTest.Game(
+              Map.of(), LanguageTest.speaking(language), System.getLogger("t"), home);
+      // The editor is called the same in both languages.
+      game.select("Editor");
+      game.press("Enter");
+      EditorSession editor = game.session.editor();
+      editor.tool(Tool.SHIP);
+      // The bomber, whose outline has eight corners.
+      editor.choose("shipPage.from", 3);
+      assertEquals(List.of(), faults(editor), language);
+    }
+  }
+
+  @Test
   void theTitleAndTheFileLastAskedForNameTheCampaignWhileItsToolIsInHand() {
     GameSessionTest.Game game = EditorCampaignTest.inEditor(EditorCampaignTest.homeWithMissions());
     EditorSession editor = game.session.editor();
