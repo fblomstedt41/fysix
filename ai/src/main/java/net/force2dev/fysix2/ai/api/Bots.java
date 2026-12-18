@@ -21,12 +21,19 @@ public final class Bots {
    * A bot that fights, at a difficulty level (FX_R12.02, FX_R12.03, FX_R12.04, docs/adr/0063). Each
    * time it thinks it chooses, in priority order: to keep out of a crash, which it foresees on its
    * predicted path, or away from a ship it touches; to dodge a shot that will hit it; to go to a
-   * pad for fuel or repair when it is low and the level has one for its team; to attack the nearest
-   * ship of another team; and with no one to fight, to hover or hold an orbit. It fires when its
-   * nose lies on its aim, never at a ship that is protected after coming back (FX_R12.10). The
-   * level sets how often it thinks, how far off its aim may be, how eager it is to attack, and
-   * whether its aim allows for gravity. It keeps to its plan between thoughts, so one bot flies one
-   * ship: a new bot for every slot.
+   * pad for fuel or repair when it is low and the level has one for its team; when its level slings
+   * and it hunts outside the team modes, to sling round a body that stands still between it and a
+   * target farther than it closes in to, a body nearer to it than to the target (docs/adr/0119); to
+   * attack the nearest ship of another team; and with no one to fight, to hover or hold an orbit.
+   * It fires when its nose lies on its aim, never at a ship that is protected after coming back
+   * (FX_R12.10). The level sets how often it thinks, how far off its aim may be, how eager it is to
+   * attack, whether its aim allows for gravity, and whether it slings. A level that aims {@link
+   * BotsDef#AIM_CURVED curved}, when a body is in the way of the shot its path aim would fire,
+   * searches the headings round the straight line for one whose shot gravity bends past the body
+   * onto the target: it fires along that heading when its nose is within {@link
+   * BotsDef.Behaviour#curveAimed} of it, as far as its gun reaches, gives no gas while it turns
+   * onto it, and holds its fire at that target when none is found (docs/adr/0119). It keeps to its
+   * plan between thoughts, so one bot flies one ship: a new bot for every slot.
    *
    * @param bots the bots' data: how every bot flies, and the levels
    * @param level the id of the level, one of {@code bots.levels()}
@@ -44,15 +51,16 @@ public final class Bots {
   /**
    * A bot that fights with all its ship class carries and with its pilot's piece of equipment
    * (docs/adr/0080), at a difficulty level, in the priority order of {@link #duel(BotsDef, String,
-   * ShipDef, WeaponDef, long)}. Its first mount it fires at its aim as that bot fires its gun, and
-   * no farther than the gun reaches: the cannon, the spreader's short fan, or the laser, which it
-   * aims straight at the target. Its second mount it uses by its kind: a bomb or a rocket it lets
-   * go when its predicted path meets the target's, without coming at the target from above, but not
-   * when the bot, coasting on its own predicted path, would itself lie within the blast's reach
-   * where the bomb meets the target or where the bomb's life ends (docs/adr/0092); a seeking
-   * missile it fires when the target lies ahead within the missile's sight; mines it lays when the
-   * target follows it. The afterburner it lights while it closes in on a target beyond its range
-   * with its nose on it, only while it closes slower than its approach speed (the bots' {@link
+   * ShipDef, WeaponDef, long)}, its sling included. Its first mount it fires at its aim as that bot
+   * fires its gun, its curved aim included, and no farther than the gun reaches: the cannon, the
+   * spreader's short fan, or the laser, which it aims straight at the target and never bends. Its
+   * second mount it uses by its kind: a bomb or a rocket it lets go when its predicted path meets
+   * the target's, without coming at the target from above, but not when the bot, coasting on its
+   * own predicted path, would itself lie within the blast's reach where the bomb meets the target
+   * or where the bomb's life ends (docs/adr/0092); a seeking missile it fires when the target lies
+   * ahead within the missile's sight; mines it lays when the target follows it. The afterburner it
+   * lights while it closes in on a target beyond its range with its nose on it, not while it aims a
+   * bent shot, only while it closes slower than its approach speed (the bots' {@link
    * BotsDef.Behaviour#approachSpeed} times its level's eagerness) and its tank holds more than
    * {@link BotsDef.Behaviour#burstAbove} of the most fuel it has had (docs/adr/0092); the brake it
    * holds while it keeps out of a crash at speed; the jump it makes along a dodge or toward a far
@@ -83,8 +91,9 @@ public final class Bots {
    * 1)}; a cautious one also backs off from the ship it attacks when that one closes in nearer than
    * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}), to a
    * clear place at that distance, below keeping out of a crash and dodging fire, and not while it
-   * saves its fuel (docs/adr/0092). A personality whose traits are both ½ flies exactly as that
-   * duel bot does.
+   * saves its fuel (docs/adr/0092). No trait changes a whole number of the data ({@link
+   * BotsDef#WHOLE_VALUES}). A personality whose traits are both ½ flies exactly as that duel bot
+   * does, its sling and curved aim included (docs/adr/0119).
    *
    * @param bots the bots' data
    * @param level the id of the difficulty level, one of {@code bots.levels()}
@@ -162,7 +171,9 @@ public final class Bots {
    * where its behaviour says so. What the class carries decides how it fights: a gun in its first
    * mount it fires as the duel bot does; bombs in its second it drops on its target from above; a
    * weapon that lays mines it lays along its way. It never fires or bombs at a ship that is
-   * protected (FX_R12.10). A slot of the mode Waves flies the ships of one wave after another.
+   * protected (FX_R12.10). A slot of the mode Waves flies the ships of one wave after another. Its
+   * ships never sling, and a level that aims {@link BotsDef#AIM_CURVED curved} aims by the path for
+   * them, as {@link BotsDef#AIM_PATH} does: only the duel's bots do those tricks (docs/adr/0119).
    *
    * @param bots the bots' data
    * @param level the id of the difficulty level, one of {@code bots.levels()}

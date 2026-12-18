@@ -39,6 +39,15 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
   /** How a level's aim may allow for gravity. */
   public static final List<String> AIMS = List.of(AIM_STRAIGHT, AIM_LOCAL, AIM_PATH, AIM_CURVED);
 
+  /**
+   * The numbers of {@link Behaviour} that are whole: {@code defendEvery}, a count of ships, and the
+   * curved aim's counts of headings, {@code curveHeadings} and {@code curveNarrow}, which bound
+   * what a decision costs (docs/adr/0119). A factor would make a fraction of them, or pass their
+   * bounds, so no personality's trait may change them (docs/adr/0092, addendum of 2026-12-10).
+   */
+  public static final List<String> WHOLE_VALUES =
+      List.of("defendEvery", "curveHeadings", "curveNarrow");
+
   /** Copies the list; a file without one is wrong. */
   public BotsDef {
     if (levels == null) {

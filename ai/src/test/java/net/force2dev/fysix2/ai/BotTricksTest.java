@@ -14,9 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.ai.internal.ComputerBot;
 import net.force2dev.fysix2.ai.internal.DuelBot;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -61,6 +63,8 @@ class BotTricksTest {
       int curvedHits,
       int bentFired,
       int bentHits,
+      int roundHits,
+      int slingPushes,
       int hits,
       int crashed,
       int mostPaths) {}
@@ -135,7 +139,7 @@ class BotTricksTest {
     int[] paths = new int[1];
     WorldView counted = counting(sim.view(), paths);
     int[] c = new int[7];
-    BentShots bent = new BentShots(duel);
+    BentShots bent = new BentShots(BotWorlds.fighter().weapons().get(0), duel);
     int most = 0;
     for (int t = 0; t < 120 * seconds; t++) {
       paths[0] = 0;
@@ -143,6 +147,8 @@ class BotTricksTest {
       most = StrictMath.max(most, paths[0]);
       boolean slinging = duel.doing() == DuelBot.Doing.SLING;
       c[0] += slinging ? 1 : 0;
+      // A step of the sling in which it gives gas: it steers for the pass, not only coasts.
+      c[6] += slinging && mine.thrust() > 0 ? 1 : 0;
       bent.beforeStep(sim.view());
       sim.step(
           new TickInput(sim.tick(), List.of(mine, PlayerInput.NONE), List.of()),
@@ -176,6 +182,8 @@ class BotTricksTest {
         c[3],
         bent.fired(0),
         bent.hits(0),
+        bent.roundHits(0),
+        c[6],
         c[4],
         c[5],
         most);
@@ -235,8 +243,8 @@ class BotTricksTest {
     for (Flown f : slings.get(HARD)) {
       assertEquals(0, f.crashed(), "it did not crash: " + f);
       // A sling the simulation recognises, a quarter turn and more in the near zone without
-      // touching, with its bonus, while the bot flew the sling it chose.
-      if (f.slings() >= 1 && f.slingStunts() >= 1 && f.slingBonuses() >= 1) {
+      // touching, with its bonus, while the bot flew the sling it chose, steering for its pass.
+      if (f.slings() >= 1 && f.slingPushes() > 0 && f.slingStunts() >= 1 && f.slingBonuses() >= 1) {
         slung++;
       }
     }
@@ -253,7 +261,9 @@ class BotTricksTest {
     int bent = 0;
     for (Flown f : curves.get(HARD)) {
       assertEquals(0, f.crashed(), "it did not crash: " + f);
-      if (f.curveSearches() > 0 && f.curvedAims() > 0 && f.bentHits() >= 2) {
+      // Hits whose straight line from the muzzle goes through the planet: no straight shot
+      // could make them.
+      if (f.curveSearches() > 0 && f.curvedAims() > 0 && f.roundHits() >= 2) {
         bent++;
       }
     }
@@ -382,5 +392,46 @@ class BotTricksTest {
       }
     }
     return true;
+  }
+
+  /**
+   * The computer's ship of the hardest level in a scene: a fighter of the computer that hunts,
+   * where the bot of the scene stood, and the player's ship, which does nothing, where its target
+   * stood. Tells whether its pilot ever chose a sling or searched for a bent shot.
+   */
+  private static boolean computerTricks(BodyDef body, double x0, double x1, int seconds) {
+    LevelDef level =
+        ComputerShipsTest.level(
+            List.of(new SpawnDef(x1, 10_000, 180)),
+            List.of(body),
+            List.of(),
+            List.of(),
+            List.of(
+                new EnemyDef(
+                    "jakt", "enemy-fighter", x0, 10_000, 0, 1, EnemyDef.HUNT, "", "", "", "")),
+            List.of());
+    ComputerShipsTest.Run run = new ComputerShipsTest.Run(level, MatchSetup.DUEL, "hard", 3);
+    for (int t = 0; t < 120 * seconds && !run.sim.view().match().over(); t++) {
+      run.step();
+      DuelBot pilot = ((ComputerBot) run.bots.get(0)).pilot();
+      if (pilot != null
+          && (pilot.doing() == DuelBot.Doing.SLING
+              || pilot.slings() > 0
+              || pilot.curveSearches() > 0)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Test
+  @Krav("FX_R12.05")
+  void aComputerShipOfTheHardestLevelNeitherSlingsNorBendsItsShots() {
+    // The hardest level's data slings and aims curved; the computer's ships fly by it all the
+    // same, and only the duel's bots do the tricks (docs/adr/0119).
+    BotsDef.Level hard = BotWorlds.bots().level("hard");
+    assertTrue(hard.slings() && BotsDef.AIM_CURVED.equals(hard.aim()), hard.toString());
+    assertTrue(!computerTricks(TWIN, 7_100, 12_900, 40), "slung round the planet");
+    assertTrue(!computerTricks(HEAVY, 9_130, 10_870, 30), "searched for a bent shot");
   }
 }

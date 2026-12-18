@@ -106,9 +106,6 @@ class PersonalityTest {
     assertEquals("Ada", rival("medium", DATA.bot("Ada"), 1).name());
   }
 
-  /** The whole numbers of the bots' data, which no trait may change: a count of ships. */
-  private static final List<String> WHOLE = List.of("defendEvery");
-
   /**
    * The shipped personalities scale the bots' data to values the bot can fly by: each a number,
    * above nothing where the data's is (the hard level's aim error stays 0), and a whole number
@@ -145,7 +142,7 @@ class PersonalityTest {
       } else {
         assertEquals(from, to, what);
       }
-      if (WHOLE.contains(component.getName())) {
+      if (BotsDef.WHOLE_VALUES.contains(component.getName())) {
         assertEquals(from, to, what + ", a whole number");
       }
     }
