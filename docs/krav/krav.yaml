@@ -1645,7 +1645,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.21
     text: "Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand."
     prio: Ska

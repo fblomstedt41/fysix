@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * writes the answer to {@code layout.txt}. Nothing may be cut. It measures the widgets' places; it
  * does not look at the picture, and it covers the pages the probe opens: a body's properties, a
  * goal of the mission tool, the campaign tool on the shipped campaign and on one of forty missions
- * with long file names.
+ * with long file names, and the ship tool's page of a class started from the bomber.
  */
 @Tag("render")
 class EditorLayoutRenderTest {
@@ -48,7 +48,8 @@ class EditorLayoutRenderTest {
             "Egenskaper: lillmånen (kropp)",
             "Uppdrag: Övningen",
             "Kampanj: Stjärnvägen",
-            "Kampanj: En lång kampanj")) {
+            "Kampanj: En lång kampanj",
+            "Skepp: mitt-skepp")) {
       for (String window : List.of(" in 1280 by 720", " in 1024 by 640")) {
         assertTrue(
             report.contains(page + window + RenderProbe.NOTHING_CUT),

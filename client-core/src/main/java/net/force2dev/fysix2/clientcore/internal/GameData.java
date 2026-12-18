@@ -132,7 +132,10 @@ public final class GameData {
   final TuningSet tuning;
   final ShipDef fighter;
 
-  /** The classes a player may fly, in the order of {@link #CLASSES}; the fighter is the first. */
+  /**
+   * The classes a player may fly, in the order of {@link #CLASSES}, the fighter first; then the
+   * player's own, which the ship editor builds (FX_R11.20), so that the game's keep their places.
+   */
   final List<ShipDef> classes = new ArrayList<>();
 
   /** The spreader, the rocket, the missile and the laser, in the order of {@link #NEW_WEAPONS}. */
@@ -416,36 +419,54 @@ public final class GameData {
    */
   private void checkPlayable(LevelDef level, String path, int judged) {
     for (int c = 0; c < judged; c++) {
-      for (RuleSet set : rules) {
-        for (String mode : level.modes()) {
-          if (MatchSetup.MISSION.equals(mode)) {
-            continue;
-          }
-          boolean team = LevelDef.TEAM_MODES.contains(mode);
-          List<Pilot> pilots = new ArrayList<>();
-          for (int i = 0; i < 4; i++) {
-            // In the mode Waves the players fly together (FX_R09.01.04); in a team mode in two
-            // teams, as the setup offers first (docs/adr/0081).
-            pilots.add(
-                new Pilot(
-                    classes.get(c),
-                    MatchSetup.WAVES.equals(mode) ? 0 : team ? i % 2 : i,
-                    set.lives()));
-          }
-          // A team mode is played with a time limit, the shortest the setup offers will do.
-          RuleSet played = team ? GameMatch.timed(set, CHECKED_SECONDS) : set;
-          List<String> problems =
-              Simulations.check(
-                  new MatchSetup(level, tuning, played, weapons(), pilots, 0L, mode, enemyShips));
-          if (!problems.isEmpty()) {
-            // The level, the tuning and the ship class are only wrong together: all are named.
-            throw new FormatException(
-                path + " (with data/tuning.json and " + CLASSES.get(c) + ")",
-                "cannot be played under " + set.name() + ": " + problems);
-          }
+      checkPlayable(level, path, classes.get(c), CLASSES.get(c));
+    }
+  }
+
+  /**
+   * Throws, naming the level and the class, when four ships of the class cannot play the level
+   * under every rule set.
+   */
+  private void checkPlayable(LevelDef level, String path, ShipDef ship, String shipPath) {
+    String problem = unplayable(level, ship);
+    if (problem != null) {
+      // The level, the tuning and the ship class are only wrong together: all are named.
+      throw new FormatException(
+          path + " (with data/tuning.json and " + shipPath + ")", "cannot be played " + problem);
+    }
+  }
+
+  /**
+   * What keeps four ships of a class from playing a level under every rule set, in the game's
+   * words: the rule set, as "under Modern", and what the simulation finds wrong.
+   *
+   * @return the rule set and the problems, or null when the class plays the level
+   */
+  private String unplayable(LevelDef level, ShipDef ship) {
+    for (RuleSet set : rules) {
+      for (String mode : level.modes()) {
+        if (MatchSetup.MISSION.equals(mode)) {
+          continue;
+        }
+        boolean team = LevelDef.TEAM_MODES.contains(mode);
+        List<Pilot> pilots = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+          // In the mode Waves the players fly together (FX_R09.01.04); in a team mode in two
+          // teams, as the setup offers first (docs/adr/0081).
+          pilots.add(
+              new Pilot(ship, MatchSetup.WAVES.equals(mode) ? 0 : team ? i % 2 : i, set.lives()));
+        }
+        // A team mode is played with a time limit, the shortest the setup offers will do.
+        RuleSet played = team ? GameMatch.timed(set, CHECKED_SECONDS) : set;
+        List<String> problems =
+            Simulations.check(
+                new MatchSetup(level, tuning, played, weapons(), pilots, 0L, mode, enemyShips));
+        if (!problems.isEmpty()) {
+          return "under " + set.name() + ": " + problems;
         }
       }
     }
+    return null;
   }
 
   /** How many of the levels ship with the game; the player's own come after them. */
@@ -472,6 +493,89 @@ public final class GameData {
       levels.remove(levels.size() - 1);
       levelPaths.remove(levelPaths.size() - 1);
     }
+  }
+
+  /**
+   * Adds one of the player's own ship classes, which the ship editor builds (FX_R11.20), after the
+   * game's and any own added before: read as a shipped one is, and played on every shipped level
+   * under every rule set, as the game's classes are. It is refused when it is a mother ship, or is
+   * named as a class of the game's or an own class added before, since a recording names the class
+   * it flew by its name.
+   *
+   * @param path the class's name in the player's directory, such as "skepp/pil.json"
+   * @param content the file
+   * @throws FormatException naming the file and what is wrong with it
+   */
+  void addOwnClass(String path, byte[] content) {
+    ShipDef ship = Formats.readShip(new ByteArrayInputStream(content), path);
+    if (ship.mother() != null) {
+      throw new FormatException(path, "mother: a mother ship is not flown by a player");
+    }
+    if (isGameClass(ship.id())) {
+      throw new FormatException(
+          path, "id: '" + ship.id() + "' is the name of a class of the game's");
+    }
+    for (ShipDef other : classes) {
+      if (other.id().equals(ship.id())) {
+        throw new FormatException(
+            path, "id: '" + ship.id() + "' is the name of another class of your own");
+      }
+    }
+    checkOwnClassPlays(ship, path);
+    classes.add(ship);
+  }
+
+  /**
+   * Throws, naming the class's file first and then the level, when one of the game's levels cannot
+   * be played with four ships of one of the player's own classes under every rule set, as the
+   * game's classes are judged: the game does not offer such a class (FX_R11.20, docs/adr/0118).
+   *
+   * @param ship the class
+   * @param path its file among the player's, such as "skepp/pil.json"
+   * @throws FormatException naming the file, the class, the level and what is wrong
+   */
+  void checkOwnClassPlays(ShipDef ship, String path) {
+    for (int l = 0; l < shipped; l++) {
+      String problem = unplayable(levels.get(l), ship);
+      if (problem != null) {
+        throw new FormatException(
+            path,
+            "the class '"
+                + ship.id()
+                + "' cannot be played on "
+                + levelPaths.get(l)
+                + " "
+                + problem);
+      }
+    }
+  }
+
+  /** Lets go of the player's own classes, so that they can be read again. */
+  void dropOwnClasses() {
+    while (classes.size() > CLASSES.size()) {
+      classes.remove(classes.size() - 1);
+    }
+  }
+
+  /**
+   * Tells whether a name is that of a class of the game's: one a player may fly, or one the
+   * computer's ships fly. A class of the player's own may not have it.
+   *
+   * @param id the name
+   * @return true when the game has a class of that name
+   */
+  boolean isGameClass(String id) {
+    for (int c = 0; c < CLASSES.size(); c++) {
+      if (classes.get(c).id().equals(id)) {
+        return true;
+      }
+    }
+    for (ShipDef enemy : enemyShips) {
+      if (enemy.id().equals(id)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Tells whether a level is one of the player's own. */

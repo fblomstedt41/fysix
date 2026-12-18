@@ -171,6 +171,12 @@ class GameRenderTest {
   }
 
   @Test
+  @Krav("FX_R11.20")
+  void theEditorsShipToolShowsTheShipLargeWithItsRadiusReachCentreAndNoseBesideItsPage() {
+    RenderChainTest.assertMatchesReference("editor-ship.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
   @Krav("FX_R11.21")
   void theTestPlaysPanelShowsGoalsCountersFlagsTimersAndTheEventsSetOff() {
     RenderChainTest.assertMatchesReference("editor-testplay.png", MAX_DIFFERING_FRACTION);

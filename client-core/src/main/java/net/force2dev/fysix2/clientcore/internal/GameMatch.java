@@ -425,6 +425,8 @@ public final class GameMatch {
    * @param resume a checkpoint of an earlier test play to start from, or null to start at the
    *     beginning (FX_R11.28): the play is wound forward through its steps, which must save the
    *     checkpoint again in the same step and at the same place
+   * @param ship the class player 1 flies: the fighter, or the class the ship editor builds
+   *     (FX_R11.20)
    * @throws IllegalArgumentException naming what the simulation finds wrong, when it cannot start,
    *     or that the play no longer reaches the checkpoint
    */
@@ -437,7 +439,8 @@ public final class GameMatch {
       SettingsDef settings,
       Texts texts,
       Point from,
-      Checkpoint resume) {
+      Checkpoint resume,
+      ShipDef ship) {
     this.input = input;
     this.textScale = settings.textScale();
     this.from = from;
@@ -467,7 +470,7 @@ public final class GameMatch {
                     data.tuning,
                     rules,
                     data.weapons(),
-                    Pilot.forMission(mission, data.fighter, 0),
+                    Pilot.forMission(mission, ship, 0),
                     0L,
                     data.enemyShips,
                     mission,
@@ -477,7 +480,7 @@ public final class GameMatch {
                     data.tuning,
                     rules,
                     data.weapons(),
-                    List.of(new Pilot(data.fighter, 0, rules.lives())),
+                    List.of(new Pilot(ship, 0, rules.lives())),
                     0L,
                     mode,
                     data.enemyShips));
@@ -500,16 +503,13 @@ public final class GameMatch {
     match.addInputListener(played::add);
     picture =
         new GameView(
-            level,
-            data.tuning,
-            data.fighter,
-            List.of(data.cannon),
-            rules,
-            settings,
-            players,
-            bots,
-            texts);
+            level, data.tuning, ship, List.of(data.cannon), rules, settings, players, bots, texts);
     picture.computers(data.enemyShips);
+    if (!ship.equals(data.fighter)) {
+      // A class the ship editor builds: its weapons named in the display, its darts drawn as
+      // a match's are (FX_R11.20).
+      picture.classes(List.of(ship), data.weapons());
+    }
     picture.mission(mission);
     if (resume != null) {
       // Wound forward, the world is under way: its camera settles on it before the first frame,

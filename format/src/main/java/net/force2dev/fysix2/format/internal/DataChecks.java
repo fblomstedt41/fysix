@@ -19,6 +19,7 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.PartDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -102,7 +103,129 @@ public final class DataChecks {
     if (ship.sideThrusters() != null) {
       sideThrusters(ship, source);
     }
+    shape(ship, source);
     return ship;
+  }
+
+  /** The most corners a ship's outline may have (FX_R11.20, docs/adr/0118). */
+  private static final int MOST_CORNERS = ShipDef.MOST_CORNERS;
+
+  /** How far a corner of the outline may lie from the centre, in radii of the ship (0118). */
+  private static final double MOST_REACH = ShipDef.MOST_REACH;
+
+  /**
+   * What a class's name may hold: letters, digits, '-' and '_', so that a recording's setup line,
+   * which names the class in a word split at spaces and ':', carries it whole (docs/adr/0118).
+   */
+  private static final Pattern CLASS_NAME = Pattern.compile("[\\p{L}\\p{N}_-]+");
+
+  /**
+   * Checks a class's outline (FX_R11.20, docs/adr/0118), which the ship editor draws and the game
+   * draws the ship by: a name of letters, digits, '-' and '_', at most {@link #MOST_CORNERS}
+   * corners, no corner where the one before it is, no two sides that cross or touch, the centre of
+   * mass (0, 0) inside it, and no corner further from the centre than {@link #MOST_REACH} times the
+   * radius the ship collides with.
+   */
+  private static void shape(ShipDef ship, String source) {
+    require(ship.id() != null && !ship.id().isBlank(), source, "id: must not be empty");
+    // A recording's setup line names the class in a word split at spaces and ':' (docs/adr/0080).
+    require(
+        CLASS_NAME.matcher(ship.id()).matches(),
+        source,
+        "id: letters, digits, '-' and '_' only, not '" + ship.id() + "'");
+    List<Point> shape = ship.shape();
+    int n = shape.size();
+    require(n <= MOST_CORNERS, source, "shape: at most " + MOST_CORNERS + " corners, not " + n);
+    for (int i = 0; i < n; i++) {
+      Point p = shape.get(i);
+      require(
+          Double.isFinite(p.x()) && Double.isFinite(p.y()),
+          source,
+          "shape[" + i + "]: a corner must be a number");
+      double reach = StrictMath.hypot(p.x(), p.y());
+      require(
+          reach <= MOST_REACH * ship.radius(),
+          source,
+          "shape["
+              + i
+              + "]: "
+              + round(reach)
+              + " e from the centre, more than "
+              + MOST_REACH
+              + " times the radius "
+              + ship.radius()
+              + " e");
+      Point before = shape.get((i + n - 1) % n);
+      require(
+          p.x() != before.x() || p.y() != before.y(),
+          source,
+          "shape[" + i + "]: the same point as the corner before");
+    }
+    for (int i = 0; i < n; i++) {
+      for (int j = i + 1; j < n; j++) {
+        if (j == i + 1 || (i == 0 && j == n - 1)) {
+          continue;
+        }
+        require(
+            !cross(shape.get(i), shape.get((i + 1) % n), shape.get(j), shape.get((j + 1) % n)),
+            source,
+            "shape: sides " + i + " and " + j + " cross");
+      }
+    }
+    require(
+        inside(shape, 0, 0),
+        source,
+        "shape: the centre of mass (0, 0) must lie inside the outline");
+  }
+
+  private static String round(double value) {
+    return Double.toString(StrictMath.round(value * 100) / 100.0);
+  }
+
+  /** Whether two sides meet: cross or touch. */
+  private static boolean cross(Point a, Point b, Point c, Point d) {
+    double d1 = side(c, d, a);
+    double d2 = side(c, d, b);
+    double d3 = side(a, b, c);
+    double d4 = side(a, b, d);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+      return true;
+    }
+    return (d1 == 0 && on(c, d, a))
+        || (d2 == 0 && on(c, d, b))
+        || (d3 == 0 && on(a, b, c))
+        || (d4 == 0 && on(a, b, d));
+  }
+
+  /** Which side of the line from a to b the point p lies on: the cross product's sign. */
+  private static double side(Point a, Point b, Point p) {
+    return (b.x() - a.x()) * (p.y() - a.y()) - (b.y() - a.y()) * (p.x() - a.x());
+  }
+
+  /** Whether a point on the line through a and b lies between them. */
+  private static boolean on(Point a, Point b, Point p) {
+    return p.x() >= StrictMath.min(a.x(), b.x())
+        && p.x() <= StrictMath.max(a.x(), b.x())
+        && p.y() >= StrictMath.min(a.y(), b.y())
+        && p.y() <= StrictMath.max(a.y(), b.y());
+  }
+
+  /** Whether a point lies strictly inside an outline, by the crossings of a ray along x. */
+  private static boolean inside(List<Point> shape, double x, double y) {
+    int n = shape.size();
+    boolean in = false;
+    for (int i = 0, j = n - 1; i < n; j = i++) {
+      Point a = shape.get(i);
+      Point b = shape.get(j);
+      if (side(b, a, new Point(x, y)) == 0 && on(b, a, new Point(x, y))) {
+        return false;
+      }
+      if ((a.y() > y) != (b.y() > y)
+          && x < (b.x() - a.x()) * (y - a.y()) / (b.y() - a.y()) + a.x()) {
+        in = !in;
+      }
+    }
+    return in;
   }
 
   /**

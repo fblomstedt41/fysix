@@ -115,6 +115,9 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code editor-campaign-long.png}: the campaign tool on a campaign of forty missions whose
  *       files have long names and are not there: a name broken onto lines, and boxes one to a line
  *       with their words cut
+ *   <li>{@code editor-ship.png}: the editor's ship tool with a class started from the bomber and
+ *       its nose drawn out: the ship large on the canvas with its radius, the reach its corners may
+ *       have, its centre and its nose, and the class's page in the panel (docs/adr/0118)
  *   <li>{@code layout.txt}: for each editor window above, laid out at 1280 by 720 and at the
  *       smallest window the interface is laid out for, what of it was cut at the property panel's
  *       edge or the window's; a line per window that says nothing was, when nothing was
@@ -279,6 +282,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderMissionEditor();
       renderCampaignEditor();
       renderLongCampaign();
+      renderShipEditor();
       renderTeamEditor();
       renderMotherEditor();
       renderAtmosphereEditor();
@@ -828,6 +832,31 @@ public final class RenderProbe extends ApplicationAdapter {
       }
     }
     renderEditorScreen(editor, "editor-campaign.png");
+  }
+
+  /**
+   * The ship tool with a class started from the bomber, its nose drawn out (FX_R11.20,
+   * docs/adr/0118).
+   */
+  private void renderShipEditor() {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.tool(EditorSession.Tool.SHIP);
+    List<String> from = null;
+    for (EditorSession.PropertyRow row : editor.properties()) {
+      if (row.path().equals("shipPage.from")) {
+        from = row.choices();
+      }
+    }
+    if (from == null || !from.contains("bombare")) {
+      throw new IllegalStateException("the ship tool offers no bomber to start from: " + from);
+    }
+    editor.choose("shipPage.from", from.indexOf("bombare"));
+    editor.enter("shape.0.x", "11");
+    renderEditorScreen(editor, "editor-ship.png");
   }
 
   /** How many missions the long campaign has. */

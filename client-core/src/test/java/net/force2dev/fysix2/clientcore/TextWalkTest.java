@@ -524,6 +524,7 @@ class TextWalkTest {
     walkTheComputersShips(seen, editor, hand);
     walkTheMission(seen, editor, hand, home);
     walkTheCampaign(seen, editor, home);
+    walkTheShip(seen, editor, home);
 
     // Everything chosen at once; then the readings beside the planet, at its surface and far out.
     editor.tool(EditorSession.Tool.SELECT);
@@ -903,6 +904,61 @@ class TextWalkTest {
     editor.tool(EditorSession.Tool.SELECT);
   }
 
+  /**
+   * The ship tool (docs/adr/0118): the class in hand and changed, a broken own file to start from,
+   * an outline the format refuses, saved and flown, the savings that are refused and the one that
+   * is made, a corner added and removed, and a new class whose file is taken.
+   */
+  private static void walkTheShip(Seen seen, EditorSession editor, MemoryHome home) {
+    home.files.put("skepp/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    editor.tool(EditorSession.Tool.SHIP);
+    seen.editor(editor);
+    editor.enter("hull", "200");
+    seen.editor(editor);
+    // The broken own file: the change is warned of first, then the file cannot be opened.
+    List<String> from = row(editor, "shipPage.from").choices();
+    editor.choose("shipPage.from", from.size() - 1);
+    seen.editor(editor);
+    editor.choose("shipPage.from", from.size() - 1);
+    seen.editor(editor);
+    // A corner beyond the reach: listed, and neither saved nor flown.
+    editor.enter("shape.0.x", "1000");
+    seen.editor(editor);
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.TEST_PLAY);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.UNDO);
+    // A name the format refuses, one that makes no file, one of the game's, a file that cannot be
+    // written; then saved.
+    editor.enter("id", "!?");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.enter("id", "--");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.enter("id", "fighter");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.enter("id", "walk");
+    home.refused.add("skepp/walk.json");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    home.refused.remove("skepp/walk.json");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.choose("shape.0.add", 0);
+    editor.choose("shape.1.remove", 0);
+    // A new class under a name whose file another has.
+    editor.choose("shipPage.new", 0);
+    editor.enter("id", "walk");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    home.files.remove("skepp/trasig.json");
+    home.files.remove("skepp/walk.json");
+    editor.tool(EditorSession.Tool.SELECT);
+  }
+
   private static void place(
       Seen seen,
       EditorSession editor,
@@ -1099,6 +1155,10 @@ class TextWalkTest {
               // anOwnLevelThatCannotBeReadIsNamed...
               "setup.ownLevel",
               "notice.ownLevel",
+              // The player's own ship classes in the setup and the main menu (docs/adr/0118):
+              // EditorShipTest.anOwnShipIsOffered... and ownShipFilesTheGameCannotTake...
+              "class.own",
+              "notice.ownShip",
               // The profiles' screens, in both languages: ProfilesTest.
               "profiles.title",
               "profiles.new",
