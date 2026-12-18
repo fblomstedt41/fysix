@@ -267,6 +267,7 @@ class WornWallTest {
     assertEquals(2, brokeOff(events).size(), "both pieces shot away: " + events.size());
     TestWorlds.runAll(sim, 60, List.of(PlayerInput.NONE, PlayerInput.NONE));
     assertFalse(sim.view().ship(0).landed(), "nothing under it: " + sim.view().ship(0));
+    assertTrue(sim.view().ship(1).landed(), "the other on its shelf: " + sim.view().ship(1));
     assertTrue(sim.view().ship(0).y() < 972, "it falls: " + sim.view().ship(0));
   }
 

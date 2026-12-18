@@ -61,19 +61,11 @@ final class WornMarks {
     return all;
   }
 
-  /**
-   * The colour a wall's material is drawn in, in the world's picture: red for a wall that hurts
-   * more than the standard (FX_R07.06).
-   */
-  static Palette colour(WallDef.Material material) {
-    return material.damage() > 1 ? Palette.RED : Palette.SOLID;
-  }
-
   /** The colour of the wall the world names by its id, as the world's picture draws it. */
   static Palette colour(WorldView view, String wall) {
     for (WallDef def : view.walls()) {
       if (def.id().equals(wall)) {
-        return colour(def.material());
+        return SceneBuilder.wallColour(def.material());
       }
     }
     return Palette.SOLID;
@@ -106,7 +98,7 @@ final class WornMarks {
       DrawList out) {
     for (WornWall wall : view.wornWalls()) {
       WallDef.Material material = view.walls().get(wall.wall()).material();
-      Palette colour = marked ? colour(material) : Palette.SOLID;
+      Palette colour = marked ? SceneBuilder.wallColour(material) : Palette.SOLID;
       List<Point> edges = wall.edges();
       for (int i = 0; i + 1 < edges.size(); i += 2) {
         Point a = edges.get(i);
@@ -156,12 +148,10 @@ final class WornMarks {
     for (int k = 0; k < 400 && first + k * step < high; k++) {
       double t = (first + k * step - from) / (to - from);
       out.add(
-          new DrawList.Dot(
+          SceneBuilder.springDot(
               (float) toX.applyAsDouble(a.x() + dx * t),
               (float) toY.applyAsDouble(a.y() + dy * t),
-              (float) (2 * scale),
-              Palette.SOLID,
-              0.8f));
+              scale));
     }
   }
 

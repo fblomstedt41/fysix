@@ -165,3 +165,134 @@ Neither matters for play. But the ADR's sentence is broader than its test, which
 - Walls that wear in missions, team modes, Waves, or a played-back recording (as the ADR says).
 - What the client draws from `WornWall.pieces()`, for example grain dots and particle bounces, when B2 has given a piece a wrong outline.
 - How wear feels and looks in play: the W9b human check.
+
+# Round 2
+
+Reviewed: commit `3cf62855` (detached), against `1a713498`, with the section "Reviews of part E" of `docs/adr/0116`. The answers are in `Walls.cut`/`split`, `Landing.groundIsGone`, `World.java:550`, `WornWallTest` and `WallsTest`. The uncommitted changes in the main worktree were not reviewed.
+
+**Verdict.** All three round 1 findings are closed for the cases they named.
+
+- **B1.** The ship of round 1's scene now falls.
+- **B2.** The cut now leaves the outline after a break: in round 1's spot, on rough round walls, and on rectilinear walls with corners on the squares' lines.
+- **B3.** Each of the four planted faults now fails a test.
+
+The lab's sum is unchanged at `0x1e14f245d0ef8b0a`. Levels with no wall that wears play as before. I found no **Hinder**. I found two new **Brister**:
+
+- **R2-B1.** The new rule for a landed ship is "no edge within 1 e of its radius", not "nothing under it". A ship landed within 1 e of a standing wall still hangs in the air when the floor under it breaks off.
+- **R2-B2.** No test holds the branch of `split` that cuts where a corner of the outline lies exactly on a square's line. Without that branch the cut is wrong on most walls whose corners lie on a grid. The editor's grid snapping makes such walls.
+
+## How it was checked (round 2)
+
+- **Code read.**
+  - The whole diff `1a713498..3cf62855` in `sim` and `format`.
+  - In context: `Walls.cut`, `split`, `edgeWithin` and `contains`; `Geometry.clipToBox`; `Landing`; the landed branch of `World.step`; `Doors.letGo`; `Terrain.blast`/`wear`; `Combat.moveShots`; `WornMarks.addEdges` (only to see how `WornWall.edges()` is drawn); `Snapping.toGrid`.
+- **Lab.** I ran `./gradlew labb` at `3cf62855`. It exited 0, and 103 of 103 `krav` rows were `uppfyllt`.
+- **Sim tests.** I ran `./gradlew :sim:test --rerun` at `3cf62855`: 635 tests, 0 failures. The slowest new test is `roughRoundWallsWithPiecesBrokenOffAreClosedByTheirEdgesInPlay`, at 2.5 s.
+- **Probes.** I wrote two throwaway tests:
+  - `R2GeomProbeTest` in `sim/.../internal/`. For each wall it broke one piece at a time, every piece on the outline, in a fresh `Walls`. Around each hole it then checked three things:
+    - each edge in play has remaining wall on exactly one side, sampled at 9 points, 0.001 e off the edge;
+    - no two edges in play overlap on one line;
+    - inside/outside by crossings of the edges in play, with rays along x and along y, agrees with "in the outline and not in a gone square", on a 1.3 e grid.
+  - `R2LandProbeTest` in `sim/`: the landing scenes in the table.
+- **Planted faults.** I planted 11 faults, one at a time. After each I ran `./gradlew :sim:test --tests '*WornWallTest' --tests '*.internal.WallsTest'`, then restored the file with `git checkout -- <file>`. For one plant I ran the full `:sim:test` and the lab instead (see the table).
+- **Clean-up.** The probe files have been removed. `git status` in the review worktree is clean.
+
+## Table (round 2)
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: state sum after 120 s | 0x1e14f245d0ef8b0a | 0x1e14f245d0ef8b0a | none |
+| Lab: checkpoints where the two runs differ; four shooting ships, seconds that differ | 0 of 120; 0 | 0; 0 | none |
+| Lab: wear rows (stone at 400 e/s, 70 e/s, blast) | 1, 0, 8 pieces | as in round 1 | none |
+| `:sim:test` | 635 run, 0 failed | 0 failed | none |
+| Round 1's B2 spot: seed 21, ± 2 %, 80 corners, piece (392, 472) broken; path (388, 479.875) → (383, 479.875) | crosses an edge: **true**. Start outside the wall, end inside. | crosses | none (was false in round 1) |
+| Rough round walls, single breaks, 40 seeds each: ± 0 % (64 corners), ± 2 % (80), ± 5 % (50), ± 30 % (50) | parity mismatches: 0 at every point. Overlapping edges: 0. Edges with wall on both sides: 0. Edges with wall on neither side: at most 0.0032 e per piece, at 2, 3 and 3 pieces of 2 390, 2 462 and 4 038 | 0 | none at play scale. I did not trace these slivers. They are near the size of the probe's 0.001 e offset. |
+| Rectilinear "skyline" walls, corners on a grid of 8 (60 seeds) and of 4 offset by 2 (60 seeds), single breaks | 0 bad of 1 037 and of 562 pieces | 0 | none |
+| Round 1's hand-made arch over a finger (finger at x 7–9 or at x 10–12), each square broken in turn | no phantom, nothing missing. **The finger's top is listed three times** when the square above or below it breaks. | once | R2-N1 |
+| Edges in play before any break, against the outline's length (240 round walls) | worst 2.7e-4 e longer | equal | unchanged from round 1 (N3) |
+| Round 1's B1 scene: ship landed on a floor of toughness 25; stone breaks the piece under it at tick 172 | **falls**: y 363 and falling at tick 599 | falls | none |
+| Ship landed on standard rock that ends at x 592; the two pieces x 592–624 of a wear floor beside it are broken. Ship's centre at x 586, 590, 593, 595, 596, 598, 600 | stays landed at 586–595 and falls at 596 and beyond | stays on the rock, falls over the hole | none. The limit, 3.6 e past the corner, is √(2r + 1) for r = 6: what "within 1 e" gives. |
+| Ship landed on standard rock; the 8 e piece of a wear floor beside it is broken (a hole narrower than the ship) | stays landed at x 590–603 and 606–610. At x 604 it lets go and comes to rest wedged in the notch, at y 996.47 | – | none |
+| Ship landed on a pad, and another on a rock box, while a piece breaks 600 e away | both stay landed for 427 steps | stay | none |
+| Ship landed on a wear floor **0.3 or 0.9 e from a standing wall** (one wall, or a shaft); the piece under it is broken at tick 165 | **`landed = true` at (600, 982), velocity 0, until tick 599**, over an open 16 e square | falls | **R2-B1** |
+| The same with a gap of 1.5 or 3 e | falls | falls | none |
+| `groundIsGone` asked on every level (the guard `goneCount() > 0` planted to `>= 0`): full `:sim:test` and the lab | 635 of 635 green; sum still 0x1e14f245d0ef8b0a | – | none. No landed ship in the suite (pads, doors, bodies, slopes) was let go wrongly. |
+
+### Planted faults (round 2)
+
+| Fault | Caught? |
+|---|---|
+| B3: a shot wears with twice its damage (`Combat.java:540`) | yes: `twoShotsOfTenLeaveAPieceOf25StandingAndTheThirdBreaksIt` |
+| B3: a blast measured to the square's centre (`Terrain.java:84-85`) | yes: `aBlastWearsThePiecesWithinTheReachItHurtsIn` |
+| B3: a shot stopped by a body still wears the wall (`Combat.java:538`, `==` → `<=`) | yes: `aShotStoppedByABodyBeforeTheWallDoesNotWearIt` |
+| B3: a piece breaks only below 0 (`Terrain.java:98`) | yes: `twoShotsOfTen…` |
+| B1: `groundIsGone` never true (`Landing.java:37`) | yes: `aShipLandedOnAPieceThatBreaksOffFalls` |
+| B2: `split` makes no cut (`Walls.java:420`) | yes: both new `WallsTest` cases |
+| **`split` does not cut at a corner lying exactly on the side's line** (`Walls.java:413`, `pa == line` branch off) | **no** (R2-B2) |
+| **`GROUND_REACH` 1 → 10** (`Landing.java:43`) | **no** (R2-N2) |
+
+## Findings (round 2)
+
+### R2-B1 — Brist: a ship landed next to a standing wall still hangs in the air when the floor under it breaks off
+
+- **Where.**
+  - `Landing.java:35-39`: a ship lets go only when *no* edge in play lies within its radius + 1 e (`GROUND_REACH`, `:43`).
+  - `World.java:550`.
+  - The ADR says the same, in its rule at `0116:29`.
+  - The test of B1 (`WornWallTest.java:249`) lands the ship on a free-standing pillar, with nothing else near.
+- **Scenario (run).**
+  - Setup: uniform gravity 100 e/s² down. A floor of toughness 25 at x 560–640, y 960–976. A standard wall at x 540–593.7, y 976–1100, standing on that floor. A fighter (radius 6) starts at (600, 990), nose up, and lands at (600, 982), 0.3 e from the wall's face. A stone of radius 5 and mass 50 rises from (600, 500) at 400 e/s.
+  - At tick 165 the stone breaks the piece (600, 968), the whole square x 592–608 under the ship.
+  - Result: the ship stays `landed = true` at (600, 982), velocity 0, until the run ends at tick 599. Under it is an open square 16 e wide, and the ship is 12 e wide.
+  - The same happens with a gap of 0.9 e, and in a shaft with walls on both sides. With a gap of 1.5 e it falls.
+- **Why it matters.**
+  - This is round 1's B1 in a narrower setting: a ship parked tight against a cliff or in a nook.
+  - Landing in a nook to hide is natural, and shooting the floor away from under it is the use B1 was about.
+  - "An edge within reach" is a proxy for "ground under me". A side wall satisfies the proxy but holds nothing up.
+- **Suggested fix.** Ask about the ground, not about any edge. Either option will do:
+  - remember the touch normal at landing, and count only edges in play whose nearest point lies against that normal, below the ship;
+  - or remember the edges the ship stands on, and let go when they are all out of play.
+  - Add the scene above as a test, with the gap under 1 e.
+  - If the customer accepts it as built, say so in the ADR's rule, which now promises that the ship falls.
+
+### R2-B2 — Brist: the cut at a corner lying exactly on a square's line has no test, and that is the case a snapped wall makes
+
+- **Where.**
+  - `Walls.java:413-414`: `if (pa == line) { at = pb; }` in `split`. It cuts an edge along a square's side at a corner of the outline that lies on the side's line.
+  - The crossing test after it (`(pa - line) * (qa - line) < 0`) never fires for such a corner.
+  - The new tests are `WallsTest.java:168` and `:209`. The U's notch is at x 36 and 44, off the squares' lines. The rough round walls' corners have random coordinates. No test has a corner of the outline on a square's line where it matters.
+- **Scenario (run).**
+  - I planted `pa == line` → never true. `WornWallTest` and `WallsTest` stayed green.
+  - My probe of rectilinear walls was clean at `3cf62855`, but with this plant:
+    - corners on a grid of 8: 33 of 60 walls and 44 of 1 037 pieces wrong after a single break;
+    - corners on a grid of 4: 43 of 60 walls and 71 of 562 pieces wrong, with up to 6.2 e of edge where no wall is.
+  - `Snapping.toGrid` (`editor-core`, FX_R11.03) puts every corner a level maker draws on such a grid, so that is the common case in hand-made levels.
+- **Why it matters.** The branch is right today. Nothing stops a later change to `split` from bringing B2 back for exactly the walls players will meet.
+- **Suggested fix.** Add a seeded `WallsTest` case of rectilinear walls with corners on a grid of 8 or 16: a skyline of columns of random height, every piece broken in turn, held by the existing `insideEdges` check. Plant the branch off and see the test fail.
+
+### R2-N1 — Not: in a square of three slivers, an edge in play can be listed more than once
+
+- **Where.** In `Walls.java:336-339`, `clipToBox`'s bridges along a square's side can pass over the same stretch more than once. `split` keeps every pass that has wall under it.
+- **Scenario (run).** Round 1's arch over a finger, all in one 16 e column (legs x 1–3 and 13–15, finger x 7–9). When the square above or below the finger's row breaks, the finger's 2 e top is in play three times, twice in one direction and once in the other. The legs' tops are in play once each. Nothing is phantom or missing.
+- **Why it matters (little).**
+  - Collisions take the earliest contact, so a copy changes nothing there.
+  - `WornWall.edges()` hands all three copies to the client, which draws each one (`WornMarks.java:110`). A faint line may show brighter where it is blended.
+  - The ray check in `roughRoundWallsWith…` would count an even number of copies on an edge across its ray as none. Here the copies are odd in number and level, so it would not notice.
+  - I saw no copies on the rough round or rectilinear walls, only in this hand-made case.
+
+### R2-N2 — Not: the test of B1 does not hold the 1 e reach
+
+- **Where.** `Landing.java:43`, `GROUND_REACH = 1`, and `WornWallTest.java:249-272`.
+- **What happens.** With the reach planted to 10 e, every test stays green. The test's pillar stands alone, so any reach below about 170 e passes.
+- **Why it matters.**
+  - The reach decides the most common case: a ship centred over a single broken square in a wide floor.
+  - The hole's corners there lie √(8² + 6²) = 10 e from the ship's centre, so a reach of 4 e or more would leave the ship hanging.
+  - I checked that it falls at the reach of 1, in round 1's scene.
+- **Suggested fix.** If R2-B1 changes the rule, the test for it can hold this too: land the ship in the middle of a wide floor, not on a pillar.
+
+## Not checked (round 2)
+
+- The client-side changes (`WornMarks`, `SceneBuilder`): the image and architecture reviews cover them.
+- Round 1's N1, N2, N4 and N5. The ADR leaves them as built, and I did not measure them again.
+- Wear in missions, team modes, Waves or a played-back recording.
+- How it feels in play: the W9b human check.

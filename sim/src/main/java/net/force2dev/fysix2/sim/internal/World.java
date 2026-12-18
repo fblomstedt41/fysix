@@ -139,17 +139,13 @@ public final class World implements Simulation {
           continue;
         }
         int[] own = walls.edgesOf(p);
-        List<Point> outline = new ArrayList<>();
         for (int e = own[0]; e < own[1]; e++) {
-          outline.add(new Point(walls.ax[e], walls.ay[e]));
           if (walls.inPlay(e)) {
             edges.add(new Point(walls.ax[e], walls.ay[e]));
             edges.add(new Point(walls.bx[e], walls.by[e]));
           }
         }
-        if (outline.size() >= 3) {
-          pieces.add(new WallDef(wall.id(), outline, wall.material()));
-        }
+        pieces.add(new WallDef(wall.id(), walls.outlineOf(p), wall.material()));
       }
       all.add(new WornWall(w, pieces, edges));
     }

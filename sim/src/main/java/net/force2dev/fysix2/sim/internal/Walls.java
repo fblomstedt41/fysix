@@ -84,6 +84,12 @@ final class Walls {
   private final int[] firstEdgeOf;
   private final int[] endEdgeOf;
 
+  /**
+   * Each piece's outline: the wall clipped to its square. Where the square holds two slivers of the
+   * wall, the outline joins them along the square's side, by stretches that enclose nothing.
+   */
+  private final List<List<Point>> pieceOutlines = new ArrayList<>();
+
   /** The centre of each piece's square. */
   final double[] pieceX;
 
@@ -315,6 +321,11 @@ final class Walls {
           at[r * cs + c] = centres.size();
           centres.add(new double[] {x0 + WEAR_CELL / 2, y0 + WEAR_CELL / 2});
           outlines.add(piece);
+          List<Point> outline = new ArrayList<>();
+          for (double[] corner : piece) {
+            outline.add(new Point(corner[0], corner[1]));
+          }
+          pieceOutlines.add(List.copyOf(outline));
         }
       }
     }
@@ -506,6 +517,11 @@ final class Walls {
       }
     }
     return first < 0 ? new int[] {0, 0} : new int[] {first, end};
+  }
+
+  /** A piece's outline, the wall clipped to its square. */
+  List<Point> outlineOf(int p) {
+    return pieceOutlines.get(p);
   }
 
   /** The first edge of a piece and the edge after its last. */

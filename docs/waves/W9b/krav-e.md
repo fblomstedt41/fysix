@@ -202,3 +202,138 @@ No Hinder. Three Brist, six Notering.
 - The picture beyond one look at `game-worn.png`. Judging it is `bildgranskare`'s job.
 - The format change and the interfaces, beyond what the tests above show. That is `arkitekturvakt`'s job.
 - `labb`, `check`, `soak` and the determinism suites. The dust and camera faults.
+
+## Round 2
+
+Audited at `3cf62855` ("flight-lab review of part E, round 1"), 2026-12-18, in a detached scratch worktree (`rev-krav-e2`). Round 1 audited `1a713498`; its report above is kept as it was. This round reads `git diff 1a713498 3cf62855` (two commits, `2154054e` and `3cf62855`) and `0116`'s sections "Tests", "How to try it" and "Reviews of part E".
+
+**Verdict: `pågår` is still right for FX_R07.07, and its text is still shown.** Round 1's B1, B2 and B3 are answered, and I checked each answer. N2 and the flight lab's new rules are held by new tests, and each test fails under its fault. No Hinder. One Brist and four Notering.
+
+- **R2-B1.** `0116` says two tests show that a broken piece's sparks take a red wall's colour. Neither test shows it. If the sparks are made white again, all 732 `client-core` tests pass.
+
+### What I did
+
+- **What I read.**
+  - The whole diff of both commits in `sim`, `format`, `editor-core`, `client-core` and the docs. That includes `Landing.groundIsGone`, `Walls.split` and the cut that uses it, the changes to `Terrain` and `Combat`, `WornMarks` in full, and the `BrokeOff` case in `GameView`.
+  - Every new or changed test tagged FX_R07.07, in full. In `WornWallTest`: `twoShotsOfTen…`, `aShotStoppedByABody…`, `aShipLandedOnAPiece…`, the rewritten `aBlastWears…` and `theHullLeft…`. In `WallsTest`: `aPieceUnderANarrowNotch…` and `roughRoundWalls…`. In `WornMarksTest`: `aWallThatWearsKeepsItsMaterialsMarks…`. I also read the spark lines of `GameViewTest.aWallThatWearsIsDrawnAsItStands…` (lines 1420–1461).
+  - `0116` in full, and the steps of "How to try it" against the code. Saving is in `EditorModel.open`, `saveAsOwn` and `write` (lines 1210–1420). The game reads own levels in `GameFlow.reloadOwnLevels` and `loadOwnLevels` (lines 863–870, 2128–2146). Own levels are added in `GameData.addOwnLevel` and `checkPlayable`, and offered in `DuelSetup.ownFrom`. F5 is bound in `EditorModel` line 599, and the field's texts are in `assets/text/sv.json` and `en.json` lines 545–546.
+- **Unfaulted runs.**
+  - `./gradlew quick kravCheck`: passed. `kravCheck` reports `414 requirements, 273 done, 366 cited by tests`, the same as round 1, so the generated documents are current.
+  - `:client-gdx:renderTest --tests '*GameRenderTest*'`: 46 tests and 1 failed, `aWallThatWearsShows…`, which has no reference image yet. That is the same as round 1.
+  - I converted the new `game-worn.png` to raw RGB and compared it with `cmp` to the `worn.rgb` the image review measured at `1a713498` (scratchpad `bild-e-crops/worn.rgb`). The two are byte-identical. So the code changes since the approval do not change the approved image. I assume from its name, date and size that `worn.rgb` is the whole approved image.
+- **Faults planted.** I planted one fault at a time with `perl` and reverted each with `git checkout`. `git status` was clean after each. Faults in `sim` ran `:sim:test --tests '*Wall*'` (80 tests). K2–K4 ran `WornMarksTest`, and K1, K5 and K6 ran all of `:client-core:test` (732 tests).
+- **Not run.** `check`, `labb`, `soak`, and the determinism suites. I planted no faults in the dust or the camera.
+
+| # | Fault | Where | Result |
+|---|---|---|---|
+| S1 | The state sum mixes the piece's number, not its hull (round 1's F8) | `Terrain.java` line 119 | **Caught** by `theHullLeftInAWallIsPartOfTheStateSum` |
+| S2 | A piece breaks at hull 5 (round 1's F13) | `Terrain.java` line 98 | **Caught** by `twoShotsOfTen…` and `aBlastWears…` |
+| S3 | A piece breaks at hull −10 (round 1's F14) | `Terrain.java` line 98 | **Caught** by `twoShotsOfTen…` and `aBlastWears…` |
+| S4 | A hull worn to exactly 0 does not break | `Terrain.java` line 98, `<=` to `<` | **Caught** by `twoShotsOfTen…` (the piece of 20) |
+| S5 | A shot stopped by a body still wears the wall behind it | `Combat.java` line 538, `first == wallFirst` to `wallFirst <= 1` | **Caught** by `aShotStoppedByABodyBeforeTheWallDoesNotWearIt` |
+| S6 | A blast is measured to the middle of the square | `Terrain.java` line 77, `half` = 0 | **Caught** by `aBlastWears…` |
+| S7 | A landed ship never asks whether its ground is gone | `Landing.java` line 37 | **Caught** by `aShipLandedOnAPieceThatBreaksOffFalls` |
+| S8 | An edge along a square's side is not split, so it is judged whole as before | `Walls.java` line 336 | **Caught** by `aPieceUnderANarrowNotch…` and `roughRoundWalls…` |
+| K1 | A piece's sparks are `Palette.SOLID`, not the wall's colour | `GameView.java` line 449 | **Not caught** in 732 tests (R2-B1) |
+| K2 | A wall that wears is drawn in `SOLID` in the game even when it hurts | `WornMarks.java`, `addEdges` | **Caught** by `aWallThatWearsKeepsItsMaterialsMarks…` |
+| K3 | The map and the radar draw it in the material's colour | `WornMarks.java`, `addEdges` | **Caught** by the same test |
+| K4 | A springy wall that wears loses its dots | `WornMarks.java`, `bounce() > 1` to `> 9` | **Caught** by the same test |
+| K5 | The map leaves out a wall that wears (round 1's C5) | `MapView.java` line 80 | **Not caught** in 732 tests (R2-N1) |
+| K6 | The radar leaves out a wall that wears (round 1's C6) | `Radar.java` line 246 | **Not caught** in 732 tests (R2-N1). Round 1's R6 showed the image catches it. |
+
+### Round 1's findings
+
+| Round 1 | Answer at `3cf62855` | Checked how | Holds? |
+|---|---|---|---|
+| B1: the state-sum test shows neither wear nor the sum | `WornWallTest.java` line 375 now compares walls of toughness 25 and 26 after one shot that breaks nothing | S1 | **Yes.** The test fails when the hull leaves the sum. It shows the plan's "nöts lika i två körningar" (plays the same in two runs) as far as the sum goes. The tag is right. |
+| B2: FX_R11.04 and FX_R19.05 on `WornWallEditorTest` | Both tags removed (`WornWallEditorTest.java` lines 60 and 79) | `matris.md`: the rows for FX_R11.04 and FX_R19.05 no longer cite the test. Both are still `klar`, on 20 and 67 other tests. | **Yes** |
+| B3: no way to try a wall that wears in a duel | `0116` lines 78–80, "How to try it" | Read against the editor and the duel setup. See below. | **Yes**. See R2-N3 for a limit. |
+| N1: the map and the radar are not held | "Left" (`0116` line 111) | K5, K6 | Still open (R2-N1) |
+| N2: "three of 10 break a piece of 25" not asserted | `twoShotsOfTen…`, line 104 | S2–S4 | **Yes** |
+| N3: the image holds more than `0116` says | Listed without an answer (`0116` line 111) | Line 64 is unchanged | Still open (R2-N1) |
+| N4: a red wall's sparks and grain | The code was changed: the sparks now take the wall's colour (`GameView.java` line 449) | K1 | The code holds. **The test that is cited does not** (R2-B1). |
+| N5: every blast tested is the sandbox's | Listed without an answer | – | Unchanged. It is a Notering, and I do not raise it again. |
+| N6: the lab's world scene is under "Tests" | "Left open" | `0116` line 62 | Unchanged (R2-N4) |
+
+**"How to try it", step by step, by reading:**
+
+1. "Open the editor, open a duel level (Grottan, say)". `EditorModel.levels()` lists the shipped levels first, `levels/grottan.json` among them (`GameData.LEVELS`). `open` reads it through `data.read`. Grottan is a duel level of format 5, and it is brought to version 10 with toughness 0.
+2. "Select a wall, give it a `Seghet` of 25 in its panel". The field is `Material.toughness`, in points, labelled `Seghet` or `Toughness` (`EditorTexts.java` lines 82–87). `WornWallEditorTest` line 61 sets it through the same `SetField` path.
+3. "Save the level under a name of its own". A shipped level is not its own file (`own == false`), so `save()` asks for "save as own" first. `saveAsOwn` writes `banor/<name>.json` and sets `savedOwn`. The level keeps the name "Grottan", because only a level still named as a new level is renamed (`EditorModel.java` lines 1338–1351).
+4. "Choose it in the duel's list of levels, where the player's own levels are marked as such". When the editor is left after a save, `GameFlow` lines 389–391 call `reloadOwnLevels`. That reads `banor/` again, judges each level with the fighter (`GameData.checkPlayable`, which runs `Simulations.check`, the cap of 16 384 squares included), and gives the setup the new lists and `ownFrom`. The copy is listed after the shipped levels as "Grottan (egen)" (`setup.ownLevel`, `sv.json` line 84). `EditorWindowTest.aLevelBuiltWithTheMouseAndKeysIsSavedAsOwnAndPlayedFromTheGamesMenu`, which passed in `quick`, holds this path for a level with no wall that wears.
+5. "Test play in the editor (F5) flies it alone". F5 is `Command.TEST_PLAY` (`EditorModel.java` line 599).
+
+So a level saved from the editor can be chosen in a duel. I checked this by reading and by the existing test. I did not play it.
+
+### Do the documents agree?
+
+- `krav.yaml` line 850, `kravspecifikation.md` line 393 and `matris.md` line 462 all have FX_R07.07 at `pågår`. The matrix row lists 24 tests, the same 24 that carry `@Krav("FX_R07.07")`: 11 in `WornWallTest`, 4 in `WallsTest`, 3 in `WornWallFormatTest`, 2 in `WornWallEditorTest`, 2 in `WornMarksTest`, and 1 each in `GameViewTest` and `GameRenderTest`. `kravCheck` passed.
+- `0116` "Tests" (lines 41–64) matches the tests for every rule of the simulation and the editor. The exceptions are the picture lines 60, 61 and 64 (R2-B1, R2-N1) and line 62 (R2-N4).
+- `0116` line 29 ("within 1 e of its radius", "not asked" until a piece is gone) matches `Landing.java` lines 34–43. Line 27 matches `Walls.split`.
+- `0116` line 96 says the image review approved `game-worn.png`. That approval was at `1a713498`. The render at `3cf62855` is byte-identical to it, so the approval still covers the image the `golden` commit would install.
+- README's "Det här fungerar" says nothing about walls that wear. Neither commit touches README.
+
+### Findings
+
+No Hinder. One Brist and four Notering.
+
+#### R2-B1 (Brist): no test holds that a broken piece's sparks take the wall's colour, though `0116` says two do
+
+- **What.**
+  - Round 1's N4, and the architecture review's B2, said a red wall's sparks were never red. `2154054e` fixed the code: `GameView.java` line 449 now passes `WornMarks.colour(view, piece.wall())`.
+  - `0116` line 60 says `WornMarksTest` shows "its pieces' sparks red". `WornMarksTest.java` line 172 only asserts what the helper `WornMarks.colour` returns. It does not check that `GameView` uses the helper.
+  - `0116` line 61 says `GameViewTest` shows the sparks "turn the wall's colour". That test's wall has damage 1 (`GameViewTest.java` line 1430), so the wall's colour is `Palette.SOLID`, the same as the colour the fault puts back.
+  - Under K1 (`Palette.SOLID` put back at line 449), all 732 `client-core` tests pass. The reference image cannot catch it either, because its worn wall is blue. Lines 105 and 111 record the finding as "Answered", and line 64 says every rule of the picture but one was planted against.
+- **Why it matters.** It is picture detail, not the text of FX_R07.07. But this is the kind of claim this audit exists to stop: a document that names a test as evidence for something the test does not show. The fix for a review finding is recorded as held when nothing holds it.
+- **Fix.** Do one of these:
+  - Give the spark check in `GameViewTest` a wall that hurts (damage > 1), and assert that the sparks turn `Palette.RED`.
+  - Or narrow lines 60, 61 and 64 to what the tests hold.
+
+#### R2-N1 (Notering): the map, the radar and the particles are still described wrongly in `0116` line 64
+
+- **What.**
+  - K5 (`MapView.java` line 80 removed) and K6 (`Radar.java` line 246 removed) each pass all 732 `client-core` tests, as in round 1.
+  - The new test's name ends in `…OneColourOnTheMapAndRadar` (`WornMarksTest.java` line 155), but it calls `WornMarks.addEdges` directly. It holds the helper, not that the map or the radar calls it.
+  - `0116` line 64 still says that every rule of the picture but one is held, and that the particles are "only seen". Round 1's R7 showed the image holds the particles once it is installed.
+- **Why it matters.** It matters little, and round 1 found the same (N1, N3). The decision note still overstates the map and the radar and understates the image.
+- **Fix (optional).** Reword line 64: the map is held by no test, the radar and the particles by the image only. Or add one assertion through `MapView` and `Radar`.
+
+#### R2-N2 (Notering): every new simulation test fails without its rule
+
+- **What.** S1–S8 are each caught, by the test that `0116` lines 45, 52–56 and 58 name for that rule. The seeded test of rough walls names its seed when it fails (`WallsTest.java`, "seed " + seed).
+- **Why it matters.** This is a record of what I checked, not a fault. The flight lab's B2 and B3 and round 1's N2 are now held by tests. Each test is tagged FX_R07.07 and shows a part of "nöts bort av skott, explosioner och skepp" (worn away by shots, explosions and ships), or of the hole being open.
+- **Fix.** None.
+
+#### R2-N3 (Notering): "How to try it" works for one wall, but not for every wall of Grottan
+
+- **What.**
+  - The steps hold, as shown above. But Grottan's ten walls have bounding boxes that cover about 17 700 squares of 16 e together. I worked that out from `assets/levels/grottan.json` and did not run it. The cap is 16 384 (`LevelRules`, `0116` line 31).
+  - A tester who gives every wall a `Seghet` would see the editor's check name the excess. The game would then leave the level out and name it in the main menu (`GameFlow.loadOwnLevels`).
+  - The saved copy is also called "Grottan", so the duel's list shows "Grottan" and "Grottan (egen)" side by side.
+- **Why it matters.** It matters little. The steps say "a wall", and the refusal names its cause. But the tester may want more than one wall that wears, and the human check depends on these steps.
+- **Fix (optional).** Add to line 80: "one or a few walls; the frame walls count too", and suggest renaming the level before saving.
+
+#### R2-N4 (Notering): the lab's world scene is still listed under "Tests"
+
+- **What.** `0116` line 62 lists the world scene's measurements among the tests. `LabTest` still does not assert `varlden`. This is round 1's N6, "left open" (line 111).
+- **Why it matters.** As in round 1.
+- **Fix (optional).** As in round 1.
+
+### Is `pågår` right, and what is still needed for `klar`?
+
+`pågår` is right, and the list from round 1 still applies. Its item 3 (B3) is done and item 5 (B1, B2) is done.
+
+What is left:
+
+1. The `golden` commit of `game-worn.png`. It may come from this code, since the render at `3cf62855` is the image that was approved.
+2. The customer's human check of W9b, which can now be done by the steps in "How to try it".
+3. A repeat of this audit for any test that the answers to `0116`'s questions 1–5 change.
+
+R2-B1 should be fixed in the wave. It does not block FX_R07.07.
+
+### Not checked (round 2)
+
+- How walls that wear play and look, and a duel actually flown on an own level that has one. I read the path and did not play it.
+- Whether a ship that falls from a broken piece looks and feels right.
+- Dust and camera faults, `labb`, `check`, `soak`, and the determinism suites.
+- The architecture and the picture beyond the faults above. Those are `arkitekturvakt`'s and `bildgranskare`'s jobs.

@@ -359,7 +359,7 @@ public final class SceneBuilder {
       // A wall that hurts more than the standard is red; one that bounces more is dotted along its
       // edges, so that rubber and spikes can be told from rock (FX_R07.06).
       WallDef.Material material = wall.material();
-      out.add(new DrawList.Polyline(xy, true, WornMarks.colour(material), 1f));
+      out.add(new DrawList.Polyline(xy, true, wallColour(material), 1f));
       if (material.bounce() > 1) {
         addSpringDots(xy, scale, out);
       }
@@ -685,34 +685,33 @@ public final class SceneBuilder {
 
   /** Dots along every edge of a closed outline, a fixed gap apart on screen. */
   static void addSpringDots(float[] xy, double scale, DrawList out) {
+    double gap = SPRING_GAP * scale;
     int corners = xy.length / 2;
     for (int i = 0; i < corners; i++) {
-      addSpringDots(
-          xy[i * 2],
-          xy[i * 2 + 1],
-          xy[(i + 1) % corners * 2],
-          xy[(i + 1) % corners * 2 + 1],
-          scale,
-          out);
+      float x0 = xy[i * 2];
+      float y0 = xy[i * 2 + 1];
+      float x1 = xy[(i + 1) % corners * 2];
+      float y1 = xy[(i + 1) % corners * 2 + 1];
+      double length = Math.hypot(x1 - x0, y1 - y0);
+      int dots = (int) Math.min(400, length / gap);
+      for (int d = 1; d < dots; d++) {
+        double t = d / (double) dots;
+        out.add(springDot((float) (x0 + (x1 - x0) * t), (float) (y0 + (y1 - y0) * t), scale));
+      }
     }
   }
 
-  /** Dots along one edge, a fixed gap apart on screen, none at its ends. */
-  private static void addSpringDots(
-      float x0, float y0, float x1, float y1, double scale, DrawList out) {
-    double gap = SPRING_GAP * scale;
-    double length = Math.hypot(x1 - x0, y1 - y0);
-    int dots = (int) Math.min(400, length / gap);
-    for (int d = 1; d < dots; d++) {
-      double t = d / (double) dots;
-      out.add(
-          new DrawList.Dot(
-              (float) (x0 + (x1 - x0) * t),
-              (float) (y0 + (y1 - y0) * t),
-              (float) (2 * scale),
-              Palette.SOLID,
-              0.8f));
-    }
+  /** One dot along a springy wall's edge (FX_R07.06). */
+  static DrawList.Dot springDot(float x, float y, double scale) {
+    return new DrawList.Dot(x, y, (float) (2 * scale), Palette.SOLID, 0.8f);
+  }
+
+  /**
+   * The colour a wall's material is drawn in, in the world's picture: red for a wall that hurts
+   * more than the standard (FX_R07.06).
+   */
+  static Palette wallColour(WallDef.Material material) {
+    return material.damage() > 1 ? Palette.RED : Palette.SOLID;
   }
 
   static void addHeadedLine(

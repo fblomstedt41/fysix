@@ -132,3 +132,96 @@ In `LevelRules.problems` the new block (`LevelRules.java:791-807`) is placed bet
 - That a test fails for each rule the ADR says was planted against.
 - The frame time at the cap of 16 384 squares (see N3).
 - How worn terrain plays or looks. That belongs to `flyglabb-domare`, `bildgranskare` and the W9b human check.
+
+## Round 2
+
+Reviewer: `arkitekturvakt`. Reviewed: commit `3cf62855` (detached worktree) against round 1's `1a713498`: the two commits `2154054e` and `3cf62855`, and the section "Reviews of part E" in `docs/adr/0116`. I also looked at `1523d242`, the `golden` commit that follows them on `w9b-e`.
+
+### Verdict
+
+No Hinder. One Brist, three Noteringar.
+
+- **B2 is closed.** **B1 is closed for play**: what moves in the world meets the edges correctly, and I ran this. One consequence that round 1 named under B1 is still open, in what the view gives the client. That is **R2-B1**.
+- N1, N2 and N4 are answered. N5 is answered by `1523d242`. N3 is left, as the ADR says.
+- The new code keeps the rules:
+  - `Walls.split`, `Landing.groundIsGone` and the client's colour and spring dots are all under `internal`;
+  - no `api` type changed, only the Javadoc of `Simulations.check`, and the ADR is in the same commit;
+  - `sim` uses `StrictMath` and lists and has no new static state;
+  - no build file, `archtest` rule or `@Disabled` is in the diff.
+
+### Round 1 findings, one by one
+
+| Round 1 | Answer | State |
+|---|---|---|
+| **B1** the cut along a square's side | `Walls.cut` now splits an edge along a square's side where the wall's outline meets the side's line, and judges each stretch on its own (`Walls.java:333-343`, `split` at `:397-437`). There are two new tests: `WallsTest.aPieceUnderANarrowNotchBreaksOff…` and `roughRoundWalls…` (40 seeds, judged by a ray's crossings). The ADR has a new paragraph, "A piece is cut along the squares' lines…". | **Closed for play.** I reran round 1's probe against `3cf62855` (in the scratchpad, not in the repository). With the `cutU` notch (x 36..44) and the piece below it broken off, `edgeCrosses(34,25→34,79)` and `(46,25→46,79)` are now **true**, and the path up the notch `(40,…)` crosses nothing. I also tried a notch whose square-side middle lies under a prong (x 42..46), which the old code would have closed: both prongs are closed and the notch is open. A notch along x, which tests a vertical side, gives the same result. **Still open:** the piece outlines in the view. See R2-B1. |
+| **B2** a worn wall's spring dots and spark colour | `WornMarks.addEdges` draws the game's edges in the material's colour and dots springy edges (`WornMarks.java:98-127`, dots `:129-166`). The map and the radar call the four-argument `addEdges`, which draws in `Palette.SOLID` without dots, as they draw every other wall (`MapView.java:80`, `Radar.java:246`). `GameView` colours the sparks by `WornMarks.colour(view, piece.wall())` (`GameView.java:449`). `BrokeOff.wall` is the wall's id, unique within the level by `LevelChecks.java:136`. The ADR's "The picture" says all three. | **Closed.** The test `WornMarksTest.aWallThatWearsKeepsItsMaterialsMarksInTheGameAndOneColourOnTheMapAndRadar` holds it, and it passes when rerun. The spacing of the dots is right: `CameraState.zoom` is pixels per e, so `SPRING_GAP * scale / zoom` (`WornMarks.java:186`) is the screen gap in world units. See R2-N1 for how the code is split. |
+| **N1** 16 e and tuning format 9 | Reworded (`0116`, "16 e is a resolution…"). It now says no part of W9b changed tuning format 9, which is true (`FormatVersion.TUNING = 9`), and that a tuning value would cost a version 10 for one number. | Answered. It is still the builder's choice and open to the customer through question 2, as the ADR says. |
+| **N2** two Javadocs | `LevelV9ToV10` now separates the level's fields in `ADDED` from the wall material's field given by hand (`LevelV9ToV10.java:9-17`). `Simulations.check` names "16 384 squares of 16 e" (`Simulations.java:45-47`). | Answered. |
+| **N3** the client rebuilds the list each frame | Left; the frame time is in "Not checked", with the flight lab's measurements of the simulation. | As recorded. |
+| **N4** the wormhole comment | Moved below the wear check (`LevelRules.java:807-808`). | Answered. |
+| **N5** the reference image | `1523d242` adds only `game-worn.png` (type `golden`). Its probe level's worn wall has the standard material, so B2's change does not alter it. | Answered, in the commit after the one reviewed. |
+
+### Findings
+
+#### R2-B1 (Brist): the view's pieces still cover a notch where a square holds two slivers
+
+**What.** `World.wornNow` builds each standing piece's polygon from the start points of the piece's own edges (`World.java:141-152`). Since the split, an edge stretch over open ground along a square's side is dropped and never stored (`Walls.java:381-384`). The start points therefore skip the stretch's ends. For a square holding two prongs, the polygon jumps straight across the notch.
+
+**Run.** I wrote a probe in the scratchpad against `sim/build/classes`. For `cutU`'s piece at (40, 40):
+- the rebuilt outline has area **192**, while the wall in that square is 128;
+- `inPolygon(outline, 40, 40)`, a point in the notch, is **true**.
+
+With the notch at x 42..46, the area is 224 against 192, and the notch point is again inside.
+
+**Why it matters.**
+- `WornWall.pieces` promises "together, the part of the wall that is left" (`WornWall.java:13-14`, `api`). For such a square, it holds air.
+- `WornMarks.standing` hands these polygons to `Particles` (`:323`), both `Dust` methods (`:83`, `:148`) and `AutoZoom` (`:176`). So sparks and star dust bounce off empty space in a narrow notch, and the camera keeps clear of it. This happens from the first frame, before any piece breaks, because every piece is listed while it stands.
+- The grain dot is the mean of the polygon's corners (`WornMarks.java:190-206`), so it can sit in the notch.
+- Round 1's B1 named this consequence ("cut corners off the piece outlines that `World.wornNow` rebuilds"). The ADR records arkitektur B1 as "Answered there", but the split only fixes the edges. The simulation is not affected: `contains` uses the wall's polygon and the piece's square.
+
+**Fix.** Keep the clipped outline that `Walls.cut` already has for each piece (`outlines`, `Walls.java:307-317`), and give that to the view. Its connector along the square's side has no width, so even–odd tests and the area come out right. Alternatively, rebuild the outline from all stretches, the dropped ones included. Then add a test on `cutU`: the pieces' areas sum to the wall's area, and no piece contains a point in the notch. That is the machine check of the Javadoc's promise.
+
+#### R2-N1 (Notering): the material's marks are split across two classes, and the dot is drawn in two places
+
+- The colour rule of FX_R07.06 now lives in `WornMarks.colour(Material)` (`WornMarks.java:68-70`), and `SceneBuilder` calls it for every wall that does not wear (`SceneBuilder.java:362`). The spring dots of a wall that does not wear stay in `SceneBuilder` (`:684-716`).
+- The look of a spring dot (radius `2 * scale`, `Palette.SOLID`, strength 0.8) is written twice: `SceneBuilder.java:709-714` and `WornMarks.java:159-164`.
+- `SceneBuilder`'s new private per-edge `addSpringDots` (`:700-716`) has only the one caller it was split out for. `WornMarks` does not use it, because it places dots on world steps.
+
+All of this is correct and within `internal`. But a change to how a springy or harmful wall looks now has to be made in two places. **Suggestion:** move the material's marks (colour and one dot) into one small place that both use, or let `SceneBuilder` own `colour` and a `springDot(x, y, scale)` that `WornMarks` calls.
+
+#### R2-N2 (Notering): the falling test does not hold that a ship on intact ground stays landed
+
+`Landing.groundIsGone` (`Landing.java:30-43`) is asked for every ship landed on a wall once any piece is gone. Whether a landed ship stays put depends on `GROUND_REACH` = 1 e (`:43`) being wider than the gap `Mover` leaves at touch-down. `WornWallTest.aShipLandedOnAPieceThatBreaksOffFalls` (`:249-271`) asserts only that player 1 falls. Player 2 sits on the standard shelf in the same match.
+
+I ran the test's level in a probe: player 2 stays landed for all 60 steps after both breaks. So the rule holds today, but nothing in the tree says so. **Suggestion:** assert `ship(1).landed()` at the end of that test. It is one line, and it catches a `GROUND_REACH` too small, or a change in `Mover`, that would make every landed ship hop once a wall has worn.
+
+`GROUND_REACH` itself is a contact tolerance, like `Mover.CRUSH_DEPTH` (`Mover.java:49`), not a value to tune play by, and the ADR states it ("within 1 e of its radius"). It is declared below the method that uses it. Other files differ on where constants go, so I do not count that as a finding.
+
+#### R2-N3 (Notering): a cut along a square's side can be found twice in `split`
+
+In `Walls.split`, an outline vertex on the side's line is counted once as `pa == line`. The segment ending at it is skipped because `(pa-line)*(qa-line)` is 0, so the vertex is not counted twice. A segment lying along the line adds its start only. Duplicate cuts are removed by `end != start` (`Walls.java:430`), and stretches under 1e-9 e by the existing guard (`:350`). I found no error.
+
+The cut's `at` is computed by a formula of its own and may differ in the last bits from the vertex `clipToBox` made at the same crossing. That leaves a stretch of nearly zero length, which the 1e-9 guard drops. The ADR already lists, under "Not checked", that the lab's cross-platform sum flies no wall that wears. This arithmetic is part of that, and it is deterministic on one platform (`StrictMath`, sorting by value). This is only a note on where to look if the rough-wall test ever fails on another platform.
+
+### What I checked
+
+- **Diff.** `git diff 1a713498 3cf62855`: 19 files. Main code changed in `GameView`, `SceneBuilder` and `WornMarks` (client-core, internal), `LevelV9ToV10` (format, internal), `Simulations` (sim api, Javadoc only), and `Landing`, `LevelRules`, `Walls` and `World` (sim, internal). Both commits touch `docs/adr/0116`. No `api` signature changed, so `granssnitt.md` needs no change, and its rows for part E still describe the code.
+- **Determinism.** `Walls.split` uses `StrictMath`, an `ArrayList<Double>` sorted by value, and no hashing or static state. `Landing.scratch` is a buffer, not state, and is sized to the final `Walls.edgeCount` (`Walls.java:44`), which matches the Javadoc of `edgeWithin` (`:604`). `groundIsGone` is gated on `goneCount() > 0`, so a level with no worn piece steps as before.
+- **Tuning in data.** The only new number in `sim` is `GROUND_REACH` (see R2-N2). In `client-core`, `SPRING_GAP` is the existing constant, now package-private.
+- **Nothing ahead of need.** Every new method has a caller. See R2-N1 for `SceneBuilder`'s private overload.
+- **The ADR against the code.**
+  - "A piece is cut along the squares' lines…" matches `Walls.java:333-343`.
+  - "A ship landed on a wall falls…" matches `Landing.java:30-43` and `World.java:550-552`.
+  - "The picture" matches `WornMarks` and `GameView:449`.
+  - The test list matches the tests in the tree.
+  - "Reviews of part E" records the answers. For arkitektur B1 it overstates them; see R2-B1.
+- **Runs.**
+  - `./gradlew quick` in the worktree: exit 0, `kravCheck: 414 requirements, 273 done, 366 cited by tests`.
+  - `:sim:test` (`WallsTest` 9, `WornWallTest` 12) and `:client-core:test` (`WornMarksTest` 2, `GameViewTest` 55) with `--rerun`: all pass.
+  - Three probes in the scratchpad, none in the repository: round 1's B1 case and two variants of it (all pass), the piece outline (R2-B1), and the landed ship on the shelf (R2-N2).
+
+### Not checked
+
+- `./gradlew labb` and the lab's sum after `3cf62855`. The flight lab's report says it is unchanged.
+- The frame time near the cap (round 1 N3).
+- How the dots and sparks look on screen. That belongs to `bildgranskare` and the W9b human check.

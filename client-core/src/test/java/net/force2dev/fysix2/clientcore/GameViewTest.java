@@ -1393,12 +1393,16 @@ class GameViewTest {
   }
 
   private static long solidSparks(Duel duel) {
+    return sparksIn(duel, Palette.SOLID);
+  }
+
+  private static long sparksIn(Duel duel, Palette colour) {
     var flying = duel.view.particles();
-    long solid = 0;
+    long count = 0;
     for (int i = 0; i < flying.count(); i++) {
-      solid += flying.colour(i) == Palette.SOLID ? 1 : 0;
+      count += flying.colour(i) == colour ? 1 : 0;
     }
-    return solid;
+    return count;
   }
 
   private static long openSolid(DrawList scene) {
@@ -1459,6 +1463,39 @@ class GameViewTest {
     rock.frames(12);
     assertEquals(0, solidSparks(rock));
     assertTrue(solidSparks(worn) > 5, solidSparks(worn) + " in the wall's colour");
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aPieceOfAWallThatHurtsFallsToRedDust() {
+    Duel rock =
+        new Duel(
+            wallAhead(new net.force2dev.fysix2.format.api.WallDef.Material(1, 1, 3, 0)),
+            "modern",
+            2,
+            split(false));
+    Duel worn =
+        new Duel(
+            wallAhead(new net.force2dev.fysix2.format.api.WallDef.Material(1, 1, 3, 25)),
+            "modern",
+            2,
+            split(false));
+    PlayerInput fire = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+    worn.controls.set(0, fire);
+    rock.controls.set(0, fire);
+    for (int f = 0; f < 120 && worn.sim.view().wornWalls().get(0).pieces().size() == 24; f++) {
+      worn.frames(1);
+      rock.frames(1);
+    }
+    assertEquals(23, worn.sim.view().wornWalls().get(0).pieces().size(), "a piece broke off");
+    worn.controls.set(0, PlayerInput.NONE);
+    rock.controls.set(0, PlayerInput.NONE);
+    worn.frames(12);
+    rock.frames(12);
+    // A fifth of a second on, the piece's dust is in the red of a wall that hurts, not the blue.
+    assertEquals(0, solidSparks(worn));
+    long red = sparksIn(worn, Palette.RED) - sparksIn(rock, Palette.RED);
+    assertTrue(red > 5, red + " sparks of red dust");
   }
 
   /** The rings round the same centre as a ring, largest first. */

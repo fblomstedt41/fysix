@@ -242,4 +242,25 @@ class WallsTest {
       }
     }
   }
+
+  @Test
+  @Krav("FX_R07.07")
+  void thePiecesOutlinesTogetherAreTheWallAndNoneCoversTheNotch() {
+    Walls walls = cutU();
+    double area = 0;
+    for (int p = 0; p < walls.pieces; p++) {
+      List<Point> outline = walls.outlineOf(p);
+      double twice = 0;
+      for (int i = 0; i < outline.size(); i++) {
+        Point a = outline.get(i);
+        Point b = outline.get((i + 1) % outline.size());
+        twice += a.x() * b.y() - b.x() * a.y();
+      }
+      area += Math.abs(twice) / 2;
+      for (double y = 21; y < 80; y += 4) {
+        assertFalse(Geometry.inPolygon(outline, 40, y), "piece " + p + " covers the notch at " + y);
+      }
+    }
+    assertEquals(96 * 80 - 8 * 60, area, 1e-9);
+  }
 }
