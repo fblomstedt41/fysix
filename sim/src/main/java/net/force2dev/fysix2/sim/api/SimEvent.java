@@ -223,7 +223,10 @@ public sealed interface SimEvent
       implements SimEvent {}
 
   /**
-   * A ship's hull ran out and it was destroyed (FX_R06.09).
+   * A ship's hull ran out and it was destroyed (FX_R06.09). Since W9b it also tells of a player
+   * aboard a mother ship that broke up (FX_R03.13, docs/adr/0117): the player's own ship was out of
+   * play, and is told of as destroyed where the mother ship was, by the one who destroyed its core,
+   * by its wave; in Strid it scores as a ship destroyed.
    *
    * @param tick the step in which it happened
    * @param slot the slot of the ship that was destroyed

@@ -372,7 +372,8 @@ public final class DuelRecording {
                 null,
                 net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
                 limit)
-            // The crews its seats give, as the game gave them (FX_R03.13, docs/adr/0117).
+            // The crews its seats give, as the game gave them: a recording does not name them, but
+            // its header holds all they are worked out from (FX_R03.13, docs/adr/0117).
             .withCrews(Crews.of(data.levels.get(level), pilots, flown, mode));
     // A line this game cannot have written, such as a team the mode does not have: refused as a
     // damaged recording, as a mission's is (docs/adr/0088).

@@ -228,12 +228,6 @@ final class Turrets {
     commandFire[t] = fire;
   }
 
-  /** Tells whether a turret can point where a gunner aims: the aim lies within its view. */
-  boolean bears(int t, double aim) {
-    return StrictMath.abs(StrictMath.IEEEremainder(aim - direction[t], 2 * StrictMath.PI))
-        <= halfView[t];
-  }
-
   /** Where a turret's barrel points, in radians. */
   double barrel(int t) {
     return heading[t];

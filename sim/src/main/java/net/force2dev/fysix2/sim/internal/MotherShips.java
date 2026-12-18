@@ -355,6 +355,11 @@ final class MotherShips {
     return most;
   }
 
+  /** The slot at a mother ship's guns, or {@link Crew#NONE}. */
+  int gunnerOf(int m) {
+    return gunner[m];
+  }
+
   /** The mother ship a turret of the match is on, or -1 for a level's turret. */
   int carrierOf(int turret) {
     for (int m = 0; m < count; m++) {

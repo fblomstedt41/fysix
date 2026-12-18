@@ -45,13 +45,18 @@ class CrewedMotherShipTest {
     return new PartDef(id, kind, x, y, r, hull, "", 0, 0, 0);
   }
 
-  /** A turret seeing 180 degrees round its side, turning at 90 degrees a second. */
-  private static PartDef turret(String id, double x, double y, double direction) {
-    return new PartDef(id, PartDef.TURRET, x, y, 8, 60, "cannon", direction, 180, 90);
+  /** A turret seeing 180 degrees round its side, turning at a rate in degrees a second. */
+  private static PartDef turret(String id, double x, double y, double direction, double rate) {
+    return new PartDef(id, PartDef.TURRET, x, y, 8, 60, "cannon", direction, 180, rate);
   }
 
   /** A mother ship along x, as MotherShipTest's, that launches no fighters. */
   private static ShipDef carrier() {
+    return carrier(true);
+  }
+
+  /** The same, with its shield's generator or without, when a cannon can break it up. */
+  private static ShipDef carrier(boolean shielded) {
     return new ShipDef(
         FormatVersion.SHIP,
         "carrier",
@@ -74,11 +79,18 @@ class CrewedMotherShipTest {
         new MotherDef(
             List.of(
                 part("bog", PartDef.HULL, 80, 0, 20, 100),
-                part("sköld", PartDef.SHIELD, 45, 0, 14, 100),
+                part(
+                    shielded ? "sköld" : "lastrum",
+                    shielded ? PartDef.SHIELD : PartDef.HULL,
+                    45,
+                    0,
+                    14,
+                    100),
                 part("kärna", PartDef.CORE, 10, 0, 18, 150),
                 part("motor", PartDef.ENGINE, -80, 0, 18, 100),
-                turret("babord", 0, 40, 90),
-                turret("styrbord", 0, -40, -90)),
+                // The port turret the faster: a gunner's aim turns at the fastest's rate.
+                turret("babord", 0, 40, 90, 90),
+                turret("styrbord", 0, -40, -90, 45)),
             25,
             1500,
             400,
@@ -168,6 +180,10 @@ class CrewedMotherShipTest {
       heading = now.heading();
       vx = now.velocityX();
       vy = now.velocityY();
+      if (t == 119) {
+        // A turn to the right turns the aim clockwise: a quarter turn in a second.
+        assertEquals(-Math.PI / 2, now.aim(), 1e-9, "the aim turned right");
+      }
       // Their own ships are out of play, with their lives kept.
       for (int slot = 0; slot < 2; slot++) {
         assertTrue(sim.view().status(slot).destroyed(), "slot " + slot + " aboard");
@@ -251,6 +267,18 @@ class CrewedMotherShipTest {
           events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed d && d.slot() == s),
           "slot " + slot + " told of as destroyed");
       assertEquals(2, sim.view().status(slot).lives());
+      assertEquals(3000, sim.view().ship(slot).x(), 1e-9, "put where the mother ship was");
+    }
+    // They wait the respawn delay of 2 s, as a ship destroyed does, from the break-up.
+    long broke =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Destroyed d && d.slot() == 0)
+            .findFirst()
+            .orElseThrow()
+            .tick();
+    for (long t = sim.tick(); t < broke + 2 * 120 - 1; t++) {
+      events.addAll(step(sim, PlayerInput.NONE, PlayerInput.NONE));
+      assertTrue(sim.view().status(0).destroyed(), "not back before the delay: step " + t);
     }
     for (int t = 0; t < 600; t++) {
       events.addAll(step(sim, PlayerInput.NONE, PlayerInput.NONE));
@@ -263,6 +291,160 @@ class CrewedMotherShipTest {
       assertFalse(sim.view().status(slot).destroyed());
     }
     assertEquals(Crew.NONE, ship(sim).helm());
+  }
+
+  /**
+   * Strid on the crewed level, player 3 of team 0 300 e below the mother ship of team 1, whose
+   * shield's generator is left out when a cannon is to break it up.
+   */
+  private static MatchSetup battle(List<Crew> crews, boolean shielded) {
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(1000, 1000, 0, 1)
+            .spawn(1200, 1000, 0, 1)
+            .spawn(3000, 2700, 90, 0)
+            .motherShip(new MotherShipDef("moder", "carrier", 3000, 3000, 0, 1, "guard", ""))
+            .build();
+    MatchSetup setup =
+        new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modernFor(600),
+                List.of(TestWorlds.cannon()),
+                List.of(pilot(1), pilot(1), pilot(0)),
+                0L,
+                MatchSetup.BATTLE,
+                List.of(carrier(shielded)),
+                null,
+                net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+                0)
+            .withCrews(crews);
+    assertEquals(List.of(), Simulations.check(setup));
+    return setup;
+  }
+
+  /**
+   * Player 3 faces the mother ship and fires at it until it breaks up; the teams' points after,
+   * with the ship crewed by players 1 and 2 or not.
+   */
+  private static List<Integer> pointsForBreakingIt(List<Crew> crews) {
+    Simulation sim = Simulations.create(battle(crews, false));
+    for (int t = 0; t < 120 * 300 && !ship(sim).destroyed(); t++) {
+      sim.step(
+          new TickInput(sim.tick(), List.of(PlayerInput.NONE, PlayerInput.NONE, FIRE), List.of()),
+          e -> {});
+    }
+    assertTrue(ship(sim).destroyed(), "player 3 broke the mother ship up: " + ship(sim));
+    return sim.view().teams().scores();
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void inStridBreakingUpACrewedMotherShipScoresAPointForEachOfItsCrew() {
+    assertEquals(
+        List.of(2, 0),
+        pointsForBreakingIt(List.of(new Crew(0, 0, 1))),
+        "a point to team 0 for each of the crew, as for their own ships");
+    assertEquals(
+        List.of(1, 0),
+        pointsForBreakingIt(List.of(new Crew(0, 0, Crew.NONE))),
+        "one for a helm alone");
+    assertEquals(List.of(0, 0), pointsForBreakingIt(List.of()), "and none for the computer's");
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void inStridAShipTheGunnersTurretsDestroyScoresForTheGunnersTeam() {
+    Simulation sim = Simulations.create(battle(List.of(new Crew(0, 0, 1)), true));
+    PlayerInput down = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, (float) (-Math.PI / 2));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 30 && sim.view().teams().scores().get(1) == 0; t++) {
+      sim.step(
+          new TickInput(sim.tick(), List.of(PlayerInput.NONE, down, PlayerInput.NONE), List.of()),
+          events::add);
+    }
+    assertTrue(
+        events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed d && d.slot() == 2),
+        "the turrets destroyed player 3");
+    assertTrue(
+        events.stream()
+            .anyMatch(e -> e instanceof SimEvent.Destroyed d && d.slot() == 2 && d.by() == 1),
+        "booked on the gunner");
+    assertEquals(List.of(0, 1), sim.view().teams().scores(), "a point to the gunner's team");
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void theHelmPointsAtItsClasssRateThrottlesAndBrakesAndSteersNothingWithoutAnEngine() {
+    // Pointing up: it turns at 8 degrees a second, no faster, and stops on the point.
+    Simulation sim = Simulations.create(crewed(new Crew(0, 0, 1)));
+    PlayerInput up = new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2));
+    double before = ship(sim).heading();
+    for (int t = 0; t < 120 * 12; t++) {
+      step(sim, up, PlayerInput.NONE);
+      double turned = ship(sim).heading() - before;
+      assertTrue(turned >= 0 && turned <= Math.toRadians(TURN) * DT + 1e-12, "turned " + turned);
+      before = ship(sim).heading();
+    }
+    assertEquals(Math.PI / 2, ship(sim).heading(), 1e-6, "on the point after 11.25 s");
+    assertEquals(3000, ship(sim).x(), 1e-9, "without throttle it stays");
+    // Full throttle two seconds, then let go: it slows by its acceleration a second to a halt.
+    PlayerInput full = new PlayerInput(0f, 1f, 0, Float.NaN);
+    for (int t = 0; t < 240; t++) {
+      step(sim, full, PlayerInput.NONE);
+    }
+    double speed = Math.hypot(ship(sim).velocityX(), ship(sim).velocityY());
+    assertEquals(2 * ACCEL, speed, 1e-6, "speeding up by its acceleration");
+    for (int t = 0; t < 120; t++) {
+      step(sim, PlayerInput.NONE, PlayerInput.NONE);
+    }
+    assertEquals(
+        ACCEL, Math.hypot(ship(sim).velocityX(), ship(sim).velocityY()), 1e-6, "slowed by one");
+    // Its engine part shot off, the helm neither turns nor speeds it.
+    Simulation lame = Simulations.create(crewed(new Crew(0, 0, 1)));
+    for (int k = 0; k < 80 && !part(lame, "motor").destroyed(); k++) {
+      MotherShipState.Part engine = part(lame, "motor");
+      lame.step(
+          new TickInput(
+              lame.tick(),
+              List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE),
+              List.of(new Command.Explode(engine.x() - 25, engine.y(), 4000, 200))),
+          e -> {});
+      for (int t = 0; t < 30; t++) {
+        step(lame, PlayerInput.NONE, PlayerInput.NONE);
+      }
+    }
+    assertTrue(part(lame, "motor").destroyed());
+    assertFalse(ship(lame).destroyed());
+    double heading = ship(lame).heading();
+    PlayerInput everything = new PlayerInput(-1f, 1f, 0, Float.NaN);
+    double was = Math.hypot(ship(lame).velocityX(), ship(lame).velocityY());
+    for (int t = 0; t < 240; t++) {
+      step(lame, everything, PlayerInput.NONE);
+      double now = Math.hypot(ship(lame).velocityX(), ship(lame).velocityY());
+      assertTrue(now <= was + 1e-9, "no faster without its engine: " + now);
+      was = now;
+    }
+    assertEquals(heading, ship(lame).heading(), 1e-12, "nor turned");
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void aGunnersTurretFiresNoMoreShotsAtOnceThanItsWeaponAllows() {
+    Simulation sim = Simulations.create(crewed(new Crew(0, 0, 1)));
+    PlayerInput up = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, (float) (Math.PI / 2));
+    int most = 0;
+    for (int t = 0; t < 120 * 4; t++) {
+      step(sim, PlayerInput.NONE, up);
+      int live = 0;
+      for (int k = 0; k < sim.view().shotCount(); k++) {
+        live += sim.view().shot(k).owner() == -1 ? 1 : 0;
+      }
+      most = Math.max(most, live);
+    }
+    // The port turret alone bears; at 6 a second and 3 s each, it would keep 18 in the air.
+    assertEquals(TestWorlds.cannon().maxLive(), most);
   }
 
   @Test
@@ -291,6 +473,49 @@ class CrewedMotherShipTest {
           new PlayerInput(turn, 0f, 0, Float.NaN));
     }
     assertFalse(sums.get(0) == other.stateHash());
+    // The posts are in the sum by themselves: the same two players at the posts the other way
+    // round, holding nothing, leave the world the same and the sum not.
+    Simulation one = Simulations.create(crewed(new Crew(0, 0, 1)));
+    Simulation swapped = Simulations.create(crewed(new Crew(0, 1, 0)));
+    for (int t = 0; t < 120; t++) {
+      step(one, PlayerInput.NONE, PlayerInput.NONE);
+      step(swapped, PlayerInput.NONE, PlayerInput.NONE);
+    }
+    assertEquals(ship(one).heading(), ship(swapped).heading());
+    assertEquals(ship(one).aim(), ship(swapped).aim());
+    assertFalse(one.stateHash() == swapped.stateHash(), "the posts are summed");
+  }
+
+  @Test
+  void aMatchWithoutCrewsSumsAsBeforeThem() {
+    // A mother ship that hunts, without crews, and two ships flown by a fixed script: the sum is
+    // the one the parent of part F gave, so a match without crews adds nothing of theirs to it.
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(1000, 1000, 0)
+            .spawn(1200, 1000, 0)
+            .spawn(3000, 2700, 90)
+            .motherShip(new MotherShipDef("moder", "carrier", 3000, 3000, 0, 1, "hunt", ""))
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(pilot(1), pilot(1), pilot(0)),
+                0L,
+                MatchSetup.DUEL,
+                List.of(carrier())));
+    for (int t = 0; t < 1200; t++) {
+      float turn = (float) StrictMath.sin(t / 40.0);
+      PlayerInput a =
+          new PlayerInput(
+              turn, t % 90 < 50 ? 1f : 0f, t % 20 < 10 ? PlayerInput.BUTTON_FIRE : 0, Float.NaN);
+      sim.step(new TickInput(sim.tick(), List.of(a, PlayerInput.NONE, a), List.of()), e -> {});
+    }
+    assertEquals(0x3f354362c124d271L, sim.stateHash());
   }
 
   @Test
@@ -309,10 +534,39 @@ class CrewedMotherShipTest {
     assertEquals(
         List.of("crews[0]: no player's slot 5"), Simulations.check(crewed(new Crew(0, 0, 5))));
     assertEquals(
+        List.of(
+            "crews[0]: one player at both the helm and the guns",
+            "crews[0]: the player 2 is not on the mother ship's team 1"),
+        Simulations.check(crewed(new Crew(0, 2, 2))),
+        "a player at both posts is judged once");
+    assertEquals(
         List.of("crews[0]: the player 2 is not on the mother ship's team 1"),
         Simulations.check(crewed(new Crew(0, 0, 2))));
     MatchSetup twice =
         crewed(null).withCrews(List.of(new Crew(0, 0, Crew.NONE), new Crew(0, 1, Crew.NONE)));
     assertEquals(List.of("crews[1]: the mother ship 0 has another crew"), Simulations.check(twice));
+    // A second mother ship of the same team, far off: one player cannot be aboard both.
+    MatchSetup base = crewed(null);
+    LevelDef two =
+        TestWorlds.level(8000, 8000)
+            .spawn(1000, 1000, 0)
+            .spawn(1200, 1000, 0)
+            .spawn(3000, 2700, 90)
+            .motherShip(new MotherShipDef("moder", "carrier", 3000, 3000, 0, 1, "guard", ""))
+            .motherShip(new MotherShipDef("syster", "carrier", 6000, 6000, 0, 1, "guard", ""))
+            .build();
+    MatchSetup both =
+        new MatchSetup(
+                two,
+                base.tuning(),
+                base.rules(),
+                base.weapons(),
+                base.pilots(),
+                0L,
+                MatchSetup.DUEL,
+                base.ships())
+            .withCrews(List.of(new Crew(0, 0, Crew.NONE), new Crew(1, Crew.NONE, 0)));
+    assertEquals(
+        List.of("crews[1]: the player 0 is aboard another mother ship"), Simulations.check(both));
   }
 }

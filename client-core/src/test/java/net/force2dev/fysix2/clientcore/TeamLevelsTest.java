@@ -246,7 +246,7 @@ class TeamLevelsTest {
                       && f.level().motherShips().get(1).team() == 1),
           new Claim(
               "levels/moderskeppen.json",
-              "planeten i mitten skyddar mot tornens eld",
+              "planeten i mitten står mellan skeppen",
               f -> {
                 // The planet stands on the line between the two mother ships, between them.
                 var a = f.level().motherShips().get(0);

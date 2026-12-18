@@ -89,13 +89,16 @@ public final class Simulations {
    * mode only. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name
    * is reported alone, since ships and turrets name their weapons and computer ships their classes,
    * and nothing else can be judged without it; so is a value the match's tuning set lacks, first.
-   * Rules that name one weapon the match does not have are reported (docs/adr/0113). In the mode
-   * Mission the mission is judged first: a mission given, a level of difficulty the game has, one
-   * to four players on one team, each flying what the mission starts the players with, and a start
-   * point for each (FX_R09.12, docs/adr/0086), every name the mission uses found in the level or
-   * the mission, and checkpoints a ship can come back at; a mission that fails these is listed and
-   * not played (FX_R10.12, docs/adr/0067). Like the other check it never throws, whatever a level,
-   * a class or a mission made in memory holds.
+   * Rules that name one weapon the match does not have are reported (docs/adr/0113). Each crew of
+   * {@link MatchSetup#crews()} is reported by its index when it names a mother ship the level does
+   * not have or one another crew has, has no one aboard, has one player at both posts, names a slot
+   * that is no player's, or a player aboard another mother ship or not of the mother ship's team
+   * (docs/adr/0117). In the mode Mission the mission is judged first: a mission given, a level of
+   * difficulty the game has, one to four players on one team, each flying what the mission starts
+   * the players with, and a start point for each (FX_R09.12, docs/adr/0086), every name the mission
+   * uses found in the level or the mission, and checkpoints a ship can come back at; a mission that
+   * fails these is listed and not played (FX_R10.12, docs/adr/0067). Like the other check it never
+   * throws, whatever a level, a class or a mission made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

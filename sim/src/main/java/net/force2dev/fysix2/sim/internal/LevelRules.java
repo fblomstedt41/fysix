@@ -373,7 +373,12 @@ public final class LevelRules {
       if (crew.helm() != Crew.NONE && crew.helm() == crew.gunner()) {
         problems.add(where + ": one player at both the helm and the guns");
       }
-      for (int slot : new int[] {crew.helm(), crew.gunner()}) {
+      // A player at both posts is judged once.
+      int[] posts =
+          crew.helm() == crew.gunner()
+              ? new int[] {crew.helm()}
+              : new int[] {crew.helm(), crew.gunner()};
+      for (int slot : posts) {
         if (slot == Crew.NONE) {
           continue;
         }
@@ -381,7 +386,7 @@ public final class LevelRules {
           problems.add(where + ": no player's slot " + slot);
           continue;
         }
-        if (aboard.contains(slot) && crew.helm() != crew.gunner()) {
+        if (aboard.contains(slot)) {
           problems.add(where + ": the player " + slot + " is aboard another mother ship");
         }
         aboard.add(slot);
