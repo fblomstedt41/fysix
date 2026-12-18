@@ -16,6 +16,7 @@ final class Landing {
   private final Walls walls;
   private final List<WallDef> wallDefs;
   private final Tuning tuning;
+  private final int[] scratch;
 
   Landing(Ships ships, Bodies bodies, Walls walls, List<WallDef> wallDefs, Tuning tuning) {
     this.ships = ships;
@@ -23,7 +24,23 @@ final class Landing {
     this.walls = walls;
     this.wallDefs = wallDefs;
     this.tuning = tuning;
+    this.scratch = new int[walls.edgeCount];
   }
+
+  /**
+   * Tells whether the ground under a ship landed on a wall has worn away: no edge in play is left
+   * within a ship's touch of where it sits (FX_R07.07, docs/adr/0116). Asked only once a piece of a
+   * wall has broken off, so that a level with no wall that wears plays as it did.
+   */
+  boolean groundIsGone(int i) {
+    return ships.landedOn[i] == Ships.ON_WALL
+        && walls.goneCount() > 0
+        && !walls.edgeWithin(
+            ships.restX[i], ships.restY[i], ships.radius(i, tuning) + GROUND_REACH, scratch);
+  }
+
+  /** How far beyond a ship's radius the ground it sits on may lie, in e. */
+  private static final double GROUND_REACH = 1;
 
   /** Gives a landed ship the velocity of what it sits on. */
   void rideVelocity(int i) {

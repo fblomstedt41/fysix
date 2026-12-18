@@ -547,6 +547,9 @@ public final class World implements Simulation {
           // passed through.
           landing.rideVelocity(i);
           ships.landedOn[i] = Ships.NOT_LANDED;
+        } else if (landing.groundIsGone(i)) {
+          // The piece of a wall it sat on has broken off: it falls, from rest.
+          ships.landedOn[i] = Ships.NOT_LANDED;
         } else {
           // A landed ship's side thrusters do nothing: it lifts off by its engine (0112).
           ships.side[i] = 0;

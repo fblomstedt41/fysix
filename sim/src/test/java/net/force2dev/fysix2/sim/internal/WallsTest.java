@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.SplittableRandom;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
@@ -182,5 +184,62 @@ class WallsTest {
     assertTrue(walls.edgeWithin(34, 32, 1, out), "the left prong is closed below");
     assertTrue(walls.edgeWithin(46, 32, 1, out), "the right prong is closed below");
     assertFalse(walls.edgeWithin(40, 32, 1, out), "the notch is open");
+  }
+
+  /**
+   * Whether a point is inside the edges in play, by how many of them a ray from it to the right
+   * crosses: the wall as the moving things meet it.
+   */
+  private static boolean insideEdges(Walls walls, double x, double y) {
+    boolean inside = false;
+    for (int e = 0; e < walls.edgeCount; e++) {
+      if (!walls.inPlay(e) || (walls.ay[e] > y) == (walls.by[e] > y)) {
+        continue;
+      }
+      double t = (y - walls.ay[e]) / (walls.by[e] - walls.ay[e]);
+      if (walls.ax[e] + (walls.bx[e] - walls.ax[e]) * t > x) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void roughRoundWallsWithPiecesBrokenOffAreClosedByTheirEdgesInPlay() {
+    // Rough round walls whose outline runs close along the squares' lines and wiggles across
+    // them, so that a square holds two slivers: with pieces broken off, the edges in play must
+    // close exactly what is left, no more and no less.
+    for (long seed = 0; seed < 40; seed++) {
+      SplittableRandom random = new SplittableRandom(seed);
+      double rough = seed < 20 ? 0.02 : 0.05;
+      int corners = 80;
+      List<Point> outline = new ArrayList<>();
+      for (int k = 0; k < corners; k++) {
+        double angle = 2 * Math.PI * k / corners;
+        double radius = 120 * (1 + rough * (2 * random.nextDouble() - 1));
+        outline.add(new Point(500 + radius * Math.cos(angle), 500 + radius * Math.sin(angle)));
+      }
+      Walls walls =
+          new Walls(
+              List.of(new WallDef("rund", outline, new WallDef.Material(1, 1, 1, 10))),
+              0,
+              1024,
+              1024,
+              true);
+      boolean[][] gone = new boolean[64][64];
+      for (int p = 0; p < walls.pieces; p++) {
+        if (random.nextDouble() < 0.3) {
+          walls.breakOff(p);
+          gone[(int) (walls.pieceX[p] / 16)][(int) (walls.pieceY[p] / 16)] = true;
+        }
+      }
+      for (double x = 370.37; x < 630; x += 3) {
+        for (double y = 370.53; y < 630; y += 3) {
+          boolean left = Geometry.inPolygon(outline, x, y) && !gone[(int) (x / 16)][(int) (y / 16)];
+          assertEquals(left, insideEdges(walls, x, y), "seed " + seed + " at " + x + "," + y);
+        }
+      }
+    }
   }
 }

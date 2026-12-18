@@ -107,6 +107,39 @@ class WornWallTest {
     List<SimEvent.BrokeOff> third = brokeOff(fireShots(sim, 1));
     assertEquals(1, third.size(), "the third shot: " + third);
     assertEquals(712, third.get(0).x(), 1e-9);
+    // A piece of 20 is worn to nothing by the second shot, and that breaks it.
+    Simulation even = match(ahead(new WallDef.Material(1, 1, 1, 20)).build());
+    assertEquals(List.of(), brokeOff(fireShots(even, 1)), "10 of 20 worn");
+    assertEquals(1, brokeOff(fireShots(even, 1)).size(), "20 of 20 worn");
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aShotStoppedByABodyBeforeTheWallDoesNotWearIt() {
+    // A small moon just before the face of a wall one shot breaks, nearer it than a shot goes in
+    // a step (5 e): from places 0.4 e apart over a step, some shot meets moon and wall in the
+    // same step.
+    for (int k = 0; k < 13; k++) {
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .wall(
+                  "klippa",
+                  new WallDef.Material(1, 1, 1, 5),
+                  704,
+                  912,
+                  768,
+                  912,
+                  768,
+                  1072,
+                  704,
+                  1072)
+              .body("måne", 702, 1000, 1, 0, 2)
+              .spawn(500 + 0.4 * k, 1000, 0)
+              .spawn(3800, 300, 180)
+              .build();
+      Simulation sim = match(level);
+      assertEquals(List.of(), brokeOff(fireShots(sim, 4)), "from x " + (500 + 0.4 * k));
+    }
   }
 
   @Test
@@ -146,12 +179,24 @@ class WornWallTest {
         events::add);
     List<SimEvent.BrokeOff> broken = brokeOff(events);
     assertFalse(broken.isEmpty());
-    for (SimEvent.BrokeOff piece : broken) {
-      // Its nearest point within the half of 62.5 e where 50 falls to 25.
-      double dx = Math.max(0, Math.abs(piece.x() - 704) - 8);
-      double dy = Math.max(0, Math.abs(piece.y() - 1000) - 8);
-      assertTrue(Math.hypot(dx, dy) < 31.25, piece.toString());
+    // Exactly the pieces whose square's nearest point lies within the half of 62.5 e where 50
+    // falls to 25; among them some whose middle lies beyond it.
+    List<String> expected = new ArrayList<>();
+    for (int x = 712; x < 768; x += 16) {
+      for (int y = 920; y < 1072; y += 16) {
+        double dx = Math.max(0, Math.abs(x - 704) - 8);
+        double dy = Math.max(0, Math.abs(y - 1000) - 8);
+        if (Math.hypot(dx, dy) < 31.25) {
+          expected.add(x + "," + y);
+        }
+      }
     }
+    assertEquals(
+        expected.stream().sorted().toList(),
+        broken.stream().map(p -> (int) p.x() + "," + (int) p.y()).sorted().toList());
+    assertTrue(
+        broken.stream().anyMatch(p -> Math.hypot(p.x() - 704, p.y() - 1000) > 31.25),
+        "a piece whose middle lies beyond the reach");
     assertTrue(
         broken.stream().anyMatch(p -> p.x() == 712 && p.y() == 1000), "the piece at the centre");
     assertEquals(40 - broken.size(), sim.view().wornWalls().get(0).pieces().size());
@@ -197,6 +242,32 @@ class WornWallTest {
     Simulation whole = match(level);
     run(whole, 240, TestWorlds.thrust());
     assertTrue(whole.view().ship(0).x() < 704, "stopped by the wall: " + whole.view().ship(0));
+  }
+
+  @Test
+  @Krav("FX_R07.07")
+  void aShipLandedOnAPieceThatBreaksOffFalls() {
+    // Player 1 lands on a pillar of two pieces; player 2, on a shelf below, shoots it away from
+    // under it.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .uniformGravity(0, -100)
+            .wall("pelare", WEARS, 992, 944, 1008, 944, 1008, 976, 992, 976)
+            .wall("hylla", WallDef.Material.STANDARD, 980, 784, 1020, 784, 1020, 800, 980, 800)
+            .spawn(1000, 983, 90)
+            .spawn(1000, 807, 90)
+            .build();
+    Simulation sim = match(level);
+    TestWorlds.runAll(sim, 120, List.of(PlayerInput.NONE, PlayerInput.NONE));
+    assertTrue(sim.view().ship(0).landed(), "landed on the pillar: " + sim.view().ship(0));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 600 && brokeOff(events).size() < 2; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE, FIRE)));
+    }
+    assertEquals(2, brokeOff(events).size(), "both pieces shot away: " + events.size());
+    TestWorlds.runAll(sim, 60, List.of(PlayerInput.NONE, PlayerInput.NONE));
+    assertFalse(sim.view().ship(0).landed(), "nothing under it: " + sim.view().ship(0));
+    assertTrue(sim.view().ship(0).y() < 972, "it falls: " + sim.view().ship(0));
   }
 
   @Test

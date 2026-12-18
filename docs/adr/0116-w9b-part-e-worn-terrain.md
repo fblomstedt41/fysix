@@ -24,6 +24,10 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
 
 **A piece whose hull runs out breaks off.** Its edges leave play, its neighbours' edges against it come in, and `SimEvent.BrokeOff` tells of it: the wall, the middle of the square and its side. The hull of each piece is in the state sum; a level with no wall that wears adds nothing, and the lab's sum is still `0x1e14f245d0ef8b0a`.
 
+**A piece is cut along the squares' lines where the wall's outline crosses them.** Cutting a rough wall can leave two slivers in one square, and the clipped piece then has an edge along the square's side that runs partly under wall and partly over open ground. Each such edge is split where the wall's outline meets the side's line, and each stretch is judged on its own: under wall, it is an edge against the neighbour, in play once the neighbour breaks off; over open ground, it is dropped.
+
+**A ship landed on a wall falls when the ground under it breaks off.** Once any piece has broken off, a ship landed on a wall lets go when no edge in play lies within 1 e of its radius from where it sits, and falls from rest. On a level whose walls have lost no piece the rule is not asked, so it plays as it did.
+
 **The check bounds the pieces.** The boxes of a level's walls that wear may cover at most 16 384 squares of 16 e in all, as many as a block of about 2 000 e by 2 000 e; the check names how many they cover. Each piece is followed through play and listed in the view.
 
 **What the rest of the game sees.** `WorldView.walls()` is still the level's walls as built. `WorldView.wornWalls()` gives each wall that wears as it stands: its pieces left, each as a wall of the wall's name and material, and its edges in play. The same list is given until a piece breaks off, so that a picture of it can be kept until then. The computer's pilots see the walls as built: a bot does not fly through a hole or shoot at a wall to open it (part H, `0111`).
@@ -45,9 +49,13 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
   - What is worn away is open: a ship shoots a piece out of a wall one piece thick and flies through the hole, touching no wall; without the hole it is stopped.
   - A wall that wears plays as its outline until a piece is gone: a stone's path off it is the same, to the last bit, as off a wall that does not wear.
   - A beam wears the wall it ends on; a stone that hits it at 400 e/s breaks a piece, and one at 70 e/s, under the threshold, none.
+  - A shot stopped by a body before the wall, in the same step, does not wear it.
+  - A blast wears exactly the pieces whose square's nearest point lies within the reach it hurts in, among them some whose middle lies beyond.
+  - A piece of 20 is broken by the second shot of 10, which wears it to nothing.
+  - A ship landed on a piece that breaks off falls.
   - The hull left in a wall is part of the state sum: one shot into walls of toughness 25 and 26, breaking nothing, leaves two different sums.
 - `WornWallTest`, untagged: walls that wear over more than 16 384 squares are an error, at 16 384 not.
-- `WallsTest` (`sim`, internal), tagged FX_R07.07: a hollow wall is cut into pieces whose edges in play are its outline, with no edge where cutting left one along a square's side, and a point is inside it where it is inside the polygon; a piece that breaks off opens its square and brings its neighbours' four edges into play; the piece under a notch narrower than a square breaks off and the prongs above it are closed below, the notch open.
+- `WallsTest` (`sim`, internal), tagged FX_R07.07: a hollow wall is cut into pieces whose edges in play are its outline, with no edge where cutting left one along a square's side, and a point is inside it where it is inside the polygon; a piece that breaks off opens its square and brings its neighbours' four edges into play; the piece under a notch narrower than a square breaks off and the prongs above it are closed below, the notch open; and rough round walls (40 seeds, bumps of 2 % and 5 % on 80 corners) with three pieces of ten broken off are closed by their edges in play exactly where wall is left, judged by a ray's crossings from points 3 e apart.
 - `WornWallEditorTest` (`editor-core`), tagged FX_R07.07: a wall given a toughness in the panel is saved and read back with it, the field in points and saying what it does; a toughness below 0 is named by the check. `TransformTest` keeps the toughness under scaling.
 - `WornMarksTest` (`client-core`, internal), tagged FX_R07.07: a wall that wears is drawn by its edges in play, its outline whole, and a grain dot to a piece; with a piece shot out, the hole's three sides are drawn and a dot fewer; far out, no grain. What bounces in the picture meets its pieces. A springy wall that hurts is drawn red and dotted along its edges in play in the game, its pieces' sparks red, and in one colour without dots on the map and the radar.
 - `GameViewTest` (`client-core`), tagged FX_R07.07: in a match, a wall that wears is not drawn as its whole outline but by a line for each edge in play; a piece that breaks off throws out sparks that a wall that does not wear, shot as long, does not, and they turn the wall's colour.
@@ -62,7 +70,10 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
 - Doors, pads and the walls round the field never wear: their materials are the standard.
 - A loose object that lies in a wall's square when the piece in front of it breaks is not moved; contact separates what overlaps.
 - The computer's pilots do not know walls wear (part H).
-- The time a frame takes with a level whose walls wear over the most squares allowed.
+- The time a frame takes with a level whose walls wear over the most squares allowed. The flight lab measured the simulation near the cap: 12 516 pieces built in 110–200 ms, 600 steps in 47–133 ms, a rebuild of the worn walls' view in about 0.8 ms.
+- What breaks a piece still bounces off it: the contact is resolved before the wear (question 5).
+- A long thin wall that wears, laid diagonally, is counted by its bounding box and may be refused though it has few pieces.
+- The lab's cross-platform state sum flies no level with a wall that wears, so the cutting's arithmetic has no check on another platform.
 
 ## How to try it
 
@@ -74,7 +85,27 @@ No shipped level has a wall that wears (question 1). To try one in a duel: open 
 2. Is a piece of 16 e the right grain, or should holes be coarser or finer?
 3. Should a blast be shaded by the wall's own face, so that it wears only what it sees, or wear a crater as now?
 4. Should the wall's damage factor make it harder to wear, or is toughness alone right?
+5. Should a ship or a stone that breaks a piece go on through where it was, rather than bounce off it as now?
 
 ## Requirements
 
 FX_R07.07 stays `pågår` until the W9b human check: whether walls that wear play and look right is a person's judgement.
+
+## Reviews of part E
+
+Round 1 reviewed `1a713498`. The reports are `docs/waves/W9b/flyglabb-e.md`, `arkitektur-e.md`, `krav-e.md` and `bild-e.md`. No review found a Hinder. The image review approved `game-worn.png`, the only image that changed.
+
+- **The flight lab (`flyglabb-domare`):** 103 of 103 rows met, the lab's sum unchanged.
+  - **B1:** a ship landed on a piece that broke off stayed landed in the air. Answered: it falls ("A ship landed on a wall falls" above).
+  - **B2:** cutting judged an edge along a square's side by its middle alone, losing real edges and keeping false ones where a square holds two slivers. Answered by the split above, held by the notch test and the rough walls' test of 40 seeds.
+  - **B3:** four rules no test held: a shot wearing twice its damage, a blast measured to the square's middle, a shot stopped by a body wearing the wall behind, and a hull worn to exactly nothing. Answered by the tests above, each planted against.
+  - **N1:** what breaks a piece bounces off it. Question 5. **N2:** a blast measures to the square, not the piece; for a sliver that is up to about 22.6 e nearer. Left as built. **N3:** a stone rolling across the joints drifts by 8.2e-9 e; the claim of the last bit holds for the bounce tested. **N4:** the 16 e square in code, and the box count. Left as built, in "Not checked". **N5:** the cost near the cap. In "Not checked".
+- **The architecture review (`arkitekturvakt`):**
+  - **B1:** the same cut as the flight lab's B2. Answered there.
+  - **B2:** a springy wall that wears lost its dots, and a piece's sparks were never the wall's red. Answered: drawn as any wall in the game, its sparks in the wall's colour, one colour on the map and radar.
+  - **N1:** "tuning format 9 is not changed in W9b" was not a decision. Reworded. **N2:** two Javadocs. Answered. **N3:** `WornMarks.standing` builds a list each frame. Left; the frame time is not checked. **N4:** a comment out of place. Moved. **N5:** the image waits for the `golden` commit.
+- **The requirements audit (`kravrevisor`):** `pågår` is right.
+  - **B1:** the state-sum test showed neither wear nor the sum. Answered: two walls of 25 and 26.
+  - **B2:** tags FX_R11.04 and FX_R19.05 on the editor's tests, which do not show them. Removed.
+  - **B3:** no way to try a wall that wears in a duel. Answered by "How to try it".
+  - **N1:** no `client-core` test catches the map or radar dropping a worn wall; the image catches the radar. Left. **N2:** "three of 10 break a piece of 25" not asserted. Answered. **N3:** the image holds more than the list says. **N4:** the sparks' colour, as the architecture review's B2. Answered. **N5:** every blast tested is the sandbox's; a weapon's goes through the same `Waves.start`. **N6:** `LabTest` does not assert the world scene, as part D's N6. Left open.
