@@ -161,3 +161,121 @@ Also by reading:
 - Slings round moving bodies, in team modes, and by computer ships: none of them sling.
 - The format side (`BotsV4ToV5`, `BotsFormatTest`), beyond reading. That is for the architecture and requirement reviewers.
 - The "16.2 s" meeting time in the ADR. The test asserts within 30 s and passed.
+
+## Round 2
+
+Reviewed: commit `929ff1e3` (detached, branch w9b-h), which answers round 1, against `e7112844`. The commit changes only tests, the format's list of whole values, Javadoc and documents. No bot code and no value in `bots.json` changed.
+
+**Verdict.** Every round-1 finding is now either closed or properly noted:
+
+- **B1 is closed.** The series runs 16 seeds. The hit limit (`LEAST_SEARCHED_HITS` 16) sits well below anything that ten neighbouring settings produced (25 to 44). The test's name and the ADR now claim only what the series shows. The ADR's account of `curveSpan` 1.3 is corrected, and its new numbers for 1.05 reproduce.
+- **N1 is closed.** The quick test now fails when a sling is chosen but only coasted.
+- **Every ADR table I re-ran reproduces to the count:** the series before and after, the ladder, and the class balance.
+- **The lab is unchanged.**
+
+I found no **Hinder** and no **Brist**, and add two small **Noteringar**.
+
+### How it was checked
+
+- **Lab.** `./gradlew labb --rerun-tasks` gave 103 of 103 `krav` rows met, 6 of 6 reference values within tolerance, and state sum `0x1e14f245d0ef8b0a`.
+- **Slow tests.** `./gradlew :ai:slowTest --rerun` passed all six classes in 20 min 15 s:
+  - `BotTricksSeriesTest`: 4 tests, 121 s. The ADR says "about 110 s".
+  - `BotLadderTest`: 2 tests, 129 s.
+  - `ClassBalanceTest`: 2 tests, 341 s.
+  - `EnemyLadderTest`: 4 tests, 51 s.
+  - `PersonalityTest`: 1 test, 2 s.
+  - `TeamBalanceTest`: 1 test, 559 s.
+- **Quick tests.** `./gradlew :ai:test :format:test --rerun` ran 90 and 174 tests with 0 failures. That includes `BotTricksTest` (6), `MatchDeterminismTest` (2) and `StandingsFormatTest`.
+- **Code read.** The whole diff: `BentShots`, `BotTricksTest`, `BotTricksSeriesTest`, `PersonalityTest`, `BotsDef.WHOLE_VALUES`, `StandingsChecks` and `StandingsFormatTest`. Also the ADR's changed sections and `SimEvent.Fired` and `Combat.fire`. The shot leaves from the ship's centre, which is the point `Fired` reports, so `BentShots`'s line from the muzzle starts in the right place.
+- **Plants.** I made 16 runs with plants: 5 against the quick test and 11 against the series. Each was applied with `sed` and restored with `git checkout`. The diff and log of each are kept. There was also one throwaway probe in `BentShots`, restored.
+- **Determinism.** I ran the series twice at HEAD's bot code: once in the slow task, and once under the `BentShots` probe, which changes only what is counted. Every column the probe does not touch was identical.
+- **Clean-up.** `git status` is clean apart from this report.
+
+### Table
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab state sum after 120 s | `0x1e14f245d0ef8b0a` | same | none |
+| Lab `krav` rows / reference values | 103 of 103 / 6 of 6 | all | none |
+| Series at HEAD, 16 seeds, all 6 rows | identical to the ADR's second table in every cell; `hard` 158 / 155 stunts / bonuses while slinging, 163 shots and 33 hits along a searched aim (9 + 24), 2 round a body, 0 of 64 crashed | ADR | none |
+| Series, `hard` flown as before (plant P1), all 6 rows | identical to the ADR's first table in every cell; `hard` crashed 1 of 64 | ADR | none |
+| Series, `curveSpan` 1.05 | 32 hits along a searched aim, 151 shots, 2 round a body | ADR: 32, 151, 2 | none |
+| Ladder at HEAD | every "after" number in the ADR's ladder and crash tables | ADR | none |
+| ClassBalance at HEAD | Dag 53.8, 47.5, 46.3, 52.5, 46.3, 56.3 %, clock 44; Holger 70.0 and 67.5 %; clock Ada 11, Cleo 215, Esme 120, Frej 9, Holger 25 | ADR | none |
+| `LEAST_SLINGS` 75 against the spread | 142 to 160 stunts and bonuses across 10 settings that keep the sling | well above 75 | none: the lowest is 1.9 × the limit |
+| `LEAST_SEARCHED_HITS` 16 against the spread | 25 to 44 across 10 settings (table below) | well above 16 | none: the lowest is 1.6 × the limit, 9 counts clear |
+| Hits round a body in the series | 2 to 6 across the same settings; at HEAD both are round static planets (probe) | reported, not asserted | – (R2-N1) |
+| `hard` curved hits ≥ 30° in the series | 0 to 3 across the settings; `medium` 3 at HEAD | – | N3 stands |
+| Crashed duels, `hard`, series | 0 to 2 of 64 across the settings; 1 of 64 before this part | at most 4.8 | none; the limit cannot tell 0 from 1 (N4, now said in the ADR) |
+
+### Plants and sensitivity, round 2
+
+The series figures are `hard` over both maps. "Stunts / bonuses" means those flown while slinging. "Hits" means hits along a searched aim, and "round" means the ones of those round a body.
+
+| # | Change | Quick (`BotTricksTest`) | Series | Stunts / bonuses | Shots | Hits | Round | Crashed |
+|---|---|---|---|---|---|---|---|---|
+| – | HEAD | passes | passes | 158 / 155 | 163 | 33 | 2 | 0 |
+| P1 | `hard`: `aim: path`, `slings: false` | – | fails (slings 0, hits 0) | 0 / 0 | 0 | 0 | 0 | 1 |
+| P5a | `curveSpan` 1.05 | – | passes | 155 / 150 | 151 | 32 | 2 | 0 |
+| P5b | `curveSpan` 1.2 | – | passes | 156 / 153 | 133 | 28 | 2 | 0 |
+| P5c | `curveSpan` 1.4 | – | passes | 158 / 154 | 137 | 28 | 2 | 1 |
+| P8c | `curveHeadings` 32 | – | passes | 160 / 158 | 152 | 25 | 2 | 0 |
+| P8b | `curveMiss` 6 | – | passes | 158 / 155 | 113 | 29 | 2 | 2 |
+| P8a | `curveAimed` 0.005 | – | passes | 156 / 154 | 132 | 39 | 3 | 0 |
+| P8d | `slingPass` 1.8 | – | passes | 145 / 142 | 186 | 44 | 6 | 0 |
+| PA | Gas and afterburner while aiming bent (`!curved` dropped at `DuelBot.java:1142`, `:1638`) | passes | passes | 160 / 157 | 128 | 25 | 2 | 0 |
+| PB | Search only within the firing range, not the gun's reach (`DuelBot.java:541`) | **fails** (no seed searches) | **fails** (hits 9) | 158 / 155 | – | 9 | 1 | – |
+| P4 | Sling chosen but coasted, not pushed (`DuelBot.java:705`) | **fails**: `slingPushes` 0 in every seed, though each seed still has its stunt and bonus | **fails**: stunts 37; crash test 5 of 64 | 37 / 47 | – | 50 | – | 5 |
+| Q2 | `tricks` true for the computer's ships (`Orders.java:183`) | **fails** (`aComputerShipOfTheHardestLevel…`: "slung round the planet") | – | – | – | – | – | – |
+| Q3 | `curveSpan` 0.3 | passes | – | – | – | – | – | – |
+| Probe | `BentShots` counts a body as in the way only if it stands still | – | passes; every other column identical to HEAD | – | – | 33 | 2 | – |
+
+### Round-1 findings
+
+- **B1. Closed.**
+  - `SEEDS` is 16, and the limits are about half of what was measured.
+  - The hits limit is 16 against a spread of 25 to 44, and the slings limit is 75 against 142 to 160.
+  - In round 1, three of eight neighbouring settings failed the limit. Here none of the nine neighbours did, and the nearest stays 9 counts clear.
+  - Two plants that do break the tricks fail the series: P1, and PB with 9 hits. Round 1's 4-seed series let PB pass.
+  - The test is renamed `theHardestLevelHitsAlongAimsItSearchedWhenABodyWasInTheWayInTheMeasuredSeries`. Together with the ADR's bold sentence ("The series does not yet show hits with shots bent round a body"), it no longer claims more than it shows.
+  - The ADR's paragraph on `curveSpan` now says 1.3 is kept only because the tables were measured with it. Its numbers for 1.05 (32 / 151 / 2) reproduce.
+  - "Only on Månringen" is gone. The hits now come on both maps, 9 and 24.
+- **N1. Closed.**
+  - `BotTricksTest` now asks, in each seed it counts, for at least one step of gas while slinging. P4 fails it.
+  - Before this commit P4 would have passed: the plant's run shows every seed still earned its stunt and bonus.
+  - The check is the weakest that catches P4 (see R2-N2).
+- **N2. Closed.** The ADR's value table says that `slingEntry` 0.6 has no effect on the duel levels, and gives the thresholds.
+- **N3. Noted.**
+  - The ADR now states the matter plainly, in "Not checked" and in question 2.
+  - In round 2's settings, `hard` made 0 to 3 curved hits (≥ 30°) against `medium`'s 3 at HEAD. The plan's "lägre nivåer gör det inte" for curved hits in that sense is still not met, and FX_R12.05 correctly stays `pågår`.
+- **N4. Closed.**
+  - The ADR now gives the crash counts both ways: the ladder 1 → 3 of 240, the series 1 → 0 of 64. It says neither is large enough to tell.
+  - With 64 duels the limit is 4.8. P4 now fails it with 5, so it does catch a badly broken sling.
+- **N5, N6. Noted** in the ADR's review section, as round 1 left them.
+- **N7. Partly closed.** PB is now caught by the series as well as the quick test. PA is still caught by neither: 25 hits in the series, above the limit. The ADR states the rule ("gives no gas and lights no afterburner"), and no test holds it.
+
+### New findings
+
+#### R2-N1 — Notering: `BentShots` judges "round a body" against where the bodies are at the hit, not along the shot's flight
+
+- **Where.** `BentShots.java:113` to `:125` (`throughABody`). It uses `bodies`, taken in `beforeStep` of the step that hurts.
+- **Why it matters.**
+  - On Månringen the moons circle at 2 000 e in 60 s, about 210 e/s. On Tvillingarna the moon circles at 1 000 e in 45 s, about 140 e/s. A shot of the gun flies for up to a few seconds, so a moon moves several of its own radii (90 to 120 e) between firing and hit.
+  - A straight shot whose line a moon has since crossed would count as "round a body". A shot bent round a moon that has since moved on would not.
+  - Today it changes nothing. The probe that ignores moving bodies gives the same 2 round hits, so both are round static planets. And the count is reported, not asserted.
+  - But it is the column the ADR points to as the missing evidence for FX_R12.05. If a later part asserts it, the check should use the bodies' positions when the shot was fired, or only bodies that stand still. The quick scene's planet stands still, so `BotTricksTest` is unaffected.
+
+#### R2-N2 — Notering: the sling's new "steering" check is one step of gas
+
+- **Where.** `BotTricksTest.java:151` (`c[6] += slinging && mine.thrust() > 0`) and `:247` (`f.slingPushes() > 0`).
+- **Why it matters.**
+  - It catches the coasting plant P4. But one step of gas in up to 1 344 steps of `SLING` would satisfy it.
+  - A sling that steered for its pass only briefly, then coasted into the stunt by chance, would pass the quick test. The series' 75-stunt limit would most likely still catch that: P4 gave 37.
+  - Asking for gas in a fair share of the sling's steps before the near zone, or that the pass lies between `lowest` and `slingPass` radii as round 1 suggested, would make the quick test hold the steering on its own.
+
+### Not checked in round 2
+
+- The ADR's "16.2 s" meeting time and "shots turn 26–28°" in `BotTricksTest`'s scene. The tests assert "within 30 s" and "the straight line goes through the planet", and both passed.
+- `TeamBalanceTest`, `EnemyLadderTest` and `PersonalityTest` numbers against the parent's. They passed, and the ADR says they are unchanged, but I did not compare them.
+- The format side of `WHOLE_VALUES` beyond reading and the green `StandingsFormatTest`. That is for the architecture reviewer.
+- Whether any of this feels harder or more fun to play against. That is the W9b human check.

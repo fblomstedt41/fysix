@@ -9,7 +9,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -203,6 +206,28 @@ class BotsFormatTest {
           assertThrows(FormatException.class, () -> read(text.replace(bad[0], bad[1])), bad[1]);
       assertTrue(error.getMessage().contains("bots.json"), error.getMessage());
       assertTrue(error.getMessage().contains(bad[2]), bad[1] + ": " + error.getMessage());
+    }
+  }
+
+  /**
+   * Each name in {@link BotsDef#WHOLE_VALUES} is a number of the bots' behaviour, and the file is
+   * refused with that name when it gives a fraction there: the list that keeps a personality from
+   * scaling a whole number names only values the reading holds whole (docs/adr/0119).
+   */
+  @Test
+  @Krav("FX_R19.05")
+  void everyWholeValueIsANumberOfTheBehaviourThatTheFileMustGiveWhole() throws IOException {
+    String text = Files.readString(FILE);
+    for (String name : BotsDef.WHOLE_VALUES) {
+      assertTrue(
+          Arrays.stream(BotsDef.Behaviour.class.getRecordComponents())
+              .anyMatch(c -> c.getName().equals(name) && c.getType() == double.class),
+          name + " is a number of the behaviour");
+      Matcher given = Pattern.compile("\"" + name + "\" : (\\d+)").matcher(text);
+      assertTrue(given.find(), name + " in the shipped file");
+      String fraction = text.replace(given.group(), "\"" + name + "\" : " + given.group(1) + ".5");
+      FormatException error = assertThrows(FormatException.class, () -> read(fraction), name);
+      assertTrue(error.getMessage().contains("behaviour." + name), error.getMessage());
     }
   }
 

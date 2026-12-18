@@ -122,3 +122,122 @@ So in that scene a hit counted as bent is one that no straight shot could make. 
 - I did not run `BotsFormatTest` or the version 4 migration separately; it is tagged FX_R18.07 and FX_R19.05. It passed as part of `quick`.
 - I did not run `LaserOnlyInTheGameTest`, `BotLadderTest` or `ClassBalanceTest`, except as `quick` includes them.
 - I did not play the game. Whether the sling and the bent shots are visible, and feel like the hardest level, is for the human check.
+
+## Round 2
+
+Audited at `929ff1e3` ("bot tricks round 1: honest bent hits, whole values, computer") on 2026-12-18, in a detached scratch worktree (`rev-krav-h2`). The round covers `git diff e7112844 929ff1e3` and `0119` as it now stands, in particular "Tests", "Not checked", "How to try it", the questions, "Reviews of part H" and "Requirements".
+
+**Verdict: `pågår` is still right, and the record is now honest about the main gap.** `0119` says plainly, in four places, that hits with shots bent round a body are not shown in a measured series. The quick scene's round-body hits are a sound partial proof. The four Notering of round 1 are closed. B1 is closed as to wording, but the assertion that replaced it does not test what its name and the ADR say (R2-B1). B2 is closed for Tvillingarna, but the new Månringen paragraph promises a contrast the game barely shows (R2-B2). No Hinder. Two Brist, two Notering.
+
+| Requirement | Status | Judgement | Why |
+|---|---|---|---|
+| FX_R12.05 | `pågår` | partly shown (correct for `pågår`) | Sling: shown, quick and series; the quick test now also needs gas while slinging (planted, Q2). Curved shots: shown in the quick scene only, with hits whose straight muzzle-to-hit line goes 134–145 e into the planet (round 1's probe; the criterion is now asserted and planted against, Q1). In the series the round-body hits are 2, both grazes, not asserted (R2-N2). The series' assertion on hits along a searched aim passes with the searched heading thrown away (R2-B1). Lower levels: shown. A computer ship never slinging or searching: now tested (Q3, Q4). The human check has not been done. |
+
+### What I did
+
+- **What I read.**
+  - `git diff e7112844 929ff1e3` for `ai`, `format`, `docs/adr/0119`, `docs/arkitektur` and `docs/krav`.
+  - `BentShots`, the changed parts of `BotTricksTest` and `BotTricksSeriesTest`, `Orders` (`duel`, `of`), and `DuelBot` lines 500–616 (the attack aim and `curving()`), 636–700 (the sling) and 1590–1660 (firing and thrust).
+  - `0119` in full. FX_R12.05 is `pågår` in `krav.yaml` line 1726, `kravspecifikation.md` line 670 and `matris.md` line 464. The matrix row lists ten tests, now including `aComputerShipOfTheHardestLevelNeitherSlingsNorBendsItsShots` and the renamed series test. The "Mänsklig kontroll" column is "–".
+  - For "How to try it": `sv.json` (`setup.mode`, `setup.level`, `setup.rules`, `setup.start`, `setup.botNamed`, `setup.difficultyHard`), `bots.json` (`firingRange` 1000; `eagerness` 0.75 for `medium` and 1 for `hard`; aims `local` and `curved`), `cannon.json` (600 e/s, life 3 s: the gun reaches 1 800 e), `fighter.json` (radius 6), `manringen.json` and `tvillingarna.json`. The line from Tvillingarna's far start (8100, 1000) to the player's (900, 5000) passes both planets 826 e from their centres, inside their 960 e near zones, as the ADR says.
+- **Unfaulted runs.**
+  - `./gradlew quick kravCheck`: passed in 3 min 46 s, with parts from cache.
+  - `kravCheck`: `414 requirements, 273 done, 369 cited by tests`.
+  - `BotTricksTest` 6/6 passed inside `quick`.
+  - `:ai:slowTest --tests '*BotTricksSeriesTest'`: 4/4 passed in 134 s (the ADR says about 110 s). `ai/build/bots/slungor.md` matches `0119`'s table cell for cell, including "Of them round a body" 1 and 1.
+- **Probes.** Temporary test classes, deleted afterwards and never committed.
+  - **Series probe.** It re-ran the series' `medium` and `hard` duels on both maps, with `BentShots`' matching rule. For each hit along a curved aim it recorded how far the straight line from the firing point to the hit point goes inside the nearest body, and the angle between the shot's heading at the hit and that line. Its 9 + 24 hits equal the series' 33.
+  - **Planet probe.** On Månringen, for `medium` and `hard`, it counted the gun's shots that ended on the big planet `mitten`, leaving out the series' first second of random input.
+- **Planted faults.** Each was reverted with `git checkout`. The tree is clean but for this report.
+
+| # | Fault | Result |
+|---|---|---|
+| Q1 | `BentShots.throughABody` always false | `theHardestLevelHitsWithShotsBentRoundAPlanetInTheWay` fails ("hit with bent shots in 0"; 11 hits along a curved aim in each seed, none counted round a body) |
+| Q2 | `DuelBot.sling`: coasts instead of pushing toward its pass | `theHardestLevelSlingsRoundAPlanetBetweenItAndItsTarget` fails ("slung round the planet in 0"). The coasting bot was still given the stunt and the bonus, so the new gas condition is what catches it |
+| Q3 | `Orders.of(…)`: `tricks` true | `aComputerShipOfTheHardestLevelNeitherSlingsNorBendsItsShots` fails ("slung round the planet") |
+| Q4 | `DuelBot.curving()`: ignores `orders.tricks()` | the same test fails ("searched for a bent shot") |
+| S1 | `DuelBot.think`: the search runs and sets `curved`, but the bot keeps the path aim instead of `bent.heading()` | quick: `theHardestLevelHitsWithShotsBentRoundAPlanetInTheWay` fails. **Series: all four tests pass.** `hard` makes 5 + 17 = 22 "hits along a searched aim" (16 needed) and 0 + 4 "round a body" (R2-B1) |
+
+### Round 1 findings
+
+| Finding | State | How |
+|---|---|---|
+| B1 | closed as to wording; see R2-B1 | `0119` lines 76, 91, 142 and 169 say the series does not show hits round a body. The series test is renamed `theHardestLevelHitsAlongAimsItSearchedWhenABodyWasInTheWayInTheMeasuredSeries`. `BentShots` reports round-body hits apart and does not assert them. This is the first remedy I offered: narrowing the claim |
+| B2 | closed for Tvillingarna; see R2-B2 | Line 152 now says a `medel` bot also falls round the planet and often earns the bonus. The pass distances it cites (about 460 e against 580–790 e) are round 1's measurements, correctly given. Månringen is added |
+| N1 | closed | `BentShots` takes the gun's weapon id, counts only its `Fired` events, and matches hits only to the gun's shots. The round-1 bomb case (Månringen, seed 3, hit at step 8816) is now matched to a cannon shot fired at step 8657 |
+| N2 | closed | Question 2 gives 26–28° for the quick scene and "a few degrees" on the shipped maps |
+| N3 | closed | `aComputerShipOfTheHardestLevelNeitherSlingsNorBendsItsShots`, planted against: Q3 catches the sling and Q4 the search |
+| N4 | closed | Step 3 now reads "Spelare 2: step the row until it shows 'bot {name}, svår'", which matches `setup.botNamed` and `setup.difficultyHard`. No "Svårighetsgrad" row is named |
+
+### Is the quick scene's round-body proof sound?
+
+Yes, as a partial proof.
+
+- **What the test asks.** At least two hits in at least three of four seeds whose straight muzzle-to-hit line passes through the planet.
+- **What I found.**
+  - Round 1's probe put those lines 134–145 e inside the surface: far more than the fighter's 6 e radius plus the shot's 1.5 e, so no straight shot could make them.
+  - The test fails when the criterion is turned off (Q1), when the search is removed (round 1, P5), and when the found heading is discarded (S1).
+  - The lower levels are held to no search and no such shot in the same scene.
+- **Its limits.** The `0119` text states them:
+  - the scene is built for it: a planet with surface gR of about 105 000 e²/s², against 38 400 and 60 000 on the shipped maps;
+  - the target does nothing and floats just outside the pull;
+  - the shots turn 26–28°, short of the game's 30° `CURVED_SHOT`.
+- **What it shows.** That the bot can bend a shot round a body onto a target that cannot be hit straight. It does not show that the bot does so in real matches. That is the part of the plan's proof that is still missing.
+
+### Findings
+
+**R2-B1 (Brist). The series assertion that replaced B1 passes when the searched heading is thrown away.**
+
+- **What the test and the ADR say.**
+  - The test is `theHardestLevelHitsAlongAimsItSearchedWhenABodyWasInTheWayInTheMeasuredSeries` (`BotTricksSeriesTest.java` lines 303–312), with `LEAST_SEARCHED_HITS` = 16 (line 284).
+  - `0119` line 91 says it asserts that `hard` "hits at least 16 times with shots of its gun fired along an aim its search found (33 measured)".
+- **What the plant showed.** In plant S1 the bot still searched and set `curved`, so it held its thrust and used the narrow firing window, but it fired along the path aim, not the heading the search found.
+  - The series still counted 22 hits "along a searched aim" and passed.
+  - Unfaulted, it counts 33.
+  - The limit of 16, "about half of what was measured", sits below both. The test cannot tell a working search from one whose result is ignored.
+  - The quick test does catch S1.
+- **Why the path aim still hits.** Not checked. One likely reason: `curveMiss` is 4 e, less than the fighter's radius plus the shot's (7.5 e). A path-aim shot predicted to pass the target's centre by 4–7.5 e starts a search, yet strikes the ship. Another: the target does not coast as predicted.
+- **Why it matters.** This test is the plan's "uppmätt serie" proof for the curved half of FX_R12.05. As written it shows that `hard` hits while it is in its curved-aim mode. It does not show that the aim it searched for makes those hits.
+- **Remedy.** Either:
+  - assert something the searched heading causes: for example, count only hits whose shot left at least `curveAimed` (or the aim's own tolerance) off the path aim, or set the limit above what S1 gives, with the S1 figure recorded; or
+  - narrow line 91, the test's name and `LEAST_SEARCHED_HITS`' Javadoc to "hits while it aims by its search", and say that the series does not tell them from hits the path aim would have made.
+- **Effect on status.** None for `pågår`.
+
+**R2-B2 (Brist). The Månringen paragraph of "How to try it" (`0119` line 154) promises a contrast the game barely shows.**
+
+- **What the ADR says.** "Where the path aim's shot would strike the planet, `svår` fires a shot that passes close by the planet's rim, or holds its fire; `medel` fires into the planet."
+- **What I measured.** In the series' 32 Månringen duels per level, the first second left out:
+  - `hard` fired 503 cannon shots that ended on `mitten`, 4.0 % of its 12 613 gun shots;
+  - `medium` fired 920, 6.0 % of 15 284.
+- **What the human check will see.** A person will see the hardest bot fire into the planet about eight times a duel, against about fourteen for `medel`. The sentence is true under its condition, but no player can see where the path aim's shot "would" go. As written, it invites the reading that `svår` does not fire into the planet.
+- **The distance is ambiguous.** "Within about 1 800 e of it" refers grammatically to the planet. 1 800 e is the gun's reach (600 e/s × 3 s) from the bot. Two ships each within 1 800 e of the planet's centre, on opposite sides, can be 3 600 e apart: twice the reach.
+- **Why it matters.** "How to try it" directs the human check, which is the last step before `klar`. This is the same kind of fault as round 1's B2.
+- **Remedy.**
+  - Say that both levels fire into the planet, `svår` about two thirds as often per shot, and that the bent shot past the rim is the thing to look for.
+  - Say "within about 1 800 e of the bot (its gun's reach)".
+
+**R2-N1 (Notering). The "Requirements" section and the questions leave the missing series proof to be inferred.**
+
+- **What the section says.** Line 173: "FX_R12.05 stays `pågår` until the W9b human check". Read alone, that makes the human check the only step left.
+- **What is still open.** The plan's automatic proof, "träffar med krökta skott i en uppmätt serie botmatcher", is not met. Lines 91 and 142 say so, and line 169 calls it "not yet shown".
+- **What CLAUDE.md allows.** A signed human check can make a requirement `klar`. So the customer could sign "En match spelas mot botarna på högsta nivån" without being asked about the missing series proof.
+- **What question 2 asks.** Whether a shot bent past or round a planet is what was meant. It does not ask whether the purpose-built quick scene may stand in for the series.
+- **Suggestion.** Name the missing series proof in "Requirements", and put that choice to the customer in question 2 or a new question.
+
+**R2-N2 (Notering). The series' two hits "round a body" are grazes, and `BentShots` claims more for them than the criterion holds at that margin.**
+
+- **What the probe found.** The two hits the series counts round a body:
+  - Tvillingarna, seed 23, slot 1, hit at step 4671: the straight line passes 12.5 e inside `väster`'s surface; the shot arrives 8.3° off that line;
+  - Månringen, seed 27, slot 1, hit at step 1683: 5.3 e inside `mitten`'s surface; 2.9° off.
+- **The rest.** The other 31 hits clear every body, by 2–465 e. 20 of Månringen's other 23 pass `mitten` by under 40 e. The shots arrive 0.1–8.8° off their straight lines.
+- **Why the margin matters.** The damage point is on the target's hull (`Combat.java` line 229 passes the shot's end point). A straight shot needs only to clear the surface by its 1.5 e radius and strike somewhere on a 6 e hull. So a line a few e inside the rim does not show that "no straight shot could have made them", as `BentShots`' Javadoc says.
+- **The count is also noisy.** Under plant S1 the round-body count doubled, from 2 to 4.
+- **Why only a Notering.** The count is reported and not asserted, and `0119` does not lean on it.
+- **Suggestion.** If it is ever asserted, require a depth margin of, say, more than a ship's diameter. Also take the bodies' positions at the firing step, not the hit step: Månringen's moons move.
+
+### Not checked
+
+- I did not play the game. Whether the sling and the bent shots can be seen, and whether `svår` feels harder, is for the human check.
+- Why the path aim still hits under S1. The `curveMiss` explanation is a likely reason, not a measured one.
+- `BotsDef.WHOLE_VALUES`, `StandingsChecks` and the `PersonalityTest` change (the architecture review's B1) I read but did not plant against. They passed in `quick`.
+- I did not re-run `BotLadderTest`, `ClassBalanceTest` or `LaserOnlyInTheGameTest` beyond what `quick` runs. The ADR's tables of them are the builder's measurements.

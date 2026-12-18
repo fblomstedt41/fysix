@@ -148,6 +148,23 @@ class PersonalityTest {
     }
   }
 
+  /**
+   * An effect on a whole number of the data, given without the file that would refuse it, leaves
+   * the number as it is, while the same effect on a fraction scales it (docs/adr/0119).
+   */
+  @Test
+  void anEffectOnAWholeNumberLeavesItAsTheDataHasIt() {
+    BotsDef.Behaviour data = BotWorlds.bots().behaviour();
+    PersonalitiesDef.Personality bold = new PersonalitiesDef.Personality("Bold", 1, 0.5);
+    List<PersonalitiesDef.Effect> effects =
+        List.of(
+            new PersonalitiesDef.Effect(PersonalitiesDef.AGGRESSION, "curveHeadings", 20),
+            new PersonalitiesDef.Effect(PersonalitiesDef.AGGRESSION, "curveSpan", 2));
+    BotsDef.Behaviour scaled = Personalities.behaviour(data, effects, bold);
+    assertEquals(data.curveHeadings(), scaled.curveHeadings(), "a whole number");
+    assertEquals(2 * data.curveSpan(), scaled.curveSpan(), 1e-12, "a fraction");
+  }
+
   /** Slot 0 the bot, slot 1 a ship 700 e east, slot 2 a ship 300 e north: nearer. */
   private static Simulation threeShips() {
     return Simulations.create(

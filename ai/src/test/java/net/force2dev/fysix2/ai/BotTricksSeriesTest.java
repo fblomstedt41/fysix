@@ -39,13 +39,13 @@ import org.junit.jupiter.api.Test;
  * duel levels Tvillingarna and Månringen under the modern rules, whose planets give a sling bonus,
  * from both start places with sixteen seeds each. It counts, for each level, the slings it chose
  * and the slings round a body the simulation recognised while it flew them, the curved aims it
- * searched and found, the shots of its gun it fired along such an aim and their hits, of those the
- * hits whose straight line from the muzzle goes through a body, and the hits with a shot that
- * gravity turned by at least the game's 30° (the aerobatics {@code CURVED_SHOT}), with the slings
- * flown by chance. Most hits along a searched aim are shots past a planet's rim, turned a few
- * degrees; the series does not show hits round a body often enough to assert them (docs/adr/0119).
- * Too long for every commit: it runs in {@code check}. The numbers go to build/bots/slungor.md in
- * this module.
+ * searched and found, the shots of its gun it fired while it aimed by its search and their hits
+ * (which the series does not tell from hits the path aim would have made), of those the hits whose
+ * straight line from the muzzle goes through a body, and the hits with a shot that gravity turned
+ * by at least the game's 30° (the aerobatics {@code CURVED_SHOT}), with the slings flown by chance.
+ * Most hits while it aims by its search are shots past a planet's rim, turned a few degrees; the
+ * series does not show hits round a body often enough to assert them (docs/adr/0119). Too long for
+ * every commit: it runs in {@code check}. The numbers go to build/bots/slungor.md in this module.
  */
 @Tag("slow")
 class BotTricksSeriesTest {
@@ -277,9 +277,10 @@ class BotTricksSeriesTest {
   static final int LEAST_SLINGS = 75;
 
   /**
-   * The fewest hits the hardest level must make with shots of its gun fired along an aim its search
-   * found, when a body was in the way of the path aim's shot, both maps together: about half of the
-   * 33 measured when this test was written (docs/adr/0119).
+   * The fewest hits the hardest level must make with shots of its gun fired while it aims by its
+   * search, both maps together: about half of the 33 measured when this test was written. The
+   * series does not tell these from hits the path aim would have made: with the found heading
+   * thrown away and the path aim fired instead, the same shots hit 22 times (docs/adr/0119).
    */
   static final int LEAST_SEARCHED_HITS = 16;
 
@@ -302,13 +303,13 @@ class BotTricksSeriesTest {
 
   @Test
   @Krav("FX_R12.05")
-  void theHardestLevelHitsAlongAimsItSearchedWhenABodyWasInTheWayInTheMeasuredSeries()
-      throws IOException {
+  void theHardestLevelHitsWhileItAimsByItsSearchInTheMeasuredSeries() throws IOException {
     int hits = 0;
     for (Count c : of(HARD)) {
       hits += c.bentHits();
     }
-    assertTrue(hits >= LEAST_SEARCHED_HITS, "hits along a searched aim: " + hits + " " + of(HARD));
+    assertTrue(
+        hits >= LEAST_SEARCHED_HITS, "hits while aiming by its search: " + hits + " " + of(HARD));
   }
 
   @Test

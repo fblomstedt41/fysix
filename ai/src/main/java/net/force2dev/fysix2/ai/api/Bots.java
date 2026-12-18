@@ -92,8 +92,9 @@ public final class Bots {
    * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}), to a
    * clear place at that distance, below keeping out of a crash and dodging fire, and not while it
    * saves its fuel (docs/adr/0092). No trait changes a whole number of the data ({@link
-   * BotsDef#WHOLE_VALUES}). A personality whose traits are both ½ flies exactly as that duel bot
-   * does, its sling and curved aim included (docs/adr/0119).
+   * BotsDef#WHOLE_VALUES}): a personalities file that names one is refused when read, and an effect
+   * on one given otherwise is passed over. A personality whose traits are both ½ flies exactly as
+   * that duel bot does, its sling and curved aim included (docs/adr/0119).
    *
    * @param bots the bots' data
    * @param level the id of the difficulty level, one of {@code bots.levels()}

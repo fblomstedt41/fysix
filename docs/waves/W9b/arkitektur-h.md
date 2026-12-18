@@ -126,3 +126,78 @@ Each was reverted. `git status --short` was empty before this report was written
 - **Assumed:**
   - the measured numbers in `0119`'s tables, which I did not rerun (`BotTricksSeriesTest` and the other slow ladders, which are `flyglabb-domare`'s and `kravrevisor`'s to judge);
   - that no slow test catches B2's planted fault.
+
+## Round 2
+
+Reviewed: commit `929ff1e3` against `e7112844` (`git diff e7112844 929ff1e3`), in a detached worktree of `929ff1e3`. I read the diff to `Bots`, `BotsDef`, `PersonalitiesDef`, `StandingsChecks`, `StandingsFormatTest`, `PersonalityTest`, `BotTricksTest`, `BotTricksSeriesTest`, `BentShots`, `moduler.md`, `granssnitt.md`, `matris.md` and `0119`, its new "Reviews of part H" included.
+
+### Verdict
+
+No Hinder and no Brist. B1, B2, B3 and N1 are closed. N2, N3 and N4 are noted in `0119`, as Noteringar may be. There are three new Noteringar (R2-N1 to R2-N3), none of which needs to hold the gate.
+
+`./gradlew quick` passes on `929ff1e3`: BUILD SUCCESSFUL in 3 min 34 s, at a load average of about 8–11. No rule in `archtest` or `build-logic` was touched by the commit. Run on its own at a load of 22, `BotTricksTest` took 2.0 s for its six tests. The new computer-ship test took 0.8 s of that. `0119`'s "about two seconds" still holds.
+
+### Round-1 findings
+
+| Finding | State | What I checked |
+|---|---|---|
+| **B1** personalities could scale `curveHeadings` and `curveNarrow` | **Closed** | `BotsDef.WHOLE_VALUES` (`BotsDef.java:48–49`, `public static final`, `List.of`, so it cannot be changed) holds `defendEvery`, `curveHeadings` and `curveNarrow`. `StandingsChecks` reads it (`StandingsChecks.java:126–127`), and so does `PersonalityTest` (`PersonalityTest.java:145`). The private lists in both are gone. `StandingsFormatTest` now refuses an effect on each of the two new names. `0119` (the cost-bound paragraph) and `granssnitt.md` say so, in both the `PersonalitiesDef` row and the `BotsDef` row, in the same commit (FX_R18.25). So does the Javadoc of `PersonalitiesDef.Effect`. `0119` also says that `slingPass` can still be taken out of its range, as I asked. Planted: see below. The build rule I suggested was not taken up; see R2-N1. |
+| **B2** no fast test that a computer ship never slings or bends a shot | **Closed** | `BotTricksTest.aComputerShipOfTheHardestLevelNeitherSlingsNorBendsItsShots` flies a hunting `enemy-fighter` at `hard`, in both scenes, and asserts that its pilot never slings and never searches. It also asserts first that `hard`'s data does both, so the test is not true by default. Planted: each half fails on its own (see below). In round 1 I called the place `Orders.computer`. It is the last argument of `Orders.of` (`Orders.java:183`), as `0119` correctly says. |
+| **B3** `Bots.duel`'s Javadoc out of date | **Closed** | `Bots.duel(…, WeaponDef, …)` now gives the sling step in its place in the order, and its conditions: the level slings, it hunts, it is outside the team modes, and the body stands still and is nearer to the bot than to the target. That matches `DuelBot.sling` (`DuelBot.java:641–660`). The Javadoc also gives the curved aim's search, its firing window (`curveAimed`), its reach (the gun's), that it gives no gas, and that it holds its fire. `Bots.duel(…, List<WeaponDef>, …)` says the sling and the curved aim are included, the laser never bends, and there is no afterburner while it aims a bent shot. `Bots.rival` cites `WHOLE_VALUES`. `Bots.computer` says its ships never sling and that `curved` aims by the path, which matches `aimAt` falling through for `curved`. |
+| **N1** `moduler.md`'s `ai` row | **Closed** | `moduler.md:27` gives "slunga sig runt en kropp i vägen" in the priority order, says only a level whose data says so and only the duel's bots do it, and cites `0119`. |
+| **N2** near-zone radii copied | Noted in `0119` | Unchanged: `DuelBot.java:608`, `DataChecks`. |
+| **N3** unused format-4 constructor | Noted in `0119` | Unchanged. |
+| **N4** public test counters on `DuelBot` | Noted in `0119` | Unchanged. The new test also reads the existing public `ComputerBot.pilot()`, which is the same pattern. |
+
+### New findings
+
+#### R2-N1. `WHOLE_VALUES` is still a list kept by hand, apart from the checks that make the values whole (Notering)
+
+- **What:** which numbers are whole is decided in two places. One is `DataChecks.bots`/`tricks`, which tests each of the three with `StrictMath.rint` (`DataChecks.java:625, 711, 717`). The other is `BotsDef.WHOLE_VALUES`. No test ties the two together.
+  - A new whole-number count added to `DataChecks` and left out of the list would again be open to a personality's factor. That is round 1's B1 again.
+  - A whole value renamed in the record but not in the list would also be open. `StandingsFormatTest` would still pass, because the old name would then be refused as an unknown value.
+- **Why it matters:** the fix put the list in one place for its two readers, which is an improvement. But the cost bound in `0119` ("whatever the field holds") still rests on someone remembering the list. `0119`'s answer to B1 does not mention the build rule I suggested, either to take it up or to decline it.
+- **Fix:** a `format` test along these lines:
+  - every name in `WHOLE_VALUES` is a `double` component of `BotsDef.Behaviour` or `BotsDef.Level`;
+  - for each of them, `Formats.readBots` refuses the shipped file with that value plus 0.5.
+  
+  That holds the list to the components and to the checks in one direction. The other direction, a new whole check without a list entry, needs the annotation I suggested in round 1, or else stays a matter for review. Either is fine if `0119` says which.
+
+#### R2-N2. `moduler.md`'s `format` row stops at the bots' format version 4 (Notering)
+
+- **What:** `moduler.md`'s `format` row (line 25) lists the bots' data as "`BotsDef`, sedan W6, `0063`; version 2 …; version 3 …; version 4 with how full a tank a duel bot lights its afterburner from, `0092`". It does not mention version 5 or `0119`. The only mention of `0119` in the file is in the `ai` row.
+- **Why it matters:** this was already so in round 1's commit, and I missed it then. `granssnitt.md` is right (`FormatVersion`: botar 5; the `BotsDef` row), so nothing is wrong at the interface. Only the module overview lags.
+- **Fix:** one clause in the row: "version 5 with how a duel bot slings and bends its shots, and `WHOLE_VALUES`, `0119`".
+
+#### R2-N3. The whole numbers are guarded by the reader, not by the scaling (Notering)
+
+- **What:** `Personalities.scaled` (`Personalities.java:63–85`) multiplies every `double` component that an effect names, whole numbers included. Only `StandingsChecks`, run by `Formats.readPersonalities`, keeps `WHOLE_VALUES` out. `PersonalitiesDef` and `PersonalitiesDef.Effect` are public records with no such check in their constructors. Yet `Bots.rival`'s Javadoc says without qualification that "no trait changes a whole number of the data".
+- **What I checked:** today the only production path is `GameData` through `Formats.readPersonalities` (`GameData.java:258`). No production code builds an `Effect` in memory. So no running game is affected. This is the same as `defendEvery` since W8.
+- **Why it matters:** `ai` can now see `BotsDef.WHOLE_VALUES`. One condition in `Personalities.scaled` (skip a name in `WHOLE_VALUES`) would make the Javadoc true of any `PersonalitiesDef`, and the cost bound true of any data. Without it, the bound holds only for data read from files.
+- **Fix:** either that condition, or a word in `Bots.rival`'s Javadoc: "a personalities file read by `Formats` names no whole number".
+
+### Planted faults, round 2
+
+Each was reverted with `git checkout`, and `git status --short` was empty after each one and before this section was written.
+
+| Fault | Where | Run | Result |
+|---|---|---|---|
+| `tricks` true for a computer ship | last argument of `Orders.of`, `Orders.java:183` | `:ai:test --tests '*BotTricksTest.aComputerShip*'` | Caught: "slung round the planet" |
+| The curved aim open to every bot, the sling still gated | `orders.tricks() &&` removed from `DuelBot.curving()` | the same | Caught: "searched for a bent shot". So the second half of the test holds on its own. |
+| `curveHeadings` dropped from `WHOLE_VALUES` | `BotsDef.java:49` | `:format:test --tests '*StandingsFormatTest*'`, `:ai:test --tests '*PersonalityTest*'` | Caught by `StandingsFormatTest.theNamedOpponentsHaveTraitsAndEffectsOnTheBotsNumbersOnly`. `PersonalityTest` did not run, because the build stopped at `format`. It checks only the shipped personalities, which name no whole value, so it would not have caught it. |
+
+I did not plant R2-N1's fault (a new whole check in `DataChecks` without a list entry). By reading, no test connects the two, so nothing could catch it.
+
+### What I checked and what I assumed, round 2
+
+- **Checked (read):**
+  - the whole diff `e7112844..929ff1e3` for code, tests and `docs/arkitektur`;
+  - `0119`'s changed sections and its "Reviews of part H";
+  - `Orders.of`, `DuelBot.curving`/`sling`, `Personalities.scaled`, `DataChecks`' whole-number checks, and the production callers of `readPersonalities`.
+- **Checked (ran):**
+  - `./gradlew quick` on `929ff1e3`;
+  - `BotTricksTest` on its own;
+  - the three planted faults above.
+- **Assumed:**
+  - `0119`'s new 16-seed series numbers, which I did not rerun (`flyglabb-domare`'s and `kravrevisor`'s to judge);
+  - the changes to `BentShots` and `BotTricksSeriesTest`, which I read only as far as their architecture goes: test code in `ai`, no new dependency, no `Math.` or hash collection in a deterministic path.

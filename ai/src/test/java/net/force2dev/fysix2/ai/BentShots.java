@@ -15,8 +15,11 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * shot of the gun of that ship nearest the point of the hit, as the world stood before the step,
  * fired within a few steps of it. A shot carries no name in the world, so the shot is found by
  * where it was and how old. Of those hits it tells apart the ones round a body: whose straight line
- * from the muzzle to the point of the hit goes through a body, so that no straight shot could have
- * made them.
+ * from the muzzle to the point of the hit goes through a body. That is a sign of a bent shot, not a
+ * proof: the bodies are taken as they stood at the hit, not along the flight nor at the firing (a
+ * moon moves meanwhile), and a line that only grazes a body by a few e could have been flown by a
+ * straight shot to a ship's hull beside it (the series' two such hits went 12.5 and 5.3 e deep;
+ * docs/adr/0119).
  */
 final class BentShots {
 
@@ -109,7 +112,7 @@ final class BentShots {
     }
   }
 
-  /** Tells whether the straight line between two points goes through a body. */
+  /** Tells whether the straight line between two points goes through a body as it stands now. */
   private boolean throughABody(double x0, double y0, double x1, double y1) {
     double dx = x1 - x0;
     double dy = y1 - y0;
@@ -136,7 +139,7 @@ final class BentShots {
 
   /**
    * The hits of a slot with a shot of the gun fired along a curved aim whose straight line from the
-   * muzzle to the point of the hit goes through a body.
+   * muzzle to the point of the hit goes through a body as it stood at the hit.
    */
   int roundHits(int slot) {
     return roundHits[slot];
