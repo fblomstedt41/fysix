@@ -113,8 +113,9 @@ public record PersonalitiesDef(
    *
    * @param trait {@link #AGGRESSION} or {@link #CAUTION}
    * @param value the name of a number in the bots' data: a field of {@link BotsDef.Behaviour} or of
-   *     {@link BotsDef.Level}, such as {@code closeIn} or {@code eagerness}, but not the whole
-   *     number {@code defendEvery}
+   *     {@link BotsDef.Level}, such as {@code closeIn} or {@code eagerness}, but not a whole number
+   *     of {@link BotsDef#WHOLE_VALUES}: {@code defendEvery}, {@code curveHeadings} or {@code
+   *     curveNarrow}
    * @param factor what the trait at 1 multiplies the value by; at 0 the value is divided by it.
    *     Below 1 for a value the trait lowers. From 0.05 to 20
    */

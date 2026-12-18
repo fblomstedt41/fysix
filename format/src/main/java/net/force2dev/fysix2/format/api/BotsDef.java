@@ -6,7 +6,9 @@ import java.util.List;
  * The bots' data (FX_R12.02, FX_R12.03, FX_R12.04): the values every bot flies by, and the
  * difficulty levels, which differ in reaction time, aim error, eagerness to attack and whether the
  * aim allows for gravity. Read from {@code data/bots.json} (docs/adr/0063); version 2 adds what the
- * ships the computer flies need (FX_R12.06, FX_R12.07, docs/adr/0065).
+ * ships the computer flies need (FX_R12.06, FX_R12.07, docs/adr/0065); version 5 how a duel bot
+ * slings itself round a body and bends its shots round one, and which levels do (FX_R12.05,
+ * docs/adr/0119).
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param behaviour the values every bot flies by, whatever its level
@@ -27,8 +29,24 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
   /** The aim follows the shot's and the target's predicted paths through the field (FX_R04.21). */
   public static final String AIM_PATH = "path";
 
+  /**
+   * The aim follows the paths as {@link #AIM_PATH} does, and when a body stands in that shot's way
+   * it searches the headings round the straight line for a shot that gravity bends round the body
+   * onto the target (FX_R12.05, docs/adr/0119); it does not fire at a target no such shot finds.
+   */
+  public static final String AIM_CURVED = "curved";
+
   /** How a level's aim may allow for gravity. */
-  public static final List<String> AIMS = List.of(AIM_STRAIGHT, AIM_LOCAL, AIM_PATH);
+  public static final List<String> AIMS = List.of(AIM_STRAIGHT, AIM_LOCAL, AIM_PATH, AIM_CURVED);
+
+  /**
+   * The numbers of {@link Behaviour} that are whole: {@code defendEvery}, a count of ships, and the
+   * curved aim's counts of headings, {@code curveHeadings} and {@code curveNarrow}, which bound
+   * what a decision costs (docs/adr/0119). A factor would make a fraction of them, or pass their
+   * bounds, so no personality's trait may change them (docs/adr/0092, addendum of 2026-12-10).
+   */
+  public static final List<String> WHOLE_VALUES =
+      List.of("defendEvery", "curveHeadings", "curveNarrow");
 
   /** Copies the list; a file without one is wrong. */
   public BotsDef {
@@ -123,6 +141,30 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    * @param burstAbove a duel bot lights its afterburner only while its tank holds more than this
    *     share of the most fuel it has had: a burst burns twenty times the engine's fuel a second
    *     (docs/adr/0092)
+   * @param slingPass a duel bot of a level that slings (FX_R12.05, docs/adr/0119), whose target
+   *     lies beyond a body whose near zone, three of its radii, the straight line to the target
+   *     crosses, flies round that body instead of at it: it heads past the body on the side the
+   *     line passes it, for a pass no farther from the body's centre than this many of its radii,
+   *     and no nearer than its own radius and its margin from the surface; more than 1 and less
+   *     than 3, so that the pass lies in the near zone
+   * @param slingEntry the speed it comes at the body with, as a share of the escape speed from the
+   *     body's surface: the sling bonus wants half of it (FX_R04.14)
+   * @param slingLook how far ahead, in seconds, it follows its coasting path to see whether the
+   *     pass it heads for will come; while it will, it coasts with its nose on its aim
+   * @param slingGiveUp a sling that has not taken it into the near zone and out again within this
+   *     many seconds is given up
+   * @param slingRest after a sling it flies none for this many seconds
+   * @param curveSpan a level that aims curved searches the headings this far either side of the
+   *     straight line to the target, in radians
+   * @param curveHeadings how many headings, evenly spread over that span, it tries first; a whole
+   *     number, 2 or more
+   * @param curveNarrow how many times it then halves the spacing round the best heading found and
+   *     tries the heading either side; a whole number. A search follows {@code curveHeadings + 2 ×
+   *     curveNarrow} shots' paths and the target's, and no more
+   * @param curveMiss a heading whose shot's path passes the target's this near or nearer is a shot
+   *     to fire
+   * @param curveAimed it fires such a shot only when its nose is this close to the heading, in
+   *     radians: the window round a body is narrow
    */
   public record Behaviour(
       double lookAhead,
@@ -160,7 +202,17 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       double ballWait,
       double ballGuard,
       double hookReach,
-      double burstAbove) {
+      double burstAbove,
+      double slingPass,
+      double slingEntry,
+      double slingLook,
+      double slingGiveUp,
+      double slingRest,
+      double curveSpan,
+      double curveHeadings,
+      double curveNarrow,
+      double curveMiss,
+      double curveAimed) {
 
     /** Copies the lists; a file without them is wrong. */
     public Behaviour {
@@ -169,6 +221,134 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       }
       detourOffsets = List.copyOf(detourOffsets);
       detourSteps = List.copyOf(detourSteps);
+    }
+
+    /**
+     * The values as format 4 had them, with the values of slinging and of the curved aim the game
+     * shipped when format 5 came (docs/adr/0119); only a level that slings or aims curved uses
+     * them.
+     *
+     * @param lookAhead see the record
+     * @param pathStep see the record
+     * @param margin see the record
+     * @param contactGap see the record
+     * @param dodgeTime see the record
+     * @param dodgeMargin see the record
+     * @param dodgeBelow see the record
+     * @param refuelBelow see the record
+     * @param repairBelow see the record
+     * @param serviceUntil see the record
+     * @param serviceGiveUp see the record
+     * @param padApproach see the record
+     * @param descentSpeed see the record
+     * @param landingTilt see the record
+     * @param cruiseSpeed see the record
+     * @param steerGain see the record
+     * @param placeGain see the record
+     * @param aligned see the record
+     * @param closeIn see the record
+     * @param approachSpeed see the record
+     * @param standoff see the record
+     * @param firingRange see the record
+     * @param aimed see the record
+     * @param orbitPull see the record
+     * @param detourOffsets see the record
+     * @param detourSteps see the record
+     * @param notice see the record
+     * @param waypoint see the record
+     * @param escortDistance see the record
+     * @param mineSpacing see the record
+     * @param bombMiss see the record
+     * @param defendEvery see the record
+     * @param ballWait see the record
+     * @param ballGuard see the record
+     * @param hookReach see the record
+     * @param burstAbove see the record
+     */
+    public Behaviour(
+        double lookAhead,
+        double pathStep,
+        double margin,
+        double contactGap,
+        double dodgeTime,
+        double dodgeMargin,
+        double dodgeBelow,
+        double refuelBelow,
+        double repairBelow,
+        double serviceUntil,
+        double serviceGiveUp,
+        double padApproach,
+        double descentSpeed,
+        double landingTilt,
+        double cruiseSpeed,
+        double steerGain,
+        double placeGain,
+        double aligned,
+        double closeIn,
+        double approachSpeed,
+        double standoff,
+        double firingRange,
+        double aimed,
+        double orbitPull,
+        List<Double> detourOffsets,
+        List<Double> detourSteps,
+        double notice,
+        double waypoint,
+        double escortDistance,
+        double mineSpacing,
+        double bombMiss,
+        double defendEvery,
+        double ballWait,
+        double ballGuard,
+        double hookReach,
+        double burstAbove) {
+      this(
+          lookAhead,
+          pathStep,
+          margin,
+          contactGap,
+          dodgeTime,
+          dodgeMargin,
+          dodgeBelow,
+          refuelBelow,
+          repairBelow,
+          serviceUntil,
+          serviceGiveUp,
+          padApproach,
+          descentSpeed,
+          landingTilt,
+          cruiseSpeed,
+          steerGain,
+          placeGain,
+          aligned,
+          closeIn,
+          approachSpeed,
+          standoff,
+          firingRange,
+          aimed,
+          orbitPull,
+          detourOffsets,
+          detourSteps,
+          notice,
+          waypoint,
+          escortDistance,
+          mineSpacing,
+          bombMiss,
+          defendEvery,
+          ballWait,
+          ballGuard,
+          hookReach,
+          burstAbove,
+          2.0,
+          0.6,
+          4,
+          15,
+          10,
+          1.3,
+          24,
+          6,
+          4,
+          0.02);
     }
 
     /**
@@ -406,7 +586,29 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    * @param eagerness from 0 to 1: the share of the firing range it fires within, and of the speed
    *     it closes in at
    * @param aim whether and how the aim allows for gravity: one of {@link #AIMS}
+   * @param slings whether a duel bot of the level slings itself round a body that stands between it
+   *     and its target (FX_R12.05, docs/adr/0119); a ship the computer flies in a wave or a mission
+   *     never does
    */
   public record Level(
-      String id, double reactionTime, double aimError, double eagerness, String aim) {}
+      String id,
+      double reactionTime,
+      double aimError,
+      double eagerness,
+      String aim,
+      boolean slings) {
+
+    /**
+     * A level as format 4 had it: it does not sling.
+     *
+     * @param id see the record
+     * @param reactionTime see the record
+     * @param aimError see the record
+     * @param eagerness see the record
+     * @param aim see the record
+     */
+    public Level(String id, double reactionTime, double aimError, double eagerness, String aim) {
+      this(id, reactionTime, aimError, eagerness, aim, false);
+    }
+  }
 }

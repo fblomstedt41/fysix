@@ -25,12 +25,6 @@ public final class StandingsChecks {
   /** The smallest factor of a trait's effect; the largest is its inverse. */
   private static final double SMALLEST_FACTOR = 0.05;
 
-  /**
-   * The numbers of the bots' data that must be whole: {@code defendEvery}, a count of ships, which
-   * the team bots take as a whole number. No trait may change them.
-   */
-  private static final List<String> WHOLE_VALUES = List.of("defendEvery");
-
   /** The farthest a rating may lie from nothing, so that sums of ratings stay exact. */
   private static final int LARGEST_RATING = 1_000_000;
 
@@ -120,8 +114,8 @@ public final class StandingsChecks {
 
   /**
    * The values a trait may change: the numbers of the bots' data, every bot's and a level's, but
-   * not a whole number, which a factor would make a fraction (docs/adr/0092, addendum of
-   * 2026-12-10).
+   * not a whole number ({@link BotsDef#WHOLE_VALUES}), which a factor would make a fraction
+   * (docs/adr/0092, addendum of 2026-12-10; docs/adr/0119).
    *
    * @return their names
    */
@@ -129,7 +123,8 @@ public final class StandingsChecks {
     List<String> names = new ArrayList<>();
     for (Class<?> type : List.of(BotsDef.Behaviour.class, BotsDef.Level.class)) {
       for (RecordComponent component : type.getRecordComponents()) {
-        if (component.getType() == double.class && !WHOLE_VALUES.contains(component.getName())) {
+        if (component.getType() == double.class
+            && !BotsDef.WHOLE_VALUES.contains(component.getName())) {
           names.add(component.getName());
         }
       }

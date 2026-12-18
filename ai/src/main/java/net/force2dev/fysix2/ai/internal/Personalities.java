@@ -59,7 +59,11 @@ public final class Personalities {
     return factor;
   }
 
-  /** A copy of a record of the bots' data with each of its numbers multiplied by its factor. */
+  /**
+   * A copy of a record of the bots' data with each of its numbers multiplied by its factor, but for
+   * a whole number ({@link BotsDef#WHOLE_VALUES}), which it keeps as it is: a factor would make a
+   * fraction of it, or pass its bound, whatever effects are given (docs/adr/0119).
+   */
   private static <T extends Record> T scaled(
       T record,
       Class<T> type,
@@ -73,7 +77,7 @@ public final class Personalities {
         types[i] = components[i].getType();
         Object value = components[i].getAccessor().invoke(record);
         values[i] =
-            types[i] == double.class
+            types[i] == double.class && !BotsDef.WHOLE_VALUES.contains(components[i].getName())
                 ? (Double) value * factor(components[i].getName(), effects, who)
                 : value;
       }

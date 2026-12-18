@@ -522,6 +522,17 @@ public final class DataChecks {
   private static final double LONGEST_LOOK = 10;
 
   /**
+   * The most headings a curved aim's search may try first, and the most times it may narrow: each
+   * follows a shot's path through the field, so many would hold up the game (FX_R12.05).
+   */
+  private static final int MOST_CURVE_HEADINGS = 64;
+
+  private static final int MOST_CURVE_NARROWINGS = 16;
+
+  /** A sling's pass lies in a body's near zone, which reaches three of its radii (FX_R04.14). */
+  private static final double NEAR_ZONE_RADII = 3;
+
+  /**
    * Checks the bots' data: every value has a meaning, and there are at least three difficulty
    * levels with names of their own.
    *
@@ -622,6 +633,7 @@ public final class DataChecks {
           source,
           "behaviour." + positiveShares[i] + ": must be above 0 and at most 1");
     }
+    tricks(b, source);
     for (Double offset : b.detourOffsets()) {
       require(
           offset != null && positive(offset), source, "behaviour.detourOffsets: positive lengths");
@@ -662,6 +674,49 @@ public final class DataChecks {
           where + "aim: one of " + BotsDef.AIMS);
     }
     return bots;
+  }
+
+  /** Checks the values by which a duel bot slings and aims curved (FX_R12.05, docs/adr/0119). */
+  private static void tricks(BotsDef.Behaviour b, String source) {
+    String[] names = {
+      "slingEntry", "slingLook", "slingGiveUp", "slingRest", "curveSpan", "curveMiss", "curveAimed"
+    };
+    double[] values = {
+      b.slingEntry(),
+      b.slingLook(),
+      b.slingGiveUp(),
+      b.slingRest(),
+      b.curveSpan(),
+      b.curveMiss(),
+      b.curveAimed()
+    };
+    for (int i = 0; i < names.length; i++) {
+      require(positive(values[i]), source, "behaviour." + names[i] + ": must be positive");
+    }
+    require(
+        b.slingPass() > 1 && b.slingPass() < NEAR_ZONE_RADII,
+        source,
+        "behaviour.slingPass: more than 1 and less than " + NEAR_ZONE_RADII + " radii");
+    require(
+        b.slingLook() <= LONGEST_LOOK,
+        source,
+        "behaviour.slingLook: at most " + LONGEST_LOOK + " s");
+    require(
+        b.curveSpan() < StrictMath.PI && b.curveAimed() < StrictMath.PI,
+        source,
+        "behaviour.curveSpan, behaviour.curveAimed: less than half a turn");
+    require(
+        b.curveHeadings() >= 2
+            && b.curveHeadings() <= MOST_CURVE_HEADINGS
+            && b.curveHeadings() == StrictMath.rint(b.curveHeadings()),
+        source,
+        "behaviour.curveHeadings: a whole number, 2 to " + MOST_CURVE_HEADINGS);
+    require(
+        b.curveNarrow() >= 0
+            && b.curveNarrow() <= MOST_CURVE_NARROWINGS
+            && b.curveNarrow() == StrictMath.rint(b.curveNarrow()),
+        source,
+        "behaviour.curveNarrow: a whole number, 0 to " + MOST_CURVE_NARROWINGS);
   }
 
   /**

@@ -106,9 +106,6 @@ class PersonalityTest {
     assertEquals("Ada", rival("medium", DATA.bot("Ada"), 1).name());
   }
 
-  /** The whole numbers of the bots' data, which no trait may change: a count of ships. */
-  private static final List<String> WHOLE = List.of("defendEvery");
-
   /**
    * The shipped personalities scale the bots' data to values the bot can fly by: each a number,
    * above nothing where the data's is (the hard level's aim error stays 0), and a whole number
@@ -145,10 +142,27 @@ class PersonalityTest {
       } else {
         assertEquals(from, to, what);
       }
-      if (WHOLE.contains(component.getName())) {
+      if (BotsDef.WHOLE_VALUES.contains(component.getName())) {
         assertEquals(from, to, what + ", a whole number");
       }
     }
+  }
+
+  /**
+   * An effect on a whole number of the data, given without the file that would refuse it, leaves
+   * the number as it is, while the same effect on a fraction scales it (docs/adr/0119).
+   */
+  @Test
+  void anEffectOnAWholeNumberLeavesItAsTheDataHasIt() {
+    BotsDef.Behaviour data = BotWorlds.bots().behaviour();
+    PersonalitiesDef.Personality bold = new PersonalitiesDef.Personality("Bold", 1, 0.5);
+    List<PersonalitiesDef.Effect> effects =
+        List.of(
+            new PersonalitiesDef.Effect(PersonalitiesDef.AGGRESSION, "curveHeadings", 20),
+            new PersonalitiesDef.Effect(PersonalitiesDef.AGGRESSION, "curveSpan", 2));
+    BotsDef.Behaviour scaled = Personalities.behaviour(data, effects, bold);
+    assertEquals(data.curveHeadings(), scaled.curveHeadings(), "a whole number");
+    assertEquals(2 * data.curveSpan(), scaled.curveSpan(), 1e-12, "a fraction");
   }
 
   /** Slot 0 the bot, slot 1 a ship 700 e east, slot 2 a ship 300 e north: nearer. */

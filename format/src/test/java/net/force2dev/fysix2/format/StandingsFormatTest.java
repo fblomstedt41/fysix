@@ -173,6 +173,16 @@ class StandingsFormatTest {
         StandingsFormatTest::personalities,
         good.replace("\"closeIn\"", "\"defendEvery\""),
         "value");
+    // Nor a count of the curved aim's headings: a factor would make a fraction of it, or pass the
+    // bound on what a decision costs (docs/adr/0119).
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("\"closeIn\"", "\"curveHeadings\""),
+        "value");
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("\"closeIn\"", "\"curveNarrow\""),
+        "value");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5 }", "0 }"), "factor");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5 }", "25 }"), "factor");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5,", "1.5,"), "keepAway");
