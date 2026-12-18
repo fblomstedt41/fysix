@@ -190,3 +190,111 @@ This is not a fault in the commit. It is a reminder that the `golden` commit mus
 ## The customer's questions
 
 Questions 1–4, 6 and 7 are sound as worded. Question 5 needs the rewording in N3. One question is missing, from B1: "An own class of radius 10 e or more cannot start on Vågbrytaren, and so is not offered at all. Should the editor refuse it when saving, should the class be offered on the levels it can play, or should the levels make room?"
+
+## Round 2
+
+Audited at `33521322` ("fix: ship editor round 1: names, checksum, levels, drawn outline") on 2026-12-18, in a detached scratch worktree (`rev-krav-g2`). I read the whole of `git diff 6c68f73a 33521322`, `0118` in full again (its decision, tests, "Not checked", "How to try it", questions 1–8 and "Reviews of part G"), the new and changed tests in full, and the game's words for the ship page in `assets/text/sv.json` (lines 1200–1262).
+
+**Verdict: `pågår` is still right. Both Brist from round 1 are closed, and each Notering is closed or properly noted.** No Hinder, no Brist, three Notering. FX_R11.20 now has nineteen tagged tests. Each new one fails when the thing it claims is broken.
+
+### What I ran
+
+- **`./gradlew quick kravCheck`:** passed, 1 min 52 s in all. `kravCheck`: `414 requirements, 273 done, 368 cited by tests`, the same as in round 1. FX_R18.23 was already cited.
+- **`kravGenerate`:** it left the tree clean, so the generated documents are current. The matrix row of FX_R11.20 lists the six new `EditorShipTest` tests and the two new `ShipShapeFormatTest` tests. FX_R18.23's row lists `EditorShipTest.aDuelInAnOwnClassPlaysBack…`.
+- **Faults planted.** I planted one fault at a time with `perl`, ran the test class named, and reverted it with `git checkout`. `git status` was clean after each, and is clean now. P11 did not compile in its first form (Error Prone, `OperatorPrecedence`). I planted it again in a form that compiles, and the table lists that form.
+- **A probe.** I copied a test class that I wrote outside the worktree into `client-core`, ran it, and deleted it. It saves a class built from the fighter at radius 9.5, 9.9, 9.95, 9.96, 9.97, 9.98 and 9.99, and reads the status line.
+- **Not run:** `check`, `:client-core:renderTest`, `labb` and the determinism suites. I did not play the game. The fix changes no drawing code (`ShipTool` changes only in `save`), so I assume the images `bildgranskare` approved at `6c68f73a` are still the ones rendered. I did not check this.
+
+| # | Fault | Where | Caught by |
+|---|---|---|---|
+| P1 | Saving does not try the class on the game's levels | `ShipTool.save`, the `checkOwnClassPlays` call removed | `aClassOneOfTheGamesLevelsCannotBePlayedWithIsNotSaved` |
+| P2 | Loading does not try an own class on the levels (round 1's C3) | `GameData.addOwnClass`, the call removed | `ownShipFilesTheGameCannotTake…` |
+| P3 | An own class "pil" is drawn with the fighter's outline (round 1's C1) | `GameView.shapes()` | `theOutlineBuiltIsTheOutlineDrawn…`, at the duel (line 701) |
+| P3b | A nine-corner outline is drawn with eight corners | `GameScene`, the outline's `points` (line 531) | the same test, at the test play (line 691) |
+| P4 | The own classes are left out of the recording's data checksum | `DuelRecording.ownClasses`, the condition made never true | `aDuelInAnOwnClassPlaysBack…` ("Expected ReplayException") |
+| P5 | The game's classes are added to every recording's data checksum too | `DuelRecording.ownClasses`, `>= CLASSES.size()` to `>= 0` | **Not caught** by any `client-core` test (R2-N3) |
+| P6 | A recording finds only the game's classes (round 1's C4) | `DuelRecording.classIndex` | `aDuelInAnOwnClassPlaysBack…` ("names a ship class this game lacks") |
+| P7 | Saving writes over another own class's file (round 1's C5) | `ShipTool.save` | `aSaveDoesNotWriteOverAnotherOwnClass…` |
+| P8 | Opening an own class from "Börja från" always fails (round 1's C8) | `ShipTool.open` | `aSaveDoesNotWriteOverAnotherOwnClass…` |
+| P9 | The computer's class names are let through (round 1's C2) | `GameData.isGameClass` | `aNameTheGameOrARecordingCannotTake…` |
+| P10 | Any name is let through | `DataChecks.CLASS_NAME` to `.+` | `ShipShapeFormatTest.aClassNameIs…`, and `EditorShipTest`'s `aNameTheGame…` and `aFaultyOutline…` |
+| P11 | Two sides that touch are let through (round 1's F1) | `DataChecks.cross`, the four `on` clauses replaced by `false` | `sidesThatTouchALastCornerOnTheFirst…` |
+| P12 | The centre on the outline counts as inside (round 1's F2) | `DataChecks.inside`, the boundary test made unreachable | `sidesThatTouchALastCornerOnTheFirst…` |
+| P13 | A seat does not keep its class by name when the own classes are read again | `DuelSetup.carry`, the remap made unreachable | `aSeatKeepsItsOwnClassWhenTheOwnClassesAreReadAgain` |
+
+P3 is caught only by the duel half of the outline test. A test play gives `GameView` the class in hand as its own class, so P3's swap draws Pil there anyway. P3b shows that the test play half catches an outline drawn wrong.
+
+The probe: radius 9.5, 9.9, 9.95 and 9.96 save with "Skeppet är sparat som skepp/stor.json." Radius 9.97, 9.98 and 9.99 are refused with "Skeppet kan inte sparas: skepp/stor.json: the class 'stor' cannot be played on levels/vagbrytaren.json under Modern: [spawns[0]: inside the body 'kärnan', …]".
+
+### Round 1's findings
+
+| Round 1 | Answer at `33521322` | Checked how | Closed? |
+|---|---|---|---|
+| **B1** A class of radius 10 or more was saved, then never offered | `ShipTool.save` calls `GameData.checkOwnClassPlays`, the check loading makes. The refusal names the ship's file, the class, the level and why. Question 8 asks the customer. | P1, P2, the probe, and `aClassOneOfTheGamesLevels…` (radius 12 refused naming `levels/vagbrytaren.json` and 'kärnan'; nothing written; the title still "inte sparat (ändrat)"; radius 9 saves) | **Closed.** The limit is 9.97 e, not 10 (R2-N1). |
+| **B2** Nothing showed that the outline built is the one drawn | `theOutlineBuiltIsTheOutlineDrawnInATestPlayAndInADuel` looks in the scene for a closed polyline with Pil's nine corners, its sides in Pil's proportions. It looks after F5 and in a duel, and checks that the fighter is not in the test play and is in the duel. | P3, P3b; read `drawsOutline` | **Closed** |
+| **N1** Claims in `0118` with no test | Touching sides, the centre on a side, the last corner on the first, the computer's names, the level check at load, a recording finding an own class, a taken file, and opening from "Börja från" each have a test now. The team modes' setup is under "Not checked" (line 85). | P2, P6–P12 | **Closed** |
+| **N2** "A new class is a copy" was not so for own classes | `0118` line 26 says an own class "is opened itself, so that saving it under its name writes over it". | read; `aSaveDoesNotWriteOver…` opens `skepp/pil.json` and saves it again | **Closed** |
+| **N3** Question 5 | Reworded as I suggested (line 102). | read | **Closed** |
+| **N4** "How to try it" | Step 4 says Esc, then F5 or "Provspela". Step 5 says to scroll to the end and press "Spara skeppet". Both words are in `sv.json` (lines 399, 1248). | read | **Closed** |
+| **N5** FX_R19.10 on `ownShipFiles…` | Unchanged, as the precedent | read | Noted |
+| **N6** The check applies to every version | `0118` lines 3 and 41 now say so, with the architecture review's B1. `quick` reads the samples of versions 2 to 5. | read; `quick` | **Closed** |
+| **N7** The `golden` commit must carry eight images | `bild-g.md` approves `editor-ship.png` and the seven changed images. The `golden` commit is not made yet. | read | Noted, still open until that commit |
+| **The missing question** (B1) | Question 8 | read | **Closed**, with R2-N1's number |
+
+### The new tests: do they show what they claim?
+
+| Test | Tags | Judgement |
+|---|---|---|
+| `ShipShapeFormatTest.sidesThatTouchALastCornerOnTheFirstAndACentreOnASideAreRefusedByName` | FX_R11.20 | Right. P11 and P12 are caught. Touching sides are refused with the words "sides 0 and 3 cross"; `0118` line 37 says "cross or touch". |
+| `ShipShapeFormatTest.aClassNameIsLettersDigitsDashesAndUnderscoresSoThatARecordingCarriesIt` | FX_R11.20 | Right. P10 is caught. "Pil-två_2ö" reads back equal. |
+| `EditorShipTest.aNameTheGameOrARecordingCannotTakeIsRefusedWhenSaving` | FX_R11.20 | Right. P9 and P10 are caught. Nothing is written under `skepp/`. |
+| `EditorShipTest.aClassOneOfTheGamesLevelsCannotBePlayedWithIsNotSaved` | FX_R11.20 | Right. P1 is caught. |
+| `EditorShipTest.aSaveDoesNotWriteOverAnotherOwnClassWhichIsOpenedFromStartFromAndSavedAgain` | FX_R11.20 | Right. P7 and P8 are caught. The file is byte-equal after the refused save, and after the second save only `skepp/pil.json` exists. |
+| `EditorShipTest.aDuelInAnOwnClassPlaysBackAndIsRefusedByItsDataOnceTheClassHasChanged` | FX_R11.20, FX_R18.23 | Right on both. FX_R18.23 is "En inspelad match ska bära … kontrollsummor för … datafiler, och vägra spelas upp när de inte stämmer". The test plays a recording back to its recorded end with the class as it was, and has it refused once the class's file changes. P4 and P6 are caught. |
+| `EditorShipTest.theOutlineBuiltIsTheOutlineDrawnInATestPlayAndInADuel` | FX_R11.20 | Right. It is the shape "flygs" that round 1 found missing. P3 and P3b are caught. |
+| `EditorShipTest.aSeatKeepsItsOwnClassWhenTheOwnClassesAreReadAgain` | FX_R11.20 | The tag is acceptable, since it shows an own class staying offered and flown. P13 is caught. `0118` line 74 calls the test untagged (R2-N2). |
+| `EditorShipTest.ownShipFilesTheGameCannotTake…`, changed | FX_R11.20, FX_R19.10 | Right. It now holds the level check at load: "skepp/g-stor.json: the class 'stor' cannot be played on levels/vagbrytaren.json under …", ship's file first. P2 is caught. |
+
+No test is tagged in advance. `OwnClasses` is a test helper in `client-core`'s test sources that calls `GameData.addOwnClass` as the game does.
+
+### `0118` against the code and the game's words
+
+- **Decision (lines 20–55).** It matches what I read and what the plants show, except R2-N1's number and the two untested claims in R2-N3.
+- **Tests (57–76).** They match, except line 74 (R2-N2).
+- **"Not checked" (78–85).** Lines 83 and 85 are true as written.
+- **"How to try it" (87–94).** It can be followed with the words of `sv.json`. Step 3's "Keep the radius under 10 e" lets 9.97 to 9.99 through, and the game refuses those (R2-N1).
+- **Questions 1–8 (98–105).** They are sound and match the code. Question 5 is as suggested in round 1. Question 7 matches the test: a changed class's recording is refused. Question 8 is the missing question, with R2-N1's number.
+- **"Reviews of part G" (107–113).** It reports round 1's findings and answers as the reports have them.
+
+### Findings, round 2
+
+No Hinder, no Brist, three Notering.
+
+#### R2-N1 (Notering): the radius limit is 9.97 e, not 10
+
+- **What.** `0118` line 47 and question 8 say "a class of radius 10 e or more" cannot start on Vågbrytaren. "How to try it" step 3 says "Keep the radius under 10 e". Vågbrytaren's start points lie 459.97 e from the middle of 'kärnan' (radius 450). In the probe, 9.96 saves and 9.97, 9.98 and 9.99 are refused. `EditorShipTest`'s comment on `TOO_SMALL_LEVEL` says it right: "less than 10 e outside".
+- **Why it matters.** A tester who follows step 3 to the letter and tries 9.98 is refused. The customer answers question 8 about a limit that is not quite the one the game has.
+- **Fix.** Say "9.97 e or more" in line 47 and question 8, and "9.9 e at most" in step 3.
+
+#### R2-N2 (Notering): `0118` calls a tagged test untagged
+
+- **What.** `0118` line 74 says "`EditorShipTest`, untagged: a seat keeps its own class when the own classes are read again". `EditorShipTest.java` line 706 tags it `@Krav("FX_R11.20")`, and the matrix row lists it.
+- **Why it matters.** It is a small mismatch between the ADR and the matrix. The tag itself is acceptable.
+- **Fix.** Move it into line 63's tagged list, or drop the tag.
+
+#### R2-N3 (Notering): two claims of line 55 that no test holds
+
+- **What.**
+  - "A match flown only in the game's classes keeps the checksum it had, and older recordings play." P5 adds the game's classes to every recording's checksum, and it passes every `client-core` test. Only `session/src/test/resources/replay/v1/flight.replay` is a stored recording, and `DuelRecording` does not read it.
+  - "A seat … falls back to the fighter when the class is gone." I read the fallback in `DuelSetup.carry` (line 799: a loadout not offered goes to the first). Nothing runs it with an own class gone. A class can go, for example, when an own class "pil" is opened and saved as "Pil": `EditorModel.ownFile` gives the same file, so the class "pil" no longer exists.
+- **Why it matters.** Neither is the plan's proof. The first matters for recordings made before part G, which nothing has shipped yet. The second is a path a player can reach.
+- **Fix.** A test for each, or a line under "Not checked".
+
+### Is `pågår` right, and what is needed for `klar`?
+
+`pågår` is right. Before `klar`:
+
+1. The `golden` commit installs `editor-ship.png` and the seven changed editor images, rendered from the reviewed code. After that, `:client-gdx:renderTest` is green.
+2. The customer signs the W9b human check, "En skeppsform byggs i skeppseditorn och flygs", and answers questions 1–8. If an answer changes behaviour, the tests that assert it change, and this audit has to be repeated for them.
+
+R2-N1 to R2-N3 can be dealt with in the wave and do not hold the requirement.

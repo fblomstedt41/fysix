@@ -44,7 +44,7 @@ From this part on, players write ship files of version 6. A field added to versi
 
 `Formats.writeShip` writes a class in the current version after the check, so that a class saved reads back equal. `ShipDocument` holds the class being built, each change a step to undo, and gives the first thing the format refuses (`problems()`); the panel shows one fault at a time.
 
-**A player's own classes.** Saving writes `skepp/<name>.json` among the player's own files, beside `banor`, `uppdrag` and `kampanjer`. Saving is refused, with the reason on the status line and nothing written, when the format refuses the class, it is the name of a class of the game or of the computer, another own class has the file, or one of the game's levels cannot be played with the class. The last names the ship's file, the class, the level and why: a class of radius 10 e or more does not fit Vågbrytaren's start points beside its body 'kärnan', so the editor refuses it when saving rather than the game leaving it out later (question 8).
+**A player's own classes.** Saving writes `skepp/<name>.json` among the player's own files, beside `banor`, `uppdrag` and `kampanjer`. Saving is refused, with the reason on the status line and nothing written, when the format refuses the class, it is the name of a class of the game or of the computer, another own class has the file, or one of the game's levels cannot be played with the class. The last names the ship's file, the class, the level and why: a class of radius 9.97 e or more does not fit Vågbrytaren's start points beside its body 'kärnan', so the editor refuses it when saving rather than the game leaving it out later (question 8).
 
 At start, and when the player leaves the editor after saving a class, the game reads the own classes. Each comes after the game's classes, so the game's places in the list stay. A file the game cannot take is logged and named in the main menu, and the game goes on:
 - a file the format refuses;
@@ -70,8 +70,8 @@ At start, and when the player leaves the editor after saving a class, the game r
   - a class of radius 12 is not saved, the refusal naming `levels/vagbrytaren.json`; at radius 9 it saves;
   - a save does not write over another own class, and an own class chosen in "Börja från" is opened and saved again;
   - a duel in an own class plays back to its end, and is refused by its data once the class's file has changed (also FX_R18.23);
-  - the outline built is the outline drawn, found in the scene of an F5 test play and of a duel.
-- `EditorShipTest`, untagged: a seat keeps its own class when the own classes are read again.
+  - the outline built is the outline drawn, found in the scene of an F5 test play and of a duel;
+  - a seat keeps its own class when the own classes are read again, and falls back to the fighter when the class's file is gone.
 - `EditorPanelFitTest`: the ship page fits the panel in both languages. `TextWalkTest` walks the page's words.
 - Reference image `editor-ship.png` (new, `GameRenderTest`, tagged FX_R11.20): the ship tool in hand, the bomber as start with its nose pulled out. The editor's other images change by the toolbar's new button and the help line's new word. In a separate `golden` commit after the image review.
 
@@ -82,13 +82,14 @@ At start, and when the player leaves the editor after saving a class, the game r
 - A mission's player flies the fighter, and the computer's ships fly the computer's classes, as before. A seat's class is chosen in the setup as for the game's classes, whoever sits in it.
 - A recording of a match with an own class plays back only while the class is as it was; one changed since is refused at the start, and one removed is not found.
 - A test play from a mission's checkpoint flies the fighter, not the class in hand: the checkpoint does not keep the class.
+- That a match flown only in the game's classes keeps the checksum it had before this part is read in the code, not held by a test: the tests record and play back in one run.
 - Own classes in the team modes' setup: it is the duel's list of classes, which the tests run in a duel only.
 
 ## How to try it
 
 1. Open the editor from the main menu.
 2. Take the tool Skepp (",", the last button of the toolbar).
-3. Choose a class in "Börja från", give it a name, change its values and its corners in the panel; the canvas shows it. Keep the radius under 10 e, or the save is refused (question 8).
+3. Choose a class in "Börja från", give it a name, change its values and its corners in the panel; the canvas shows it. Keep the radius at 9.9 e or less, or the save is refused (question 8).
 4. Press Esc to leave the field last typed in, then F5 to fly the class on the level in hand (or the "Provspela" button); Esc to come back.
 5. Scroll to the end of the page and press "Spara skeppet", then leave the editor.
 6. In a duel's setup, choose "<name> (egen)" as a player's ship.
@@ -102,7 +103,7 @@ At start, and when the player leaves the editor after saving a class, the game r
 5. A bot in a seat flies the class chosen for it, own ones included. Should the bots of a team mode's free places, or the computer's ships, fly own classes too, and should own classes be offered in missions?
 6. Is the name enough as the class's name in the menus, or should a class have a display name of its own?
 7. A recording of a match with an own class that has since changed is refused. Should it rather be warned of and played?
-8. A class of radius 10 e or more cannot start on Vågbrytaren, so the editor refuses to save it. Should it rather be saved and offered on the levels it can play, or should the levels make room?
+8. A class of radius 9.97 e or more cannot start on Vågbrytaren, so the editor refuses to save it. Should it rather be saved and offered on the levels it can play, or should the levels make room?
 
 ## Reviews of part G
 
@@ -111,6 +112,11 @@ Round 1, at `bf71098e`. Reports: `docs/waves/W9b/arkitektur-g.md`, `krav-g.md`, 
 - **The image review (`bildgranskare`):** `editor-ship.png` and the seven editor images changed by the new button and help word approved.
 - **The architecture review (`arkitekturvakt`):** **B1:** the outline check runs on every version read. Answered: said in the decision and the `ShipDef` row. **B2:** an own class was outside the recording's data checksum. Answered: it is inside it, held by a test, planted against. **B3:** a name with a space or ':' broke recordings. Answered: the format refuses it, held by tests. **B4:** the refusal of a class a level cannot play had no test. Answered: held at saving and at reading, planted against. **N1:** tests for touching sides, the last corner on the first, the centre on a side. **N2:** said in the decision and question 1. **N3:** `problems()`'s Javadoc says it gives the first fault; the `ShipDef` row says "cross or touch"; `DataChecks`' copies of the limits are private. **N4:** a seat keeps its class by name, held by a test. **N5:** said under "Not checked". **N6:** the `golden` commit.
 - **The requirements audit (`kravrevisor`):** `pågår` right. **B1:** a class of radius 10 or more was saved and then never offered. Answered: saving refuses it and names the level; question 8. **B2:** nothing showed the outline built is the one drawn. Answered: a test finds it in the scene of a test play and of a duel, planted against. **N1:** tests for each claim but the team modes' setup, which is under "Not checked". **N2:** "Börja från" opens an own class, now said. **N3:** question 5 reworded. **N4:** "How to try it" names "Spara skeppet" and Esc before F5. **N5, N6, N7:** noted, N6 with the architecture review's B1.
+
+Round 2, at `33521322`. No reviewer found a **Hinder** or a **Brist**; every round-1 finding is closed but those noted.
+
+- **The architecture review:** **R2-N1:** the checksum of a match in the game's classes only is not held by a test. Noted under "Not checked". **R2-N2:** the seat's fallback to the fighter is now held by the seat test. **R2-N3:** `ShipDef`'s `id` and `DataChecks.shape` now name the name rule and "cross or touch".
+- **The requirements audit:** `pågår` right. **R2-N1:** the radius limit is 9.97 e, not 10; the decision, step 3 and question 8 now say so. **R2-N2:** the seat test is tagged FX_R11.20, as the list now says. **R2-N3:** answered with the architecture review's R2-N1 and R2-N2.
 
 ## Requirements
 

@@ -10,7 +10,8 @@ import java.util.Map;
  * matter relative to each other; a force divided by a mass is an acceleration in e/s².
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
- * @param id name of the ship class
+ * @param id name of the ship class: letters, digits, '-' and '_' only, as the format checks
+ *     (docs/adr/0118)
  * @param shape outline as a closed polygon in e, with the nose along the positive x axis and the
  *     origin at the centre of mass (FX_R03.11)
  * @param radius radius of the circle the ship collides and is hit with, in e (FX_R03.03)

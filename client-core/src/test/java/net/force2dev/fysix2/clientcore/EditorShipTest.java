@@ -743,8 +743,27 @@ class EditorShipTest {
     game.press("Enter");
     game.selectNth("   skepp och utrustning", 1);
     assertEquals(zeta, game.menu().rows().get(game.menu().selected()).value());
+    game.press("Escape");
+
+    // Zeta's file goes, and the own classes are read again: the seat falls back to the fighter.
+    home.files.remove("skepp/zeta.json");
+    game.select("Editor");
+    game.press("Enter");
+    editor = game.session.editor();
+    new EditorHand(editor).key(",");
+    editor.enter("id", "beta");
+    press(editor, "shipPage.save");
+    assertEquals("Skeppet är sparat som skepp/beta.json.", editor.status());
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    game.select("Spela");
+    game.press("Enter");
+    game.selectNth("   skepp och utrustning", 1);
+    String fallback = game.menu().rows().get(game.menu().selected()).value();
+    assertFalse(fallback.startsWith("zeta"), fallback);
+    assertFalse(fallback.contains("(egen)"), fallback);
     game.select("Starta");
     game.press("Enter");
-    assertEquals(shipped("bomber").radius(), game.session.view().ship(0).radius(), 1e-9);
+    assertEquals(shipped("fighter").radius(), game.session.view().ship(0).radius(), 1e-9);
   }
 }

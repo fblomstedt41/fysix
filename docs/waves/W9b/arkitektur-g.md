@@ -208,3 +208,86 @@ The commit adds no PNG:
 - N4 and N5 come from reading the code. I did not run them.
 - The `fighter:0` team-mode misreading in B3. I did not run it.
 - How building and flying an own class feels. That belongs to the W9b human check.
+
+## Round 2
+
+Reviewed: commit `33521322` (`fix: ship editor round 1`) against `6c68f73a`, in a detached worktree, with `0118`'s "Reviews of part G" section.
+
+### Verdict
+
+No Hinder, no Brist. Every round-1 finding is closed or properly noted. Three new Noteringar (R2-N1 to R2-N3), all small.
+
+`./gradlew quick` passes: exit 0, `kravCheck: 414 requirements, 273 done, 368 cited by tests`, `BUILD SUCCESSFUL in 2m 7s` (other work ran on the machine, so the time says nothing about the 90 s limit). The fix touches no file under `build-logic/`, no `*.gradle.kts` and nothing in `archtest`; no rule is turned off or weakened.
+
+### Round-1 findings
+
+| Finding | State | What I checked |
+|---|---|---|
+| B1 | Closed | `0118`'s status line and decision now say the check runs "on every ship file read, after its migration to version 6", that it tightens the frozen versions 2 to 5 as `0064` did, and that no shipped file or sample is refused. The `ShipDef` row in `granssnitt.md` says the same and now covers the name rule too. The `v2`–`v5` ship samples (`format/src/test/resources/data/v2`–`v5`) are read by `FormatsTest`, `ShipsAndWeaponsFormatTest`, `MotherShipFormatTest` and `SideThrustersFormatTest`, all green in `quick`. |
+| B2 | Closed | `DuelRecording.ownClasses` (`DuelRecording.java:189-198`) appends `Formats.writeShip` of each own class the slots fly, once each, in slot order, to the data bytes. `header` is used both when recording and when playing back, with the same pilots in the same order, so the two sides agree. At recording, `GameMatch` passes the unarmed pilots (`setup.shipOf`), and at playback `data.classes.get(c)`, so a rule set with `onlyWeapon` does not make the two sides write different classes (the simulation arms its pilots itself, `Pilot.armedBy`). **Plant:** own classes left out (`>= data.classes.size()`, never true): `aDuelInAnOwnClassPlaysBackAndIsRefusedByItsDataOnceTheClassHasChanged` fails. See R2-N1 for the other half of the claim. |
+| B3 | Closed | `DataChecks.CLASS_NAME` (`DataChecks.java:120`) is `[\p{L}\p{N}_-]+`, checked after the non-blank check. It refuses a space, ':', ',', '/' and '.', so a class word can no longer split a slot word or be taken for a rule-set path in `DuelRecording.words`. The team-mode misreading (`fighter:0`) is gone with ':'. Every shipped class id, and every mother-ship part id, matches. A name the format takes always gives `EditorModel.ownFile` a file name unless it has no letter or digit (`--`), which `ShipTool.save` still refuses by its own message; the test walks that case. **Plant:** the pattern widened to `(?s).+`: `aClassNameIsLettersDigitsDashesAndUnderscoresSoThatARecordingCarriesIt` (`format`) fails, and so do two `EditorShipTest` tests. |
+| B4 | Closed | `GameData.unplayable` (`GameData.java:445`) is split out of `checkPlayable`, which keeps its old message. `checkOwnClassPlays` (`:537`) is called from `addOwnClass` (`:524`) and from `ShipTool.save` (`ShipTool.java:167`) before anything is written; it throws `FormatException`, which `save` catches. **Plants:** the call removed from `save`: `aClassOneOfTheGamesLevelsCannotBePlayedWithIsNotSaved` fails; removed from `addOwnClass`: `ownShipFilesTheGameCannotTakeAreNamedInTheMainMenuAndTheGameGoesOn` fails. |
+| N1 | Closed | I repeated my three round-1 plants in `DataChecks`: touching sides not refused, the repeated-corner check skipping the wrap, a centre on a side counted as inside. Each now fails `sidesThatTouchALastCornerOnTheFirstAndACentreOnASideAreRefusedByName`. |
+| N2 | Noted | `0118` says a field added to version 6 later in W9b makes own classes saved before it unreadable, named in the main menu; question 1 says the answer is wanted before the gate, when format 6 freezes. |
+| N3 | Closed | `ShipDocument.problems()`'s Javadoc says it gives the first fault; the `ShipDef` row says "cross or touch"; `DataChecks.MOST_CORNERS` and `MOST_REACH` are private. One leftover wording, see R2-N3. |
+| N4 | Closed | `DuelSetup.carry` (`DuelSetup.java:780-804`) maps each seat to its class by id; an id no longer offered becomes -1, which no `Loadout` holds, so the seat falls back to the first loadout (the fighter). **Plant:** the old index kept: `aSeatKeepsItsOwnClassWhenTheOwnClassesAreReadAgain` fails. See R2-N2 for the fallback. |
+| N5 | Noted | Under "Not checked" in `0118`: a test play from a mission's checkpoint flies the fighter. |
+| N6 | Noted | Still no PNG in the tree (`editor-ship.png` is not tracked). `0118` records the image review's approval; the `golden` commit is to follow, as CLAUDE.md orders. |
+
+### New findings
+
+#### R2-N1 (Notering): "a match flown only in the game's classes keeps the checksum it had" is held by no test
+
+**What.** `0118` says "a match flown only in the game's classes keeps the checksum it had, and older recordings play", and `ownClasses`' Javadoc says the same. The condition that makes it so is `classIndex(...) >= GameData.CLASSES.size()` (`DuelRecording.java:193`).
+
+**Plant.** I changed it to `>= 0`, so that every class flown, the game's too, is appended to the data bytes. The whole `:client-core:test` passed. Recording and playback both go through `header`, so a change to what the checksum covers is invisible to any test that records and plays back in the same run; no recording of a duel is stored in the tree (only `session/src/test/resources/replay/v1/flight.replay`).
+
+**Why it matters, and why only a Notering.** The stakes are small: `Replay.requireMatches` refuses a recording from another program version before it compares checksums, so the promise only matters within one build. But the sentence is a stated compatibility claim with nothing behind it.
+
+**Suggestion.** One assertion: the header of a duel flown in the game's classes has as its data checksum `Replay.checksum` of the `DATA` files and the rule set, concatenated; or the `0118` sentence is reduced to what the code does.
+
+#### R2-N2 (Notering): a seat's fallback to the fighter when its class is gone is held by no test
+
+**What.** `0118` says a seat "falls back to the fighter when the class is gone". The code does this through -1 and `loadouts.contains` (`DuelSetup.java:785`, `:799-801`).
+
+**Plant.** For a gone class I kept the old index (clamped to the list), so that the seat silently flies whatever class now has that place, which is round 1's N4 again in another case. The whole `:client-core:test` passed.
+
+**Why it matters.** A class can be gone after `reloadOwnShips` when its file was removed or broken outside the game while it ran. The case is rare, and the present code is right by reading.
+
+**Suggestion.** Extend `aSeatKeepsItsOwnClassWhenTheOwnClassesAreReadAgain`: remove `skepp/zeta.json` from the `MemoryHome` before the next save, and assert the seat shows the fighter.
+
+#### R2-N3 (Notering): the name rule is not in the `api` Javadoc, and one internal wording lags
+
+- `ShipDef`'s `@param id name of the ship class` (`ShipDef.java:13`, and the constructors at `:104`, `:170`, `:234`) does not say the format takes only letters, digits, '-' and '_'. `granssnitt.md` does, but `ShipDef` is the published type, and a reader of `format.api` alone would not learn why "pil två" is refused. The same holds for `Formats.readShip`/`writeShip`, whose Javadoc says only that the format may refuse the class.
+- `DataChecks.shape`'s Javadoc (`DataChecks.java:125`) still says "no two sides that cross"; the code, `0118` and the `ShipDef` row say "cross or touch". It is internal.
+
+### Smaller points, not counted as findings
+
+- `DuelSetup.carry` sets every seat's rounds back to a full magazine (`DuelSetup.java:803`). That was so in round 1, but `carry` is now called after every save in the editor (`GameFlow.reloadOwnShips`), so a player who chose fewer bombs and then saves a class finds them full again. The class and the equipment are kept. Harmless; the comment "keeps the players' choices where it can" covers it.
+- A recording refused because an own class changed says "the recording was made with other tuning data" (`Replay.java:103`). No production code calls `DuelRecording.play`, so only tests see the text today.
+- `OwnClasses` is a public helper in the test sources' `clientcore.internal` package, used only to reach `GameData.addOwnClass` from a test. It follows the existing pattern of test helpers that reach `internal` from the same package.
+
+### What I checked in round 2
+
+- **The diff `6c68f73a..33521322`, every hunk:** `DuelRecording`, `DuelSetup`, `GameData`, `ShipTool`, `DataChecks`, `ShipDocument`, `ShipShapeFormatTest`, `EditorShipTest`, `TextWalkTest`, the new `OwnClasses`, `0118` and the `ShipDef` row.
+- **The checksum's two sides:** `GameMatch`'s recording path (`setup.shipOf`, unarmed pilots, `header`) against `DuelRecording.play` (`data.classes.get(c)`, the same `header`). Missions fly the fighter and are not touched.
+- **The name rule against the setup line:** `DuelRecording.words` splits at spaces and looks for a rule-set path; `play` splits slot words at ':' and rounds at ','. None of these characters, nor '/' and '.', can be in a class id now.
+- **The ids** of every tracked ship file, mother-ship parts included, against `CLASS_NAME`.
+- **Determinism:** the fix adds no `Math.`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, threads or non-final statics to `format`. `Pattern` was already imported in `DataChecks` and is `static final`.
+- **Planted faults**, each restored with `git checkout`, `git status` clean at the end:
+  - name pattern widened: caught (`format` and `client-core`);
+  - own classes left out of the checksum: caught;
+  - every class in the checksum: survived the whole `client-core` suite (R2-N1);
+  - `carry` by index: caught;
+  - gone class keeps a stale index: survived the whole `client-core` suite (R2-N2);
+  - level check removed from `save`: caught;
+  - level check removed from `addOwnClass`: caught;
+  - round 1's three outline plants: all caught.
+  Two first attempts did not compile (Error Prone's unused-field and unused-parameter checks); I replaced them with the plants above.
+- **`./gradlew quick`** on the clean tree: passes (see the verdict).
+
+### Not checked in round 2
+
+- The render tests and the images. They belong to `bildgranskare` and the `golden` commit.
+- R2-N2's case run end to end in the game. I ran only the plant.
+- How building and flying an own class feels. That belongs to the W9b human check.

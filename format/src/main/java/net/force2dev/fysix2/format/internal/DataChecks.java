@@ -122,9 +122,9 @@ public final class DataChecks {
   /**
    * Checks a class's outline (FX_R11.20, docs/adr/0118), which the ship editor draws and the game
    * draws the ship by: a name of letters, digits, '-' and '_', at most {@link #MOST_CORNERS}
-   * corners, no corner where the one before it is, no two sides that cross, the centre of mass (0,
-   * 0) inside it, and no corner further from the centre than {@link #MOST_REACH} times the radius
-   * the ship collides with.
+   * corners, no corner where the one before it is, no two sides that cross or touch, the centre of
+   * mass (0, 0) inside it, and no corner further from the centre than {@link #MOST_REACH} times the
+   * radius the ship collides with.
    */
   private static void shape(ShipDef ship, String source) {
     require(ship.id() != null && !ship.id().isBlank(), source, "id: must not be empty");
