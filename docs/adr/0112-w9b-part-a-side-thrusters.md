@@ -76,6 +76,16 @@ This is the builder's reading of "vridning som bieffekt": the turn is a side eff
 
 1. FX_R02.01 says the turn stops within 0.05 s once the key is released, with no rotational inertia by default. With side thrusters, the turn they gave stops over the scout's 0.5 s once they are released; the pilot's own turn still stops in 0.05 s. The builder reads "som förval" as allowing this, as the turn comes only when the side buttons are used. Is that the customer's reading?
 2. Are the scout's values (force 650, offset 1 e, settle 0.5 s) right in the hand?
+3. Tap the turn key the same way while the thrusters' turn is on. The cap on the whole turn then cuts the thrusters' turn, and the cut stays when the pilot's turn ends. A tap of 0.1 s leaves about 16°/s, which builds up again over about a second (the flight lab's round 2, N8). Is that acceptable? The alternative is to cap only the turn applied, and leave the thrusters' own turn as it was. (Added at the W9b gate, 2026-12-18, from the gate's requirements audit, N3.)
+
+## How to try it
+
+1. Spela. Läge: Duell. Bana: Tvillingarna. Regler: Modern.
+2. Spelare 1, `skepp och utrustning`: Right five times from `jagare, efterbrännare`, to `spanare, efterbrännare`. Only the scout has side thrusters.
+3. Spelare 2: `människa`, or a bot.
+4. Starta.
+
+Player 1's side thrusters are O and P, player 2's Z and C, and the gamepad's are the d-pad's left and right (`Inställningar`, `Styrning, spelare N`, rows `Sidomotor vänster` and `Sidomotor höger`). Tap them, then hold one: the scout is pushed sideways and its nose turns a little the same way, and once they are let go the turn dies away over half a second. Held for a second without steering, the nose turns more than half a round. (Added at the W9b gate, 2026-12-18, from the route of the playtest protocol.)
 
 ## Requirements
 
@@ -97,4 +107,21 @@ FX_R03.14 is shown by `SideThrustersTest`, `SideThrustersFormatTest` and `InputM
 - The fuel test empties the tank with an offset of 0, switching sides, so that its last leg does not rest on the spin.
 - Round 2 of `arkitekturvakt`: the wording on `PlayerInput`'s bits (N7) and how the thrusters' turn dies away under aim steering (N8), with a guard test for it. The W10 section of the plan says that its codec names the fields of `sim.api`'s records and carries `side`.
 - Round 2 of `kravrevisor`: the landing test did not catch fault S9, as its ship landed with no turn; a new test touches down with the turn on, and fails under S9 (B4). The scout's figures are given as the reviewers measured them (N7). The tests of the builder's choices (fuel, landing, the afterburner, the whole turn's cap) no longer carry FX_R03.14's tag (N8).
-- Round 2 of `flyglabb-domare`: the cap test now builds the thrusters' turn first, and fails when the cap holds only while they push (B3). A test shows that unused thrusters leave the state sum as it was (N7). The cut the cap makes to the thrusters' turn stays when the pilot's turn ends (N8): a 0.1 s tap of the turn key the same way leaves about 16°/s, which builds up again over about a second. That is left to the human check, with the alternative of capping only the turn applied.
+- Round 2 of `flyglabb-domare`: the cap test now builds the thrusters' turn first, and fails when the cap holds only while they push (B3). A test shows that unused thrusters leave the state sum as it was (N7). The cut the cap makes to the thrusters' turn stays when the pilot's turn ends (N8): a 0.1 s tap of the turn key the same way leaves about 16°/s, which builds up again over about a second. That is left to the human check, with the alternative of capping only the turn applied. Since the W9b gate it is question 3.
+
+## Addendum, 2026-12-18: W9's gate and W9b's freeze, which comes first (the W9b gate's architecture review, B3)
+
+This is the builder's proposal, for the customer to decide. Nothing in it is decided until the customer answers question 4 below.
+
+**What the documents say.** W9b's formats are said to freeze at W9b's gate: ship format 6 above, rule format 2 (`0113`), level format 10 (`0115`), bots format 5 (`0119`). Level format 10 is level format 9 plus two fields, the wormholes and a wall's toughness (`LevelV9ToV10`). Level format 9 is W9's, and so are tuning format 9, settings format 3, records format 2 and profiles format 2. None of them is frozen yet: W9's gate still waits for its playtest and the customer's signature (`docs/waves/W9/grindrapport.md`). `0115` says level format 9 "is frozen at W9's gate"; `granssnitt.md` gives it as not frozen. `0111` builds W9b before W9's gate, and leaves the order of the two gates undecided.
+
+**Why it matters.** Suppose W9b's gate freezes level format 10, and W9's human check then asks for a change to a field of level format 9, made in place on `w9`. The change would reach a frozen level format 10 through the merge into `w9b`, with no version of its own. The other way round, a change asked at W9's gate after W9b has frozen needs a new version on `w9b` (level format 11, say). Neither path is written down. Nothing has gone wrong yet: `w9` has had no commit since W9b branched from it (`f6249d33`).
+
+**The builder's proposal.** W9's gate comes first:
+- W9b's formats freeze only once W9's gate is signed.
+- A change W9's gate asks for is made on `w9`, in W9's versions, as W9's gate fixes have been. It is then merged into `w9b` before W9b freezes. Where it touches level format 9, `LevelV9ToV10` and the files of version 10 in the tree are brought up to it in the same merge, as a later part of W9b does when it adds a field.
+- If the customer wants W9b's gate signed first instead, its freeze also freezes the W9 versions that W9b's build reads (level 9 as the base of 10, tuning 9, settings 3, records 2, profiles 2). A change asked at W9's gate after that is made on `w9b` as a new version with its migration, and not in W9's versions in place.
+
+**Question for the customer, at W9b's human check.**
+
+4. Which gate comes first: W9's, so that W9b's formats freeze only after it, as the builder proposes? Or W9b's, so that its freeze also freezes W9's versions, and a change asked at W9's gate afterwards takes a new version? The answer is wanted before the W9b gate, when its formats freeze.

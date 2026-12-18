@@ -46,7 +46,7 @@ So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Direct
 
 **Rule format 2, extended.** The field `shieldsInDirections` joins rule format 2, which part B opened for the wave (`0113`), on the same two conditions: it is not frozen until W9b's gate, and nothing ships from `w9b` before it. `RulesV1ToV2` gives a version 1 rule set false, and refuses a version 1 file that names the field. `bara-laser.json`, the one rule set already in version 2, gets the field false. The constructor of format 2 as part B left it stays, with false, and `withTimeLimit` carries the field. A recording names its rule set by its path, so the new file changes no other recording. A recording of a match under "Bara laser" sums a rule file that has changed, as recordings are bound to their build (`0050`).
 
-**What the rest of the game sees.** `ShipStatus.sectors` gives the four parts in the order front, left, back, right. It is empty for a shield that is one whole, and `ShipStatus.shield` stays the sum. The constructor with W9's nineteen values stays, with no parts. The state sum takes the rule, and each ship's parts, only under rules that have it. Every other sum holds: the lab's is still `0x1e14f245d0ef8b0a`, and a test shows that two ships with the same sum of shield in different parts have different sums. The duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not yet turn a strong side to the enemy or aim at a weak one.
+**What the rest of the game sees.** `ShipStatus.sectors` gives the four parts in the order front, left, back, right. It is empty for a shield that is one whole, and `ShipStatus.shield` stays the sum. The constructor with W9's nineteen values stays, with no parts. The state sum takes the rule, and each ship's parts, only under rules that have it. Every other sum holds: the lab's is still `0x1e14f245d0ef8b0a`, and a test shows that two ships with the same sum of shield in different parts have different sums. The duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not yet turn a strong side to the enemy or aim at a weak one, and W9b does not teach it (the addendum of 2026-12-18).
 
 **The display.** The ship's HUD line reads `Skrov 210   Sköld F 85 V 85 B 85 H 85` ("Hull … Shield F … L … B … R …" in English) in place of the one shield figure. In the picture each part is an arc around the ship, in its colour and turning with it. The arcs are 60 degrees wide with 30 degrees between them, and each is as bright as its part is full: from 0.15 for a part nearly spent to 0.6 for a full one. A part knocked out is not drawn, so the open side shows. The arcs keep outside the ring that a ship too small to read is drawn as (FX_R08.10), which would otherwise hide them. The hit's own mark on the shield (FX_R14.14) is unchanged.
 
@@ -78,8 +78,18 @@ So the shield in directions is a rule: the rule set **"Riktad sköld"** ("Direct
 
 ## Questions for the customer, at W9b's human check
 
-1. Should the shield in directions be a rule set, as built, or a class's? A class with it does not fit the band of FX_R03.04 at any value the builder found; see the table. Under the rule set the classes are out of balance (the bomber takes 17.5 % against the defender): should the band hold there too?
+1. Should the shield in directions be a rule set, as built, or a class's? A class with it does not fit the band of FX_R03.04 at any value the builder found; see the table. Under the rule set the classes are out of balance (the bomber takes 17.5 % against the defender): should the band hold there too? The answer is wanted before the W9b gate: a class's shield in directions needs a field in ship format 6, and takes one out of rule format 2, and both formats freeze there.
 2. Should each part hold the class's whole shield, as built, so that a shield in parts holds four times as much? Or should the class's shield be split over the parts?
+3. The plan's automatic proof for the new formats says "editorn läser och skriver fälten", the shield in directions among them. For this field it is not met. The field is in the rule format, and no editor reads or writes a rule file: the game has no editor for rule sets. The version change, the migration and the sample are met (rule format 2, `RulesV1ToV2`, the version 1 sample). Is the field without an editor acceptable for this gate? If question 1 is answered "a class's", the field would come under part G's ship editor (`0118`), and the editor's part of the proof would be asked of it. (Added at the W9b gate, 2026-12-18, from the gate's requirements audit, B3.)
+
+## How to try it
+
+1. Spela. Läge: Duell. Bana: Tvillingarna.
+2. Regler: Left once from `Modern`, to `Riktad sköld` (the list wraps).
+3. Spelare 2: `människa` for a second person, or a bot.
+4. Starta.
+
+Four arcs lie round each ship, one per side, each as bright as its part is full. The HUD reads `Skrov … Sköld F … V … B … H …`: front, left, back, right. Let the other ship hit one side until that part is gone: its arc disappears, and the next hit there goes into the hull. Turn the full side toward the fire. A part that has been knocked out is the first to recharge. (Added at the W9b gate, 2026-12-18, from the route of the playtest protocol.)
 
 ## Requirements
 
@@ -109,7 +119,7 @@ Round 1 reviewed `9cb87953`, in which the defender's class had the shield in dir
   - **N2:** no test of the parts after respawn. Answered.
   - **N3:** the display's sides were not tested. Answered by the left-part test.
   - **N4:** the tag on the shared damage test. Removed.
-  - **N5:** the editor writes no ship files. No longer applies: the field is in the rules.
+  - **N5:** the editor writes no ship files. Answered at the time as no longer applying, as the field is in the rules. That answer was disputed in round 2: the plan's proof that the editor reads and writes the field is not met for it. Since the W9b gate it is question 3.
 - **The image review (`bildgranskare`)** approved both images of round 1, with notes:
   - **A1:** no image showed a part knocked out. The new `game-shield-parts.png` shows two on the scout.
   - **A2–A6:** notes on how faint a worn part is, the arrow across the front arc at far zoom, and the full arcs looking like a dashed ring. These are left to the human check.
@@ -131,3 +141,7 @@ Round 2 reviewed `14622e99`, the rule set. The round-2 sections of the same repo
 - **The image review:** both new images approved.
   - **A7:** the arcs turned with the heading without the turn the outline is drawn ahead by. Answered: they use the same heading. Rendered again with it, both images are byte for byte the ones approved, so they stand.
   - **A2–A6, A8:** left to the human check.
+
+## Addendum, 2026-12-18: the bot and the shield's sides were not taken up by part H (the W9b gate)
+
+"What the rest of the game sees" above says the duel bot "does not yet" turn a strong side to the enemy or aim at a weak one. That was left to part H, the bots (`0111`). Part H (`0119`) did not take it up. Today the duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not turn its strong side to the enemy, and it does not seek out the enemy's weak side. Nothing in W9b changes that. It is open, for the customer to raise at the human check if it matters. `0119` lists it with the other things left to part H.

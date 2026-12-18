@@ -29,7 +29,7 @@ The two are apart, so that a rule set may have either without the other. The che
 
 **Energy.** The laser costs 50 energy a shot and every player class holds at least 100, so every class can fire it. Its rate (one shot each 2 s) and charge are the laser's own.
 
-**The duel bot and the laser.** The duel bot fires a beam only when its nose lines up with the target (`DuelBot.beamWouldHit`, W8). Under "Bara laser", the hardest bots fired 3 to 14 times in two minutes on the shipped duel levels, against 166 to 471 under Modern. On Tvillingarna neither was shot down in two minutes; on the other four levels ships were (the builder's probe, not kept). The mode works, but a player meets a hesitant bot in it. Part H (FX_R12.05, the bots) is where the bot's aim is changed; this part does not change the bot.
+**The duel bot and the laser.** The duel bot fires a beam only when its nose lines up with the target (`DuelBot.beamWouldHit`, W8). Under "Bara laser", the hardest bots fired 3 to 14 times in two minutes on the shipped duel levels, against 166 to 471 under Modern. On Tvillingarna neither was shot down in two minutes; on the other four levels ships were (the builder's probe, not kept). The mode works, but a player meets a hesitant bot in it. This part does not change the bot. It left the bot's aim to part H (FX_R12.05, the bots), which did not change it either (the addendum of 2026-12-18, and question 4).
 
 ## Tests
 
@@ -43,6 +43,27 @@ The two are apart, so that a rule set may have either without the other. The che
 - How the mode plays: whether one laser shot a kill is fun, and whether the laser's slow charge suits it. That is the W9b human check.
 - A player against the hesitant bot.
 - Waves and the team modes played under the rule set, and a recording of it played back.
+
+## How to try it
+
+1. Spela. Läge: Duell. Bana: Tvillingarna.
+2. Regler: Right twice from `Modern`, to `Bara laser`.
+3. Spelare 2: `människa` for a second person, or step the row to `bot Bruno, svår`.
+4. Starta.
+
+Every ship carries the laser alone, whatever its class, and one hit by a shot destroys it. The laser fires once every two seconds, and the HUD names it. The `bomber` row is still offered and does nothing (question 5). A ramming, a wall or a planet hurts as before. Against the bot, expect it to hesitate: it fires only when its nose lines up with you (question 4).
+
+The rules row is shared by every mode but the mission, so a rule set chosen in a duel stays chosen in the next mode until it is changed.
+
+## Questions for the customer, at W9b's human check
+
+Added at the W9b gate (2026-12-18, the gate's requirements audit, B1). The choices below were the builder's, and no one had asked about them.
+
+1. "Alla" is read as all the players: each player's ship, a bot's included, carries the laser alone. The computer's ships (Waves, a mission's groups, a mother ship's fighters) and a level's turrets keep their own weapons. Is that the reading, or should they carry the laser alone too? FX_R06.12 is `klar` on this reading.
+2. One hit holds for every ship, the computer's too. The setup offers the rule set in every mode but the mission, Waves included. So in Waves under "Bara laser" the player has the laser alone, while every enemy keeps its own weapons and destroys the player with one shot. Should Waves offer "Bara laser" at all? If so, should the enemies carry the laser too, or should the one hit not hold for their shots?
+3. A mission is flown under its own rule set, Modern, and the setup offers no other. Should a mission be flyable under "Bara laser"?
+4. The hardest duel bot hesitates with the laser: 3 to 14 shots in two minutes on the shipped duel levels, and on Tvillingarna no one was shot down. Part H did not change this (see the addendum below). Is that acceptable for now, or should the bot's aim with the laser be changed before this mode is judged?
+5. The setup still offers a number of bombs under "Bara laser", which then does nothing. Should the row be hidden under a rule set with one weapon?
 
 ## Requirements
 
@@ -62,3 +83,7 @@ FX_R06.12 is shown by `LaserOnlyTest`, `LaserOnlyRulesFormatTest` and `LaserOnly
 `kravrevisor` (`docs/waves/W9b/krav-b.md`) found `klar` earned, with one shortcoming: nothing guarded the team mode's timed copy, so a copy that dropped the two fields went unseen. Now a format test and the game's test take the timed rule set. Its notes: every ship of the match test must fire, every class a player may fly is armed in a test, and the ramming test fails when a ramming destroys at once. That the menu offers the rule set is shown by the game's list of rule sets (`GameDataTest`), which the setup's rules row steps through; no test moves the row.
 
 Round 2 of the three reviews (in the same reports) found nothing left to mend in part B. After it: the state-sum test also shows the one weapon in the sum for ships the arming does not change, and a format test shows that `ShipDef.withWeapons` with a class's own weapons gives the class as it was, for every shipped class.
+
+## Addendum, 2026-12-18: the hesitant laser bot was not taken up by part H (the W9b gate)
+
+"The duel bot and the laser" above says that part H is where the bot's aim is changed. Part H (`0119`) did not change it. It added the sling and the curved aim, and the curved aim leaves a bot that carries a beam out (`DuelBot.curving`). The bot still fires the laser only when its nose lines up with the target (`DuelBot.beamWouldHit`), as in W8. So under "Bara laser" a player still meets a hesitant bot. Nothing in W9b changes that. It is open, and question 4 puts it to the customer. `0119` lists it with the other things left to part H.

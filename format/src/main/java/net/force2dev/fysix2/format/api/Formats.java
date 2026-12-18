@@ -77,7 +77,9 @@ public final class Formats {
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
    * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
    * modes' objects, and every start point every team's. 8 to 9: the music every older level is
-   * played to, and its star dust (docs/adr/0105). 9 to 10: no wormholes (docs/adr/0115).
+   * played to, no decor (docs/adr/0106), and its star dust (docs/adr/0105). 9 to 10: no wormholes
+   * (docs/adr/0115), and every wall's material the toughness 0, so that no wall wears
+   * (docs/adr/0116).
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(
@@ -100,7 +102,8 @@ public final class Formats {
 
   /**
    * Ship format 1 to 2: the outline gets the class values of the fighter. 2 to 3: weightless
-   * equipment and no magazines. 3 to 4: the equipment it had.
+   * equipment and no magazines. 3 to 4: the equipment it had. 4 to 5: no mother ship, a ship of one
+   * piece (docs/adr/0084). 5 to 6: no side thrusters (docs/adr/0112).
    */
   private static final List<Migration> SHIP_MIGRATIONS =
       List.of(
