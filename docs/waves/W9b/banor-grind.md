@@ -322,3 +322,219 @@ In probe D, Västra aimed at (4400, 2300) stopped at (2617.1, 2108.7), 398 e fro
 ### What I cannot judge, round 2
 
 Whether a carrier that stops 178 e from the edge and turns 8°/s in place feels free or heavy to the person at the helm. That is for the W9b human check.
+
+## Round 3
+
+Reviewer: the same, on 2026-12-18, in a detached worktree at `65975c2f` (the gate's round-2 fixes: the helm slides, the bots stand off, the side thrusters' bounds). I read `git show 65975c2f` for `MotherShips`, `CrewedMotherShipTest`, `DuelBot` and `0117`'s "Second round", and `docs/waves/W9b/spelprov.md` as it stands. The machine was loaded (load average 40–120), so I ran no `check`: only the targeted tests, my probes and two planted faults.
+
+### Verdict, round 3
+
+**No Hinder. Two Brister (R3-B1, R3-B2), three Notes.** Round 2's R2-B1 is closed. Every shipped mission is still won by its script.
+
+- **R3-B1:** the playtest protocol does not ask the person at the helm to try the slide, and it describes the bots' attack as it was before `65975c2f`.
+- **R3-B2:** two crewed carriers can hold each other so that neither helm, alone, can move or turn. This is older than `65975c2f`.
+
+### What changed under `assets/`
+
+Nothing. `git diff --name-only 2bb08ee9 65975c2f -- assets` is empty. `spelprov.md` is also unchanged since `4e4166c4`.
+
+### What I ran
+
+| Run | Result |
+|---|---|
+| `:sim:test` `CrewedMotherShipTest`; `:format:test` `ShipBoundsFormatTest`; `:ai:test` `CrewedMotherShipBotsTest`, `TeamBotsTest`; `:client-core:test` `ShippedMissionsTest`, `ShippedLevelsTest`, `TeamLevelsTest`, `CrewedMotherShipGameTest`, `BelagringenTest` | 15, 3, 3, 11, 7, 5, 2, 3, 7 tests, 0 failures (19:57 UTC) |
+| Plant 1: the room rule off (`keepRoom` always false, `MotherShips.java:581`), with `CrewedMotherShipTest` | caught, see R2-B1 below |
+| Plant 2: no slide (the branch at `MotherShips.java:589` never taken), with `CrewedMotherShipTest` | caught |
+| Probe A: each carrier driven into each corner on 3 lines, then given each of 6 controls | R2-B1 closed |
+| Probe B: each carrier against each edge, head on and then leaning in by 2°–85°, both ways | the slide works |
+| Probe C: each carrier steered at the planet, then at 6 points behind it or past it | R3-N3 |
+| Probe D: both carriers crewed, random helm for about 25 min, 3 seeds | no overlap, always room to turn |
+| Probe E: one carrier pressed by the other against a corner, an edge and in the open; head-on rams (24 seeds) and chases (24 seeds) | R3-B2, R3-N2 |
+| Probe E's lock cases with `MotherShips.java` of `4e4166c4` (before the slide), then restored | R3-B2 is older |
+| Probe F: the protocol's part 6, played with bots | R3-N1 |
+
+**How the probes were run.** They were one scratch test class in `ai/src/test`, deleted afterwards. They loaded `assets/levels/moderskeppen.json`, the computer's classes and weapons as `TeamMatches` gives them, and crews as `Crews.of` seats them (`Crew(0, 0, 2)`, and `Crew(1, 1, 3)` for Östra where both carriers were crewed). Every step, they checked every standing part of each carrier against:
+
+- the field's edge;
+- the planet (radius 220);
+- the other carrier's standing parts.
+
+They also checked each crewed carrier's centre against its reach (178 e) from the edge and from the planet's rim. Both plants and the swapped file were reverted, and `git status` is clean.
+
+### R2-B1: closed
+
+**The test now catches the bug in the case the gate found.** `CrewedMotherShipTest.theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut` (`sim/.../CrewedMotherShipTest.java:599`) drives the shipped `enemy-carrier` on Västra's 24.4° line into the north-east corner of a 6000 × 4000 field that has Moderskeppen's planet. It checks that the centre keeps the carrier's reach from every edge, the whole time.
+
+- **Plant 1** (room rule off) fails it at "driven in, it keeps its room to turn from the edge: … x=5608.519…, y=3822.054…". `atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward` (`:672`) also fails, at "its room kept from the wall: 46.93…".
+- **Plant 2** (no slide) fails the same two tests, at "along the wall, leaning 10.0: 5.6E-4 e" and "it slid along the edge into the corner: … x=5608.40…".
+
+These are the messages `0117`'s "Second round" reports. In round 2, the room rule could be removed without any test failing; now its removal fails two.
+
+**On the shipped level (probe A, checked).** I drove each carrier into each of the four corners on three lines:
+
+- straight from its start;
+- along the long edge, through a point 2000 e out and 300 e in;
+- along the short edge, through a point 1500 e out and 300 e in.
+
+That is 24 drive-ins. Each ended with the centre at exactly 178.0 e from both edges, nose at the corner, e.g. (5822.0, 3822.0) at 45°. In round 2 the carrier stopped at (5610.2, 3822.0); now it slides along the edge into the corner. From there, each of six controls was given for 90 s (144 runs):
+
+| Control | Result, in every corner, on every line, for both carriers |
+|---|---|
+| point at the middle, full throttle | 1930.4 e out, turned 169.6° |
+| full turn right or left, full throttle | 437.7 e out, turned 180° |
+| full turn, no throttle | turned 180° where it stood |
+| point out along the long edge, or along the short edge | 1956.8 e out |
+
+In no step did a part overlap the edge, the planet or the other carrier. No crewed centre came nearer the edge than its reach. The level is an exact half-turn mirror, and the two carriers' rows agree to the tenth.
+
+### What else I checked of the slide on Moderskeppen
+
+- **Edges (probe B).** Each carrier was driven head on at each edge and stopped with its centre 178.0 e from it. It was then steered along the edge, leaning in, for 20 s at each angle, alternately one way and the other. Over the eight runs (two carriers × four edges) it slid:
+  - 228–347 e at 2°;
+  - 173–203 e at 10°;
+  - 137–202 e at 30°;
+  - 83–139 e at 60°;
+  - 28–53 e at 85°.
+
+  The first leg of each pair includes the turn onto the heading. At 85° the slide is about the 2.2 e/s that 25 e/s × cos 85° gives. Pointed at the middle afterwards, it went 1119–1328 e in 60 s. There was no overlap.
+- **Random helm (probe D).** Both carriers were crewed, for 1520–1526 s per seed (51 cycles over three seeds). Each cycle had three phases:
+  - a random target for 20–80 s: a corner, an edge point, the planet, the other carrier or anywhere;
+  - a 10 s turn in place, the two turning opposite ways;
+  - 30 s toward home.
+
+  Every turn in place reached the full 80° (8°/s). Each carrier more than 400 e from home moved at least 353 e toward it. No part overlapped anything in any step.
+
+### Missions
+
+Every mission is still won: `ShippedMissionsTest` (7) and `BelagringenTest` (7) passed. Neither change in `65975c2f` can reach a mission:
+
+- the slide needs a person at the helm (`steered`, `MotherShips.java:581–589`);
+- the stand-off needs a bot attacking a crewed mother ship.
+
+No mission, level or campaign file changed.
+
+### Findings, round 3
+
+#### R3-B1 (Brist): the protocol does not have the helm try the slide, and describes the bots' attack as before the fix
+
+**What.** `spelprov.md` part 6 was last changed at `4e4166c4`, before `65975c2f`.
+
+- **The slide is not in the protocol.** Step 3's "The helm and the edges" (`spelprov.md:245`) describes round 1's fix. A carrier "stops where it still has that room … Turned away, it turns where it stands and flies off", and the only step is "full throttle into a corner, then turn and fly out". Nothing says that a carrier steered at an angle to the edge, or past the planet, now slides along it (probes A–C). Nothing asks the helm to try it. The box (`:253`) asks about "out of a corner" and "stops short of the edge", not about the slide.
+- **`0117` hands this to the playtest anyway.** Its "Not checked" says: "How the slide along a wall feels at the helm, and whether a carrier that follows a wall or slides round the planet does what a person means. That is the W9b human check."
+- **The bots' text is out of date.**
+  - Part 6's intro (`:232`) and decision F11 (`:351`) say a bot attacks the turrets "then its core". Since `65975c2f` it attacks the turrets, then the shield generators, then the core, and it fires from outside the carrier's reach (`0117`, Q11).
+  - The intro quotes first harm at 8.7 s. In the protocol's own seating, my probe F saw 15.3–15.9 s at medium.
+  - Nothing tells the players how fast an idle crew loses Västra, or what that scores (R3-N1).
+
+**Why it matters.** The playtest is the only check of how the slide feels, and `0117` defers that question to it. Without a step and a field in the box, the slide may go untried. The person may also judge the bots against a description that no longer holds. Round 1's B2 (no route to try wormholes) was the same kind of gap.
+
+**What would mend it.** In part 6 step 3, add one try: steer along the north edge leaning into it, then steer past the planet, and see that the ship follows. Add a field to the box ("slides along the edge and round the planet as meant: …"). Update the intro and F11 to `0117`'s Q11 wording, with the break-up time and what it scores.
+
+#### R3-B2 (Brist): two crewed carriers can hold each other so that neither helm, alone, can move or turn
+
+**What.** Probe E. Västra was driven toward (1600, 3000), and Östra's helm was then pointed at Västra's centre until it stopped against it. After that:
+
+- Västra's helm gave a full left turn with throttle for 60 s while Östra kept pressing, then for 60 s with Östra idle.
+- The two came to rest at V (2107.1, 2604.9), heading 45.9°, and Ö (2060.2, 2832.3), heading −110.7°. Their centres were 232.2 e apart, with parts touching (0.000 e clear) but not overlapping.
+- From there, Östra pointed home for 60 s: it moved 0.0 e and turned 0.0°.
+- Each helm alone then tried each of seven controls for 30 s, Västra first: point at the middle, a full turn either way with and without throttle, point home, point at its own side. All 14 moved it 0.0 e and turned it 0.0°.
+- Both helms pointing at the middle together freed them: Västra went 511.5 e.
+
+I did not try the other joint controls at `65975c2f`.
+
+**It is older than `65975c2f`.** I ran the same probe with `MotherShips.java` of `4e4166c4` (round 2's code, before the slide).
+
+- The case near the south edge (Västra to (3000, 0), then pressed) ended at V (3229.6, 339.8), Ö (3036.5, 465.7).
+- There, all 49 pairs of the seven controls, both helms at once, 30 s each, moved Västra at most 2.7 e and turned it at most 0.7°. No pair freed them.
+- At `65975c2f` the same case is no longer held: Västra got out alone, with a left turn and throttle (284.6 e, 180°).
+- The open-field case above was held at `65975c2f` but not with the older code, where a left turn and throttle freed Västra.
+
+So `65975c2f` moved the lock rather than removing it. My round-2 probe C (two carriers meeting head on, then turning) did not find it.
+
+**How often.** It needs two crewed carriers in contact side on, one turning against the other.
+
+- In 24 head-on rams (each helm pointed at the other's centre for 90 s), there was no lock. Each helm alone got away by pointing home.
+- In 24 chases (Östra pointed at Västra while Västra turned with throttle), there was no lock of both. Once (seed 10), Västra was held through all six of its controls while Östra could leave (R3-N2).
+
+**Where.** `MotherShips.move` (`:581–600`) keeps a helm's room to turn only from things that stand still. "It keeps … as far from the other carrier's parts" (`0117`) holds for the carrier that moves. The other carrier can still come into its room from outside. Once each is inside the other's room, every step that `slides`, the turn in place and `getsAway` try for one carrier is refused by the other carrier's parts. I read this from the code and the probe, and did not trace it step by step.
+
+**Why it matters.** Moderskeppen is described as "Två lag med var sitt moderskepp", and people on both teams crew both ships. That is the protocol's optional step 5 (F8), and the level's main use with four people. Two helms locked side on have nothing their controls can do, unless both happen to choose a freeing control at the same time. Whether the gunners' fire at point blank breaks the lock by destroying parts, I did not measure. In step 5 there are no gunners. It does not lock a mission, and a match still ends by its time or points, so it is a Brist and not a Hinder.
+
+**What would mend it.** This is for the builder. Possibilities:
+
+- give a carrier that is held by another carrier's parts a step straight away from them;
+- treat a moving carrier's parts like the field's edge when the other keeps its room;
+- or let the customer accept it, as part of F8.
+
+A test would press one crewed carrier against another at an angle, then check that one helm alone gets out.
+
+#### R3-N1 (Note): in the protocol's part 6, two bots break an idle Västra in about 40 s, which is 2 of the 3 points
+
+**Measured (probe F).** The setup was part 6's:
+
+- Strid on Moderskeppen under Modern, first to 3 points, with 300 s as the probe's time limit;
+- Västra's helm and guns in seats 1 and 3;
+- team 1: the game's bots Bruno and Dag in seats 2 and 4;
+- every launched fighter flown by the computer's pilot, as `GameMatch` does.
+
+Seeds 1–4 at each level:
+
+| | First harm (s) | Västra broken up (s) | Score at the break-up |
+|---|---|---|---|
+| medium, idle crew | 15.3–15.9 | 37.4–41.8 | 0–2 |
+| hard, idle crew | 10.4–12.5 | 27.4–32.4 | 0–2 |
+| medium, scripted gunner | 15.3–15.9 | 37.4–42.3 | 0–2 |
+| hard, scripted gunner | 10.4–12.5 | 27.4–32.5 | 0–2 |
+
+The scripted gunner aimed at the nearest bot within 700 e, leading it at 450 e/s, with fire held. It killed no bot in 8 matches, so it tells nothing about a person at the guns. No bot died against the carrier (round 1's N2, now 0). These times agree with `0117`'s 30–48 s (medium) and 26–32 s (hard).
+
+**As a level critic.** Nothing in the level's geometry or gravity changes:
+
+- it is still exactly mirrored;
+- the planet still stands between the carriers;
+- the carriers start beyond its pull.
+
+What changes is the match:
+
+- Breaking up the carrier scores a point for each crew member (F4). Under the protocol's "först till 3 poäng", that is 2 of the 3 points, about 40 s after the start at medium, unless the crew fights the bots off.
+- In part 6's seating, team 0's only ways to score are Västra's turrets and fighters, since both its people are aboard.
+- Östra is the computer's, and team 0 has no bot, so nothing attacks it.
+
+So the level now plays as "hold the carrier against two bots for its first minute". Whether that is too soon is question 1 e and F11 (`0117` Q11); whether a carrier should be worth two points is F4. The protocol already offers `Tid` `5 min`. I cannot judge whether that, or a crew that fights, makes it a match.
+
+#### R3-N2 (Note): a crewed carrier can pin the other against a corner or in the open while it stays
+
+In probe E, Östra was driven at Västra while Västra stood in the north-east corner, (5822.0, 3822.0). It stopped with centres 354.0 e apart.
+
+- While Östra stood there (idle), Västra moved 0.0 e and turned 0.0° in 60 s with each of four controls.
+- Once Östra's helm drove off (1054–1138 e), Västra got out with every control: 1171 e pointing at the middle, 367–375 e with a full turn and throttle, and 180° in place.
+- The south-west corner gave the same.
+- In the open, chase seed 10 held Västra through six controls while Östra was free to leave.
+
+So the pin lasts only as long as the other helm keeps its ship there. That is a tactic, not a lock, but the pinned helm can do nothing until then. For the playtest (F8).
+
+#### R3-N3 (Note): round 2's R2-N2, updated: the helm now slides round the planet, slowly when steered nearly through it
+
+Probe C. Steered at the planet's centre, each carrier stopped 398.0 e from it, as before. Then it was steered at points behind or past the planet for 120 s each:
+
+| Steered at | Result |
+|---|---|
+| straight behind (the other carrier's start line) | did not move (0.0–0.1 e). That is R2-N2 as before, and expected head on. |
+| 300 e off that line | slid round the planet's room circle, slowly: 172.6–260.5 e in 120 s, still against it at the end |
+| 800 e off that line, or past the planet's side | 5 of 6 went round and on: 1588–2118 e, ending 157–271 e from the target. Once, Västra steered at (3300, 800), it went only 445 e and ended 975 e short, at (2768.9, 1617.3), 447 e from the planet's centre, clear of it and heading at the target. I did not find out why it was slow. |
+
+From each end point, it got 1131–2203 e toward home in 90 s. No part overlapped the planet. A person must still steer round the planet when aiming nearly through it. Whether the slow slide does what a person means is for the playtest (R3-B1).
+
+### Round 2's notes
+
+- **R2-N1** (the carrier keeps its reach): unchanged. With the slide it now ends in the corner's room, (178, 178) and its mirrors, rather than short of it.
+- **R2-N2:** see R3-N3.
+- Round 1's **N1, N3, N4, N5:** unchanged.
+- **N2:** no crashes in my 16 matches (R3-N1).
+
+### What I could not verify, round 3
+
+- **Feel.** How the slide, the corner and the pin feel at the helm, and whether a match against the bots is fun at about 40 s to lose the carrier. That is the W9b playtest.
+- **A real gunner.** My scripted gunner hit nothing. Whether two people can hold Västra against two bots, I cannot say.
+- **The lock, further.** The other 48 joint controls at `65975c2f` in R3-B2's open-field lock. Whether the gunners' point-blank fire breaks such a lock. How the turrets behave on a carrier crewed by a helm alone (step 5).
+- **Larger runs.** I did not run `check`, the slow tests, the soak or the balance series. For those I rely on `0117`'s "Second round".

@@ -310,3 +310,143 @@ Reviewed: `2bb08ee9` (detached, branch `w9b-gate`): round 1's head `02a1e42a`, p
 - How the bots' attack and the helm feel to a person. That is the W9b human check.
 - Missiles and the computer's turrets against a crewed carrier. `0117` says they are not taught, and I did not probe them.
 - The soak and the team balance series with Moderskeppen. They run in the other worktree.
+
+## Round 3
+
+Reviewed: `65975c2f` (detached): round 2's head `4e4166c4` and the gate fix `65975c2f`. Read with `git show 65975c2f`.
+
+### Verdict, round 3
+
+**No Hinder. R2-B1 is closed. R2-B2 is closed for the field's edges and for walls along x or y, but not for slanted wall faces or the planet: R3-B1, a Brist. R2-N1 is closed.**
+
+- **R2-B1 is closed.** In 47 matches the bots never died by flying into the crewed carrier. They fire from outside its reach and break it up within 26–43 s. One bot touched the hull once, while chasing a launched drone rather than a part: R3-N1.
+- **R2-B2 is closed along the field's edges and along walls that run along x or y.** At every heading I flagged, the carrier slides at exactly the share of its top speed that runs along the face. At the 24.5° corner it slides into the corner and gets out.
+- **New: against a slanted face or a body it still sticks (R3-B1).** The slide's x-only and y-only tries come first, and against a face that runs neither along x nor along y they keep the velocity from building along the face.
+  - Against a 45° face, at a heading 30° off head-on, it moves 1 e in 60 s.
+  - Rounding Moderskeppen's planet southward from its west side, it moves 2–13 e in 60 s at any heading from along the tangent to 60° into the planet.
+  - No test holds this part of the slide.
+- **The side thrusters are bounded (R2-N1).** A planted fault is caught.
+- **Determinism and the lab hold.** The lab's sum is `0x1e14f245d0ef8b0a` in two runs, with 103 of 103 rows and 6 of 6 reference values. Every probe run twice gave the same hash.
+
+### How it was checked, round 3
+
+- **Read.**
+  - `MotherShips.move`, `slides` (`MotherShips.java:638`), `takes` (`:662`), `getsAway`, `roomToTurn`.
+  - `DuelBot`: `crewedPart`, `nearestPart`, `attackPart` (`DuelBot.java:1941`), `partAhead` (`:1350`) and its call in `awayFromCrash` (`:1301`).
+  - `DataChecks.sideThrusters` and `ShipDef.MOST_SETTLE`.
+  - The new and changed tests in `CrewedMotherShipTest`, `CrewedMotherShipBotsTest` and `ShipBoundsFormatTest`.
+  - The addenda to `0117` ("Second round") and `0118`.
+- **Run (in this worktree).**
+  - `./gradlew labb --rerun-tasks`, twice.
+  - `:format:test :sim:test :ai:test :editor-core:test --rerun --no-build-cache`: 178 / 653 / 95 / 132 tests, 0 failures.
+  - I did not run `check`, the soak or the slow series.
+- **Planted faults, each reverted.** `git status` showed only this file afterwards.
+  1. The slide switched off in `move` (`MotherShips.java:589`). Two tests fail:
+     - `atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward` at "along the wall, leaning 10.0: 5.6E-4 e";
+     - `theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut` at "it slid along the edge into the corner: … x=5608.4".
+  2. The slide's x-only and y-only tries switched off, with the turned tries kept: all 15 tests of `CrewedMotherShipTest` pass.
+  3. The turned tries switched off (`SLIDE_STEPS = 0`), with the x-only and y-only tries kept: all 15 pass. So the tests hold the slide only as a whole, and only against faces along x or y.
+  4. The bot as in round 2: the part attacked as a ship, and `partAhead` not called. `CrewedMotherShipBotsTest.theBotsFireAtItFromOutsideItsReachAndDoNotFlyIntoIt` fails at "seed 1: the bots flew into an object in 36.5 s ==> expected: <0> but was: <3>".
+  5. The side thrusters' force over the mass loosened a billionfold: `ShipBoundsFormatTest.eachBoundRefusesAValueBeyondItByName` fails ("Expected FormatException … nothing was thrown").
+- **Probes.** I wrote two throwaway test classes, ran them, and deleted them.
+  - `sim`: `R3HelmProbeTest`. The shipped `enemy-carrier` is crewed, and the probe checks every standing part against the field's edge, the walls and the planet each step, by my own geometry.
+    - The R2 sweep: the carrier stopped 178 e from an east wall's face, and at the west edge, then steered along a heading for 60 s.
+    - Slanted faces at 90°, 60°, 45°, 30° and 10° from the x-axis. The carrier is driven nose first into the face, then steered along it, leaning 1°, 2°, 10°, 30° or 60° toward it, each way.
+    - Moderskeppen's field and planet: each of the four corners, driven in at 5°–80° off the long edge; and the planet, steered along its tangent leaning 0°–60° toward it, each way.
+    - The R2 places (a box's corner and face, a 50° notch, a planet, a field corner), with four controls.
+    - Thin walls 1 e thick, upright and slanted 3°, 20° and 60°.
+    - Random helm, 15 minutes on each of seeds 1–5, each run twice.
+    - The creep in the older test's three corner cases.
+    - One diagnostic run with the x-only and y-only tries switched off, then reverted.
+  - `ai`: `R3BotsProbeTest`. Strid on Moderskeppen, four seats. The launched fighters are flown by `Bots.computer`, as the game flies them, unlike in `CrewedMotherShipBotsTest`. Each match is played until the crewed carrier broke up, or 180 s.
+    - An idle crew on Västra: medium and hard; seatings Ada and Bruno, Bruno and Dag, Gry and Frej; seeds 1–4 (24 matches).
+    - The crew on Östra: medium and hard, seeds 1–3 (6 matches).
+    - A helm driving at the other carrier or at random, with or without a gunner that fires straight at the nearest bot within 700 e, and the gunner alone (15 matches).
+    - One of them run twice.
+  - It counted the bots' shots and where each shot came from, their deaths by cause, their `Collided` events, the nearest a bot came to the carrier's centre, the first harm and the break-up.
+
+### Table, round 3
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: requirement rows / reference values | 103 of 103 / 6 of 6 | all | none |
+| Lab: state sum after 120 s, two runs | `0x1e14f245d0ef8b0a` both. The reports are the same line for line, but for the step-time lines | `0x1e14f245d0ef8b0a` | none |
+| Passage at half / full escape speed; moon gain; standing moon; cannon hit; orbit at 2 radii | 80.05° / 38.00°; 66.17 e/s; 9.87e-07 e/s; 2.22 e/s; 599.5–600.5 e | as round 2 | none, unchanged |
+| East wall's face, headings −30°, −60°, −80°, −88°, −89.5°, −92°, and 30°, 60°, 88°, 89.9° | 691, 1 176, 1 329, 1 347, 1 347, 1 347; 691, 1 176, 1 347, 1 348 e. Late speed 12.50, 21.64, 24.61, 24.98 … e/s, against 25·cos(lean) = 12.50, 21.65, 24.62, 24.98 | slides at the speed along the face | none (R2-B2 closed here) |
+| West edge, headings −92°, −100°, −120°, 150°, 120°, ±178°, 91° | 1 347, 1 329, 1 176, 691, 1 176, 49.5, 1 347 e; each at 25·cos(lean) | as above | none |
+| Moderskeppen corners, 4 corners × 7 angles (5°–80°, 24.5° among them) | each slides into the corner (5822, 3822) or its mirror. Pointed at the middle, it gets 1 909–2 018 e out and turns 141–176°. Least gap from a part to the edge 0.0000 e, never negative | gets into the corner and out | none |
+| Slanted face, leaning 1°–2° toward it | 954–1 319 e in 60 s, 20.1–24.9 e/s against 25. It wanders up to 14 e off the face and back | slides | small |
+| Slanted face (60°, 45°, 30°, 10°), leaning 10° / 30° / 60° | 10°: 1.3–1 266 e. 30°: 0.3–1 041 e (60° face, one way: 0.4 e; 30° face, one way: 0.3 e; 45° face: 465 e at 9.2 e/s, against 21.65). 60°: 0.1–474 e (45° face: 1.0 e both ways) | slides at 25·cos(lean) | **R3-B1** |
+| The same, with the x-only and y-only tries switched off (diagnostic) | every face and lean: 663–1 320 e, at 96–99.6 % of 25·cos(lean), the same at every face angle | – | shows the cause |
+| Moderskeppen's planet, stopped at its west side, then along its tangent leaning 0°, 2°, 10°, 30°, 60° | northward: 1 105–1 355 e. Southward: **1.7, 3.2, 5.5, 8.9, 13.1 e** | rounds the planet | **R3-B1** |
+| R2 places, then pointed at the middle, 90 s | box corner 1 269 e, box face 1 255 e, notch 906 e, planet 1 619 e, field corner 1 677 e. A full turn either way with throttle: 363–584 e, turned 180°. Without throttle: a full turn where it stands | gets out | none |
+| Random helm, 15 min × 5 seeds, twice each | no part ever overlaps (least gap 0.0000 e); longest still spell with throttle 0.01–3.12 s; the same hash twice for each seed | no overlap, never held | none |
+| Jitter | At the box's corner, turning while pressed against the vertex: 140 reversals in 90 s, each step under 0.0003 e. Along an axis wall or edge: no reversals. Random helm: 1 561–9 914 reversals in 15 min, which I did not break down | nothing a person could see | none seen; see "could not judge" |
+| Thin walls, 1 e thick: nose on for 120 s, at 2°, slanted 3°, 20°, 60° | no part crosses or overlaps (least gap 0.0005–52 e). Upright at 2°: slides along it, past its end and on. Head-on: stands | no tunnelling | none |
+| The older test's "stands where stopped", tolerance now 1e-3 e over 5 s | (400, 400, −135°) and (3600, 3600, 45°): 0 e. (90, 300, −90°): 5.5e-6 e in 5 s, 7.1e-5 e in 65 s, at 1.09e-6 e/s along the edge | as the comment says, "a millionth of an e/s" | none. Justified, though 1e-4 would also hold |
+| Bots, idle crew on Västra, 24 matches | 0 deaths, 0 `Collided` with the carrier. First harm 8.2–15.9 s; broken up at 26.3–41.8 s (every match). Least shot origin 186–293 e from its centre, median 387–590 e | they fight and do not crash | none (R2-B1 closed) |
+| Bots, crew on Östra, 6 matches | 0 crashes; one bot death by `SHOT`; broken up at 27.4–38.2 s | symmetric | none |
+| Bots against a steered carrier, a firing gunner, or both, 15 matches | no bot death by `OBJECT`. One `Collided` with `Västra.styrbord1` at 65 e/s (seed 3, medium, random helm): the bot came within 73 e of the centre, and survived. Broken up at 28.1–42.7 s, with or without my gunner (17–45 turret shots) | no crashes into the target | R3-N1 |
+| Bots, same match twice | the same hash `d8c02694cd802535` | the same | none |
+| Format: side force over mass, `settle` | refused beyond 1 000 e/s² and 10 s (tests green; plant 5 caught) | bounded | none (R2-N1 closed) |
+
+### Findings, round 3
+
+#### R3-B1 — Brist: against a slanted face or a body, the helm still sticks, because the x-only and y-only tries come first
+
+- **What.**
+  - `slides` (`MotherShips.java:638–651`) first tries the step's velocity along x alone, then along y alone, and only then turned by 3° at a time.
+  - Against the field's edge or a wall that runs along x or y, the x-only or y-only try is exactly the slide, and it works perfectly (table).
+  - Against any other face, the x-only or y-only part of the step often points slightly away from the face, so it fits and is taken. `takes` then sets the ship's velocity to that part alone (`:668–671`), and the other part is dropped. That other part carried most of the motion along the face.
+  - Each step starts again from that cut velocity, so the speed along the face never builds. The ship trembles at the face, or creeps.
+  - The turned tries, which would slide it, are reached only when both the x-only and the y-only parts point into the face.
+- **Measured.**
+  - Against slanted faces (table), after driving nose first into the face and then steering along it while leaning toward it:
+    - 60° face, leaning 30°, one way: 0.4 e in 60 s.
+    - 45° face, leaning 60°: 1.0 e both ways, with the gap to the face changing direction 2 986 times in 30 s.
+    - 45° face, leaning 30°: 9.2 e/s instead of 21.6.
+    - 10° face, leaning 10°, one way: 1.3 e.
+  - **Moderskeppen's planet**, the human check's level. The carrier is driven at the planet from the west and stops on it at (2604, 2040), its centre 398 e from the planet's. Steered south along the tangent, leaning 0°, 2°, 10°, 30° or 60° into the planet, it moves 1.7, 3.2, 5.5, 8.9 and 13.1 e in 60 s. Steered north the same way, it moves 1 105–1 355 e.
+  - Diagnostic: with the x-only and y-only tries switched off (plant 2), every slanted case slid at 96–99.6 % of 25·cos(lean), whatever the face's angle. All 15 tests of `CrewedMotherShipTest` still passed. That locates the cause.
+- **Why it matters.**
+  - `0117` (line 156) says the turned tries slide it "along a wall or round a body", and that a helm leaning toward a wall "follows the wall … and does not stop". That holds for the field's edges and for walls along x or y, and not otherwise.
+  - On Moderskeppen the only obstacle besides the edges is the planet. A person steering round it finds the carrier stuck one way and free the other. That is R2-B2's complaint, now in half the directions round a body. It gets out by turning further away from the obstacle, as in round 2.
+  - The shipped levels with mother ships, Moderskeppen and Belägringen, have no walls. A level that sets a crewed mother ship near a wall that runs along neither axis would meet the same. I did not check whether such a level can be made.
+  - No test sees it. Both new tests use faces along x or y. Plants 2 and 3 show that the tests pass with either half of `slides` switched off.
+- **Suggested fix.**
+  - Take the step's part along the face, not along an axis. For example, drop the x-only and y-only tries (plant 2: a face along x or y then slides at 96–99.6 % of the ideal, and no test fails). Or try them only when the turned tries fail. Or keep, after a slide, the part of the velocity along the face.
+  - Add a test against a slanted face and round a body, both ways round, at a heading that leans toward it.
+
+#### R3-N1 — Notering: a bot that chases a ship near a crewed carrier is still blind to the carrier's parts
+
+- `partAhead` is called only when the bot attacks a part (`DuelBot.java:1301`, `partOf != null`). `crewedPart` hands back no part when an enemy ship is nearer than the nearest part.
+- In seed 3 (medium, the helm steering at random), bot 3 came in from Västra's starboard side at about 100 e/s relative, while a team-0 drone launched by Västra was 159–178 e from it. The drone was then gone.
+- The bot touched `Västra.styrbord1` at 65 e/s and drifted to 73 e from the centre, through the gap of broken hull sections. It did not die.
+- This was once in 47 matches, with no death. A ship near the carrier, a drone it launched or a person flying close by, draws a bot into the same blind spot that R2-B1 had.
+- If it is to be closed: let `partAhead` see the standing parts of every crewed mother ship, or of every mother ship, whatever the bot attacks.
+
+#### R3-N2 — Notering: the carrier now falls in about half a minute
+
+- Two bots break up the crewed carrier in 26–43 s, whether the crew is idle, steering, or firing straight back with no lead. In round 2 it took 36–87 s. `0117`'s addendum gives 30–48 s at medium.
+- My gunner fired 17–45 turret shots and killed nothing. The carrier fell within a few seconds of when it fell with an idle gunner.
+- This carries R2-N2 forward: whether a crew can hold the carrier is `0117` question 11 and the human check.
+
+### Round-2 findings: status
+
+| Round 2 | Status at `65975c2f` | Evidence |
+|---|---|---|
+| **R2-B1**, bots fly into the crewed carrier | **Closed.** 0 `OBJECT` deaths in 47 matches played until the carrier broke up (26–43 s), well past 9.6 s. The one contact with the hull came while a bot chased a drone: R3-N1 | probe; `CrewedMotherShipBotsTest`; plant 4 |
+| **R2-B2**, the room rule makes walls sticky | **Closed for the field's edges and for walls along x or y.** Every heading I flagged now slides at 25·cos(lean). Every corner, 24.5° among them, is entered and left. **Not closed for slanted faces or bodies: R3-B1** | probe; the two new tests; plant 1 |
+| R2-N1, side thrusters escape the acceleration bound | **Closed.** Force over mass ≤ 1 000 e/s², `settle` ≤ 10 s, in format 6 by name | `ShipBoundsFormatTest`; plant 5 |
+| R2-N2, the crew cannot answer the bots | open (Notering), now R3-N2 | probe |
+| Round 1 B1–B3, N1, N3 | still closed or decided, as in round 2 | tests green |
+| Round 1 N2, N4 | not taken up (Notering) | – |
+
+The older test's tolerance, relaxed from 1e-9 to 1e-3 e over 5 s, is a justified change, not a weakened check. The ship does creep along the edge, at 1.09e-6 e/s, from the float heading, as its comment says. The new bound is about 180 times what it does; 1e-4 would hold too.
+
+### What I could not judge, round 3
+
+- How the slide feels at the helm. That includes whether the wander of up to 14 e off a slanted face, at a lean of 1°–2°, is noticeable. It is the W9b human check.
+- Whether the reversals I counted under random helm (1 561–9 914 in 15 minutes) are all as small as the ones I broke down at the box's corner (each under 0.0003 e). I only diagnosed the corner.
+- Missiles and the computer's turrets against a crewed carrier, the soak, and the slow series. I did not run them.
+- Whether a bot's shot origins at 186 e (Gry and Frej, seed 1, medium) would break the test's 190 e floor. The test measures from the ship's centre, and I measured from the shot's origin.

@@ -4,7 +4,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 **All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you answer it. Answer in the chat whenever you like, for example "1: yes 4 4 yes, 2: 4 3 4 4 3, 3: yes yes 4 3, 4: yes no yes 4". Or write in `docs/waves/W9b/spelprov-anteckningar.md`. A form to copy is in section 12, and the signature line is in section 13.
 
-**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top. I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. What changed in round 2 is listed at the end ("Round 2").
+**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, and round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship. I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. What changed in rounds 2 and 3 is listed at the end ("Round 2", "Round 3").
 
 **Already settled, so not asked again** (`docs/adr/0111`, your answer of 2026-12-17, "ja, bygg W9b"): W9b is built now, before W9's gate, on its own branch, as the plan's section proposes. You accepted that section without checking it yourself. You may still change its human check (question P1, section 9).
 
@@ -55,7 +55,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 ## What you need
 
-- **The W9b build:** the builder's folder `fysix2-w9b`, beside `fysix2`, on branch `w9b-gate` at `2bb08ee9` or later (or on `w9b`, once the gate's fixes are merged into it). The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6). W9's playtest build is branch `w9`, a different folder.
+- **The W9b build:** the builder's folder `fysix2-w9b`, beside `fysix2`, on branch `w9b-gate` at `9b09345a` or later (or on `w9b`, once the gate's fixes are merged into it). The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off. W9's playtest build is branch `w9`, a different folder.
 - **A second person** for parts 4–6, about 40 minutes. Two players share one keyboard; a third control (keyboard keys or a gamepad) is needed in part 6.
 - **A gamepad** (optional), plugged in before the game starts. It is player 3 as shipped. It can also try the side thrusters on the d-pad (part 4, optional).
 
@@ -229,7 +229,7 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
 
 **Who is where.** In Strid on `Moderskeppen`, the first two people of a team, in seat order, crew its mother ship: the first at the helm, the second at the guns. Bots never crew. Team places alternate, so **seats 1 and 3 are one team** (red), and seat 2 must be played, by a person or a bot, for seat 3 to be on seat 1's team. With `Skepp` `4`, the game fills the fourth place with a bot of its own at `medel`, so the other team is seat 2's bot and that one. The other team's mother ship, Östra, is the computer's.
 
-**What is new since the gate's fixes (`0117`, addendum).** The other team's bots now come at a crewed mother ship. Before, they waited at their start, and a match with a crew was a long wait. A bot of the other team, and a fighter Östra launches, takes Västra's nearest turret as its target when it is nearer than any ship of yours, or when none of yours is in play, and its core when no turret is left. It does not drop bombs or fire seekers at it, and Östra's own turrets and missiles do not go after Västra. In the builder's test (`CrewedMotherShipBotsTest`, Östra's fighters held still) the bots had hurt Västra after 8.7 s. So the crew must now fight them off, and Västra can be lost.
+**What is new since the gate's fixes (`0117`, addendum).** The other team's bots now come at a crewed mother ship. Before, they waited at their start, and a match with a crew was a long wait. A bot of the other team, and a fighter Östra launches, goes after Västra when it is nearer than any ship of yours, or when none of yours is in play: its turrets first, then its shield generators, then its core. It holds off outside Västra's reach and fires from there; it does not fly into the hull. It does not drop bombs or fire seekers at it, and Östra's own turrets and missiles do not go after Västra. In the builder's probe, with an idle crew, two medium bots broke Västra up in 30–48 s, and two hard ones in 26–32 s (`0117`, addendum, "Second round"). So the crew must now fight them off, and Västra can be lost.
 
 1. **The gunner's controls.**
    - *With a gamepad:* nothing to do. Player 3 is gamepad 1. The left stick points the aim; A or RB fires.
@@ -242,7 +242,7 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
    - *Why `Modern`:* under `Bara laser` the bots carry the laser alone and die by one hit, while Västra keeps its turrets' own guns and its parts are not destroyed by one hit (decision F10): a lopsided match.
 3. `Starta`. The display reads `Rorsman på Västra, fart …` and `Skytt på Västra`. The ship's outline is in the helm's colour, and the gunner's aim is a line from its centre past its edge.
    - **The helm:** ← → turn the ship at its class's rate. ↑ is a throttle, not a push: held, the ship goes to its top speed; let go, it slows to a stop. If the engine part is shot off, the ship drifts.
-   - **The helm and the edges (new since the gate's fixes).** Västra no longer sticks in a corner. It keeps the room to turn round where it stands: driven at an edge or a corner, it stops where it still has that room (head on, with its bow at the edge; its centre about 180 e from the edge, and about 400 e from the planet's centre). Turned away, it turns where it stands and flies off. Try it once: full throttle into a corner, then turn and fly out.
+   - **The helm and the edges (new since the gate's fixes).** Västra no longer sticks in a corner. It keeps the room to turn round where it stands (its centre about 180 e from an edge, and about 400 e from the planet's centre). Driven at an edge, a wall or the planet at a slant, it slides along it instead of stopping; head on, it stops with that room kept. Turned away, it turns where it stands and flies off. Try it once: full throttle into an edge at a slant, follow it into a corner, then turn and fly out.
    - **The guns:** one aim for all turrets. Each turret turns toward it within its own view and fires while fire is held. The bots come at the turrets: aim at them as they close in.
    - When Västra breaks up, both of you come back in fighters of your own after the usual wait, and the other team scores a point for each of you.
 4. Play a match. Watch when the other team comes, and how readily. *If time:* swap seats (the helm's person moves to seat 3's controls) and play again.
@@ -250,7 +250,7 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
 
 ```
 Who was where clear: (yes / partly / no)
-Helm 1-5: …   throttle or push: …   out of a corner: (yes / no / not tried)   stops short of the edge, odd: …
+Helm 1-5: …   throttle or push: …   out of a corner: (yes / no / not tried)   the slide along an edge, as meant: …
 Guns 1-5: …   one aim for all: …   hit the bots as they came: …
 The bots came: too soon / right / too late / not at all   too many: …
 Losing the ship and coming back: …   scoring: …   shots in the computer's red: …
@@ -348,7 +348,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 | F8 | On a level with mother ships, should one person alone on a team go aboard at all, or fly a ship of their own and leave the mother ship to the computer? |
 | F9 | A crewed ship's turrets fire in the computer's red, and the radar shows it as any mother ship. Should the crew's shots and ship be marked in their colours? |
 | F10 | Should a mother ship's turrets follow the rule set: fire the laser under `Bara laser`, or have a part destroyed by one hit? Now neither: the mother ship is the level's, under every rule set. |
-| F11 | How should the bots treat mother ships? Now a bot of a team mode, and a fighter a mother ship launches, goes after a crewed enemy mother ship's nearest turret, then its core, when that is nearer than any enemy ship or there is none; it leaves the computer's mother ships alone and fires no seeker at one; the computer's turrets do not aim at a crewed one. Should the bots go after a crewed ship first, before nearer ships? Break the computer's too? Should missiles and turrets go after one? (part 6; question 1 e) |
+| F11 | How should the bots treat mother ships? Now a bot of a team mode, and a fighter a mother ship launches, goes after a crewed enemy mother ship's turrets, then its shield generators, then its core, when that ship is nearer than any enemy ship or there is none, and fires from outside its reach (two medium bots broke an idle crew's ship up in 30–48 s); it leaves the computer's mother ships alone and fires no seeker at one; the computer's turrets do not aim at a crewed one. Should the bots go after a crewed ship first, before nearer ships? Break the computer's too? Should missiles and turrets go after one? (part 6; question 1 e) |
 
 **G. The ship editor (`0118`)**
 
@@ -362,7 +362,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 | G6 | **Before the gate.** Is the name enough as the class's name in the menus, or should a class have a display name of its own? A display name would be a field of ship format 6. |
 | G7 | A recording of a match with an own class that has changed since is refused. Should it rather be warned of and played? |
 | G8 | A class of radius 9.97 e or more cannot start on Vågbrytaren, so the editor refuses to save it. Should it be saved and offered on the levels it can play, or should the levels make room? |
-| G9 | **Before the gate.** Are the format's bounds right for format 6? Among them: radius 2–400 e, mass 2–2 000, engine force at most 10 000 and at most 1 000 times the mass, turn rate at most 1 080 °/s, shield and energy at most 10 000 (the whole table is in `0118`'s addendum). A looser bound later is a widening; a tighter one needs format 7. (part 2 B step 3) |
+| G9 | **Before the gate.** Are the format's bounds right for format 6? Among them: radius 2–400 e, mass 2–2 000, engine force at most 10 000 and at most 1 000 times the mass, turn rate at most 1 080 °/s, shield and energy at most 10 000 (the whole table is in `0118`'s addendum). Since the second fixes, also the side thrusters' force over the mass (at most 1 000) and their `settle` (at most 10 s). And: may the values with no upper bound freeze so (a mother ship's motion and fighters, its parts and their number, a turret's turn rate, a part's direction, a side thruster's offset; listed in `0118`'s addendum under "What is not bounded")? A looser bound later is a widening; a tighter one needs format 7. (part 2 B step 3) |
 
 **H. The bots (`0119`)**
 
@@ -493,3 +493,13 @@ Checked again on 2026-12-18 against `2bb08ee9` (branch `w9b-gate`: the gate's fi
 - **Not changed:** "Decided in advance" (but for the decisions' bullet), the scale, the four conditions, my readings, the signature.
 
 **Verdict, round 2.** The protocol fits `2bb08ee9` as far as reading can show: the routes in the notes' new "How to try it" agree with it, and the fixes change only part 6's play, part 2 B's limits and the decisions. No **Hinder** and no **Brist** for the protocol. What stays open is the customer's: playing it, the eleven decisions wanted before the gate, and the signature.
+
+## Round 3
+
+Checked again on 2026-12-18 by the builder against `9b09345a` (branch `w9b-gate`: the second fixes `65975c2f` and the crew image `9b09345a` on `2bb08ee9`), after the architecture review's R3-B1. Read, not played. What changed:
+
+- **The build:** `9b09345a` or later ("What you need", and the note at the top).
+- **Part 6:** the bots go after the turrets, then the shield generators, then the core, and fire from outside Västra's reach; the probe's times to break Västra up replace the old test's 8.7 s. The helm slides along an edge, a wall or the planet at a slant, and stops only head on; the step and the box ask about the slide instead of "stops short of the edge".
+- **F11** follows `0117`'s Q11: the order of targets, the stand-off and the times.
+- **G9** carries both halves of `0118`'s Q9: the side thrusters' two new bounds, and whether the values with no upper bound may freeze so.
+- **Not changed:** every key, row, menu count and screen text, the setup, the other parts, the decisions' numbers, the signature.

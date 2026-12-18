@@ -109,3 +109,60 @@ Not verified by me:
 - Whether the crew (F) can tell their own turret fire and their own ship on the radar from the enemy's.
 - Whether the long ship page (G) is comfortable to work in, below the fold.
 - The side thrusters' exhaust (A, N1), and hard bots slinging and curving their shots (H, N2).
+
+## Round 3
+
+Commit `65975c2f` (branch `w9b-gate`), "W9b gate round 2: helm slides, bots stand off, side bounds". The working tree was clean. The approved image is committed as `9b09345a` (golden).
+
+### Verdict
+
+**`game-crew.png` approved. No Hinder and no Brist.**
+
+- The new render still shows what part F's review approved: the crew's displays, Västra's outline in the helm's colour, the gunner's aim line, the turret shots, both mother ships with their parts and shields, and the radar.
+- Every difference comes from the bots' change. The other team's two fighters now turn toward Västra and fly at it. The shared camera frames every seat's ship, so it zooms in by 3.4 % and moves left with them, which shifts the whole picture.
+- Västra itself, its shots and the crew's displays are the same as before, measured in world units.
+- Only `game-crew.png` changed; the other 55 references are byte-identical to the new renders.
+
+### What I checked
+
+- **Which images changed.** All 56 references in `golden/macos-aarch64/` against the renders in `client-gdx/build/render`, written after the commit, with `cmp`. Only `game-crew.png` differs; none is missing.
+- **By eye**, at 1:1 and in ×4 crops of Västra, the two fighters and the radar.
+- **Per pixel**, as raw RGB measured with numpy: 72 % of the pixels differ, as expected when the whole frame is scaled and moved.
+- **Code read:** the diff of `65975c2f` to `DuelBot` and `MotherShips`, the shared camera in `GameView` (`sharedTarget`, `sharedCentre`), `RenderProbe.renderCrew`, ADR 0117 "Second round".
+
+### Measured, old → new
+
+Each mother ship's fitted shield circle fixes the scale and Västra's centre: 0.2731 → 0.2823 px/e.
+
+| What | Old | New | Reading |
+|---|---|---|---|
+| Västra to Östra, in old pixels | 763.0 | 762.4 | Västra has not moved differently (about 2 e, within what can be measured) |
+| Turret shots, from Västra's centre (e) | (−116, 446), (−115, 267), (47, 501), (49, 322) | (−117, 446), (−115, 266), (46, 501), (50, 321) | Same turrets, heading and timing |
+| Aim line, length from centre | 300 e | 298 e | Unchanged; one pixel column now, two before, from a different sub-pixel position |
+| Bruno (world x, y) | about (5503, 2499), facing right, "Fart 0" | about (5270, 2471), facing left, "Fart 147" | Has flown about 230 e toward Västra |
+| The free seat's bot | about (5503, 1496), facing right | about (5246, 1523), facing left | Same |
+| Screen centre (world x) | 3557 | 3441 | Follows the fighters |
+| Radar view rectangle | x 593–717 | x 592–711 | Narrower, as the camera zoomed in |
+
+The helm's slide acts only when a step would not fit; Västra is in open space here, so the helm's picture rightly did not change.
+
+**Displays.** Players 1 and 3: same text, at most 5 pixels differ at glyph edges. Bruno's: "Bränsle 100" → "Bränsle 99", "Fart 0" → "Fart 147", the bot's own fuel and speed; the line still ends inside the panel. All three displays are whole and legible.
+
+**Nothing clipped.** Both shield circles, both fighters with their team squares, and the radar lie wholly inside the frame, clear of the displays. No black, broken or smeared areas.
+
+### Findings
+
+- **R3-N1 (Notering).** Part F's finding 6 (the other team's fighters face away at "Fart 0") no longer holds: both now point toward Västra, Bruno at 147. This is the round-2 change.
+- **R3-N2 (Notering).** This reference moves with the bots: the shared camera frames every seat's ship, bots included. A later change to how bots fly in their first two seconds will show as a whole-frame diff. A reviewer should first check Västra's position, its shots and the displays, as above.
+- **R3-N3 (Notering).** The still shows neither round-2 behaviour: at two seconds the fighters are about 3650 e from Västra and have not fired, and Västra is far from any wall. The stand-off and the slide are for the human check.
+- **R3-N4 (Notering).** `bild-f.md` findings 1–5 and 7 still apply, unchanged.
+
+### Not verified
+
+- `renderProbe` was not rerun by the reviewer; the renders in `build/render`, newer than the commit, were used. The full suite's `renderTest` checks the committed golden.
+- Whether round 1 (`41fd894b`) left this image unchanged: the golden was not touched since `bf3854c2`, so likely, not checked.
+
+### What a still cannot show (for the W9b human check)
+
+- The bots holding off outside Västra's reach and firing at its turrets, then its shield generators, then its core, and whether their approach reads to the crew as an attack on their ship.
+- A steered Västra sliding along a wall, the field's edge or the planet, and whether that does what the person at the helm means.

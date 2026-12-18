@@ -306,3 +306,153 @@ Question 4 of `0112` asks the customer to choose, before the freeze. That is the
 - Whether the helm's room to turn (`MotherShips.move`) does what `0117` says: that belongs to the levels review and the flight-lab judge. I scanned it only for determinism.
 
 **Round 2 verdict: no Hinder.** From the architecture side, the gate can pass once R2-B1 and R2-B2 are answered. Both should be settled before ship format 6 freezes.
+
+## Round 3
+
+**Verdict: no Hinder. Round 2's R2-B1 and R2-B2 are closed, as are R2-N2 and R2-N3. One new Brist (R3-B1) and four Noteringar (R3-N1 to R3-N4).** R3-B1 is a fix to the playtest protocol, not to code or a format, and should be made before the customer answers the questions wanted before the freeze.
+
+Reviewed: `65975c2f` (branch `w9b-gate`: `2bb08ee9`, then the round-2 reports and the updated protocol `4e4166c4`, then the round-2 fixes `65975c2f`), against `2bb08ee9`. I worked in the detached worktree `r3-ark`.
+
+### What I ran
+
+- **`./gradlew quick` (once), on the unchanged tree.** BUILD SUCCESSFUL in 10 min 9 s, on a loaded machine; the time says nothing about the 90 s limit. `kravCheck: 414 requirements, 273 done, 369 cited by tests`. 59 tasks came from Gradle's build cache, which keys on the inputs, so their results are this tree's. In the XML results: `ShipBoundsFormatTest` 3 tests, `CrewedMotherShipTest` 15, `CrewedMotherShipBotsTest` 3, no failures. `CrewedMotherShipTest` holds the uncrewed mother ship's sum `0x3f354362c124d271`.
+- **`:archtest:test`** ran inside `quick`: `ArchitectureTest`, 27 tests, no failures.
+- **Two planted faults, run one at a time** (`:format:test --tests '*ShipBoundsFormatTest'`), then reverted. Each run was fresh, since the plant changed the inputs:
+  - **P1:** the side thrusters' bound over the mass loosened a billionfold in `DataChecks.sideThrusters`. `eachBoundRefusesAValueBeyondItByName` fails at `ShipBoundsFormatTest.java:89` (force 6 001 on the scout's mass 6): "Expected FormatException … but nothing was thrown".
+  - **P2:** `MOST_SETTLE` loosened a billionfold in the same method. The same test fails at line 93 (`settle` 10.5) with the same message.
+  - So each new bound is held on its own. This agrees with what `0118` says the builder planted.
+- The worktree was clean after the plants (`git status`). The only change I leave is this section.
+- **Build files and rules.** No file under `build-logic/`, no `*.gradle.kts` and nothing in `archtest` is in `git diff 2bb08ee9 65975c2f`. No rule is switched off or weakened.
+
+### Round 2's findings
+
+**R2-B1 (the protocol's questions): closed, as of `4e4166c4`.**
+- Section 9 of `spelprov.md` now has a row for every question in `0112` to `0119`. I counted each note's numbered "Questions for the customer" against the rows under its letter: A1–A3 and P2 (`0112` has 4), B1–B5, C1–C3, D1–D5, E1–E6, F1–F11, G1–G9, H1–H5. They match.
+- All eleven questions wanted before the freeze are marked: P2, C1, D4, E2, F1, G1, G4, G6, G9, H1, H3. P2, `0112`'s Q4, comes first.
+- The stale line on "How to try it" is answered in section 11 (round-2 note on N3).
+- `65975c2f` then changed `0117` Q11 and `0118` Q9 again, and the protocol has not followed: see R3-B1.
+
+**R2-B2 (ship format 6's bounds): closed.**
+- **Code.** `DataChecks.sideThrusters` (`DataChecks.java:283-303`) now refuses `force / mass > MOST_ACCELERATION`, the same expression as the engine's (`DataChecks.java:130-138`), and `settle > MOST_SETTLE`. NaN and a mass of 0 are refused too: every comparison with NaN is false, and `positive(mass)` runs first. P1 and P2 show each bound is held.
+- **`api`.** `ShipDef.MOST_SETTLE` is new and has Javadoc. `MOST_SIDE_FORCE`'s Javadoc names the bound over the mass. `0118`'s addendum and `granssnitt.md`'s `ShipDef` row are changed in the same commit, as FX_R18.25 asks. The row names both new bounds, and what has no upper bound.
+- **Wording.** `0118:129` now says "each value in the table below", and "What is not bounded" (`0118:154-160`) lists the rest. Q9 asks whether those may freeze unbounded.
+- **I checked the list against the records and `DataChecks.mother`.** It is true:
+  - `MotherDef`: `maxSpeed`, `sight`, `standoff`, `launchEvery`, `pull` and `pullRange` are checked only as positive or not negative, and finite. `launchMost` (1 to 16) and `launchTotal` (1 to 1 000) have upper bounds.
+  - `PartDef`: `hull` and a turret's `turnRate` are checked only as positive and finite. `fieldOfViewDegrees` is above 0 and at most 360. Place and radius lie within the class's radius.
+  - `SideThrustersDef.offset` is held within the radius.
+  - Every numeric component of `ShipDef`, `MotherDef`, `PartDef` and `SideThrustersDef` is either in the table or in the list, apart from two small gaps (R3-N2).
+- **The claim about the editor.** "The ship editor makes no mother ship and shows no side thrusters" is true. `ShipDocument` refuses a mother ship (`ShipDocument.java:75`, `:98`). Nothing in `editor-core` or the editor's part of `client-core` reads or sets `sideThrusters`.
+
+**R2-N1 (`moduler.md`'s version numbers): open.** Not taken up. The numbers are still right: level 10, ship 6, rules 2, tuning 9, bots 5 agree with `FormatVersion`.
+
+**R2-N2 (`0113` Q1): closed.** Q1 now says a mother ship's turrets, the gunner's included, keep their weapons, and points to `0117`'s addendum and its Q10.
+
+**R2-N3 (finding the freeze-order addendum): closed as asked.**
+- `0115:13` now points to `0112`'s addendum and its Q4.
+- The `LevelDef` row's status column does the same.
+- As I asked, the `RuleSet`, `ShipDef` and `BotsDef` rows wait for the customer's answer. See R3-N3 for what the `BotsDef` and `TuningSet` rows lack meanwhile.
+
+**R2-N4 (round 1's Noteringar):**
+- **N6: mostly closed.** `0118:160` now says the editor shows no side thrusters. Q3 still names weapons, equipment and magazines only.
+- **Still open:**
+  - N3: `LevelV9ToV10.java:26`, the `static {}` block.
+  - N5: the plan's W10 "Leveranser" names only `ShipState.side`.
+  - The `MatchSetup` row ends at W8.
+  - N7: as before.
+
+### Determinism, `ai` and `moduler.md`
+
+- **Added main code** (`MotherShips`, `DuelBot`, `DataChecks`, `ShipDef`). I scanned every added line. There is no `Math.`, `HashMap`/`HashSet`, `Set.of`/`Map.of`, `Random`, thread, clock, parallel stream, non-final static field or `System.out`/`err`. The slide's trigonometry is `StrictMath.cos`/`sin`/`toRadians`, in a fixed loop order.
+- **The slide.** `MotherShips.slides` and `takes` write position, velocity and heading only for a steered mother ship. They run inside `move`, as the existing `tryStep` does.
+- **`DuelBot`** has a new field, `partOf`. It holds a `MotherShipState`, a record from `WorldView`, and is reset at each choice. The new methods `partAhead`, `attackPart` and `nearestPart` only read the view, and the bot still returns only a `PlayerInput`. No simulation state is reached other than through `TickInput`.
+- **No tuning constants were added to `ai`.** `attackPart` uses only the bots format's existing `margin` and `closeIn` and the level's `reactionTime`, so bots format 5 is not touched.
+- **`moduler.md`.** I compared the old and new text of the `format`, `sim` and `ai` rows word by word. The only additions:
+  - `format`: the side thrusters' force over the mass and `settle` (`MOST_SETTLE`).
+  - `sim`: the helm "slides along a wall, the field's edge or a body instead of stopping".
+  - `ai`: "then its shield generators", and "it stands off outside that ship's reach, and its crash check sees that ship's parts".
+  - Each agrees with the code above. No module's dependencies changed, and `allowedModuleDependencies` needs no change.
+
+### Formats that freeze at this gate
+
+- **The constants.** `FormatVersion` has `LEVEL = 10`, `SHIP = 6`, `RULES = 2`, `BOTS = 5`, `TUNING = 9`. `granssnitt.md`'s `FormatVersion` row and `moduler.md`'s `format` row agree.
+- **Who owns which.** Ship 6, rules 2, level 10 and bots 5 are W9b's. Tuning 9 is W9's, and freezes here only if the customer answers P2 (`0112` Q4) for W9b's gate first.
+- **No format changed in `65975c2f`.** Ship format 6 gained two checks. A tighter check on a format that has not yet frozen is what `0118` says must happen now, not after. No shipped class or sample breaks it: the "lies well inside" test passed.
+
+### New findings
+
+#### R3-B1 (Brist): the protocol's G9 and F11 predate `65975c2f`; G9 does not ask what `0118` Q9 now asks
+
+- **Where:** `docs/waves/W9b/spelprov.md`.
+  - Line 365 (G9) asks "Are the format's bounds right for format 6?", listing the table's bounds.
+  - `0118` Q9 (`0118:181`) now also asks "may the values under 'What is not bounded' (a mother ship's motion, fighters and parts, a side thruster's offset) freeze unbounded?".
+  - R2-B2 was closed by narrowing `0118`'s claim rather than bounding those values. That closure rests on Q9's second half reaching the customer ("Question 9 covers them", `0118:160`). As the protocol stands, it does not reach them.
+- **Also out of date, and lighter:**
+  - **F11 (line 351):** it still says the bots go after "Västra's nearest turret, then its core". `0117` Q11 now says turrets, then shield generators, then the core, and that the bots fire from outside the ship's reach. It also says two medium bots break up an idle crew's carrier in 30–48 s.
+  - **Part 6:**
+    - Line 232 has the same order of targets.
+    - Line 245 says the helm, driven at an edge or a corner, "stops where it still has that room". Since `65975c2f` it slides along the edge, and into the corner (`0117`, "Second round").
+    - The box after step 5 asks "stops short of the edge, odd".
+  - **The build:** lines 58 and 485 name `2bb08ee9` "or later". The protocol says to have it checked against a later build, and `65975c2f` changes part 6's play.
+- **Why it matters:** G9 is one of the eleven questions wanted before the freeze. The customer answers by number from this list. Unanswered, the unbounded values freeze unbounded by default, which is what the narrowed wording asked the customer to decide.
+- **Fix:**
+  - Carry `0118` Q9's second half into G9, naming the side thrusters' two new bounds.
+  - Bring F11, line 232 and line 245 (and the box) up to `0117`'s second round.
+  - Name `65975c2f` as the build.
+  - This is for the protocol's author. No code or format changes.
+
+#### R3-N1 (Notering): `SLIDE_STEP` and `SLIDE_STEPS` are fairly treated as resolution, but the Javadoc says a little too much
+
+- **Where:** `MotherShips.java:79-87`.
+- **Fair as resolution.** They set the grain and the extent of a search for a step that fits. That is the same kind of number as constants already in code:
+  - `ShipCollisions.SEARCH_STEPS` and `SLIDE_PASSES`;
+  - `Respawns.DIRECTIONS`;
+  - `Turrets.NEWTON_ROUNDS`.
+
+  No player or level designer would choose them, so they need not be tuning names, and no tuning format changes.
+- **Where the Javadoc says too much.** "It sets how near the slide comes to running exactly along an edge … not how the ship flies" is not quite true. Two effects follow from the code; I worked them out and did not measure them:
+  - **The cut-off.** `SLIDE_STEPS = 29` stops the search at 87°. On a wall that is not the field's edge (the field's edge is handled by the axis-only steps), a helm leaning within 3° of straight into the wall stops rather than creeps.
+  - **The grain.** The first angle that fits is up to 3° past the wall's. A single step's slide then keeps `cos(α + 3°)` of the speed instead of `cos α`. Near α = 80°, that is about 30 % less for that step.
+  - Both are small, and `0117` states the 87°.
+- **Fix (optional):** say in the Javadoc that the 87° is also where a helm pointed almost straight at a wall stops. The feel is for the human check (`0117`, Not checked).
+
+#### R3-N2 (Notering): `0118`'s bounds table has a wrong shipped extreme, and the unbounded list misses two values
+
+- **The shipped extreme.** The table's row "each of `magazines`" (`0118:150`) gives "the minelayer's 6 mines" as the shipped extreme. In `assets/data/ships`, `enemy-minelayer.json` has `mine: 8`, `enemy-bomber.json` has `bomb: 8`, and `scout.json` has `missile: 6`. So the extreme is 8.
+- **Two values not in "What is not bounded":**
+  - the number of a mother ship's parts, which has no upper bound (only "at least one");
+  - a part's `directionDegrees`, which is checked only as finite.
+
+  Neither is harmful: the parts lie within a bounded radius, and an angle wraps.
+- **Why it matters:** only for the customer's reading of Q9.
+- **Fix:** 8 in the row. Optionally, the two values in the list.
+
+#### R3-N3 (Notering): the `BotsDef` and `TuningSet` rows of `granssnitt.md` do not say their W9b or W9 version is unfrozen
+
+- **Where:**
+  - `granssnitt.md:34`, the `BotsDef` row. Its status column is "ny i W6"; version 5 appears only in the description.
+  - `granssnitt.md:17`, the `TuningSet` row. Its status column ends at W8; "version 9 is W9's one version" is in the description.
+- **How the other rows do it:** `LevelDef`, `ShipDef` and `RuleSet` say in their status column that their W9b version is not frozen until W9b's gate.
+- **Why it matters:** these are the two formats whose freeze P2 decides (bots 5 at W9b's gate; tuning 9 at W9's, or at W9b's if P2 goes that way). A reader of the status column cannot tell.
+- **Fix:** with the pointer R2-N3 asked for once the customer has answered, or now:
+  - in `BotsDef`: "version 5 in W9b, one version for the wave, not frozen until W9b's gate (`0119`)";
+  - in `TuningSet`: "version 9 in W9, not frozen; see `0112`, addendum".
+
+#### R3-N4 (Notering): open from earlier rounds
+
+R2-N1; round 1's N3, N5 and N7; the `MatchSetup` row; and N6's Q3 (see above). None blocks the freeze.
+
+### What I checked in round 3
+
+- **The diff.** `git diff 2bb08ee9 65975c2f`. In full: the code of `65975c2f`, `0113`, `0115`, `0117` and `0118`'s changes, and `granssnitt.md` and `moduler.md`. For the questions and the freeze: `spelprov.md`'s sections 1, 6, 9 and "Round 2".
+- **FX_R18.25.** The only `api` change is `ShipDef.MOST_SETTLE` and Javadoc. Its ADR (`0118`) and `granssnitt.md` row are in the same commit.
+- **Javadoc.** Every public member added or changed (`MOST_SETTLE`, `MOST_SIDE_FORCE`) has it. I read both. `compileJava` runs with `-Xdoclint:all/protected` (`build-logic/.../fysix.java-base.gradle.kts:34`), and compiled clean in `quick`.
+- **The records against the checks.** `ShipDef`, `MotherDef`, `PartDef` and `SideThrustersDef`, component by component, against `DataChecks.ship`, `bounds`, `sideThrusters` and `mother`.
+- **The protocol.** Each ADR's count of questions against the protocol's rows for its letter.
+
+### Not checked
+
+- No `check`, `labb`, soak, balance series or render test. The figures in `0117`'s second round are the builder's, and I did not re-run them: the slide table, the bots' probe, the soak and `:ai:slowTest` unchanged, the balance row.
+- Whether the slide and the bots' stand-off behave and feel as `0117` says. That belongs to the flight-lab judge, the levels review and the human check. I read them for determinism and for module boundaries only.
+- I made no plant in `MotherShips` or `DuelBot`. `0117` lists the builder's plants.
+
+**Round 3 verdict: no Hinder.** From the architecture side, the gate can pass once R3-B1 is answered in the protocol. The freeze of ship format 6, level format 10, rule format 2 and bots format 5 (and tuning 9, if P2 goes that way) is consistent in code, ADRs and `granssnitt.md`. `0118`'s narrowed claims are true, but for the shipped extreme in R3-N2.

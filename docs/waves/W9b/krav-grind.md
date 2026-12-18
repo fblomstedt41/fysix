@@ -311,3 +311,96 @@ The worktree is clean apart from this section: every plant and the throwaway rou
 ### Verdict
 
 **No Hinder.** B1, B2 and B3 are closed. B4 is closed, with the residue in R2-N1. One new Brist, R2-B1: drop two tags and regenerate the matrix. Two new Noteringar. N1, N2 and N7 are still open, for the gate report. The statuses of all eight W9b requirements stand.
+
+## Round 3
+
+Audited on 2026-12-18 at `65975c2f` ("fix: W9b gate round 2: helm slides, bots stand off, side bounds"), on top of `4e4166c4`. I worked in a detached worktree. I read `git show 65975c2f` in full for the test files, `MotherShips.java`, `DataChecks.java`, `ShipDef.java`, `docs/adr/0113`, `0115`, `0117`, `0118`, `docs/arkitektur/granssnitt.md`, `moduler.md` and `docs/krav/matris.md`. I read the `DuelBot.java` diff only far enough to see that the new behaviour is gated on a crewed mother ship's part. I also read `docs/waves/W9b/spelprov.md` parts 6, 8 and 9 and its round 2.
+
+### Verdict, round 3
+
+**No Hinder. R2-B1, R2-N1 and R2-N2 are closed. One new Brist (R3-B1): the playtest protocol was not updated for this commit, so it describes the old helm and the old bots, and it leaves out the new things the human check must judge. One new Notering (R3-N1).**
+
+The statuses are right: 3 `klar` (FX_R03.14, FX_R06.11, FX_R06.12) and 5 `pågår` (FX_R03.13, FX_R07.03.15, FX_R07.07, FX_R11.20, FX_R12.05). `krav.yaml` is not changed since round 2 (`git diff 4e4166c4 65975c2f -- docs/krav/krav.yaml` is empty). None of the eight has a `manuell:` line, and none is `klar` on a human check. The three `klar` ones rest on their tagged tests, which round 1 planted, and which pass at `65975c2f`.
+
+### Runs
+
+- **`./gradlew quick kravGenerate kravCheck` at `65975c2f`:** BUILD SUCCESSFUL, exit 0.
+  - `kravCheck`: `414 requirements, 273 done, 369 cited by tests`, as in rounds 1 and 2.
+  - `kravGenerate` left `docs/krav/matris.md` as committed: `git status` was clean after the run. So the matrix matches the tags.
+- **Unplanted:**
+  - `CrewedMotherShipTest`: 15 tests, 0 failures;
+  - `CrewedMotherShipBotsTest`: 3 tests, 0 failures;
+  - `ShipBoundsFormatTest`: 3 tests, 0 failures.
+- **The matrix diff:** I compared the evidence lists of the two changed rows, test by test.
+  - FX_R03.13 lost `CrewedMotherShipBotsTest.theOtherTeamsBotsGoAfterAMotherShipThatPeopleCrewAndHurtIt`. It gained `CrewedMotherShipTest.theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut` and `CrewedMotherShipTest.atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward`.
+  - FX_R11.20 lost `ShipBoundsFormatTest.everyShippedClassAndSampleLiesWellInsideTheBounds` and gained nothing.
+  - No other row changed.
+
+### Round 2's findings
+
+| Finding | Closed? | What I checked |
+|---|---|---|
+| R2-B1: two tags on tests that do not show their requirement | **Closed** | `CrewedMotherShipBotsTest` has no `@Krav` and no `Krav` import. Its class Javadoc no longer names FX_R03.13. Its two new tests are untagged too, which is right: they show the bots' behaviour. `everyShippedClassAndSampleLiesWellInsideTheBounds` has no tag. Both are gone from the matrix (above). `0117` and `0118` say why each is untagged, and cite R2-B1. |
+| R2-N1: `0117` line 101 | **Closed** | Line 101 now reads: "The other team's turrets and missiles are not taught that the mother ship is crewed. Part H did not take this up. Since the W9b gate the bots go after it (addendum)." That is round 2's wording, and it agrees with the code. |
+| R2-N2: `0118` and shots under the hard cap | **Closed in `0118`, with a residue in `moduler.md` (R3-N1)** | `0118`'s paragraph now says "now mended for ships and loose objects" and "Shots are not held … That gap is older than W9b, and is left for FX_R04.15's own audit (`krav-grind.md` R2-N2)". |
+| N1, N2, N7 (round 1) | Open, for the gate report | Unchanged. There is still no `docs/waves/W9b/grindrapport.md` and no `manuell:` line. `0118` Q9 is wider now (below), and it is one of the questions wanted before the freeze. |
+
+### The tags added or kept in this commit
+
+After each plant I reverted with `git checkout HEAD -- <file>`. The worktree is clean.
+
+| Test | Tag | Verdict | Plant, and what caught it |
+|---|---|---|---|
+| `CrewedMotherShipTest.theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut` (new) | FX_R03.13 | Right. The helm steers the game's carrier along the edge and out of a corner, which is part of "en som styr". It is the same kind of test as round 2's `theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto`. | `MotherShips.slides` made to return `false` at once (no slide). Fails: "it slid along the edge into the corner: … x=5608.399…, y=3821.99…". |
+| `CrewedMotherShipTest.atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward` (new) | FX_R03.13 | Right, for the same reason: the helm's steering along a wall and along the field's edge. | The same plant. Fails: "along the wall, leaning 10.0: 5.555555553601344E-4 e". |
+| `CrewedMotherShipTest.theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto` (kept) | FX_R03.13 | Right, as in round 2. "It stands where it was stopped" is now within 1e-3 e, not 1e-9, and `0117` says why. That assertion is a precondition, not what the test shows. | Passes with the slide disabled, as it should: it tests the room and the getting away. I did not rerun round 2's plant of it. `0117` reports that "no getting away" still fails it. |
+| `ShipBoundsFormatTest.eachBoundRefusesAValueBeyondItByName` (kept; two cases added) | FX_R11.20 | Right, as in round 2. The new cases are the side thrusters' force over the mass and their `settle`. | (a) The force-over-mass check loosened ×10⁹ in `DataChecks.sideThrusters`. Fails at line 89, the 6 001 case: "Expected … FormatException to be thrown, but nothing was thrown". (b) `settle`'s bound loosened ×10⁹. Fails at line 93, the `settle` 10.5 case. Each case catches its own check. |
+| `ShipBoundsFormatTest.aValueAtItsBoundIsRead` (kept; two asserts added) | FX_R11.20 | Acceptable, as in round 2. It now also reads the side force at exactly 1 000 × the mass 6, and `settle` at `MOST_SETTLE`. | Not planted again. Round 2's plant of the shared `atMost` holds for `settle`. The force-over-mass check is a `<=` of its own, and I did not plant it separately. |
+| `CrewedMotherShipBotsTest`, all three | none | Right to have none | Not planted. The builder's plants are in `0117`. |
+| `ShipBoundsFormatTest.everyShippedClassAndSampleLiesWellInsideTheBounds` | none (dropped) | Right to have none | — |
+
+One point about the two new format cases, which I leave without a finding: `0118` says that the ship editor shows no side thrusters. So a player meets these two refusals only through a hand-edited own ship file. `EditorShipTest.ownShipFilesTheGameCannotTakeAreNamedInTheMainMenuAndTheGameGoesOn` shows that such a file is named. Under the tag, the cases show the same part of FX_R11.20 as the other bounds: the format's refusal by name, which the editor reports.
+
+No test in the commit is tagged in advance. Every `@Krav` in the three changed test files shows a part of its requirement.
+
+### The notes' wording
+
+- **`0117`, "Second round" and "Tests".** I compared each test's description with its code: the 24.4° line into the north-east corner, the 90 s drive, the asserts of "over 150°" and "over 300 e", the leans of 10°, 30° and 60°, and "at least half as far as its top speed along the face would take it". The `ai` tests' 190 e, 60 s and 10 s match the constants. The design text matches `MotherShips.slides` and `takes`: x alone or y alone, the larger first, then turns of 3° up to 87°, shortened by the cosine. The slide is taken only when `steered`. That supports "These changes act only on a steered mother ship". "Not checked" now lists the slide's feel and a crew that fights back.
+  - **Taken from the builder:** the probe tables (`GateHelmProbeTest` and the 24-match bot probe), which were "run in this worktree and then removed", and the rerun soak, `:ai:slowTest`, balance series and sums. The note marks the probes as removed, so it claims no proof in the repository for them. I did not reproduce them.
+- **`0118`.** The two new table rows match `DataChecks.sideThrusters` and `ShipDef.MOST_SETTLE`. "What is not bounded" matches `DataChecks` lines 358–401: `maxSpeed`, `sight`, `standoff`, `launchEvery`, `pull` and `pullRange` have only a sign check, and `launchMost` and `launchTotal` are bounded. Q9 now asks whether these may freeze unbounded. The test list says which test is untagged and why.
+- **`0113` Q1 and `0115`'s format paragraph.**
+  - `0113` Q1 now names the mother ship's turrets. That agrees with `underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield`.
+  - `0115` points to `0112`'s addendum of 2026-12-18 and its question 4, and both exist.
+- **`granssnitt.md`.** The `ShipDef` row names the two new bounds and the unbounded values, as `0118` does. The `LevelDef` row points to `0112`'s addendum. Whether these rows are frozen properly is `arkitekturvakt`'s.
+
+### R3-B1 (Brist): the playtest protocol still describes the helm and the bots as they were before this commit
+
+- **What.** `docs/waves/W9b/spelprov.md` was last changed in `4e4166c4`, and `65975c2f` does not touch it. Three of its texts are now wrong or incomplete.
+  - **Part 6, "The helm and the edges"** (line 245) says that the carrier "driven at an edge or a corner … stops where it still has that room". Since this commit, a helm steered at a heading that leans toward a wall, the edge or the planet slides along it, and slides into a corner (`0117`, "It slides along what it meets"). The protocol does not mention the slide. The form's line (`out of a corner … stops short of the edge, odd: …`) does not ask about it. `0117`'s new "Not checked" line hands exactly this to the human check: "How the slide along a wall feels at the helm, and whether a carrier that follows a wall or slides round the planet does what a person means. That is the W9b human check."
+  - **Part 6, "What is new"** (line 232) and **decision F11** (line 351) say that the bots go after "its core when no turret is left". They now go after the shield generators first, then the core. Neither text says that the bots stand off outside the carrier's reach. Neither gives the builder's figure that two medium bots break up an idle crew's carrier in 30–48 s (`0117` Q11). That figure bears on 1 e ("too soon / right / too late") and on F11.
+  - **Decision G9** (line 365) asks only whether the bounds are right. `0118` Q9 now also asks whether a mother ship's motion, fighters and parts, and a side thruster's offset, may freeze unbounded. G9 is marked "before the gate", so the customer would answer the narrower question.
+- **Why it matters.** The protocol is what the customer plays from and signs against. If it describes the old helm, a person who sees the carrier slide along a wall may take that as a fault. Or they may never try the slide, which is the one new helm behaviour the notes leave to them. If the decision table carries the old question, a freeze could be agreed without the new question being asked.
+- **Fix.** The protocol's author updates part 6, the form's helm line, F11 and G9 against `65975c2f`, in a round 3 of `spelprov.md`. Nothing in the code needs to change.
+
+### R3-N1 (Notering): `moduler.md` still says that "what a jet pushes is held to the hard speed cap"
+
+- **What.** The `sim` row in `docs/arkitektur/moduler.md`, which this commit edits, keeps "and what a jet pushes is held to the hard speed cap (`0118`, addendum)". `0118` now says that shots are not held.
+- **Why it matters.** It is the same over-reach as R2-N2, in a second place. It is small, because `0118` is the note the row points to.
+- **Fix.** "and the ships and loose objects a jet pushes are held to the hard speed cap".
+
+### Not checked in round 3
+
+- **Not run:**
+  - `check`, `labb`, `soak`, `perf` and the slow tests;
+  - the builder's plants on the bots (`0117`), and round 2's plant on `theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto`.
+- **Taken from the builder, not measured by me:**
+  - every figure in `0117`'s "Second round" tables;
+  - the rerun soak, balance and ladder results, and the sums.
+- **Not done:** I did not start the game.
+- **Not looked at:** `DuelBot`'s new code in detail, beyond its gating; that is `flyglabb-domare`'s. The freeze of the new bounds is `arkitekturvakt`'s.
+
+The worktree is clean apart from this section: every plant was reverted, and I checked with `git status`.
+
+### Verdict
+
+**No Hinder.** R2-B1 is closed: the two tags are dropped and the matrix is regenerated. R2-N1 and R2-N2 are closed. One new Brist, R3-B1: `spelprov.md` must be brought up to `65975c2f` (the helm's slide, the bots' order and stand-off, G9) before the customer plays. One new Notering, R3-N1. N1, N2 and N7 are still open, for the gate report. The statuses of all eight W9b requirements stand: 3 `klar`, 5 `pågår`.

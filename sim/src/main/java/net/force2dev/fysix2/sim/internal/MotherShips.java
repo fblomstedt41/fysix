@@ -78,12 +78,16 @@ final class MotherShips {
 
   /**
    * The angle by which a helm's slide along what holds it turns its step at a time, in radians: 3
-   * degrees. It sets how near the slide comes to running exactly along an edge that is not the
-   * field's, not how the ship flies.
+   * degrees. Along a wall or a body, the first angle that fits may lie up to this much beyond the
+   * wall's, so a step's slide may keep a little less of its speed than running exactly along it.
+   * The field's edges are slid along exactly.
    */
   private static final double SLIDE_STEP = StrictMath.toRadians(3);
 
-  /** How many of {@link #SLIDE_STEP} a slide may turn its step, either way: to 87 degrees. */
+  /**
+   * How many of {@link #SLIDE_STEP} a slide may turn its step, either way: to 87 degrees. A helm
+   * pointed within 3 degrees of straight at a wall or a body stops rather than creeps along it.
+   */
   private static final int SLIDE_STEPS = 29;
 
   private final MotherShipDef[] defs;
@@ -627,54 +631,80 @@ final class MotherShips {
   }
 
   /**
-   * How a mother ship at the helm slides along what holds it (gate review W9b, round 2), when the
-   * step it asks would not fit, or would take it out of the room it has to turn round: it takes as
-   * much of the step as runs along the edge it meets. It tries the step's velocity along x alone
-   * and along y alone, the larger first, which is the slide along the field's edge exactly; then
-   * the velocity turned from its way by {@link #SLIDE_STEP} at a time, either way, and shortened by
-   * the cosine of the angle, which is the part of it along that way, up to {@link #SLIDE_STEPS}
-   * times. Each with the heading and the turn the step asked. Tells whether it moved.
+   * How a mother ship at the helm slides along what holds it (gate review W9b, rounds 2 and 3),
+   * when the step it asks would not fit, or would take it out of the room it has to turn round: it
+   * takes, of the steps that fit, the one that keeps most of the step's velocity along its way. The
+   * steps tried are the velocity along x alone and along y alone, which is the slide along the
+   * field's edge or a wall along an axis exactly, and the velocity turned from its way by {@link
+   * #SLIDE_STEP} at a time, either way, shortened by the cosine of the angle, which is the part of
+   * it along that way, up to {@link #SLIDE_STEPS} times, which is the slide along a slanted face or
+   * round a body. Each with the heading and the turn the step asked. Of two that keep as much, the
+   * one tried first. Tells whether it moved.
    */
   private boolean slides(int m, double nvx, double nvy, double h, double turn, boolean keepRoom) {
     boolean xFirst = StrictMath.abs(nvx) >= StrictMath.abs(nvy);
-    if (takes(m, xFirst ? nvx : 0, xFirst ? 0 : nvy, h, turn, keepRoom)
-        || takes(m, xFirst ? 0 : nvx, xFirst ? nvy : 0, h, turn, keepRoom)) {
-      return true;
+    double bestX = 0;
+    double bestY = 0;
+    double best = 0;
+    double[] axes = {
+      xFirst ? nvx : 0, xFirst ? 0 : nvy, xFirst ? 0 : nvx, xFirst ? nvy : 0,
+    };
+    for (int i = 0; i < axes.length; i += 2) {
+      double kept = axes[i] * nvx + axes[i + 1] * nvy;
+      if (kept > best && allows(m, axes[i], axes[i + 1], h, keepRoom)) {
+        bestX = axes[i];
+        bestY = axes[i + 1];
+        best = kept;
+      }
     }
+    // Turned further, a step keeps less, so the first turned step that fits is the best of them.
     for (int k = 1; k <= SLIDE_STEPS; k++) {
       double cos = StrictMath.cos(k * SLIDE_STEP);
       double sin = StrictMath.sin(k * SLIDE_STEP);
+      double kept = cos * cos * (nvx * nvx + nvy * nvy);
+      if (kept <= best) {
+        break;
+      }
       double ax = cos * (nvx * cos - nvy * sin);
       double ay = cos * (nvx * sin + nvy * cos);
       double bx = cos * (nvx * cos + nvy * sin);
       double by = cos * (-nvx * sin + nvy * cos);
-      if (takes(m, ax, ay, h, turn, keepRoom) || takes(m, bx, by, h, turn, keepRoom)) {
-        return true;
+      if (allows(m, ax, ay, h, keepRoom)) {
+        bestX = ax;
+        bestY = ay;
+        best = kept;
+        break;
+      }
+      if (allows(m, bx, by, h, keepRoom)) {
+        bestX = bx;
+        bestY = by;
+        best = kept;
+        break;
       }
     }
-    return false;
+    if (best <= 0) {
+      return false;
+    }
+    x[m] += bestX * DT;
+    y[m] += bestY * DT;
+    vx[m] = bestX;
+    vy[m] = bestY;
+    heading[m] = h;
+    turned[m] = turn;
+    return true;
   }
 
   /**
-   * Takes a step of a steered mother ship at a velocity, with a heading and a turn, when it then
-   * fits and, when it is to keep its room to turn, keeps it; tells whether it did.
+   * Whether a step of a steered mother ship at a velocity, with a heading, fits and, when it is to
+   * keep its room to turn, keeps it.
    */
-  private boolean takes(int m, double nvx, double nvy, double h, double turn, boolean keepRoom) {
+  private boolean allows(int m, double nvx, double nvy, double h, boolean keepRoom) {
     if (nvx == 0 && nvy == 0) {
       return false;
     }
     double nx = x[m] + nvx * DT;
     double ny = y[m] + nvy * DT;
-    if ((keepRoom && !roomToTurn(m, nx, ny)) || !fits(m, nx, ny, h)) {
-      return false;
-    }
-    x[m] = nx;
-    y[m] = ny;
-    vx[m] = nvx;
-    vy[m] = nvy;
-    heading[m] = h;
-    turned[m] = turn;
-    return true;
+    return (!keepRoom || roomToTurn(m, nx, ny)) && fits(m, nx, ny, h);
   }
 
   /**

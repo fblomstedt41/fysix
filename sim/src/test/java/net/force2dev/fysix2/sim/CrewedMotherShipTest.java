@@ -693,6 +693,73 @@ class CrewedMotherShipTest {
     }
   }
 
+  @Test
+  @Krav("FX_R03.13")
+  void atTheHelmTheGamesCarrierSlidesAlongASlantedFaceAndRoundABodyEitherWay() throws IOException {
+    // The game's carrier against a face that runs along neither axis, and against Moderskeppen's
+    // planet: steered along them, leaning toward them, either way, it slides as along a wall along
+    // an axis (gate review W9b, round 3, R3-B1). When the step along x or y alone came first, it
+    // was taken whenever it fitted, and the part of the velocity along the face was lost: the
+    // carrier moved about a metre a minute along a 45-degree face, and a few metres round the
+    // planet's south side.
+    double r = Math.sqrt(0.5);
+    for (double lean : new double[] {30, 60}) {
+      double least = 0.5 * 25 * Math.cos(Math.toRadians(lean)) * 30;
+      for (int way : new int[] {1, -1}) {
+        // A face from (1586, 1586) to (4414, 4414), x = y, with the wall to its south-east; the
+        // carrier is driven at it from the north-west, -45 degrees, and then steered along it.
+        Simulation slanted =
+            Simulations.create(
+                shippedCarrierAt(
+                    TestWorlds.level(6000, 6000)
+                        .wall("face", 1586, 1586, 4414, 4414, 4697, 4131, 1869, 1303),
+                    3000 - 600 * r,
+                    3000 + 600 * r,
+                    -45));
+        double along = way > 0 ? 45 : -135;
+        double[] face = slide(slanted, -45, along - way * lean, m -> (m.y() - m.x()) * r);
+        String which = (way > 0 ? "north-east" : "south-west") + ", leaning " + lean;
+        assertTrue(face[0] > least, "along the slanted face, " + which + ": " + face[0] + " e");
+        assertTrue(face[1] >= face[2] - 1e-9, "its room kept from the face: " + face[1]);
+        // Moderskeppen's planet, radius 220 at (3000, 2000); the carrier is driven at it from the
+        // west, and then steered north or south along it, leaning toward it.
+        Simulation planet =
+            Simulations.create(
+                shippedCarrierAt(
+                    TestWorlds.level(6000, 4000).body("mitten", 3000, 2000, 220, 60, 1100),
+                    2200,
+                    2000,
+                    0));
+        double[] round =
+            slide(planet, 0, way * (90 - lean), m -> Math.hypot(m.x() - 3000, m.y() - 2000) - 220);
+        String side = (way > 0 ? "north" : "south") + ", leaning " + lean;
+        assertTrue(round[0] > least, "round the planet, " + side + ": " + round[0] + " e");
+        assertTrue(round[1] >= round[2] - 1e-9, "its room kept from the planet: " + round[1]);
+      }
+    }
+  }
+
+  /** The game's carrier crewed, helm in seat 1 and guns in seat 2, at a place on a level. */
+  private static MatchSetup shippedCarrierAt(
+      TestWorlds.Builder level, double x, double y, double heading) throws IOException {
+    return new MatchSetup(
+            level
+                .spawn(100, 100, 0)
+                .spawn(100, 300, 0)
+                .spawn(300, 100, 0)
+                .motherShip(
+                    new MotherShipDef("moder", "enemy-carrier", x, y, heading, 0, "guard", ""))
+                .build(),
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon(), shippedWeapon("spreader")),
+            List.of(pilot(0), pilot(0), pilot(1)),
+            0L,
+            MatchSetup.DUEL,
+            List.of(shipped("enemy-carrier"), shipped("enemy-drone")))
+        .withCrews(List.of(new Crew(0, 0, 1)));
+  }
+
   /**
    * Drives the crewed mother ship along a heading, in degrees, for 30 s, against what stops it;
    * then steers it along another for 30 s. Returns how far it went the second time, the least gap
@@ -705,13 +772,13 @@ class CrewedMotherShipTest {
       java.util.function.ToDoubleFunction<MotherShipState> gap) {
     PlayerInput driving = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(into));
     for (int t = 0; t < 120 * 30; t++) {
-      step(sim, driving, PlayerInput.NONE);
+      stepAll(sim, driving);
     }
     MotherShipState stopped = ship(sim);
     double least = gap.applyAsDouble(stopped);
     PlayerInput steering = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(along));
     for (int t = 0; t < 120 * 30; t++) {
-      step(sim, steering, PlayerInput.NONE);
+      stepAll(sim, steering);
       least = Math.min(least, gap.applyAsDouble(ship(sim)));
     }
     MotherShipState now = ship(sim);

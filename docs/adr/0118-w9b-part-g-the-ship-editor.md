@@ -147,7 +147,7 @@ The builder's choice: each value in the table below has bounds, public constants
 | `sideThrusters.force` | at most 10 000 (`MOST_SIDE_FORCE`, the engine's most) | the scout's 650 |
 | `sideThrusters.force` over `mass` | at most 1 000 e/s² (`MOST_ACCELERATION`, as the engine's) | the scout's 108 |
 | `sideThrusters.settle` | at most 10 s (`MOST_SETTLE`) | the scout's 0.5 |
-| each of `magazines` | 1 to 1 000 rounds, as before part G | the minelayer's 6 mines |
+| each of `magazines` | 1 to 1 000 rounds, as before part G | the computer's minelayer's 8 mines and bomber's 8 bombs |
 
 The two side-thruster rows came in the gate's second round (`arkitektur-grind.md` R2-B2, `flyglabb-grind.md` R2-N1). Before them, a class of mass 2 with side thrusters of 10 000 and a `settle` of 10⁹ was read: a sideways push of 5 000 e/s², five times what its engine was allowed.
 
@@ -155,7 +155,7 @@ The two side-thruster rows came in the gate's second round (`arkitektur-grind.md
 
 - a side thruster's `offset`, held within the class's radius, which is bounded;
 - a mother ship's motion and fighters: `mother.maxSpeed`, `sight`, `standoff`, `launchEvery`, `pull` and `pullRange`. `launchMost` (1 to 16) and `launchTotal` (1 to 1 000) were bounded already;
-- a mother ship's parts: each part's `hull`, and a turret's `turnRate` and `fieldOfViewDegrees` (above 0, at most 360). A part's place and radius lie within the class's radius, which is bounded.
+- a mother ship's parts: how many there are (at least one), each part's `hull` and `directionDegrees`, and a turret's `turnRate` and `fieldOfViewDegrees` (above 0, at most 360). A part's place and radius lie within the class's radius, which is bounded, and a direction wraps.
 
 The ship editor makes no mother ship and shows no side thrusters, so only a hand-edited file reaches these. They freeze with format 6 as they are: a bound on any of them later needs version 7. Question 9 covers them.
 
