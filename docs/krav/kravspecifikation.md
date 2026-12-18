@@ -645,7 +645,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.17 | Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen. | Ska | W5 | Förslag | klar |
 | FX_R11.18 | Dekor ska kunna läggas i lager bakom och framför spelplanet. | Bör | W9 | FS-2007 | klar |
 | FX_R11.19 | Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter. | Bör | W7 | Förslag | klar |
-| FX_R11.20 | En editor för skeppsformer och skeppsklasser. | Kan | W9b | Förslag | planerad |
+| FX_R11.20 | En editor för skeppsformer och skeppsklasser. | Kan | W9b | Förslag | pågår |
 | FX_R11.21 | Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand. | Ska | W7 | Granskning | klar |
 | FX_R11.22 | Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in. | Ska | W6 | Granskning | klar |
 | FX_R11.23 | Editorn ska ha ett verktyg för att rita vägar som skepp kan följa. | Ska | W6 | Granskning | klar |

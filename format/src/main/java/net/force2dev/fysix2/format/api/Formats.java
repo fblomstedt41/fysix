@@ -164,6 +164,27 @@ public final class Formats {
   }
 
   /**
+   * Writes a ship class as readable JSON, in the current version of the ship format, after the
+   * format's check, so that a class the ship editor saves reads back equal (FX_R11.20,
+   * docs/adr/0118).
+   *
+   * @param ship the class
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the class says it is of another version
+   * @throws FormatException naming the field when the format refuses the class
+   */
+  public static void writeShip(ShipDef ship, OutputStream out) {
+    if (ship.formatVersion() != FormatVersion.SHIP) {
+      throw new IllegalArgumentException(
+          "a ship class is written in version "
+              + FormatVersion.SHIP
+              + ", not "
+              + ship.formatVersion());
+    }
+    JsonCodec.write(DataChecks.ship(ship, ship.id() + ".json"), out);
+  }
+
+  /**
    * Reads a weapon.
    *
    * @param in the JSON text

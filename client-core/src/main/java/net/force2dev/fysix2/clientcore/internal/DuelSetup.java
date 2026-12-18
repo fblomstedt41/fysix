@@ -988,14 +988,17 @@ public final class DuelSetup {
     return rows;
   }
 
-  /** A class's name in the menu; a class the texts do not name is shown by its id. */
+  /**
+   * A class's name in the menu; a class the texts do not name, one of the player's own, is shown by
+   * its id and that it is the player's (FX_R11.20).
+   */
   static String className(String id, Texts texts) {
     return switch (id) {
       case "fighter" -> texts.get("class.fighter");
       case "scout" -> texts.get("class.scout");
       case "bomber" -> texts.get("class.bomber");
       case "defender" -> texts.get("class.defender");
-      default -> id;
+      default -> texts.format("class.own", id);
     };
   }
 

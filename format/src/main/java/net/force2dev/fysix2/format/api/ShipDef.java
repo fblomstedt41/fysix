@@ -74,6 +74,15 @@ public record ShipDef(
   /** The shield pulse, which empties the shield in a small shockwave (FX_R06.04.12). */
   public static final String SHIELD_PULSE = "shieldPulse";
 
+  /** The most corners a class's outline may have (FX_R11.20, docs/adr/0118). */
+  public static final int MOST_CORNERS = 24;
+
+  /**
+   * How far a corner of a class's outline may lie from its centre of mass, in radii of the circle
+   * the ship collides with (FX_R11.20, docs/adr/0118).
+   */
+  public static final double MOST_REACH = 1.5;
+
   /** The equipment a class can carry. The jump and the shield pulse came in format 4. */
   public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE, JUMP, SHIELD_PULSE);
 

@@ -33,7 +33,7 @@ class ClassesGameTest {
     }
   }
 
-  private static List<String> hud(GameSessionTest.Game game) {
+  static List<String> hud(GameSessionTest.Game game) {
     List<String> shown = new ArrayList<>();
     for (var pane : game.session.panes(1280, 720)) {
       for (var block : pane.hud()) {

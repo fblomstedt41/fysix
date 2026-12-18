@@ -41,6 +41,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 
 /**
@@ -89,7 +90,7 @@ public final class EditorModel {
 
   /** The keys of the tools (FX_R11.17). */
   static final Map<Tool, String> TOOL_KEYS =
-      keys(Tool.class, "VREWZYBASGPOKLCIHDX23456789.0UJ1QT".split(""));
+      keys(Tool.class, "VREWZYBASGPOKLCIHDX23456789.0UJ1QT,".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -140,6 +141,15 @@ public final class EditorModel {
 
   /** The same for the campaign's: a warning of the one never lets the other go. */
   private boolean campaignWarned;
+
+  /** The same for the ship class's (FX_R11.20). */
+  private boolean shipWarned;
+
+  /** Whether an own ship class was saved since last asked (FX_R11.20). */
+  private boolean savedShip;
+
+  /** The class a test play asked for with the ship tool in hand flies; null for the fighter. */
+  private ShipDef testShip;
 
   private boolean savedOwn;
   private Point testFrom;
@@ -207,6 +217,9 @@ public final class EditorModel {
   /** The campaign tool, with the campaign it puts together (FX_R11.19, docs/adr/0074). */
   final CampaignTool campaigns = new CampaignTool(this);
 
+  /** The ship tool, with the ship class it builds (FX_R11.20, docs/adr/0118). */
+  final ShipTool ships = new ShipTool(this);
+
   private LevelDef aidsLevel;
   private PhysicsAids aids;
   private String aidsProblem = "";
@@ -242,6 +255,10 @@ public final class EditorModel {
     if (tool == Tool.CAMPAIGN && campaigns.inHand()) {
       // The campaign is what is being built: the title names it, not the level behind it.
       return campaigns.windowTitle();
+    }
+    if (tool == Tool.SHIP && ships.inHand()) {
+      // The ship class is what is being built: the title names it (FX_R11.20).
+      return ships.windowTitle();
     }
     String name = document.fileName() == null ? texts.get("editor.newLevel") : document.fileName();
     if (document.missionFileName() != null) {
@@ -308,8 +325,15 @@ public final class EditorModel {
   public List<Button> buttons() {
     boolean chosen = !selection.isEmpty();
     // With the campaign tool in hand, Undo and Redo are the campaign's (docs/adr/0074).
-    boolean canUndo = tool == Tool.CAMPAIGN ? campaigns.canUndo() : document.canUndo();
-    boolean canRedo = tool == Tool.CAMPAIGN ? campaigns.canRedo() : document.canRedo();
+    // With the ship tool in hand, the ship class's (docs/adr/0118).
+    boolean canUndo =
+        tool == Tool.CAMPAIGN
+            ? campaigns.canUndo()
+            : tool == Tool.SHIP ? ships.canUndo() : document.canUndo();
+    boolean canRedo =
+        tool == Tool.CAMPAIGN
+            ? campaigns.canRedo()
+            : tool == Tool.SHIP ? ships.canRedo() : document.canRedo();
     List<Button> buttons = new ArrayList<>();
     for (Command command : Command.values()) {
       String key = COMMAND_KEYS.get(command);
@@ -386,6 +410,7 @@ public final class EditorModel {
       case CAMPAIGN -> texts.get("tool.campaign");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
+      case SHIP -> texts.get("tool.ship");
     };
   }
 
@@ -453,6 +478,8 @@ public final class EditorModel {
       case UNDO -> {
         if (tool == Tool.CAMPAIGN) {
           campaigns.undo();
+        } else if (tool == Tool.SHIP) {
+          ships.undo();
         } else if (document.canUndo()) {
           document.undo();
           afterChange();
@@ -463,6 +490,8 @@ public final class EditorModel {
       case REDO -> {
         if (tool == Tool.CAMPAIGN) {
           campaigns.redo();
+        } else if (tool == Tool.SHIP) {
+          ships.redo();
         } else if (document.canRedo()) {
           document.redo();
           afterChange();
@@ -498,12 +527,22 @@ public final class EditorModel {
       case FIELD -> field = !field;
       case FIT -> fit();
       case TEST_PLAY -> {
+        testShip = null;
+        if (tool == Tool.SHIP) {
+          // The class in hand flies the test play, unless the format refuses it (FX_R11.20).
+          List<String> refused = ships.problems();
+          if (!refused.isEmpty()) {
+            status = texts.format("editor.shipTestRefused", String.join("; ", refused));
+            return;
+          }
+          testShip = ships.ship();
+        }
         List<Point> starts = new ArrayList<>();
         document.level().spawns().forEach(s -> starts.add(new Point(s.x(), s.y())));
         testFrom = starts.isEmpty() ? new Point(cameraX, cameraY) : starts.get(0);
       }
       case LEAVE -> {
-        if (mayDiscard(true, true)) {
+        if (mayDiscard(true, true, true)) {
           leave = true;
         }
       }
@@ -522,6 +561,10 @@ public final class EditorModel {
     if (next == Tool.CAMPAIGN) {
       // The missions a campaign can name are looked for each time the tool is taken.
       campaigns.lookForMissions();
+    }
+    if (next == Tool.SHIP) {
+      // A class to build is in hand from the first time the tool is taken (FX_R11.20).
+      ships.taken();
     }
     if (next == Tool.BLOCK) {
       // The blocks are read when the tool is taken, not each time the panel is shown.
@@ -718,6 +761,10 @@ public final class EditorModel {
     if (!fitted) {
       fit();
     }
+    if (tool == Tool.SHIP && ships.inHand()) {
+      // The ship class being built, large, in place of the level (FX_R11.20).
+      return ships.draw(width, height);
+    }
     return EditorCanvas.draw(this);
   }
 
@@ -786,6 +833,9 @@ public final class EditorModel {
     if (tool == Tool.CAMPAIGN) {
       return campaigns.title();
     }
+    if (tool == Tool.SHIP) {
+      return ships.title();
+    }
     if (tool == Tool.MISSION) {
       return texts.format(
           "editor.missionTitle",
@@ -835,6 +885,9 @@ public final class EditorModel {
     }
     if (tool == Tool.CAMPAIGN) {
       return campaigns.rows();
+    }
+    if (tool == Tool.SHIP) {
+      return ships.rows();
     }
     PropertyRows maker = new PropertyRows(schema, texts, names());
     if (selection.isEmpty()) {
@@ -940,6 +993,10 @@ public final class EditorModel {
       campaigns.enter(row, text);
       return;
     }
+    if (tool == Tool.SHIP) {
+      ships.enter(row, text);
+      return;
+    }
     if (path.equals(WAVES)) {
       waves(row, text);
       return;
@@ -972,6 +1029,10 @@ public final class EditorModel {
     }
     if (tool == Tool.CAMPAIGN) {
       campaigns.choose(row, index);
+      return;
+    }
+    if (tool == Tool.SHIP) {
+      ships.choose(row, index);
       return;
     }
     Object value = row.values().get(index);
@@ -1430,23 +1491,37 @@ public final class EditorModel {
 
   /** Whether the level being edited may be let go: unchanged, or warned of once already. */
   private boolean mayDiscard() {
-    return mayDiscard(true, false);
+    return mayDiscard(true, false, false);
   }
 
   /**
-   * Whether what is being edited may be let go: unchanged, or warned of once already. The level and
-   * the campaign are each asked about only when it is the one let go; leaving the editor lets go
-   * both. Each is warned of by itself: a warning of the level's changes does not let the campaign's
-   * go, nor the other way round.
+   * Whether the level or the campaign being edited may be let go, as {@link #mayDiscard(boolean,
+   * boolean, boolean)} tells; the ship class is kept.
    *
    * @param level whether the level is let go
    * @param campaign whether the campaign is
    * @return whether to go on
    */
   boolean mayDiscard(boolean level, boolean campaign) {
+    return mayDiscard(level, campaign, false);
+  }
+
+  /**
+   * Whether what is being edited may be let go: unchanged, or warned of once already. The level and
+   * the campaign, and the ship class (FX_R11.20), are each asked about only when it is the one let
+   * go; leaving the editor lets go all three. Each is warned of by itself: a warning of the level's
+   * changes does not let the campaign's go, nor the other way round.
+   *
+   * @param level whether the level is let go
+   * @param campaign whether the campaign is
+   * @param ship whether the ship class is
+   * @return whether to go on
+   */
+  boolean mayDiscard(boolean level, boolean campaign, boolean ship) {
     boolean unsavedLevel = level && document.modified() && !warned;
     boolean unsavedCampaign = campaign && campaigns.modified() && !campaignWarned;
-    if (unsavedLevel || unsavedCampaign) {
+    boolean unsavedShip = ship && ships.modified() && !shipWarned;
+    if (unsavedLevel || unsavedCampaign || unsavedShip) {
       List<String> said = new ArrayList<>();
       if (unsavedLevel) {
         warned = true;
@@ -1455,6 +1530,10 @@ public final class EditorModel {
       if (unsavedCampaign) {
         campaignWarned = true;
         said.add(texts.get("editor.campaignUnsaved"));
+      }
+      if (unsavedShip) {
+        shipWarned = true;
+        said.add(texts.get("editor.shipUnsaved"));
       }
       status = String.join(" ", said);
       return false;
@@ -1465,7 +1544,45 @@ public final class EditorModel {
     if (campaign) {
       campaignWarned = false;
     }
+    if (ship) {
+      shipWarned = false;
+    }
     return true;
+  }
+
+  /** After a change of the ship class: nothing left to say, and nothing of it warned of. */
+  void shipChanged() {
+    status = "";
+    shipWarned = false;
+  }
+
+  /** After the ship class was written among the player's own files. */
+  void shipSaved() {
+    savedShip = true;
+  }
+
+  /**
+   * Whether an own ship class was saved since last asked, so that the game reads the player's
+   * classes again (FX_R11.20); asking clears it.
+   *
+   * @return true once per saving
+   */
+  public boolean takeSavedShip() {
+    boolean saved = savedShip;
+    savedShip = false;
+    return saved;
+  }
+
+  /**
+   * The ship class the test play asked for flies: the class being built, when the test play was
+   * asked for with the ship tool in hand (FX_R11.20); asking clears it.
+   *
+   * @return the class, or null for the game's fighter
+   */
+  public ShipDef takeTestShip() {
+    ShipDef ship = testShip;
+    testShip = null;
+    return ship;
   }
 
   /** After a change of the campaign: nothing left to say, and nothing of it warned of. */
@@ -1643,6 +1760,12 @@ public final class EditorModel {
         rows.add(new ListRow(texts.format("problem.error", problem.message()), false));
       }
     }
+    if (tool == Tool.SHIP) {
+      // With the ship tool in hand, what the format refuses in the class first (docs/adr/0118).
+      for (String problem : ships.problems()) {
+        rows.add(new ListRow(texts.format("problem.error", problem), false));
+      }
+    }
     for (Problem problem : problems(document.level())) {
       String key =
           problem.severity() == Problem.Severity.ERROR ? "problem.error" : "problem.warning";
@@ -1698,7 +1821,11 @@ public final class EditorModel {
    */
   public void showProblem(int line) {
     // A problem of the campaign's is about no object of the level, and its page is in hand.
-    int campaignLines = tool == Tool.CAMPAIGN ? campaigns.problems().size() : 0;
+    // Nor is one of the ship class's.
+    int campaignLines =
+        tool == Tool.CAMPAIGN
+            ? campaigns.problems().size()
+            : tool == Tool.SHIP ? ships.problems().size() : 0;
     if (line < campaignLines) {
       return;
     }
