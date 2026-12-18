@@ -274,9 +274,11 @@ public final class DataChecks {
   }
 
   /**
-   * Checks a class's side thrusters (FX_R03.14, docs/adr/0112): a force that pushes, a point of
-   * action inside the ship's circle, and a stabiliser that stops the turn in a time. A mother ship
-   * has none: it is no ship a player flies.
+   * Checks a class's side thrusters (FX_R03.14, docs/adr/0112): a force that pushes, at most {@link
+   * ShipDef#MOST_SIDE_FORCE} and over the mass at most {@link ShipDef#MOST_ACCELERATION}, as the
+   * engine's; a point of action inside the ship's circle; and a stabiliser that stops the turn in a
+   * time, at most {@link ShipDef#MOST_SETTLE} (docs/adr/0118, addendum of the W9b gate). A mother
+   * ship has none: it is no ship a player flies.
    */
   private static void sideThrusters(ShipDef ship, String source) {
     SideThrustersDef side = ship.sideThrusters();
@@ -284,10 +286,20 @@ public final class DataChecks {
     require(positive(side.force()), source, "sideThrusters.force: must be positive");
     atMost(side.force(), ShipDef.MOST_SIDE_FORCE, source, "sideThrusters.force");
     require(
+        side.force() / ship.mass() <= ShipDef.MOST_ACCELERATION,
+        source,
+        "sideThrusters.force: at most "
+            + ShipDef.MOST_ACCELERATION
+            + " e/s² over the mass "
+            + ship.mass()
+            + ", not "
+            + round(side.force() / ship.mass()));
+    require(
         Double.isFinite(side.offset()) && StrictMath.abs(side.offset()) <= ship.radius(),
         source,
         "sideThrusters.offset: within the ship's radius, " + ship.radius() + " e, of its centre");
     require(positive(side.settle()), source, "sideThrusters.settle: must be positive");
+    atMost(side.settle(), ShipDef.MOST_SETTLE, source, "sideThrusters.settle");
   }
 
   /** The most fighters a mother ship may have in play at once: they take slots (docs/adr/0084). */

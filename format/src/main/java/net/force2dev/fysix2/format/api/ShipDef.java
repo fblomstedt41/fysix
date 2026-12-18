@@ -145,8 +145,18 @@ public record ShipDef(
   /** The most mass a piece of a class's equipment adds (the defender's afterburner's 1.5). */
   public static final double MOST_EQUIPMENT_MASS = 10;
 
-  /** The most force of a class's side thrusters (the scout's 650): the engine's most. */
+  /**
+   * The most force of a class's side thrusters (the scout's 650): the engine's most. Over the
+   * class's mass it is also held to {@link #MOST_ACCELERATION}, as the engine's force is (the
+   * scout's 108 e/s²).
+   */
   public static final double MOST_SIDE_FORCE = MOST_ENGINE_FORCE;
+
+  /**
+   * The most seconds a class's side thrusters' stabiliser may take to stop their turn (the scout's
+   * 0.5).
+   */
+  public static final double MOST_SETTLE = 10;
 
   /** The equipment a class can carry. The jump and the shield pulse came in format 4. */
   public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE, JUMP, SHIELD_PULSE);

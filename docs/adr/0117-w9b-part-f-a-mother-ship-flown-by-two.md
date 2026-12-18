@@ -98,7 +98,7 @@ Because team places alternate between the teams, two people share one team's mot
 ## Not checked
 
 - How flying a mother ship by two feels, and whether the throttle and the one aim are right. That is the W9b human check.
-- The other team's bots, turrets and missiles hunt only the crewed mother ship's parts that they hunted before; they are not taught that it is crewed (part H). Part H did not take this up; the addendum of the W9b gate teaches the bots, not the turrets or the missiles.
+- The other team's turrets and missiles are not taught that the mother ship is crewed. Part H did not take this up. Since the W9b gate the bots go after it (addendum).
 - Crews in Waves, missions and the race modes: the game crews only in team modes.
 - A crew member cannot leave the ship during the match.
 
@@ -147,25 +147,27 @@ Round 2, at `f02b093e`. No reviewer found a **Hinder**; every round-1 finding is
 
 ## Addendum: the W9b gate (2026-12-18)
 
-Three findings of the W9b gate's reviews, and one of its telemetry review, are mended here. Each choice is the builder's (`0111`), for the customer to change. Reports: the gate's `banor-grind.md` (B1), `flyglabb-grind.md` (B1, N3), `arkitektur-grind.md` (B2) and `telemetri-grind.md` (B1, B2).
+Three findings of the W9b gate's reviews, and one of its telemetry review, are mended here. Each choice is the builder's (`0111`), for the customer to change. Reports: the gate's `banor-grind.md` (B1), `flyglabb-grind.md` (B1, N3), `arkitektur-grind.md` (B2) and `telemetri-grind.md` (B1, B2). The gate's second round found faults in two of these mends; "Second round" below says what changed, and the text above it is as it now stands.
 
 **A mother ship at the helm can no longer be held in a corner (levels review, B1).** Before, when the move with the turn did not fit, a mother ship turned where it stood if that fitted, and otherwise stopped. With its bow nestled in a corner of the field, every turn pushed the bow into one of the walls and every move went into the corner, so a crewed carrier stuck for good. The review measured it on Moderskeppen: driven into the south-west corner, Västra stopped at (142.8, 144.1) and moved 0.1 e in 180 s of every control.
 
 Now, in `MotherShips.move`:
 - **A helm keeps its room to turn.** A mother ship at the helm that has room to turn round where it stands does not move to where it would not. It has that room where the circle its standing parts sweep as it turns, about its centre, lies as clear as each part must: in the field, clear of the walls, of the bodies (where they will be after the step, or the path of one circling a still centre) and of every other anchored object. So it can always turn where it stands, point away and fly off.
+- **It slides along what it meets (second round).** Where its step would not fit, or would take it out of its room to turn, it takes as much of the step as runs along the edge it meets: the step's velocity along x alone or along y alone, the larger first, which slides it exactly along the field's edge; then the velocity turned from its way by 3° at a time, either way, up to 87°, and shortened by the cosine of the angle, which slides it along a wall or round a body. Each keeps the room. So a helm steered at a heading that leans toward a wall follows the wall at the part of its speed that runs along it, and does not stop.
 - **It gets away when it is held all the same.** That can happen when it starts without the room, or when something that moves holds it. When neither the move with the turn nor the turn where it stands fits:
   - unless it is backing, it goes on along its nose without the turn;
   - asked to turn, it makes room by moving at up to its top speed, back along its tail, or, when that has no room or it is already moving ahead, on along its nose; each with the turn if that fits, and without it if not.
 - **A mother ship no one steers moves as before.** A match without crews keeps its sum: `0x3f354362c124d271` holds, and so does the lab's.
 
-What it costs: the shipped carrier's centre now keeps about 178 e from the field's edge, its farthest part's reach. It keeps 398 e from the centre of Moderskeppen's planet, and as far from the other carrier's parts. Its bow still reaches the edge head on. Its guns reach about 575 e, so it can still fight across that gap.
+What it costs: the shipped carrier's centre now keeps about 178 e from the field's edge, its farthest part's reach, while it is steered. It keeps 398 e from the centre of Moderskeppen's planet, and as far from the other carrier's parts. Its bow still reaches the edge head on. Its guns reach about 575 e, so it can still fight across that gap.
 
-Measured on Moderskeppen with the shipped carrier, by a probe outside the repository: Västra was driven 240 s at full throttle toward each of (0, 0), (6000, 4000), (0, 400) and (300, 0), then given each control for 90 s. Pointing at the middle with full throttle, it got 1 786–1 886 e away and turned 165–175°. A full turn either way with full throttle took it 394–598 e away and turned it 180°. A full turn without throttle turned it 180° where it stood.
+Measured on Moderskeppen with the shipped carrier, by a probe outside the repository, in the first round: Västra was driven 240 s at full throttle toward each of (0, 0), (6000, 4000), (0, 400) and (300, 0), then given each control for 90 s. Pointing at the middle with full throttle, it got 1 786–1 886 e away and turned 165–175°. A full turn either way with full throttle took it 394–598 e away and turned it 180°. A full turn without throttle turned it 180° where it stood. The second round's figures, with the slide, are below.
 
 **The other team's bots go after a crewed mother ship (flight-lab judge, B1; telemetry review, B2).** Before, a bot took as its target only a ship of another team in play. With a team's people aboard its mother ship, their own ships are out of play, so the other team's bots found nothing to hunt and waited at their start. On Moderskeppen, Strid with an idle crew ended 0–0.
 
 Now, in `DuelBot`, in a team mode, a hunting bot also looks at the mother ships of other teams that have someone aboard. Hunting bots are the game's bots in the team modes and the fighters a mother ship launches. It takes such a ship's part as its target when the part is nearer than the ship it would otherwise attack, or when there is no such ship:
-- the target is the nearest standing turret of such a mother ship, or, of one with no turret left, its core;
+- the target is the nearest standing turret of such a mother ship; of one with no turret left, its nearest standing shield generator, for while one stands the core takes no damage (second round); of one with neither, its core;
+- it attacks the part from outside the mother ship's reach, and its crash check sees that mother ship's standing parts (second round, below);
 - a team mode's priority target, a ship carrying what is the team's to keep, still comes first;
 - a mode's own task (flag, ball, zone, crystals) still comes first; the part is attacked when that task has nothing to do;
 - it aims at the part as at a ship that moves straight and that gravity does not pull, and fires when its nose lies on the aim;
@@ -187,10 +189,19 @@ This is how the code already was. It is now held by a test (question 10).
 
 ### Tests
 
-- `CrewedMotherShipTest.theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto` (`sim`), tagged FX_R03.13. The test's carrier is driven nose first into the south-west and the north-east corners, then pointed at the middle with full throttle: within a minute it has turned round and got over 300 e away. A full turn either way with full throttle turns it round and takes it over 200 e away; a full turn without throttle turns it round. A carrier that starts 90 e from the west edge, less than its reach of 100 e, is driven down against the south edge; turning right, which swings its bow into the west edge, it turns round all the same.
+- `CrewedMotherShipTest.theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto` (`sim`), tagged FX_R03.13. The test's carrier is driven nose first into the south-west and the north-east corners, where it stands (within 0.001 e in 5 s since the second round: a nose heading that is a float leaves a millionth of an e/s along the edge, which it now slides at), then pointed at the middle with full throttle: within a minute it has turned round and got over 300 e away. A full turn either way with full throttle turns it round and takes it over 200 e away; a full turn without throttle turns it round. A carrier that starts 90 e from the west edge, less than its reach of 100 e, is driven down against the south edge; turning right, which swings its bow into the west edge, it turns round all the same.
   - Planted: the old rule, with no room kept and no getting away, fails at "out of the south-west corner: 0.0 e". Getting away alone switched off fails at "from the edge, … turned it 46.9 degrees".
-- `CrewedMotherShipBotsTest` (`ai`), tagged FX_R03.13. Strid on Moderskeppen, four seats, teams 0, 1, 0 and 1. Team 0's people are at Västra's helm and guns, touching nothing; team 1's two seats are the game's medium bots. The carriers' launched fighters hold still, and Östra's turrets do not reach Västra, so only the bots can hurt it. Within 30 s the bots fire at Västra and it loses shield or hull. Seeds 1 and 2: 4 shots each, and Västra lost 25.7 and 25.5 after 8.7 s.
-  - Planted: bots that look at no mother ship fire 0 shots, and Västra loses nothing in 90 s.
+- `CrewedMotherShipTest.theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut` (`sim`, second round), tagged FX_R03.13. Moderskeppen's field and planet, with the game's carrier crewed on Västra's line from its start into the north-east corner, 24.4° off the long edge. Driven there for 90 s, it slides along the edge into the corner. Its centre stays at least its reach from every edge, the whole time. Then for 60 s it is pointed at the middle with full throttle, or given a full turn either way with throttle, or a full turn without throttle. Each turns it over 150°. Each with throttle takes it over 300 e away, still keeping its room.
+- `CrewedMotherShipTest.atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward` (`sim`, second round), tagged FX_R03.13. The test's carrier is driven against a wall's face, and against the field's west edge. It is then steered for 30 s along a heading that leans toward the face by 10°, 30° or 60° from along it: 80°, 60° or 30° from straight at it. Each time it slides along the face, at least half as far as its top speed along the face would take it. Its centre keeps its reach from the face.
+- `CrewedMotherShipBotsTest` (`ai`), untagged since the second round: it shows the bots' behaviour, which FX_R03.13's text does not cover (`krav-grind.md` R2-B1). Strid on Moderskeppen, four seats, teams 0, 1, 0 and 1. Team 0's people are at Västra's helm and guns, touching nothing; team 1's two seats are the game's medium bots, the first two named. The carriers' launched fighters hold still, and Östra's turrets do not reach Västra, so only the bots can hurt it. Seeds 1 and 2 are played until Västra breaks up, or for 60 s. Three tests:
+  - within 30 s the bots fire at Västra and hurt it (first harm at 8.7 s);
+  - no bot dies by flying into an object, and none fires from within 190 e of Västra's centre (the carrier's reach of 178 e, and a fighter's radius);
+  - Västra breaks up within 60 s, and after its first harm it never goes 10 s without losing something.
+  - Planted:
+    - bots that look at no mother ship fire 0 shots, and Västra loses nothing in 60 s;
+    - a crash check blind to the parts: seed 1's bots fly into Västra twice;
+    - a part attacked as a ship: seed 2's bot fires from 156 e;
+    - the core before the shield generator: seed 1's Västra stands after 60 s, after a spell of 13.5 s losing nothing.
 - `CrewedMotherShipTest.underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield` (`sim`), tagged FX_R03.13. Strid on the test's crewed level under "Bara laser" with one hit:
   - player 3 fires the laser, and the turret it hits loses the laser's 40 of its 60 and stands;
   - the gunner's turret fires its own cannon, not the laser, and destroys player 3's ship by one hit;
@@ -213,9 +224,64 @@ The soak found no problems. Every match reached the limit. The soak's W8 part co
 
 The balance series: 400 matches, 167 won by team 0, 205 by team 1, 28 drawn. Team 0's share is 45.3 % (95 % interval 40.4–50.1 %), 400 with points, 355 at the limit. That is inside the test's band of 50 % ± 5, but only 0.3 points from its edge. The band was not widened. The 15 other rows are unchanged.
 
+### Second round
+
+The gate's second round found two faults in these mends, and a third in the bots' choice of part. Reports: `flyglabb-grind.md` (R2-B1, R2-B2), `banor-grind.md` (R2-B1), `telemetri-grind.md` (R2-B1, R2-N1) and `krav-grind.md` (R2-B1, R2-N1).
+
+**Walls were sticky (flight-lab judge R2-B2; levels review R2-B1).** With the room kept, a carrier at the helm within its reach of a wall, the edge or a body did not move at any heading that leaned toward it, even by 2°. Its first step from rest entered the room's edge and was refused whole. The judge measured it 178 e from a wall's face to its east, at full throttle for 60 s: headings −30°, −60°, −80° and −88° moved it 0 e. At `02a1e42a` they had moved it 21, 67, 162 and 1 326 e. And without the room kept, the levels review found the game's carrier wedged again in Moderskeppen's north-east corner, coming in at 24.5°; the first round's test drove in at exactly 45° and caught neither.
+
+The choice: keep the room, and slide along its edge (above). Measured with the judge's probe (`GateHelmProbeTest`, run in this worktree and then removed):
+
+| Case | After the first round's mend | Now |
+|---|---|---|
+| 178 e from a wall's face to the east, full throttle 60 s at −30°, −60°, −80°, −88° | 0, 0, 0, 0 e | 839, 1 269, 1 340, 1 347 e |
+| At the field's west edge, at −92°, −100°, −120°, 150°, 120° | 0 e each | 1 347, 1 329, 1 176, 691, 1 176 e |
+| Driven at a box's corner, a box's face, a 50° notch, a planet, a field's corner; then pointed at the middle, 90 s | box corner and box face 0 e | 854–1 902 e, turned 180° |
+| The same, a full turn either way with throttle | 380–598 e | 362–438 e, turned 180° |
+| Random helm, 15 min each, seeds 1–5 | no overlap; longest still spell 2.4–6.2 s | no overlap; longest still spell 2.3–6.1 s; the same hash twice |
+| Moderskeppen, driven at (6000, 4000), (6000, 0) and (0, 0); then pointed at the middle, 90 s | it stopped 178 e from the edges, short of the corner, and got out | it slides into the corner, (5822, 3822) and its mirrors, and gets 1 930 e out, turned 170° |
+
+At 24.5°, the carrier now slides along the north edge into the corner. That is the case the levels review found wedged. Pointed at the middle, it turns round and gets 1 930 e away. Its centre keeps its reach from the edges the whole time.
+
+Planted, each reverted:
+- room not kept: the corner test fails at "driven in, it keeps its room to turn from the edge: … x=5608.5, y=3822.05"; the slide test fails at "its room kept from the wall: 46.9";
+- no slide: the slide test fails at "along the wall, leaning 10.0: 0.00056 e", and the corner test at "it slid along the edge into the corner: … x=5608.4";
+- no getting away: the first round's test fails at "from the edge, … turned it 40.1 degrees".
+
+**The bots flew into the carrier (flight-lab judge R2-B1; telemetry review R2-N1).** A bot attacked a part as it attacks a ship: it closed in with thrust while farther than its share of the firing range from the part, and nearer it coasted. Nothing braked it, and its crash check did not see a mother ship's parts. With an idle crew, the other team's bots died 1–6 times a match, every time `OBJECT`, against Västra's hull at 286–435 e/s; the first crash came at 9.6 s.
+
+Now, in `DuelBot`:
+- **It attacks a part from outside the mother ship's reach.** It comes no nearer the mother ship's centre than the reach of the ship's standing parts, plus its own radius and its margin (`margin`, 55 e). It also keeps the room it needs to stop: its reaction time at the speed it closes at, then braking at its engine's acceleration. Nearer than that, it flies back out, to its share of its firing range (`closeIn`) from the centre, or to twice its margin outside the reach, the farther. Out there it closes in as on a ship while the part is beyond that share of its firing range, and otherwise holds and fires.
+- **Its crash check sees the parts of the mother ship it attacks.** Its coming path, as for walls and bodies, is checked against each standing part where the mother ship will have carried it by then. Where the path comes within its radius and margin of a part, it pushes away.
+
+**The bots fired at a core that took no damage (telemetry review R2-B1).** With the turrets gone, a bot aimed at the core. While a shield generator stands, the core takes no damage. In 9 of 40 matches in the game's seating with a still helm, the bots fired at Västra for 20–120 s to no effect, until the clock ran out. Now a bot aims at the turrets, then the shield generators, then the core.
+
+Measured, with a probe in this worktree, later removed. Strid on Moderskeppen, an idle crew on Västra, two bots of team 1, 180 s, seeds 1–4. Three seatings: the test's Ada and Bruno, the game's Bruno and Dag, and the soak's Gry and Frej. 12 matches at medium and 12 at hard:
+
+| | Round 2 (reviewers) | Now |
+|---|---|---|
+| Bots' deaths by flying into an object | 1–6 a match, all `OBJECT` (medium); 1–4 (hard) | 0 in all 24 |
+| Västra broken up | 36.4–63.8 s (medium), 39.5–87.0 s (hard); in the game's seating 9 of 40 not at all | 30.2–48.2 s (medium), 26.3–31.7 s (hard); every match |
+| Longest spell losing nothing, after the first harm | 20–120 s in the 9 stalled matches | at most 6.0 s |
+| Where the bots fire from, from Västra's centre (medium) | median 474–498 e | least 232–293 e, median 389–479 e |
+| First harm | 8.3–8.6 s (the soak's seating), 15–17 s (the game's) | 8.6–15.9 s (medium), 8.2–12.5 s (hard) |
+
+Planted in this probe: with the part attacked as a ship, but the crash check seeing the parts, there were no crashes either, and the bots fired from as near as 130 e. With the crash check blind to the parts, Ada and Bruno flew in twice in each of three of the four seeds at medium. With the core before the generator, Västra broke up at 30.1–123.1 s, with spells of up to 62.6 s losing nothing.
+
+So the carrier now falls sooner to two bots than in the second round: they no longer die on its hull, and they no longer waste fire on the core. Whether a crew can hold it against them is question 11 and the human check.
+
+Nothing else moved. These changes act only on a steered mother ship, and on a bot that attacks a crewed one. The soak, the balance series and the ladder crew no one. Rerun after the second round:
+- the soak: its 1 000 duels and its 3 680 W8 lines are the same, line for line, as the first round's run, with no problems;
+- `:ai:slowTest`: every report's table is the same as the first round's (`fiender`, `klasser`, `klasser-neutral`, `lag`, `personalities`, `slungor`, `steg0`, `stege`);
+- the balance series' Moderskeppen row is still 167 / 205 / 28, team 0's share 45.25 %, 0.25 points inside the band;
+- the client-core slow tests (`SharedFramingTest`, `ShippedMissionChaosTest`) pass;
+- the lab's sum `0x1e14f245d0ef8b0a`, the medium duel's reference sum and the uncrewed mother ship's `0x3f354362c124d271` hold.
+
 ### Not checked
 
 - How the bots' coming feels to a crew, and whether the bots now come too soon or too readily. That is the W9b human check.
+- How the slide along a wall feels at the helm, and whether a carrier that follows a wall or slides round the planet does what a person means. That is the W9b human check.
+- A crew that fights back. In the probes the crew is idle; the reviewers' scripted gunners hit almost nothing.
 - Missiles and the computer's turrets against a crewed mother ship.
 - A level where a mother ship starts without its room to turn. No shipped level has one: Västra and Östra start far from every edge and from the planet.
 
@@ -227,7 +293,8 @@ The route above stands. The other team's bot now flies to Västra and fires at i
 
 10. Should a mother ship's turrets follow the rule set? For example, should they fire the laser under "Bara laser", or should a part of a mother ship be destroyed by one hit? Now neither does; the mother ship is the level's.
 11. How should the bots treat mother ships? Now:
-    - a bot in a team mode goes after a crewed enemy mother ship's turrets, then its core, when that is nearer than any enemy ship, or when there is none;
+    - a bot in a team mode goes after a crewed enemy mother ship's turrets, then its shield generators, then its core, when that is nearer than any enemy ship, or when there is none;
+    - it fires from outside the mother ship's reach and keeps out of the way of its parts; two medium bots then break up an idle crew's carrier in 30–48 s;
     - it leaves the computer's mother ships alone;
     - it fires no seeker at them;
     - the computer's turrets do not aim at a crewed enemy mother ship.

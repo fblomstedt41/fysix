@@ -39,8 +39,9 @@ final class TeamMatches {
   private TeamMatches() {}
 
   /**
-   * The shipped levels of the team modes, by file; {@code TeamLevelsListTest} holds it to the
-   * shipped levels.
+   * The shipped levels of the team modes, by file; {@code
+   * TeamBotsTest.theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel} holds it to the shipped
+   * levels.
    */
   static final List<String> LEVELS =
       List.of(

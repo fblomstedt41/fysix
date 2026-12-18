@@ -37,9 +37,11 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * path of a body circling a centre that stands still, and of every other anchored object; when the
  * move does not fit it turns where it stands if that fits, and stops. One at the helm keeps, once
  * it has it, the room to turn round where it stands: it does not move to where the circle its parts
- * sweep as it turns would not lie as clear as each part must. Should something that moves hold it
- * all the same, it goes on along its nose without the turn, or, asked to turn, backs away along its
- * tail, or goes on along its nose, to make room for the turn.
+ * sweep as it turns would not lie as clear as each part must. Where its step would not fit, or
+ * would leave that room, it slides: it takes as much of the step as runs along the edge it meets,
+ * so that it follows a wall, the field's edge or a body rather than stopping at it. Should
+ * something that moves hold it all the same, it goes on along its nose without the turn, or, asked
+ * to turn, backs away along its tail, or goes on along its nose, to make room for the turn.
  *
  * <p><b>What each part's loss does.</b> A hull section covers what lies behind it, and its loss
  * opens the way in. A turret's loss silences that turret. While a shield generator stands, the
@@ -73,6 +75,16 @@ final class MotherShips {
 
   /** How far beyond a hangar's circle and a fighter's a launched fighter comes out, in e. */
   private static final double DOOR_GAP = 4;
+
+  /**
+   * The angle by which a helm's slide along what holds it turns its step at a time, in radians: 3
+   * degrees. It sets how near the slide comes to running exactly along an edge that is not the
+   * field's, not how the ship flies.
+   */
+  private static final double SLIDE_STEP = StrictMath.toRadians(3);
+
+  /** How many of {@link #SLIDE_STEP} a slide may turn its step, either way: to 87 degrees. */
+  private static final int SLIDE_STEPS = 29;
 
   private final MotherShipDef[] defs;
   private final ShipDef[] classes;
@@ -574,6 +586,8 @@ final class MotherShips {
         vy[m] = nvy;
         heading[m] = newHeading;
         turned[m] = turn;
+      } else if (steered && slides(m, nvx, nvy, newHeading, turn, keepRoom)) {
+        // Slid along what held it.
       } else if (turn != 0 && fits(m, x[m], y[m], newHeading)) {
         vx[m] = 0;
         vy[m] = 0;
@@ -610,6 +624,57 @@ final class MotherShips {
         || tryStep(m, heading[m], first, 0, accel, keepRoom)
         || tryStep(m, newHeading, -first, turn, accel, keepRoom)
         || tryStep(m, heading[m], -first, 0, accel, keepRoom);
+  }
+
+  /**
+   * How a mother ship at the helm slides along what holds it (gate review W9b, round 2), when the
+   * step it asks would not fit, or would take it out of the room it has to turn round: it takes as
+   * much of the step as runs along the edge it meets. It tries the step's velocity along x alone
+   * and along y alone, the larger first, which is the slide along the field's edge exactly; then
+   * the velocity turned from its way by {@link #SLIDE_STEP} at a time, either way, and shortened by
+   * the cosine of the angle, which is the part of it along that way, up to {@link #SLIDE_STEPS}
+   * times. Each with the heading and the turn the step asked. Tells whether it moved.
+   */
+  private boolean slides(int m, double nvx, double nvy, double h, double turn, boolean keepRoom) {
+    boolean xFirst = StrictMath.abs(nvx) >= StrictMath.abs(nvy);
+    if (takes(m, xFirst ? nvx : 0, xFirst ? 0 : nvy, h, turn, keepRoom)
+        || takes(m, xFirst ? 0 : nvx, xFirst ? nvy : 0, h, turn, keepRoom)) {
+      return true;
+    }
+    for (int k = 1; k <= SLIDE_STEPS; k++) {
+      double cos = StrictMath.cos(k * SLIDE_STEP);
+      double sin = StrictMath.sin(k * SLIDE_STEP);
+      double ax = cos * (nvx * cos - nvy * sin);
+      double ay = cos * (nvx * sin + nvy * cos);
+      double bx = cos * (nvx * cos + nvy * sin);
+      double by = cos * (-nvx * sin + nvy * cos);
+      if (takes(m, ax, ay, h, turn, keepRoom) || takes(m, bx, by, h, turn, keepRoom)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Takes a step of a steered mother ship at a velocity, with a heading and a turn, when it then
+   * fits and, when it is to keep its room to turn, keeps it; tells whether it did.
+   */
+  private boolean takes(int m, double nvx, double nvy, double h, double turn, boolean keepRoom) {
+    if (nvx == 0 && nvy == 0) {
+      return false;
+    }
+    double nx = x[m] + nvx * DT;
+    double ny = y[m] + nvy * DT;
+    if ((keepRoom && !roomToTurn(m, nx, ny)) || !fits(m, nx, ny, h)) {
+      return false;
+    }
+    x[m] = nx;
+    y[m] = ny;
+    vx[m] = nvx;
+    vy[m] = nvy;
+    heading[m] = h;
+    turned[m] = turn;
+    return true;
   }
 
   /**

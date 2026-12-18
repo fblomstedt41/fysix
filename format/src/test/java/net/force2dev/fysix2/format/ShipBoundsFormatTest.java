@@ -85,6 +85,12 @@ class ShipBoundsFormatTest {
     refused("fuelMass", 0.11, "fuelMass: at most 0.1, not 0.11");
     refused("equipment.afterburner", 10.5, "equipment.afterburner: at most 10.0, not 10.5");
     refused("sideThrusters.force", 10_001, "sideThrusters.force: at most 10000.0, not 10001.0");
+    // The side thrusters over the mass as the engine: the scout's mass of 6 lets them push 6 000.
+    refused(
+        "sideThrusters.force",
+        6_001,
+        "sideThrusters.force: at most 1000.0 e/s² over the mass 6.0, not 1000.17");
+    refused("sideThrusters.settle", 10.5, "sideThrusters.settle: at most 10.0, not 10.5");
   }
 
   @Test
@@ -100,6 +106,9 @@ class ShipBoundsFormatTest {
     assertEquals(ShipDef.MOST_ENGINE_FORCE, read(strongest).engineForce());
     assertEquals(ShipDef.MOST_TURN_RATE, read(with("turnRate", 1_080)).turnRate());
     assertEquals(ShipDef.MOST_FUEL_MASS, read(with("fuelMass", 0.1)).fuelMass());
+    assertEquals(6_000, read(with("sideThrusters.force", 6_000)).sideThrusters().force());
+    assertEquals(
+        ShipDef.MOST_SETTLE, read(with("sideThrusters.settle", 10)).sideThrusters().settle());
   }
 
   /** Every ship class the repository ships or keeps as a sample, by file. */
@@ -120,7 +129,6 @@ class ShipBoundsFormatTest {
   }
 
   @Test
-  @Krav("FX_R11.20")
   void everyShippedClassAndSampleLiesWellInsideTheBounds() throws IOException {
     List<Path> files = shippedClasses();
     assertTrue(files.size() >= 15, "found " + files);
@@ -152,6 +160,9 @@ class ShipBoundsFormatTest {
       }
       if (ship.sideThrusters() != null) {
         assertTrue(ship.sideThrusters().force() * room <= ShipDef.MOST_SIDE_FORCE, name);
+        assertTrue(
+            ship.sideThrusters().force() / ship.mass() * room <= ShipDef.MOST_ACCELERATION, name);
+        assertTrue(ship.sideThrusters().settle() * room <= ShipDef.MOST_SETTLE, name);
       }
     }
   }

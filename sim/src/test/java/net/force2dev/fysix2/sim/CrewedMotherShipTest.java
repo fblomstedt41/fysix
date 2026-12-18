@@ -4,10 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
@@ -15,6 +20,7 @@ import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.Crew;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -440,12 +446,23 @@ class CrewedMotherShipTest {
    * 4000 e, the players' start points far from it.
    */
   private static MatchSetup crewedAt(double x, double y, double heading) {
+    return crewedAt(x, y, heading, b -> b);
+  }
+
+  /** The same, with walls or bodies added to the level. */
+  private static MatchSetup crewedAt(
+      double x,
+      double y,
+      double heading,
+      java.util.function.UnaryOperator<TestWorlds.Builder> more) {
     LevelDef level =
-        TestWorlds.level(4000, 4000)
-            .spawn(2000, 1800, 0)
-            .spawn(2200, 1800, 0)
-            .spawn(2000, 2200, 90)
-            .motherShip(new MotherShipDef("moder", "carrier", x, y, heading, 1, "guard", ""))
+        more.apply(
+                TestWorlds.level(4000, 4000)
+                    .spawn(2000, 1800, 0)
+                    .spawn(2200, 1800, 0)
+                    .spawn(2000, 2200, 90)
+                    .motherShip(
+                        new MotherShipDef("moder", "carrier", x, y, heading, 1, "guard", "")))
             .build();
     return new MatchSetup(
             level,
@@ -475,8 +492,10 @@ class CrewedMotherShipTest {
     for (int t = 0; t < 120 * 5; t++) {
       step(sim, into, PlayerInput.NONE);
     }
-    assertEquals(stuck.x(), ship(sim).x(), 1e-9, "it stands where it was stopped: " + ship(sim));
-    assertEquals(stuck.y(), ship(sim).y(), 1e-9);
+    // Held where it was stopped. Its nose's heading, a float, may leave a millionth of an e/s of
+    // its speed along the edge, which it slides at.
+    assertEquals(stuck.x(), ship(sim).x(), 1e-3, "it stands where it was stopped: " + ship(sim));
+    assertEquals(stuck.y(), ship(sim).y(), 1e-3);
     assertTrue(Math.hypot(stuck.x() - x, stuck.y() - y) > 150, "it drove there: " + stuck);
     double farthest = 0;
     double turned = 0;
@@ -527,6 +546,178 @@ class CrewedMotherShipTest {
           out[1] > Math.toRadians(170),
           "from the edge, " + turn + " turned it " + Math.toDegrees(out[1]) + " degrees");
     }
+  }
+
+  /** How far a mother ship's standing parts reach from its centre. */
+  private static double reach(MotherShipState m) {
+    double reach = 0;
+    for (MotherShipState.Part p : m.parts()) {
+      if (!p.destroyed()) {
+        reach = Math.max(reach, Math.hypot(p.x() - m.x(), p.y() - m.y()) + p.radius());
+      }
+    }
+    return reach;
+  }
+
+  /** How near a mother ship's centre is to the edge of a field of a width and a height. */
+  private static double toTheEdge(MotherShipState m, double width, double height) {
+    return Math.min(Math.min(m.x(), m.y()), Math.min(width - m.x(), height - m.y()));
+  }
+
+  /** A class as the game ships it. */
+  private static ShipDef shipped(String name) throws IOException {
+    Path file = Path.of("..", "assets", "data", "ships", name + ".json");
+    try (InputStream in = Files.newInputStream(file)) {
+      return Formats.readShip(in, file.toString());
+    }
+  }
+
+  /** A weapon as the game ships it. */
+  private static WeaponDef shippedWeapon(String name) throws IOException {
+    Path file = Path.of("..", "assets", "data", "weapons", name + ".json");
+    try (InputStream in = Files.newInputStream(file)) {
+      return Formats.readWeapon(in, file.toString());
+    }
+  }
+
+  /** A step of a match whose slots past the three players' are the mother ship's fighters. */
+  private static void stepAll(Simulation sim, PlayerInput helm) {
+    List<PlayerInput> in = new ArrayList<>(List.of(helm, PlayerInput.NONE, PlayerInput.NONE));
+    while (in.size() < sim.view().shipCount()) {
+      in.add(PlayerInput.NONE);
+    }
+    sim.step(new TickInput(sim.tick(), in, List.of()), e -> {});
+  }
+
+  private static PlayerInput pointAt(Simulation sim, double x, double y) {
+    MotherShipState m = ship(sim);
+    return new PlayerInput(0f, 1f, 0, (float) Math.atan2(y - m.y(), x - m.x()));
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void theGamesCarrierDrivenIntoACornerAtAnAngleKeepsItsRoomAndGetsOut() throws IOException {
+    // Moderskeppen's field and planet, the game's carrier crewed on Västra's line from its start
+    // into the north-east corner, 24.4 degrees off the long edge: where the gate's first round
+    // found it wedged, bow on one edge and side on the other, and where without its room to turn
+    // round it wedges again (gate review W9b, round 2).
+    LevelDef level =
+        TestWorlds.level(6000, 4000)
+            .body("mitten", 3000, 2000, 220, 60, 1100)
+            .spawn(500, 1500, 0)
+            .spawn(500, 2500, 0)
+            .spawn(5500, 2500, 180)
+            .motherShip(
+                new MotherShipDef(
+                    "moder",
+                    "enemy-carrier",
+                    4800,
+                    2000 + 2000 * 3200 / 4400.0,
+                    Math.toDegrees(Math.atan2(2000, 4400)),
+                    0,
+                    "guard",
+                    ""))
+            .build();
+    MatchSetup setup =
+        new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon(), shippedWeapon("spreader")),
+                List.of(pilot(0), pilot(0), pilot(1)),
+                0L,
+                MatchSetup.DUEL,
+                List.of(shipped("enemy-carrier"), shipped("enemy-drone")))
+            .withCrews(List.of(new Crew(0, 0, 1)));
+    List<PlayerInput> controls =
+        List.of(
+            new PlayerInput(0f, 1f, 0, Float.NaN), // replaced by pointing at the middle
+            new PlayerInput(1f, 1f, 0, Float.NaN),
+            new PlayerInput(-1f, 1f, 0, Float.NaN),
+            new PlayerInput(1f, 0f, 0, Float.NaN));
+    for (int c = 0; c < controls.size(); c++) {
+      Simulation sim = Simulations.create(setup);
+      double reach = reach(ship(sim));
+      for (int t = 0; t < 120 * 90; t++) {
+        stepAll(sim, pointAt(sim, 6000, 4000));
+        assertTrue(
+            toTheEdge(ship(sim), 6000, 4000) >= reach - 1e-9,
+            "driven in, it keeps its room to turn from the edge: " + ship(sim));
+      }
+      MotherShipState stuck = ship(sim);
+      assertTrue(
+          stuck.x() > 5800 && stuck.y() > 3800, "it slid along the edge into the corner: " + stuck);
+      double farthest = 0;
+      double turned = 0;
+      for (int t = 0; t < 120 * 60; t++) {
+        stepAll(sim, c == 0 ? pointAt(sim, 3000, 2000) : controls.get(c));
+        MotherShipState now = ship(sim);
+        assertTrue(toTheEdge(now, 6000, 4000) >= reach - 1e-9, "it keeps its room to turn: " + now);
+        farthest = Math.max(farthest, Math.hypot(now.x() - stuck.x(), now.y() - stuck.y()));
+        turned =
+            Math.max(
+                turned, Math.abs(Math.IEEEremainder(now.heading() - stuck.heading(), 2 * Math.PI)));
+      }
+      String control = c == 0 ? "pointing at the middle" : controls.get(c).toString();
+      assertTrue(
+          turned > Math.toRadians(150), control + " turned it " + Math.toDegrees(turned) + " deg");
+      assertTrue(
+          farthest > 300 || controls.get(c).thrust() == 0,
+          control + " took it " + farthest + " e from the corner");
+    }
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward() {
+    // Driven nose first against a wall's face, or the field's edge, and then steered along a
+    // heading that leans toward it by 10, 30 or 60 degrees from along it (80, 60 or 30 from
+    // straight at it): it slides along the face at the part of its speed that runs along it,
+    // keeping its room to turn from the face (gate review W9b, round 2). With the room kept and no
+    // slide it stood still, its step into the face refused; before the room it went on until a
+    // part touched, and stopped there.
+    for (double lean : new double[] {10, 30, 60}) {
+      // At least half of what its top speed, 25 e/s, along the face would take it in 30 s.
+      double least = 0.5 * 25 * Math.cos(Math.toRadians(lean)) * 30;
+      // The face of a wall to the east, at x = 3000; along it is south, -90 degrees.
+      Simulation wall =
+          Simulations.create(crewedAt(2500, 3000, 0, b -> b.box("wall", 3000, 500, 3400, 3500)));
+      double[] east = slide(wall, 0, -90 + lean, m -> 3000 - m.x());
+      assertTrue(east[0] > least, "along the wall, leaning " + lean + ": " + east[0] + " e");
+      assertTrue(east[1] >= east[2] - 1e-9, "its room kept from the wall: " + east[1]);
+      // The field's west edge; along it is south again, -90 degrees.
+      Simulation edge = Simulations.create(crewedAt(600, 3000, 180));
+      double[] west = slide(edge, 180, -90 - lean, MotherShipState::x);
+      assertTrue(west[0] > least, "along the edge, leaning " + lean + ": " + west[0] + " e");
+      assertTrue(west[1] >= west[2] - 1e-9, "its room kept from the edge: " + west[1]);
+    }
+  }
+
+  /**
+   * Drives the crewed mother ship along a heading, in degrees, for 30 s, against what stops it;
+   * then steers it along another for 30 s. Returns how far it went the second time, the least gap
+   * from its centre to the face, and its reach.
+   */
+  private static double[] slide(
+      Simulation sim,
+      double into,
+      double along,
+      java.util.function.ToDoubleFunction<MotherShipState> gap) {
+    PlayerInput driving = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(into));
+    for (int t = 0; t < 120 * 30; t++) {
+      step(sim, driving, PlayerInput.NONE);
+    }
+    MotherShipState stopped = ship(sim);
+    double least = gap.applyAsDouble(stopped);
+    PlayerInput steering = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(along));
+    for (int t = 0; t < 120 * 30; t++) {
+      step(sim, steering, PlayerInput.NONE);
+      least = Math.min(least, gap.applyAsDouble(ship(sim)));
+    }
+    MotherShipState now = ship(sim);
+    return new double[] {
+      Math.hypot(now.x() - stopped.x(), now.y() - stopped.y()), least, reach(stopped)
+    };
   }
 
   /**

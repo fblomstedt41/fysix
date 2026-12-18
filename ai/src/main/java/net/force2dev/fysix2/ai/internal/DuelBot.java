@@ -109,6 +109,12 @@ public final class DuelBot implements Bot {
   private ShipState part;
 
   /**
+   * The mother ship whose part {@link #part} is, as it stood when the bot chose; null with no part.
+   * The bot keeps out of its reach and out of the way of its parts (gate review W9b, round 2).
+   */
+  private MotherShipState partOf;
+
+  /**
    * How near a cautious bot lets the ship it attacks come, as a share of the distance it closes in
    * to, before it backs off (FX_R12.09, docs/adr/0082, 0092); 0 for as near as it comes.
    */
@@ -545,11 +551,16 @@ public final class DuelBot implements Bot {
       target = intruder >= 0 ? intruder : target;
     }
     part = null;
+    partOf = null;
     if (teams.on() && first < 0 && EnemyDef.HUNT.equals(orders.behaviour())) {
       // People aboard a mother ship of another team: its part comes before a farther ship
       // (gate review W9b, B1).
-      part = crewedPart(view, me.team(), ship, target >= 0 ? view.ship(target) : null);
-      target = part != null ? -1 : target;
+      PartTarget crewed = crewedPart(view, me.team(), ship, target >= 0 ? view.ship(target) : null);
+      if (crewed != null) {
+        part = crewed.part();
+        partOf = crewed.mother();
+        target = -1;
+      }
     }
     double aim = Double.NaN;
     attackAim = Double.NaN;
@@ -856,7 +867,7 @@ public final class DuelBot implements Bot {
         return task;
       }
       doing = Doing.ATTACK;
-      return attack(view, ship, me, part, aim);
+      return attackPart(view, ship, me, aim);
     }
     double near = target >= 0 ? distance(ship, view.ship(target)) : Double.MAX_VALUE;
     return switch (orders.behaviour()) {
@@ -1223,8 +1234,8 @@ public final class DuelBot implements Bot {
    * Where to point to get away from a crash ahead, or NaN when the coming path is safe. The path is
    * the one the ship would follow with the engine off, as far ahead as its look-ahead, its reaction
    * time and the time its engine needs to stop it from the speed it has. A body it would fall into,
-   * a wall or the edge it would come near, a ship it touches and a ship it will hit each push it
-   * away; it thrusts along the sum.
+   * a wall or the edge it would come near, a part of the mother ship it attacks that it would come
+   * near, a ship it touches and a ship it will hit each push it away; it thrusts along the sum.
    */
   private double awayFromCrash(WorldView view, int slot, ShipState ship) {
     double engine = view.status(slot).acceleration();
@@ -1287,6 +1298,13 @@ public final class DuelBot implements Bot {
         break;
       }
     }
+    if (partOf != null) {
+      // The parts of the mother ship it attacks, where they will be as the ship moves on: it does
+      // not fly into its hull (gate review W9b, round 2).
+      double[] off = partAhead(partOf, path, margin);
+      pushX += off[0];
+      pushY += off[1];
+    }
     // Another ship: pull away from one it touches, for two ships resting against each other stop
     // fighting (telemetry W4, B1), and get out of the way of one it will hit within the dodge time.
     for (int i = 0; i < view.shipCount(); i++) {
@@ -1322,6 +1340,32 @@ public final class DuelBot implements Bot {
       return Double.NaN;
     }
     return StrictMath.atan2(pushY, pushX);
+  }
+
+  /**
+   * The way out from the first standing part of a mother ship that its coming path comes within a
+   * reach of, each part where the mother ship will have carried it by then, as a unit; (0, 0) when
+   * it comes near none.
+   */
+  private static double[] partAhead(MotherShipState mother, PredictedPath path, double reach) {
+    List<Vec2> points = path.points();
+    for (int k = 0; k < points.size(); k++) {
+      double t = (k + 1) * path.secondsBetween();
+      Vec2 point = points.get(k);
+      for (MotherShipState.Part p : mother.parts()) {
+        if (p.destroyed()) {
+          continue;
+        }
+        double dx = point.x() - (p.x() + mother.velocityX() * t);
+        double dy = point.y() - (p.y() + mother.velocityY() * t);
+        double near = p.radius() + reach;
+        if (dx * dx + dy * dy < near * near) {
+          double[] away = unit(dx, dy);
+          return away[0] == 0 && away[1] == 0 ? new double[] {0, 1} : away;
+        }
+      }
+    }
+    return new double[] {0, 0};
   }
 
   /**
@@ -1822,57 +1866,128 @@ public final class DuelBot implements Bot {
     }
   }
 
+  /** A part of a mother ship to shoot at, as a ship that moves with it, and its mother ship. */
+  private record PartTarget(ShipState part, MotherShipState mother) {}
+
   /**
    * The part to shoot at of a mother ship of another team that people crew (gate review W9b, B1),
    * when it is nearer than the ship it would otherwise attack, or there is none: the nearest
-   * standing turret of such a mother ship, or of one with no turret left its core, while it stands.
-   * As a ship that moves with the mother ship; null for none. A mother ship no one crews is left
-   * alone, as before.
+   * standing turret of such a mother ship; with no turret left, its nearest standing shield
+   * generator, for while one stands the core takes no damage (round 2); with neither, its core.
+   * Null for none. A mother ship no one crews is left alone, as before.
    */
-  private static ShipState crewedPart(WorldView view, int team, ShipState ship, ShipState other) {
+  private static PartTarget crewedPart(WorldView view, int team, ShipState ship, ShipState other) {
     double best = other == null ? Double.MAX_VALUE : distance(ship, other);
-    ShipState found = null;
+    PartTarget found = null;
     for (MotherShipState mother : view.motherShips()) {
       if (mother.destroyed()
           || mother.team() == team
           || (mother.helm() == Crew.NONE && mother.gunner() == Crew.NONE)) {
         continue;
       }
-      MotherShipState.Part aimed = null;
-      double nearest = Double.MAX_VALUE;
-      for (MotherShipState.Part p : mother.parts()) {
-        if (!p.destroyed() && PartDef.TURRET.equals(p.kind())) {
-          double d = StrictMath.hypot(p.x() - ship.x(), p.y() - ship.y());
-          if (d < nearest) {
-            nearest = d;
-            aimed = p;
-          }
-        }
-      }
-      if (aimed == null) {
-        for (MotherShipState.Part p : mother.parts()) {
-          if (!p.destroyed() && PartDef.CORE.equals(p.kind())) {
-            nearest = StrictMath.hypot(p.x() - ship.x(), p.y() - ship.y());
-            aimed = p;
-          }
-        }
-      }
-      if (aimed != null && nearest < best) {
+      MotherShipState.Part aimed = nearestPart(mother, PartDef.TURRET, ship);
+      aimed = aimed != null ? aimed : nearestPart(mother, PartDef.SHIELD, ship);
+      aimed = aimed != null ? aimed : nearestPart(mother, PartDef.CORE, ship);
+      double nearest =
+          aimed == null
+              ? Double.MAX_VALUE
+              : StrictMath.hypot(aimed.x() - ship.x(), aimed.y() - ship.y());
+      if (nearest < best) {
         best = nearest;
         found =
-            new ShipState(
-                aimed.x(),
-                aimed.y(),
-                mother.velocityX(),
-                mother.velocityY(),
-                mother.heading(),
-                0,
-                0,
-                aimed.radius(),
-                false);
+            new PartTarget(
+                new ShipState(
+                    aimed.x(),
+                    aimed.y(),
+                    mother.velocityX(),
+                    mother.velocityY(),
+                    mother.heading(),
+                    0,
+                    0,
+                    aimed.radius(),
+                    false),
+                mother);
       }
     }
     return found;
+  }
+
+  /** The standing part of a kind of a mother ship nearest a ship; null for none. */
+  private static MotherShipState.Part nearestPart(
+      MotherShipState mother, String kind, ShipState ship) {
+    MotherShipState.Part found = null;
+    double nearest = Double.MAX_VALUE;
+    for (MotherShipState.Part p : mother.parts()) {
+      if (!p.destroyed() && kind.equals(p.kind())) {
+        double d = StrictMath.hypot(p.x() - ship.x(), p.y() - ship.y());
+        if (d < nearest) {
+          nearest = d;
+          found = p;
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
+   * Attacks a part of a crewed mother ship (gate review W9b, round 2) from outside the mother
+   * ship's reach, so that it does not fly into its hull: it comes no nearer the mother ship's
+   * centre than the reach of its standing parts, its own radius and its margin, and keeps the room
+   * it needs to stop in, at its engine's acceleration after its reaction time, from the speed it
+   * closes at. Nearer, it goes back out to the share of its firing range it closes in to, or to
+   * twice its margin outside that reach, the farther; out there it closes in as on a ship while the
+   * part is beyond that share of its firing range, and otherwise holds and fires.
+   */
+  private PlayerInput attackPart(WorldView view, ShipState ship, ShipStatus me, double aim) {
+    if (!Walls.clearLine(view.walls(), ship.x(), ship.y(), part.x(), part.y())) {
+      return detour(view, ship, part);
+    }
+    MotherShipState mother = partOf;
+    double[] out = unit(ship.x() - mother.x(), ship.y() - mother.y());
+    if (out[0] == 0 && out[1] == 0) {
+      out = new double[] {0, 1};
+    }
+    double apart = StrictMath.hypot(ship.x() - mother.x(), ship.y() - mother.y());
+    double reach = ship.radius() + values.margin();
+    for (MotherShipState.Part p : mother.parts()) {
+      if (!p.destroyed()) {
+        reach =
+            StrictMath.max(
+                reach,
+                StrictMath.hypot(p.x() - mother.x(), p.y() - mother.y())
+                    + p.radius()
+                    + ship.radius()
+                    + values.margin());
+      }
+    }
+    double hold = StrictMath.max(reach + values.margin(), values.closeIn() * range());
+    // How fast it closes on the mother ship's centre, and the room it needs to stop.
+    double closing =
+        -((ship.velocityX() - mother.velocityX()) * out[0]
+            + (ship.velocityY() - mother.velocityY()) * out[1]);
+    double engine = me.acceleration();
+    double stopping =
+        closing <= 0
+            ? 0
+            : engine > 0
+                ? closing * level.reactionTime() + closing * closing / (2 * engine)
+                : Double.MAX_VALUE;
+    if (apart - stopping < reach) {
+      return steer(
+          ship,
+          me,
+          mother.x() + out[0] * hold,
+          mother.y() + out[1] * hold,
+          view.gravityAt(ship.x(), ship.y()));
+    }
+    float thrust =
+        !saving
+                && distance(ship, part) > values.closeIn() * range()
+                && apart - stopping > hold
+                && closing(ship, part) < values.approachSpeed() * level.eagerness()
+            ? 1f
+            : 0f;
+    return new PlayerInput(0f, thrust, 0, (float) aim);
   }
 
   /** A target as one that has landed: it moves straight, and gravity does not pull it. */

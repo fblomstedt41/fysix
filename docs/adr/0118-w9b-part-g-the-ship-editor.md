@@ -126,7 +126,7 @@ FX_R11.20 stays `pågår` until the W9b human check: whether the ship editor ser
 
 **The ship format bounds a class's values (flight-lab judge, `flyglabb-grind.md`, B3).** The format accepted any engine force that was not negative, and the editor set it with no range. The engine's jet reaches `jet.range × engineForce / jet.referenceForce` behind the ship (60 e for the fighter's 2 200), and pushes what lies in it by the engine's force over that thing's mass. The judge flew an own class of mass 1 000 000 and engine force 1 000 000 000. Its jet reached a fighter 6 540 e away and changed its velocity to (−445 271, 430 328) e/s in one step. Ship format 6 freezes at this gate, and a tighter check after it needs version 7, so the bounds come now.
 
-The builder's choice: each value of a class has bounds, public constants on `ShipDef` beside `MOST_CORNERS`. The format's check (`DataChecks.ship`) refuses a class outside them by the value's name, for example "engineForce: at most 10000.0, not 220000.0". Each bound is inclusive. The bounds are wide enough that every shipped class and sample passes with room, at least half again inside each bound, which a test holds. They are tight enough that the jet reaches no more than 273 e and pushes no harder than 5 000 e/s² at the nozzle.
+The builder's choice: each value in the table below has bounds, public constants on `ShipDef` beside `MOST_CORNERS`. The values the table does not name are not bounded above; see "What is not bounded" below. The format's check (`DataChecks.ship`) refuses a class outside them by the value's name, for example "engineForce: at most 10000.0, not 220000.0". Each bound is inclusive. The bounds are wide enough that every shipped class and sample passes with room, at least half again inside each bound, which a test holds. They are tight enough that the jet reaches no more than 273 e and pushes no harder than 5 000 e/s² at the nozzle.
 
 | Value | Bound | The shipped extreme |
 |---|---|---|
@@ -145,25 +145,38 @@ The builder's choice: each value of a class has bounds, public constants on `Shi
 | `fuelMass` | at most 0.1 (`MOST_FUEL_MASS`) | every class's 0.01 |
 | each piece of `equipment` | at most 10 (`MOST_EQUIPMENT_MASS`) | the defender's afterburner's 1.5 |
 | `sideThrusters.force` | at most 10 000 (`MOST_SIDE_FORCE`, the engine's most) | the scout's 650 |
+| `sideThrusters.force` over `mass` | at most 1 000 e/s² (`MOST_ACCELERATION`, as the engine's) | the scout's 108 |
+| `sideThrusters.settle` | at most 10 s (`MOST_SETTLE`) | the scout's 0.5 |
+| each of `magazines` | 1 to 1 000 rounds, as before part G | the minelayer's 6 mines |
+
+The two side-thruster rows came in the gate's second round (`arkitektur-grind.md` R2-B2, `flyglabb-grind.md` R2-N1). Before them, a class of mass 2 with side thrusters of 10 000 and a `settle` of 10⁹ was read: a sideways push of 5 000 e/s², five times what its engine was allowed.
+
+**What is not bounded.** These values are checked only as before part G (a number, positive or not negative, or within the class's radius), with no upper bound:
+
+- a side thruster's `offset`, held within the class's radius, which is bounded;
+- a mother ship's motion and fighters: `mother.maxSpeed`, `sight`, `standoff`, `launchEvery`, `pull` and `pullRange`. `launchMost` (1 to 16) and `launchTotal` (1 to 1 000) were bounded already;
+- a mother ship's parts: each part's `hull`, and a turret's `turnRate` and `fieldOfViewDegrees` (above 0, at most 360). A part's place and radius lie within the class's radius, which is bounded.
+
+The ship editor makes no mother ship and shows no side thrusters, so only a hand-edited file reaches these. They freeze with format 6 as they are: a bound on any of them later needs version 7. Question 9 covers them.
 
 The lower bounds that were there stay: a positive radius, mass and hull, and nothing negative. The bounds hold for every class, mother ships too, and, as the outline's check does, for every ship version read, after its migration. No shipped file and no sample of any version breaks them. An own class saved since part G that breaks them is refused by name when the game reads the own classes, and the game goes on. Nothing has shipped, so only a tester's file can be such a class.
 
 These are the format's bounds, frozen with format 6 at this gate: a looser bound later is a widening, a tighter one needs version 7. Question 4 asks whether the editor should hold an own class to narrower ranges of its own, nearer the game's classes. An answer to it is wanted before the freeze: if the customer wants the format itself to hold such ranges, they must be set now.
 
-**The jet's push is held to the hard cap.** The jets push after the ships have moved and been capped (`World.advance`), so a ship's velocity could stand far above the hard cap until its next move. The judge saw about 620 000 e/s, 400 times the cap of 1 500, reported in `WorldView` to the bots and the display. FX_R04.15 calls the cap a safety limit for every object. This was a fault of the simulation, now mended: `Jets.push` holds each ship and loose object it pushes to the hard cap, as their move holds them. A velocity below the cap is not touched, so with the shipped classes nothing changes. The lab's sum `0x1e14f245d0ef8b0a` holds, with 103 of 103 rows met. So do the medium duel's reference sum (`MatchDeterminismTest`) and the uncrewed mother ship's (`0x3f354362c124d271`).
+**The jet's push is held to the hard cap.** The jets push after the ships have moved and been capped (`World.advance`), so a ship's velocity could stand far above the hard cap until its next move. The judge saw about 620 000 e/s, 400 times the cap of 1 500, reported in `WorldView` to the bots and the display. FX_R04.15 calls the cap a safety limit for every object. This was a fault of the simulation, now mended for ships and loose objects: `Jets.push` holds each ship and loose object it pushes to the hard cap, as their move holds them. Shots are not held: the jet pushes a shot with no cap, and nothing in `sim` holds a shot to the hard cap. That gap is older than W9b, and is left for FX_R04.15's own audit (`krav-grind.md` R2-N2). A velocity below the cap is not touched, so with the shipped classes nothing changes. The lab's sum `0x1e14f245d0ef8b0a` holds, with 103 of 103 rows met. So do the medium duel's reference sum (`MatchDeterminismTest`) and the uncrewed mother ship's (`0x3f354362c124d271`).
 
 ### Tests
 
 - `ShipBoundsFormatTest` (`format`), tagged FX_R11.20:
-  - each bound refuses a value beyond it by name, read from a file: the radius and the mass at both ends, the engine force, the acceleration, the turn rate, the hull, the shield and its delay and rate, the energy and its rate, the fuel and its mass, a piece of equipment's mass, and the side thrusters' force;
-  - a value at its bound is read;
-  - every shipped class, the stress level's ship and every sample of every version lies at least half again inside each bound.
-  - Planted: the bounds skipped fails at the first refusal.
+  - each bound refuses a value beyond it by name, read from a file: the radius and the mass at both ends, the engine force, the acceleration, the turn rate, the hull, the shield and its delay and rate, the energy and its rate, the fuel and its mass, a piece of equipment's mass, the side thrusters' force, their force over the mass, and their `settle`;
+  - a value at its bound is read.
+  - Planted: the bounds skipped fails at the first refusal. In the second round, the side thrusters' force over the mass loosened a billionfold fails, and so does `settle`'s bound loosened the same.
+- `ShipBoundsFormatTest.everyShippedClassAndSampleLiesWellInsideTheBounds`, untagged since the second round, for it checks the data, not the format: every shipped class, the stress level's ship and every sample of every version lies at least half again inside each bound.
 - `ShipDocumentTest.aClassBeyondTheFormatsBoundsIsNamedAndNotSaved` (`editor-core`), tagged FX_R11.20. A class with the judge's ten-times engine of 220 000 is refused by name, and not saved; so is one whose engine pushes its light hull at 1 500 e/s². Within both bounds it is saved.
 - `JetTest.whatTheJetPushesIsHeldToTheHardCap` (`sim`), tagged FX_R05.05 and FX_R04.15. An engine of 1 000 000 000 on a mass of 1 000 000 pushes a fighter behind it to exactly the hard cap, and a stone to no more than the cap.
   - Planted: the old `Jets` fails at "the fighter at the hard cap … but was 757575.2".
 
 ### Questions for the customer
 
-9. Are the format's bounds in the table above right for format 6? Wanted before the W9b gate's freeze, with question 4.
+9. Are the format's bounds in the table above right for format 6, and may the values under "What is not bounded" (a mother ship's motion, fighters and parts, a side thruster's offset) freeze unbounded? Wanted before the W9b gate's freeze, with question 4.
 
