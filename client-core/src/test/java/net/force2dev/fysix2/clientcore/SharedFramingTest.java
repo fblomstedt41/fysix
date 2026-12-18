@@ -143,7 +143,7 @@ class SharedFramingTest {
                 pilots,
                 0L,
                 mode,
-                List.of(),
+                ShippedMatches.enemyShips(data),
                 null,
                 "medium",
                 team ? 3 : 0));
@@ -192,7 +192,8 @@ class SharedFramingTest {
       for (int step = 0; step < 2; step++) {
         List<PlayerInput> controls = new ArrayList<>();
         for (int slot = 0; slot < sim.view().shipCount(); slot++) {
-          controls.add(slot < bots.size() ? bots.get(slot).decide(sim.view(), slot) : null);
+          controls.add(
+              slot < bots.size() ? bots.get(slot).decide(sim.view(), slot) : PlayerInput.NONE);
         }
         List<SimEvent> stepped = new ArrayList<>();
         sim.step(new TickInput(sim.tick(), controls, List.of()), stepped::add);

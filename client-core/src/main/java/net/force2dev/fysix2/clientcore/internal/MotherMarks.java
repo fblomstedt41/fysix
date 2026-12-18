@@ -1,12 +1,14 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.List;
+import java.util.function.IntFunction;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.sim.api.Crew;
 import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -32,16 +34,23 @@ final class MotherMarks {
 
   private MotherMarks() {}
 
+  /** How far beyond a crewed mother ship's radius its gunner's aim is drawn, in e. */
+  private static final double AIM_REACH = 120;
+
   /**
    * Adds the mother ships to a pane's scene in play, in the computer's colour: the outline of its
-   * class, and its parts.
+   * class, and its parts. A mother ship with players aboard (FX_R03.13, docs/adr/0117) has its
+   * outline in the colour of the player at its helm, or else at its guns, and its gunner's aim as a
+   * faint line from its centre past its rim, in the gunner's colour.
    *
    * @param view the world
    * @param classes the classes of the computer's ships, which hold the mother ships'
+   * @param colourOf the colour of a player's slot
    */
   static void add(
       WorldView view,
       List<ShipDef> classes,
+      IntFunction<Palette> colourOf,
       CameraState camera,
       int width,
       int height,
@@ -52,9 +61,33 @@ final class MotherMarks {
         continue;
       }
       ShipDef ship = classOf(mother.ship(), classes);
+      int crew = mother.helm() != Crew.NONE ? mother.helm() : mother.gunner();
+      Palette colour = crew != Crew.NONE ? colourOf.apply(crew) : Palette.RED;
       if (ship != null) {
         out.add(
-            outline(ship.shape(), mother.x(), mother.y(), mother.heading(), camera, width, height));
+            outline(
+                ship.shape(),
+                mother.x(),
+                mother.y(),
+                mother.heading(),
+                colour,
+                camera,
+                width,
+                height));
+      }
+      if (mother.gunner() != Crew.NONE && !Double.isNaN(mother.aim())) {
+        double reach = mother.radius() + AIM_REACH;
+        out.add(
+            new DrawList.Polyline(
+                new float[] {
+                  camera.screenX(mother.x(), width),
+                  camera.screenY(mother.y(), height),
+                  camera.screenX(mother.x() + Math.cos(mother.aim()) * reach, width),
+                  camera.screenY(mother.y() + Math.sin(mother.aim()) * reach, height)
+                },
+                false,
+                colourOf.apply(mother.gunner()),
+                0.5f));
       }
       if (mother.shield() > 0) {
         float alpha = (float) (0.15 + 0.35 * mother.shield() / Math.max(1, mother.fullShield()));
@@ -87,6 +120,7 @@ final class MotherMarks {
       double x,
       double y,
       double heading,
+      Palette colour,
       CameraState camera,
       int width,
       int height) {
@@ -98,7 +132,7 @@ final class MotherMarks {
       xy[i * 2] = camera.screenX(x + p.x() * cos - p.y() * sin, width);
       xy[i * 2 + 1] = camera.screenY(y + p.x() * sin + p.y() * cos, height);
     }
-    return new DrawList.Polyline(xy, true, Palette.RED, 1f);
+    return new DrawList.Polyline(xy, true, colour, 1f);
   }
 
   /**
@@ -311,7 +345,9 @@ final class MotherMarks {
                 0.8f));
         continue;
       }
-      out.add(outline(ship.shape(), mother.x(), mother.y(), heading, camera, width, height));
+      out.add(
+          outline(
+              ship.shape(), mother.x(), mother.y(), heading, Palette.RED, camera, width, height));
       double cos = Math.cos(heading);
       double sin = Math.sin(heading);
       for (PartDef part : ship.mother().parts()) {

@@ -111,6 +111,11 @@ public final class ShippedMatches {
     return data.file(path);
   }
 
+  /** The classes of the computer's ships the game gives a match, the mother ships' among them. */
+  public static List<ShipDef> enemyShips(GameData data) {
+    return data.enemyShips;
+  }
+
   /** The game's weapons. */
   public static List<net.force2dev.fysix2.format.api.WeaponDef> weapons(GameData data) {
     return data.weapons();

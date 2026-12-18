@@ -383,6 +383,8 @@ public final class World implements Simulation {
       respawns.serveBy(teamPlay);
     }
     respawns.avoid(motherShips);
+    // The players aboard a mother ship leave their own ships (FX_R03.13, docs/adr/0117).
+    motherShips.crew(setup == null ? List.of() : setup.crews());
     this.mines = new Mines(ships, free, combat);
     this.pickups =
         new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);
@@ -593,6 +595,7 @@ public final class World implements Simulation {
     dragAndSoftEdge();
     looseCollisions.rememberStart();
     // The mother ships move their parts before the loose objects move (docs/adr/0084).
+    motherShips.steer(input.players());
     motherShips.move();
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);

@@ -76,6 +76,10 @@ final class Respawns {
   void step(long now, boolean matchOver, List<SimEvent> out) {
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {
+        if (motherShips != null && motherShips.aboard(i) >= 0) {
+          // Aboard a mother ship: it comes back only when that ship is destroyed (FX_R03.13).
+          continue;
+        }
         if (ships.lives[i] > 0 && !matchOver && --ships.respawnIn[i] <= 0) {
           comeBack(i, now, out);
         }

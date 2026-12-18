@@ -25,6 +25,7 @@ import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
+import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -527,7 +528,7 @@ public final class GameView {
                   .get(slot)
                   .update(
                       view,
-                      state,
+                      focus(view, slot),
                       view.status(slot).team(),
                       tuning,
                       aspect,
@@ -536,6 +537,16 @@ public final class GameView {
               : fixedHalf();
       // Held, the full-zoom key shows the largest view whatever the player's own zoom, so the view
       // asked for is scaled up by it (FX_R08.11).
+      MotherShipState mother = aboard(view, slot);
+      if (mother != null) {
+        // Aboard a mother ship, the view holds the whole ship and some of its fighting distance
+        // round it (FX_R03.13, docs/adr/0117).
+        wanted =
+            Math.max(
+                wanted,
+                Math.min(
+                    tuning.cameraMaxView(), mother.radius() + tuning.cameraFightDistance() / 2));
+      }
       half[slot] =
           person && input.isHeld(player, Action.ZOOM_FULL)
               ? tuning.cameraMaxView() * factor[slot]
@@ -756,7 +767,7 @@ public final class GameView {
       return listeners;
     }
     for (int slot = 0; slot < players.size(); slot++) {
-      ShipState state = view.ship(slot);
+      ShipState state = focus(view, slot);
       listeners.add(
           new AudioDirector.Listener(state.x(), state.y(), half[slot] / factor[slot] * aspect));
     }
@@ -854,10 +865,10 @@ public final class GameView {
     double maxY = -Double.MAX_VALUE;
     double largest = 0;
     for (int slot = 0; slot < players.size(); slot++) {
-      if (view.status(slot).destroyed()) {
+      if (!inPlay(view, slot)) {
         continue;
       }
-      ShipState state = view.ship(slot);
+      ShipState state = focus(view, slot);
       minX = Math.min(minX, state.x());
       maxX = Math.max(maxX, state.x());
       minY = Math.min(minY, state.y());
@@ -916,10 +927,10 @@ public final class GameView {
     double maxY = -Double.MAX_VALUE;
     for (int pass = 0; pass < 2 && minX > maxX; pass++) {
       for (int slot = 0; slot < players.size(); slot++) {
-        if (pass == 0 && view.status(slot).destroyed()) {
+        if (pass == 0 && !inPlay(view, slot)) {
           continue;
         }
-        ShipState state = view.ship(slot);
+        ShipState state = focus(view, slot);
         double x = state.x() + state.velocityX() * between;
         double y = state.y() + state.velocityY() * between;
         minX = Math.min(minX, x);
@@ -987,7 +998,7 @@ public final class GameView {
     for (int slot = 0; slot < n; slot++) {
       int x = (slot % 2) * paneWidth;
       int y = two ? 0 : (slot < 2 ? paneHeight : 0);
-      ShipState state = view.ship(slot);
+      ShipState state = focus(view, slot);
       CameraState camera =
           Camera.follow(state, alpha, half[slot], factor[slot], view, paneWidth, paneHeight);
       panes.add(
@@ -1004,6 +1015,42 @@ public final class GameView {
               List.of(slot)));
     }
     return panes;
+  }
+
+  /** The mother ship a seat is aboard, at its helm or its guns (FX_R03.13), or null. */
+  static MotherShipState aboard(WorldView view, int slot) {
+    for (MotherShipState mother : view.motherShips()) {
+      if (!mother.destroyed() && mother.aboard(slot)) {
+        return mother;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * What a seat's camera follows: its own ship, or the mother ship it is aboard, as a ship of its
+   * radius where it is, moving as it moves.
+   */
+  static ShipState focus(WorldView view, int slot) {
+    MotherShipState mother = aboard(view, slot);
+    return mother == null
+        ? view.ship(slot)
+        : new ShipState(
+            mother.x(),
+            mother.y(),
+            mother.velocityX(),
+            mother.velocityY(),
+            mother.heading(),
+            0,
+            0,
+            mother.radius(),
+            false,
+            0);
+  }
+
+  /** Tells whether a seat is in play: its ship, or aboard a mother ship. */
+  private static boolean inPlay(WorldView view, int slot) {
+    return !view.status(slot).destroyed() || aboard(view, slot) != null;
   }
 
   /** Keeps what in play a pane shows, and gives it back. */
@@ -1115,7 +1162,14 @@ public final class GameView {
             },
             over -> {
               addSpeedLines(view, alpha, camera, width, height, over);
-              MotherMarks.add(view, computerShapes, camera, width, height, over);
+              MotherMarks.add(
+                  view,
+                  computerShapes,
+                  slot -> PlayerLook.COLOURS.get(looks.get(slot)),
+                  camera,
+                  width,
+                  height,
+                  over);
               TeamMarks.addCarried(view, camera, width, height, over);
             });
     List<Light> lights =
@@ -1298,7 +1352,17 @@ public final class GameView {
                 ? texts.format("bot.named", names.get(slot))
                 : texts.format("hud.playerBot", player)
             : names.get(slot) != null ? names.get(slot) : texts.format("player.name", player));
-    if (status.destroyed()) {
+    MotherShipState mother = aboard(view, slot);
+    if (mother != null) {
+      // Aboard a mother ship: the post, and at the helm the ship's speed (FX_R03.13).
+      lines.add(
+          mother.helm() == slot
+              ? texts.format(
+                  "hud.helm",
+                  mother.id(),
+                  Texts.number(Math.hypot(mother.velocityX(), mother.velocityY()), 0))
+              : texts.format("hud.gunner", mother.id()));
+    } else if (status.destroyed()) {
       lines.add(
           status.lives() > 0
               ? texts.format("hud.respawn", Texts.number(status.respawnIn(), 1))
@@ -1396,9 +1460,10 @@ public final class GameView {
     if (dryLeft[slot] > 0) {
       lines.add(texts.get("hud.backDry"));
     }
-    if (!status.destroyed()) {
-      // A mother ship near: its parts and what is left of them (FX_R03.12, docs/adr/0084).
-      MotherMarks.display(view, state, tuning.cameraFightDistance(), texts, lines);
+    if (!status.destroyed() || mother != null) {
+      // A mother ship near: its parts and what is left of them (FX_R03.12, docs/adr/0084); aboard
+      // one, its own first.
+      MotherMarks.display(view, focus(view, slot), tuning.cameraFightDistance(), texts, lines);
     }
     // The points of the player's aerobatics, and the stunt just flown (FX_R13.05).
     stunts.display(slot, texts, lines);

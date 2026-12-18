@@ -34,6 +34,8 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * @param scoreLimit in a team mode, the points that win the match at once, first to them; 0 for
  *     none, when the most points win when the time is out (FX_R09.01.05). Not negative, and 0 for
  *     any other mode (docs/adr/0081)
+ * @param crews the players aboard the level's mother ships, at most one crew to a ship (FX_R03.13,
+ *     docs/adr/0117); empty for a match where none is
  */
 public record MatchSetup(
     LevelDef level,
@@ -46,7 +48,8 @@ public record MatchSetup(
     List<ShipDef> ships,
     MissionDef mission,
     String difficulty,
-    int scoreLimit) {
+    int scoreLimit,
+    List<Crew> crews) {
 
   /** The last ship or team in play wins (FX_R09.01.01). */
   public static final String DUEL = "duel";
@@ -118,6 +121,7 @@ public record MatchSetup(
     weapons = List.copyOf(weapons);
     pilots = List.copyOf(pilots);
     ships = List.copyOf(ships);
+    crews = List.copyOf(crews);
     if (!DUEL.equals(mode)
         && !RACE.equals(mode)
         && !RACE_FIRST.equals(mode)
@@ -129,6 +133,70 @@ public record MatchSetup(
     if (scoreLimit < 0) {
       throw new IllegalArgumentException("the limit of points must not be negative: " + scoreLimit);
     }
+  }
+
+  /**
+   * A match where no player is aboard a mother ship, as every match before W9b.
+   *
+   * @param level the level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilots one per player slot
+   * @param seed the seed
+   * @param mode how the match is played and won
+   * @param ships the ship classes the level's computer ships may fly
+   * @param mission the mission played, or null
+   * @param difficulty the level of difficulty
+   * @param scoreLimit the points that win a team mode at once, or 0
+   */
+  public MatchSetup(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      List<Pilot> pilots,
+      long seed,
+      String mode,
+      List<ShipDef> ships,
+      MissionDef mission,
+      String difficulty,
+      int scoreLimit) {
+    this(
+        level,
+        tuning,
+        rules,
+        weapons,
+        pilots,
+        seed,
+        mode,
+        ships,
+        mission,
+        difficulty,
+        scoreLimit,
+        List.of());
+  }
+
+  /**
+   * The same match with players aboard the level's mother ships (FX_R03.13).
+   *
+   * @param crews the crews, at most one to a mother ship
+   * @return the setup
+   */
+  public MatchSetup withCrews(List<Crew> crews) {
+    return new MatchSetup(
+        level,
+        tuning,
+        rules,
+        weapons,
+        pilots,
+        seed,
+        mode,
+        ships,
+        mission,
+        difficulty,
+        scoreLimit,
+        crews);
   }
 
   /**

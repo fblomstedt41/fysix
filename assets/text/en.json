@@ -1326,6 +1326,8 @@
     "fieldHelp.motherShipDef.behaviour" : "How it moves: hold its place, follow a path, or hunt the nearest ship it sees.",
     "field.motherShipDef.path" : "Path",
     "fieldHelp.motherShipDef.path" : "The path it follows, by name, when it is to follow one. Empty otherwise.",
+    "hud.helm" : "Helm of {0}, speed {1}",
+    "hud.gunner" : "Guns of {0}",
     "hud.motherShip" : "{0}: shield {1}",
     "hud.motherCore" : "Core {0} %, engine {1} %",
     "hud.motherParts" : "Turrets {0}/{1}, hull {2}/{3}, hangar {4}",

@@ -1088,6 +1088,10 @@ class TextWalkTest {
               "hud.motherCore",
               "hud.motherParts",
               "hud.shieldDown",
+              // A player aboard a mother ship: the walk plays no team mode;
+              // CrewedMotherShipGameTest reads the lines (docs/adr/0117).
+              "hud.helm",
+              "hud.gunner",
               // A ship that cannot be played on a player's own level: no walk builds one;
               // TeamClassesGameTest.aClassThatCannotLiftOffAPlayersOwnLevel... reaches it.
               "setup.cannotStart",

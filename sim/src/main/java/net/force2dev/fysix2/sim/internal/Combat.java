@@ -854,9 +854,17 @@ final class Combat {
     return mission != null && mission.spares(i);
   }
 
-  /** The slot a shot's owner books what it does on: the ship that fired it, or no one (-1). */
-  private static int slotOf(int owner) {
-    return owner >= 0 ? owner : -1;
+  /**
+   * The slot a shot's owner books what it does on: the ship that fired it, the gunner of the mother
+   * ship whose turret fired it (FX_R03.13, docs/adr/0117), or no one (-1).
+   */
+  private int slotOf(int owner) {
+    if (owner >= 0) {
+      return owner;
+    }
+    int turret = Turrets.turretOf(owner);
+    int carrier = turret >= 0 && motherShips != null ? motherShips.carrierOf(turret) : -1;
+    return carrier >= 0 ? motherShips.gunnerOf(carrier) : -1;
   }
 
   /** The level's turrets, whose shots know their team. */

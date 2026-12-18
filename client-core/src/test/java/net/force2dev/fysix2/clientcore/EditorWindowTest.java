@@ -96,13 +96,13 @@ class EditorWindowTest {
     EditorSession editor = game.session.editor();
     List<String> shipped = editor.levels();
     assertEquals(
-        20,
+        21,
         shipped.size(),
-        "sixteen for the menu, the flight lab's, the test campaign's two missions, and the"
+        "seventeen for the menu, the flight lab's, the test campaign's two missions, and the"
             + " campaign");
-    assertEquals("missions/prov.json (uppdrag)", shipped.get(17));
-    assertEquals("missions/provflygning.json (uppdrag)", shipped.get(18));
-    for (int i = 0; i < 17; i++) {
+    assertEquals("missions/prov.json (uppdrag)", shipped.get(18));
+    assertEquals("missions/provflygning.json (uppdrag)", shipped.get(19));
+    for (int i = 0; i < 18; i++) {
       editor.open(i);
       String path = shipped.get(i);
       LevelDef file = Formats.readLevel(new ByteArrayInputStream(ClientFixtures.asset(path)), path);
@@ -112,15 +112,15 @@ class EditorWindowTest {
           editor.status().startsWith("Sparad som banor/kopia-" + i + ".json"), editor.status());
     }
     List<String> all = editor.levels();
-    assertEquals(37, all.size());
+    assertEquals(39, all.size());
     // The tests' game has the test campaign under the shipped campaign's path (docs/adr/0073).
     assertEquals(
         GameSessionTest.SHIPPED_CAMPAIGN + " (kampanj)",
-        all.get(36),
+        all.get(38),
         "the campaigns after the missions");
-    assertEquals("banor/kopia-0.json (egen)", all.get(17));
-    assertEquals("missions/prov.json (uppdrag)", all.get(34), "the missions after the levels");
-    editor.open(17);
+    assertEquals("banor/kopia-0.json (egen)", all.get(18));
+    assertEquals("missions/prov.json (uppdrag)", all.get(36), "the missions after the levels");
+    editor.open(18);
     LevelDef first =
         Formats.readLevel(new ByteArrayInputStream(ClientFixtures.asset(shipped.get(0))), "x");
     assertEquals(first, editor.level(), "one's own copy is the same level");

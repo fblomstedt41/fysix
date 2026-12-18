@@ -349,4 +349,10 @@ class GameRenderTest {
   void aWallThatWearsShowsTheHolesShotIntoItWithItsGrainAndDust() {
     RenderChainTest.assertMatchesReference("game-worn.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav("FX_R03.13")
+  void aMotherShipFlownByTwoShowsItsHelmsColourAndItsGunnersAim() {
+    RenderChainTest.assertMatchesReference("game-crew.png", MAX_DIFFERING_FRACTION);
+  }
 }

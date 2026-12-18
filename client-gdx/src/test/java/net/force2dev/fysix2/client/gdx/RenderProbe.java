@@ -192,6 +192,10 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code game-worn.png}: W9b part E's worn terrain (docs/adr/0116): the two players have shot
  *       into a wall that wears between them, each from its side, with the grain of its pieces and
  *       the dust of the last pieces broken off; above it, rock that does not wear
+ *   <li>{@code game-crew.png}: W9b part F's mother ship flown by two (docs/adr/0117): Strid on
+ *       Moderskeppen, players 1 and 3 crewing Västra, the one at the helm turning it under its
+ *       engine and the one at the guns aiming up and firing, its outline in the helm's colour and
+ *       the aim's line in the gunner's
  *   <li>{@code game-decor.png}: W9 part E's decor on a probe level of its own, the layers moved
  *       against the camera at their own speeds (docs/adr/0106)
  *   <li>{@code editor-decor.png}: the decor probe's level in the editor, its nebula chosen with the
@@ -265,6 +269,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderShieldParts();
       renderWormhole();
       renderWorn();
+      renderCrew();
       renderStandings();
       renderW8Menus();
       renderMotherShip();
@@ -1871,6 +1876,43 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new IllegalStateException("the players never wore the probe's wall");
     }
     renderGameScreen(worn, 1280, 720, "game-worn.png");
+  }
+
+  /**
+   * A mother ship flown by two (FX_R03.13, docs/adr/0117): Strid on Moderskeppen with people in
+   * seats 1 and 3 and a bot in seat 2. Player 1 at Västra's helm holds the engine and turns left;
+   * player 3 at its guns points the stick up and holds fire. The picture two seconds in.
+   */
+  private void renderCrew() {
+    GameSession crew = openGame(RenderProbe::asset);
+    press(crew, "Enter");
+    change(crew, "Läge", "Strid", 12);
+    change(crew, "Bana", "Moderskeppen", 40);
+    change(crew, "Spelare 2", "bot Bruno, lätt", 10);
+    change(crew, "Spelare 3", "människa", 10);
+    select(crew, "Starta");
+    press(crew, "Enter");
+    crew.input().keyDown("Up");
+    crew.input().keyDown("Left");
+    crew.input()
+        .gamepad(
+            1,
+            new net.force2dev.fysix2.clientcore.api.GamepadState(
+                0f,
+                1f,
+                0f,
+                0f,
+                java.util.EnumSet.of(net.force2dev.fysix2.clientcore.api.PadControl.A)));
+    for (int f = 0; f < 120; f++) {
+      crew.frame(1.0 / 60);
+    }
+    if (crew.view().motherShips().get(0).gunner() != 2) {
+      throw new IllegalStateException("players 1 and 3 do not crew Västra");
+    }
+    renderGameScreen(crew, 1280, 720, "game-crew.png");
+    crew.input().keyUp("Up");
+    crew.input().keyUp("Left");
+    crew.input().gamepad(1, net.force2dev.fysix2.clientcore.api.GamepadState.IDLE);
   }
 
   /**

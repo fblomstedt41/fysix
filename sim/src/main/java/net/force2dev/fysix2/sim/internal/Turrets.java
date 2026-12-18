@@ -28,6 +28,11 @@ import net.force2dev.fysix2.sim.api.TurretState;
  * moved and turned by their ship each step ({@link #mount}), see from its heading, lead a ship by
  * its velocity relative to theirs, and give their shots their own velocity. Their bodies are the
  * ship's parts; their shots hit no part of their own ship.
+ *
+ * <p>A crewed mother ship's gunner aims its turrets (FX_R03.13, docs/adr/0117): each step the ship
+ * gives each of its turrets the gunner's aim and trigger ({@link #command}); such a turret picks no
+ * target, turns its barrel toward the aim within its view, and fires along the barrel while the
+ * trigger is held, the barrel within the aim tolerance of the aim and its weapon ready.
  */
 final class Turrets {
 
@@ -59,6 +64,12 @@ final class Turrets {
   private final int[] team;
 
   private final int[] body;
+
+  /** Where the gunner aims each turret, in radians; NaN for a turret that aims by itself. */
+  private final double[] commandAim;
+
+  /** Whether the gunner holds the trigger of each turret it aims. */
+  private final boolean[] commandFire;
 
   /** The radius the turrets' bodies were made with. */
   private final double radius;
@@ -115,6 +126,9 @@ final class Turrets {
     carrierVx = new double[n];
     carrierVy = new double[n];
     mounted = new boolean[n];
+    commandAim = new double[n];
+    commandFire = new boolean[n];
+    java.util.Arrays.fill(commandAim, Double.NaN);
     for (int t = 0; t < n; t++) {
       x[t] = defs[t].x();
       y[t] = defs[t].y();
@@ -203,6 +217,17 @@ final class Turrets {
     heading[t] = StrictMath.IEEEremainder(heading[t] + turned, 2 * StrictMath.PI);
   }
 
+  /**
+   * Gives a turret its gunner's aim and trigger for the step, or lets it aim by itself again.
+   *
+   * @param aim where the gunner aims, in radians; NaN to let the turret aim by itself
+   * @param fire whether the gunner holds the trigger
+   */
+  void command(int t, double aim, boolean fire) {
+    commandAim[t] = aim;
+    commandFire[t] = fire;
+  }
+
   /** Where a turret's barrel points, in radians. */
   double barrel(int t) {
     return heading[t];
@@ -228,14 +253,16 @@ final class Turrets {
         continue;
       }
       cooldown[t] = StrictMath.max(0, cooldown[t] - 1);
-      double aim = aim(t);
+      boolean commanded = !Double.isNaN(commandAim[t]);
+      double aim = commanded ? commandAim[t] : aim(t);
       if (Double.isNaN(aim)) {
         continue;
       }
       turn(t, aim);
       WeaponDef weapon = weapons[t];
       double off = StrictMath.abs(StrictMath.IEEEremainder(aim - heading[t], 2 * StrictMath.PI));
-      if (rules.weapons
+      if ((!commanded || commandFire[t])
+          && rules.weapons
           && cooldown[t] <= 0
           && off <= tuning.turretAimTolerance
           && shots.live(owner(t), weapon) < weapon.maxLive()) {

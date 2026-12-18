@@ -10,7 +10,9 @@ import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.sim.api.Crew;
 import net.force2dev.fysix2.sim.api.MotherShipState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 
@@ -51,6 +53,15 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  *
  * <p>Ships of the mother ship's own team do not hurt its parts, unless the rules let teammates hurt
  * each other.
+ *
+ * <p><b>Its crew</b> (FX_R03.13, docs/adr/0117). Two players may be aboard, out of their own ships
+ * with their lives kept. The one at the helm flies it in place of its behaviour, within the same
+ * sluggish limits: the throttle asks a speed along the nose, up to its top speed, so that letting
+ * go brakes it to a halt; turning, or pointing, turns it at its turn rate. The one at the guns
+ * turns one aim, at the fastest of its turrets' turn rates, or points it; each standing turret
+ * turns toward the aim within its view and fires while the trigger is held and its barrel is on the
+ * aim. When the ship is destroyed each player aboard loses a life, booked on the one who destroyed
+ * the core, and comes back in a ship of its own after the delay.
  */
 final class MotherShips {
 
@@ -97,6 +108,23 @@ final class MotherShips {
   private final int[] way;
   private final int[] cooldown;
   private final int[] launchedCount;
+
+  /** The slot at each ship's helm and at its guns; {@link Crew#NONE} for none. */
+  private final int[] helm;
+
+  private final int[] gunner;
+
+  /** Where each ship's gunner aims, in radians. */
+  private final double[] aim;
+
+  /** The helm's controls in the step: turn, throttle and pointing (NaN for none). */
+  private final double[] helmTurn;
+
+  private final double[] helmThrust;
+  private final double[] helmPoint;
+
+  /** Whether any ship has a crew: only then is a crew summed. */
+  private boolean crewed;
 
   /** The turrets the mother ships carry, as turrets of the match, after the level's. */
   private final List<TurretDef> mounted = new ArrayList<>();
@@ -161,6 +189,14 @@ final class MotherShips {
     way = new int[count];
     cooldown = new int[count];
     launchedCount = new int[count];
+    helm = new int[count];
+    gunner = new int[count];
+    aim = new double[count];
+    helmTurn = new double[count];
+    helmThrust = new double[count];
+    helmPoint = new double[count];
+    java.util.Arrays.fill(helm, Crew.NONE);
+    java.util.Arrays.fill(gunner, Crew.NONE);
     for (int m = 0; m < count; m++) {
       MotherShipDef def = defs[m];
       for (ShipDef ship : classes) {
@@ -233,6 +269,95 @@ final class MotherShips {
   void launchWith(Computers matchComputers, Waves matchWaves) {
     this.computers = matchComputers;
     this.waves = matchWaves;
+  }
+
+  /**
+   * Puts the players aboard (FX_R03.13): their own ships leave play at once, with their lives kept,
+   * and come back only when their mother ship is destroyed.
+   *
+   * @param crews the match's crews, which the check has found sound
+   */
+  void crew(List<Crew> crews) {
+    for (Crew c : crews) {
+      int m = c.motherShip();
+      helm[m] = c.helm();
+      gunner[m] = c.gunner();
+      aim[m] = heading[m];
+      crewed = true;
+      for (int slot : new int[] {c.helm(), c.gunner()}) {
+        if (slot != Crew.NONE) {
+          ships.destroyed[slot] = true;
+          ships.landedOn[slot] = Ships.NOT_LANDED;
+          ships.vx[slot] = 0;
+          ships.vy[slot] = 0;
+          ships.thrust[slot] = 0;
+          ships.respawnIn[slot] = 0;
+        }
+      }
+    }
+  }
+
+  /** The mother ship a player's slot is aboard, at its helm or its guns, or -1. */
+  int aboard(int slot) {
+    for (int m = 0; m < count; m++) {
+      if (!destroyed[m] && (helm[m] == slot || gunner[m] == slot)) {
+        return m;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Takes the crews' controls for the step, before the ships move (FX_R03.13): the helm's for its
+   * ship's motion, and the gunner's aim and trigger, which it gives each of its ship's turrets.
+   */
+  void steer(List<PlayerInput> players) {
+    if (!crewed) {
+      return;
+    }
+    for (int m = 0; m < count; m++) {
+      if (destroyed[m]) {
+        continue;
+      }
+      if (helm[m] != Crew.NONE) {
+        PlayerInput input = players.get(helm[m]);
+        helmTurn[m] = input.turn();
+        helmThrust[m] = input.thrust();
+        helmPoint[m] = input.hasAim() ? input.aimAngle() : Double.NaN;
+      }
+      if (gunner[m] == Crew.NONE) {
+        continue;
+      }
+      PlayerInput input = players.get(gunner[m]);
+      if (input.hasAim()) {
+        aim[m] = input.aimAngle();
+      } else {
+        aim[m] -= input.turn() * StrictMath.toRadians(fastestTurret(m)) * DT;
+      }
+      aim[m] = StrictMath.IEEEremainder(aim[m], 2 * StrictMath.PI);
+      boolean fire = input.isHeld(PlayerInput.BUTTON_FIRE);
+      for (int t : turretOf[m]) {
+        if (t >= 0) {
+          turrets.command(t, aim[m], fire);
+        }
+      }
+    }
+  }
+
+  /** The fastest turn rate among a ship's turrets, in degrees a second: its gunner's aim's. */
+  private double fastestTurret(int m) {
+    double most = 0;
+    for (PartDef part : kinds[m].parts()) {
+      if (PartDef.TURRET.equals(part.kind())) {
+        most = StrictMath.max(most, part.turnRate());
+      }
+    }
+    return most;
+  }
+
+  /** The slot at a mother ship's guns, or {@link Crew#NONE}. */
+  int gunnerOf(int m) {
+    return gunner[m];
   }
 
   /** The mother ship a turret of the match is on, or -1 for a level's turret. */
@@ -362,7 +487,19 @@ final class MotherShips {
       double accel = ship.engineForce() / ship.mass();
       double turn = 0;
       double speed = 0;
-      if (standing(m, PartDef.ENGINE)) {
+      if (standing(m, PartDef.ENGINE) && helm[m] != Crew.NONE) {
+        // At the helm: the throttle asks a speed along the nose; turning or pointing turns it.
+        double most = StrictMath.toRadians(ship.turnRate()) * DT;
+        turn =
+            Double.isNaN(helmPoint[m])
+                ? -helmTurn[m] * most
+                : StrictMath.max(
+                    -most,
+                    StrictMath.min(
+                        most,
+                        StrictMath.IEEEremainder(helmPoint[m] - heading[m], 2 * StrictMath.PI)));
+        speed = helmThrust[m] * kind.maxSpeed();
+      } else if (standing(m, PartDef.ENGINE)) {
         double want = Double.NaN;
         double toward = Double.NaN;
         double far = 0;
@@ -622,6 +759,22 @@ final class MotherShips {
       waves.start(x[m], y[m], tuning.waveSmallImpulse, tuning.waveSmallRadius, by, now, out);
     }
     out.add(new SimEvent.ObjectDestroyed(now, defs[m].id(), x[m], y[m], by));
+    // Its crew lose a life each and come back in ships of their own (FX_R03.13).
+    for (int slot : new int[] {helm[m], gunner[m]}) {
+      if (slot == Crew.NONE) {
+        continue;
+      }
+      ships.lives[slot]--;
+      ships.respawnIn[slot] =
+          ships.lives[slot] > 0
+              ? (int) StrictMath.round(tuning.respawnDelay * SimConstants.TICKS_PER_SECOND)
+              : 0;
+      ships.x[slot] = x[m];
+      ships.y[slot] = y[m];
+      out.add(new SimEvent.Destroyed(now, slot, by, SimEvent.DamageCause.WAVE, x[m], y[m]));
+    }
+    helm[m] = Crew.NONE;
+    gunner[m] = Crew.NONE;
   }
 
   /** Launches a fighter when the hangar may (see the class's comment). */
@@ -831,7 +984,10 @@ final class MotherShips {
               standing(m, PartDef.HANGAR) && !destroyed[m]
                   ? StrictMath.max(0, kinds[m].launchTotal() - launchedCount[m])
                   : 0,
-              shown));
+              shown,
+              helm[m],
+              gunner[m],
+              gunner[m] == Crew.NONE ? Double.NaN : aim[m]));
     }
     return states;
   }
@@ -854,6 +1010,11 @@ final class MotherShips {
       h = StateHash.mix(h, launchedCount[m]);
       for (boolean gone : lost[m]) {
         h = StateHash.mix(h, gone ? 1 : 0);
+      }
+      if (crewed) {
+        h = StateHash.mix(h, helm[m]);
+        h = StateHash.mix(h, gunner[m]);
+        h = StateHash.mix(h, Double.doubleToLongBits(aim[m]));
       }
     }
     return h;
