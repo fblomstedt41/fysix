@@ -1,0 +1,273 @@
+# Telemetry analyst's report, W9b gate
+
+Date: 2026-12-18. Reviewed: `w9b` at `02a1e42a` (parts A–H merged), in a detached worktree. Written by the review agent `telemetrianalytiker`, in English at the customer's request. I changed no code, test, requirement or data file, and committed nothing. This report is the only file I wrote in the repository. Side effects: `build/soak/` and `ai/build/` were written by the Gradle runs below. My probes were compiled and kept outside the repository (section 9).
+
+Labels: **Hinder** (Obstacle: the gate must not pass), **Brist** (Defect: to be fixed in the wave, or accepted by the customer), **Notering** (Note). **Checked** means I ran or recounted it. **Read** means it is in the code or a document. **Assumed** means neither.
+
+## Verdict
+
+**0 Hinder, 2 Brister, 8 Noteringar.** From the numbers, nothing stops the gate. The soak is clean, and it moves only where part H says it should. But the wave's one new team level is outside every bot measurement. When I measured it myself, the setup that `0117` gives for trying the crewed mother ship stalls (B1, B2).
+
+**The numbers do not show whether the game is fun.** They show how bots play bots, and how a scripted crew of my own flies a mother ship against bots. They cannot show whether flying a mother ship by two is fun, whether a person at the guns hits more than my script does, or whether a bot that slings round a planet looks clever or just takes longer. That is for the W9b human check (section 7).
+
+## Summary
+
+- **The soak is clean (checked).**
+  - I ran a reduced soak: all 1,000 duels, 336 team matches and 384 class duels (seeds 1–4 of the gate's 20). It found 0 problems, no stuck ship, no ship inside a wall, and every match ended.
+- **Part H moves only what it should (checked).**
+  - 335 of the 1,000 duels changed against W9's soak. Every one has a `hard` bot and is played on Tvillingarna or Månringen, the two duel levels with a planet. No duel without a `hard` bot changed.
+  - The harder bot still beats the easier one: 112–2, 110–0 and 101–4, against 101–5 before. Draws went from 113 to 121, and duels that ran out the clock from 321 to 335 (N4).
+- **The rest of W9b leaves the bots' team play unchanged (checked).** All 336 team matches are byte for byte W9's. W9's Håll zonen lean (`0110`) therefore reaches the W9b playtest as it was (N5).
+- **Brist B1: no bot measurement plays Moderskeppen (checked).**
+  - The soak and `TeamBalanceTest` play the team levels in `TeamMatches.LEVELS`, and that list does not include Moderskeppen.
+  - `TeamMatches.playGame` could not play it as written: the level's mother ships need classes that `playGame` does not pass, and the carriers' drones need inputs. My probe failed on both until I added them.
+- **Brist B2: in the setup `0117` gives for trying it, Moderskeppen stalls (checked, with a scripted crew).**
+  - The setup is two people in seats 1 and 3 and a bot in seat 2: four ships.
+  - The two bots stand still at their start for as long as no enemy fighter is in play.
+  - 40 of 40 matches ended 0–0 at 180 s with the helm holding still. 39 of 40 did, with a helm that flies round the planet to the bots and a gunner that leads its target.
+- **Moderskeppen among bots plays, but the mother ships are scenery that kills (checked, N1).**
+  - The bots alone end matches at first to 3, in 69 s two against two and 41 s four against four.
+  - No mother ship was lost in 80 matches.
+  - 33–39 % of the ships' deaths are the computer's (turrets, drones and the carriers themselves), and they score nothing. 23 % are of cause `OBJECT` next to a mother ship. The two shares may overlap; I did not split them.
+- **The crewed side loses most matches (checked, scripted crew, N2 and N3).**
+  - One person alone at the helm is the single-player case: their team wins 15–17.5 % two against two, and 22.5–27.5 % four against four.
+  - My scripted gunner destroyed 0.00–0.03 ships a match. Uncrewed, the computer's turrets and drones account for a third of all deaths.
+- **The new rule sets, never soaked (checked, probe, N6 and N7).**
+  - Under Riktad sköld, with Dag, the fighter takes 17.5 % against the bomber and 22.5 % against the defender. Duels that run out the clock go from 27 to 64 of 120.
+  - Under Bara laser, duels last 23–57 s on the cave levels and 115–139 s on the planet levels.
+- **The slow bot series (`./gradlew :ai:slowTest --rerun`):** the reports in `ai/build/bots/` match `0119`'s tables to the count: slings, the ladder and the class duels. Dag's class rows stay inside 35–65 %. Holger's scout against the defender (70.0 %) and fighter against the defender (67.5 %) lie outside the band, as `0119` reports; the band is not asserted for them. `TeamBalanceTest` gives every one of its 15 rows 47.4–54.0 %, and has no row for Moderskeppen (B1). All 14 slow tests pass.
+
+## 1. How I checked
+
+| What | How |
+|---|---|
+| The soak (checked) | `./gradlew :ai:soakTest -Dfysix.soak.w8seeds=4 -Dfysix.soak.threads=3`, at `nice 10`. The duel part is the gate's 1,000 duels. The W8 part plays seeds 1–4 of the gate's 20, with the same seeds and seating, so each line can be matched against the gate's. I compared `build/soak/matcher.jsonl` and `matcher-w8.jsonl` line by line with W9's soak in the `fysix2-w9` worktree (`build/soak/`, 17 December, on `w9` at `f6249d33`, from which `w9b` branched, whose `sim`, `ai` and `assets` are those of `43e3e018`; I read it there and wrote nothing there). |
+| The slow bot tests (checked) | `./gradlew :ai:soakTest :ai:slowTest` first took `slowTest` **from the build cache**: the same inputs had passed elsewhere, but no report was written. I then ran `./gradlew :ai:slowTest --rerun` for the reports in `ai/build/bots/`. |
+| Moderskeppen (checked, probe) | A probe in the `ai` test package, compiled outside the repository against the build's classes. It plays Strid on Moderskeppen with the soak's seating and limits (medium named bots, fighters, 180 s, first to 3), with the level's carrier class and computer-flown drones as the game gives them (`GameMatch.computers`). 20 seeds, both team orders, two and four a side: five setups (section 2.3), and one more for the gunner (3.5). |
+| Bara laser and Riktad sköld (checked, probe) | `GameBots.duel` under each rule set, armed as the game arms a bot (`Pilot.armedBy`), 180 s. Bara laser: fighter against fighter, 5 duel levels × medium and hard × 8 seeds, against the same under Modern. Riktad sköld: the 6 class pairs with Dag, 5 levels × medium and hard × both start places, against the same under Modern. |
+| What changed (read) | `0111`–`0119`, the W9b review reports for parts F and H, `SoakTest`, `TeamMatches`, `GameBots`, `DuelLevelsTest`, `GameData.LEVELS`, `Turrets.step`, `Pilot.armedBy`, the shipped levels' contents and `git diff 853f5bf4..02a1e42a` for `assets/data` and `ai/src`. |
+
+**What I could not run:**
+- The full soak with 20 seeds in the W8 part. A full `check soak` runs in another worktree, so I ran the W8 part at 4 seeds. Its 720 lines are a subset of the gate's, line for line.
+- `./gradlew perf`: W9b's step-time checks are outside my brief, and the machine was loaded.
+- Any bot match with wormholes or wearing walls, because no shipped level has either (N8).
+
+The machine's load average was 7–22 throughout, from the other worktree's `check soak` and from my own runs.
+
+## 2. Key figures
+
+### 2.1 The duels (1,000, the test's cannon-only bot, `Bots.duel`)
+
+| Measure | W9 gate | W9b | Limit | Assessment |
+|---|---|---|---|---|
+| Matches / problems | 1,000 / 0 | 1,000 / 0 | 0 problems | Holds |
+| Changed matches | – | 335, all with a `hard` bot, all on Tvillingarna or Månringen; 89 with another winner | – | Only part H. The 3 levels without a planet: 0 of 600 changed |
+| Decided / drawn / at the limit | 887 / 113 / 321 | 879 / 121 / 335 | – | With a `hard` bot: 285 → 299 at the limit. Without: 36 → 36 |
+| Mean length | 142.0 s | 142.5 s | – | – |
+| Harder beats easier (2 players) | 112–2, 110–0, 101–5 | 112–2, 110–0, 101–4 | more than half | Holds |
+| Wins by start place, 2 players | 149 / 181 | 151 / 178 | 50 ± 5 % on mirrored levels | Cannot be judged, as at W9: the schedule seats the harder bot unevenly |
+| Deaths: shot / rammed / wall / body / wave | 6,013 / 205 / 69 / 19 / 14 | 6,005 / 211 / 68 / 19 / 14 | – | Wall or body is 1.4 % in both |
+| Matches with a wall or body death, 2 / 3 / 4 players | 13 / 23 / 40 | 14 / 29 / 35 | – | Within noise. The bot ladder's bound (7.5 %) is per bot and level, not per match |
+
+The rows that moved most are multi-player duels on the planet levels. Matches at the limit:
+- Månringen Klassisk: 5 → 10 (3 players) and 14 → 21 (4 players).
+- Tvillingarna Modern, 4 players: 9 → 15.
+- Månringen Modern, 4 players: 17 → 13.
+
+### 2.2 The W8 part (seeds 1–4: 336 team matches, 384 class duels)
+
+| Part | Lines equal to the gate's | Changed | Winner changed |
+|---|---|---|---|
+| Team matches: Strid, flag, Boll, Håll zonen, Samlarkamp (medium bots) | 336 of 336 | 0 | 0 |
+| Class duels, medium | 192 of 192 | 0 | 0 |
+| Class duels, hard | 102 of 192 | 90 | 32 |
+
+At `hard`, the class duels on the clock went from 42 to 38, and those with a wall or body death from 12 to 11. The changed lines are all `hard`, as `0119` says ("only rows with a bot at `hard` can move"). Problems: 0.
+
+**N5: the team modes are untouched by W9b (checked).** All 336 team matches of seeds 1–4 are W9's byte for byte: every mode and level, both seatings. Part H's tricks are for duels only (`0119`), the team modes' bots are `medium`, and none of the shipped team levels has a wormhole or a wall that wears. So W9's Håll zonen lean (`0110`, `telemetri-runda-2.md` D1) reaches the W9b playtest as it was. I checked 4 of the 20 seeds, not all.
+
+### 2.3 Moderskeppen, Strid (probe, 40 matches a row)
+
+| Setup | Ships | Drawn | Mean length | Deaths a match | By the computer | Next to a mother ship (`OBJECT`) | Mother ships lost | The crewed side's share |
+|---|---|---|---|---|---|---|---|---|
+| Bots only | 4 | 3 | 69 s | 6.7 | 39 % | 22 % | 0 of 80 | – (team 0: 41 %) |
+| Bots only | 8 | 0 | 41 s | 6.4 | 33 % | 24 % | 0 of 80 | – (team 0: 60 %) |
+| 1 person at the helm, holds still | 4 | 0 | 92 s | 7.4 | 43 % | 27 % | 0 | 15.0 % |
+| 1 person at the helm, holds still | 8 | 0 | 38 s | 5.3 | 26 % | 17 % | 0 | 22.5 % |
+| 1 person at the helm, flies round the planet to the nearest enemy | 4 | 0 | 95 s | 7.2 | 41 % | 22 % | 0 | 17.5 % |
+| the same | 8 | 0 | 42 s | 5.5 | 23 % | 14 % | 0 | 27.5 % |
+| 2 people: helm holds still, gunner aims at the target | 4 | **40** | **180 s** | **0** | – | – | 0 | 50 % (all 0–0) |
+| the same | 8 | 0 | 37 s | 4.9 | 21 % | 18 % | 0 | 10.0 % |
+| 2 people: helm flies to the enemy, gunner leads | 4 | **39** | **180 s** | 0.8 | 94 % | – | 0 | 51.3 % (39 at 0–0, 1 won 1–0) |
+| the same | 8 | 0 | 32 s | 4.6 | 23 % | 20 % | 0 | 5.0 % |
+
+- "By the computer" counts deaths whose `by` is no player: the carriers' turrets and drones, and the carriers themselves. They score nothing in Strid.
+- "Next to a mother ship" counts deaths of cause `OBJECT` within the ship's radius plus 60 e. In every row, these are all or nearly all of the `OBJECT` deaths.
+- The crewed side's share counts a draw as half.
+- Team 0's share with bots only is 41 % and 60 %, over 40 matches each, with seed pairs 2 : 5 and 7 : 3. This is within the noise.
+
+## 3. Moderskeppen
+
+### 3.1 Brist B1: no bot measurement plays the new level
+
+- **What.** Moderskeppen is a shipped level of Strid (`GameData.LEVELS`, the last entry), and no bot match measures it.
+  - `TeamMatches.LEVELS` (`ai/src/test/java/net/force2dev/fysix2/ai/TeamMatches.java:39-45`) lists the five W8 team levels. Both the soak (`SoakTest.java:359`) and `TeamBalanceTest` (`:63`) take their levels from it.
+  - No test ties that list to the shipped team levels, as `DuelLevelsTest` ties `DUEL_LEVELS` to the duel levels (`DuelLevelsTest.java:73`).
+- **The soak's report says otherwise.** It still says "every team mode on each of its levels" (`rapport.md`, the W8 part, written by `SoakTest`). `0092` decided "every team mode on each of its shipped levels".
+- **Not a one-line fix (checked).** `TeamMatches.playGame` passes no enemy ship classes (`List.of()`), so `Simulations.create` refuses the level: "the match has no mother ship class 'enemy-carrier'". Once given them, the match has six slots, not four: each carrier's drone has a slot, and `playGame` gives inputs to its own ships only. My probe adds both, as the game does (`GameMatch.computers`).
+- **Why it matters.**
+  - It is the only shipped level where the game crews a mother ship by itself (`0117`).
+  - It is also the only Strid level with anything of the computer's in it: the other three have no turret, enemy, mine or mother ship (checked). There the computer kills a third of the ships (N1).
+  - What the soak exists to catch has not been looked for there: stuck states, endless matches and leans.
+  - My probe ended all its 440 matches within the limit, without an exception. But it did not make the soak's checks for a ship at a non-number or inside a wall, and it is a probe, not the soak.
+- **Severity: Brist.** Either the soak and `TeamBalanceTest` play Moderskeppen (bots only, as in the game when no person sits in it), or the customer accepts the gap.
+
+### 3.2 Brist B2: the documented two-person setup stalls
+
+- **What (checked).** In Strid on Moderskeppen with four ships, people in seats 1 and 3 and a bot in seat 2, which is `0117`'s "How to try it":
+  - The two people crew Västra, and their team has no fighter in play.
+  - The other team's two bots stand still at their start, about 3,800 e from Västra.
+  - My trace shows them at speed 0 at (5466, 2504) and (5469, 1492) from 20 s to 180 s, while the crewed ship holds still.
+  - Neither bot ever attacks Västra's parts. `0117` says they hunt only what they hunted before, and in Strid that is enemy fighters.
+- **Scripted crews (checked).**
+  - Helm holds still, gunner aims at the target: 40 of 40 matches 0–0 at 180 s, no death, no point.
+  - Helm flies round the planet toward the nearest enemy at full throttle and stops within 900 e; gunner leads its target: 39 of 40 matches 0–0 at 180 s.
+    - In my trace the ship arrived after 100–120 s. The mother ship's top speed is 25 e/s (`enemy-carrier.json`, `mother.maxSpeed`), and the way round the planet is about 3,000 e.
+    - The bots then move. Over 40 matches the crew destroyed one ship and won one match 1–0. 19 matches had no death at all.
+    - The deaths that came were 94 % the computer's: drones and turrets.
+- **Why it matters.** The setup the ADR gives for trying FX_R03.13 is likely to give the playtest three minutes in which the bots wait.
+  - My helm and gunner are scripts. A person may fly and aim better, and that is for the playtest.
+  - That the bots wait is not the script's doing. It is how the bots behave when the only enemy is a crewed mother ship.
+  - **This is a situation where nothing happens for a long time**, which my role is to report.
+- **Severity: Brist**, for the customer to fix or accept. It bears on `0117`'s question 5 ("Should the other team's bots and missiles go after a crewed mother ship first?"). As built, the answer is that they do not go after it at all.
+
+### 3.3 N1: Moderskeppen among bots
+
+- **It plays (checked, 80 matches, bots only).**
+  - All but 3 matches reach 3 points: 69 s two against two and 41 s four against four, against 55–68 s and 35–45 s on W8's Strid levels.
+  - The first point comes at 19 s and 9 s (medians).
+- **The mother ships are a hazard, not a target.**
+  - Of 523 deaths, 190 (36 %) are the computer's: turret fire, drones, and ships that ran into a carrier. They score nothing, so the matches have 161 and 171 points against 267 and 256 deaths.
+  - 120 of the deaths (23 %) are of cause `OBJECT`, nearly all within a carrier's reach. On W8's levels at the W9 gate, `OBJECT` was 204 of 15,049 deaths (1.4 %).
+  - I did not trace whether the carriers' pull (`pull` 6, `pullRange` 700) draws the ships in, or the bots fly into them.
+- **No mother ship broke up** in any of the 400 matches. The bots shot off 0.2–0.3 parts a match. In Strid a computer's mother ship is worth nothing to break, and the bots do not try.
+
+### 3.4 N2: a person alone at the helm is a fighter short
+
+- **Read (`0117`):** "A team with one person on it puts that person at the helm." So one person playing Strid on Moderskeppen against bots flies the mother ship, with no gun of their own. The turrets aim themselves and book on no one.
+- **Checked (probe):** that person's team won 15.0 % and 17.5 % two against two, and 22.5 % and 27.5 % four against four. The two numbers in each pair are for a helm that holds still and one that closes in.
+- **Why it matters.** It is the game's default for one player on this level. It supports `0117`'s question 8 with numbers: the person's side plays one fighter short, and the helm scores nothing.
+
+### 3.5 N3: the gunner's one aim
+
+- **Read:** `Turrets.step` gives every crewed turret the gunner's one world direction, and fires when its barrel is within the aim tolerance. The computer's own aim (`Turrets.aim`) leads each turret from where it stands. The carrier's turrets stand 82–95 e off its centre, with a spreader of 450 e/s and 1 s life.
+- **Checked (probe, four against four):**
+  - A gunner aiming from the ship's centre destroyed 0.00–0.03 ships a match, with or without leading the target. It hit 0–2 times a match in the four matches I traced.
+  - In the same matches the enemy fighters came to within 159–197 e of the crewed ship (median).
+- **Why it matters.** With my script, crewing the guns costs the turrets their aim. A person may do better. Whether one can is `0117`'s question 3 (one aim or each turret by turns) and a playtest question.
+
+## 4. Part H in the measurements
+
+### 4.1 The soak (N4)
+
+- **Checked:** see 2.1 and 2.2. The moves are confined to `hard` on the two planet levels, as `0119` says.
+- The harder bot still wins, and wall and body deaths are unchanged (88 → 87).
+- The clock ran out more often in multi-player duels on the planet levels (321 → 335 overall). That fits `0119`'s mirror-image circling, which it reduced but did not remove. I did not trace which matches circle.
+
+### 4.2 The slow bot series (checked, N4)
+
+`./gradlew :ai:slowTest --rerun`. I compared its reports in `ai/build/bots/` with `0119`'s tables.
+
+| Report | What it shows | Against `0119` |
+|---|---|---|
+| `slungor.md` (`BotTricksSeriesTest`, 104 s) | `hard` chose 127 slings on Tvillingarna and 61 on Månringen. While slinging it earned 158 sling stunts and 155 bonuses. It ran 9,481 curve searches and hit 33 times while aiming by them, 2 of the hits round a body. `easy` and `medium` chose 0 slings and 0 searches. No `hard` duel crashed (0 of 64) | **Equal in every cell** |
+| `stege.md` (`BotLadderTest`) | `hard` beats `medium` for every personality: Cleo 24–3 (13 drawn, 39 on the clock), Gry 26–2 (12 drawn, 31 on the clock), the others 35–39 won. Planet or wall: `hard` at most 1 of 40 (2.5 %), `easy` at most 3 of 40 (Dag, 7.5 %, at the limit) | Equal to the "after" column |
+| `klasser.md`, `klasser-neutral.md` (`ClassBalanceTest`) | Dag: 53.8, 47.5, 46.3, 52.5, 46.3 and 56.3 %; 44 of 240 on the clock. Holger: scout v defender 70.0 %, fighter v defender 67.5 % | Equal |
+| `fiender.md` (`EnemyLadderTest`) | Waves: the players win 8, 6 and 0 of 8 against easy, medium and hard. Enemy duels: the harder type wins 37–40 of 40 | Not changed by W9b (the computer does no tricks) |
+| `personalities.md` (`PersonalityTest`) | Read; medium bots only, so part H cannot touch it | Not compared row by row; `0119` says unchanged |
+| `lag.md` (`TeamBalanceTest`, 576 s) | 15 rows, team 0's share 47.4–54.0 %, every 95 % interval containing 50 %. Five levels: Moderskeppen is not among them | Medium bots, unchanged by part H; the missing level is B1 |
+
+Two things the series shows that `0119` does not dwell on:
+- **`hard` hits less than `medium` in self-play:** 1,668 against 2,312 on Tvillingarna, and 1,743 against 2,139 on Månringen. That was so before part H too (1,814 and 1,643, `0119`). Hard bots shoot less and still beat medium 24–39 to 0–5. So the number of hits does not measure the difficulty.
+- **The hits round a body are 2 grazes in 64 duels**, the same as `0119`'s "Not checked" says. In the measured series the curved shot is a shot past the rim, not round the planet. That is `0119`'s question 5, and nothing in the numbers settles it.
+
+
+## 5. The new rule sets (probe)
+
+### 5.1 N6: Riktad sköld
+
+| Pair (Dag, 20 duels each) | Modern | Riktad sköld |
+|---|---|---|
+| scout v fighter | 40.0 % | 55.0 % |
+| scout v bomber | 45.0 % | 30.0 % |
+| scout v defender | 50.0 % | 35.0 % |
+| fighter v bomber | 40.0 % | **17.5 %** |
+| fighter v defender | 42.5 % | **22.5 %** |
+| bomber v defender | 50.0 % | 35.0 % |
+| On the clock, of 120 | 27 | **64** |
+| Mean length | 131 s | 158 s |
+
+- **Read:** `0114` says that the classes are not in balance under this rule set and that the band is not asserted there. It asks the customer whether it should be (question 1). The flight lab measured the bomber at 17.5 % against the defender, with the neutral pilot.
+- **Checked:** with Dag, the rows that leave the band are the fighter against the bomber (17.5 %, where the flight lab had 27.5 %) and against the defender (22.5 %). The bomber against the defender is 35.0 % here, where the flight lab had 17.5 %. With 20 duels a row the noise is about ±11 points, so which pairs are out is not settled. But that some are out is.
+- **New:** under the rule set, half the duels run out the clock (64 of 120, against 27 under Modern). Under `0114` each of the four parts holds the class's whole shield, so a ship's shield is four times the class's. That is the likely cause (assumed, not traced).
+
+### 5.2 N7: Bara laser
+
+| Level | Medium: decided / at the limit / mean length | Hard: decided / at the limit / mean length |
+|---|---|---|
+| Tvillingarna | 4 / 5 / 137 s | 6 / 2 / 139 s |
+| Grottan | 8 / 0 / 57 s | 8 / 0 / 45 s |
+| Månringen | 7 / 3 / 136 s | 7 / 2 / 115 s |
+| Gruvan | 8 / 0 / 48 s | 8 / 0 / 36 s |
+| Bastionerna | 8 / 0 / 27 s | 8 / 0 / 23 s |
+
+8 duels a cell, fighters with the laser alone, three lives each.
+
+- **Checked:**
+  - The bots play the rule set: 72 of 80 duels decided, and no ship crashed.
+  - `0113` saw the hardest bots fire 3–14 times in two minutes. Under one hit, that is enough on the cave levels, where duels end in 23–57 s.
+  - On the two planet levels, 12 of 32 duels ran out the clock, against 10 of 32 under Modern in the same probe.
+- **Not traced:** on Bastionerna at `hard`, start place 0 won 7 of 8. That is 8 duels with different personalities, so it may be chance.
+- **A sharp edge (checked).** Given the class unarmed, that is the fighter's cannon and bomb and not the laser alone, the duel bot fails with an `IndexOutOfBoundsException` in `DuelBot.bombWouldHit` (`DuelBot.java:1006`). `Pilot.armedBy`'s Javadoc says that a bot must be given the armed class, and the game does that (`GameMatch.java:206` and `:221`, read). So this is my probe's mistake, and it does not reach the game. It is noted only because a tool that builds bots the way the soak does would meet it.
+
+### 5.3 N8: what no bot can measure
+
+- **Checked:** no shipped level has wormholes or walls that wear. Every `wormholes` list is empty, and every `toughness` is 0.
+- **Read (`0116`):** the bots see the walls as built, and do not fly through a hole.
+- No bot number can say anything about parts D and E. They are for the playtest's duel on a level made for them.
+- **Checked:** the bots press no side-thruster buttons (part A: no `BUTTON_SIDE` in `ai/src/main`), so the scout's new class file changes no bot match. Every medium class duel, the scout's included, is W9's byte for byte (2.2).
+
+## 6. The degenerate, looked for
+
+- **Checked:**
+  - In the soak: 0 problems in 1,720 matches. That means no ship at a non-number and none inside a wall (the soak's own checks), and every match ended within its limit.
+  - In my probes: 440 Moderskeppen matches and 400 rule-set duels all ended within their limits, without an exception, once the probe gave the bots what the game gives them. The probes did not repeat the soak's checks for non-numbers and walls.
+- **The one long lock is B2:** bots that wait for 180 s.
+- **Not looked for:** speed against the speed cap, and shots per hit. The soak does not report them, and part H's series reports its own counts (section 4.2).
+
+## 7. Questions for the playtest
+
+1. Moderskeppen, two people at Västra and one bot: the bots wait at their start until the mother ship reaches them, about two minutes at full throttle. Does a match like that feel like a match, or should the bots come to the ship (B2, `0117` question 5)?
+2. Moderskeppen alone: one person at the helm with no gun, their team a fighter short, wins about one match in five among bots. Does it feel fair, or would you rather fly a fighter (N2, `0117` question 8)?
+3. At the guns: with one aim for four turrets that stand apart, my script hit almost nothing at 150–200 e. Can a person hit with it, and is it fun (N3, `0117` question 3)?
+4. Against a `svår` bot on Månringen or Tvillingarna: do you see it swing round the planet on purpose and fire past the rim? Do multi-player duels there now drag (N4)?
+5. Riktad sköld: half the bots' duels run out the clock. Do duels under it feel like a stand-off (N6, `0114` questions 1 and 2)?
+
+## 8. Proposals for the customer
+
+1. **Put Moderskeppen in the soak and `TeamBalanceTest` (B1).** Teach `TeamMatches.playGame` the enemy classes and the computer's slots, as `GameMatch` does, and tie `TeamMatches.LEVELS` to the shipped team levels with a test, as `DuelLevelsTest` does for duels. Recommended. Without it, the next change to the bots or the mother ships goes unmeasured on the one level that has them.
+2. **Decide what bots do against a crewed mother ship (B2).** Two choices:
+   - (a) Teach the bots, in Strid on Moderskeppen, to go after an enemy mother ship when no enemy fighter is in play.
+   - (b) Accept it, and change `0117`'s "How to try it" to a setup where each team keeps fighters in play, for instance four a side, so that the playtest meets a match and not a wait. In my probe, crewed matches four a side ended in 32–37 s.
+   - My recommendation is (b) for the playtest now and (a) as `0117` question 5's answer, if the customer wants it.
+
+## 9. My probes (outside the repository)
+
+- In the session's scratchpad, `/private/tmp/claude-501/s/285900822530/scratchpad/tele/probe/net/force2dev/fysix2/ai/`:
+  - `ModerskeppenProbe.java` (the crewed and uncrewed Strid matches).
+  - `RulesProbe.java` (the rule-set duels).
+- Each is compiled against the worktree's `build/classes` and run from `ai/` so that it reads `../assets`.
+- Outputs, a JSON line per match: `/private/tmp/claude-501/s/285900822530/scratchpad/tele/mod2/`, `.../tele/mod3/` and `.../tele/rules/` (`.../tele/mod/` is an earlier run with fewer fields). The scratchpad may be cleared, so the tables above are the record.
+- The probe follows `TeamMatches.playGame`: the same seating, the first second of drawn controls, and the same seeds.
+  - Its bots-only matches are therefore what the soak would give if Moderskeppen were in its list, except for the computer slots, which `playGame` lacks.
+  - Setups run twice on the same build gave the same results.

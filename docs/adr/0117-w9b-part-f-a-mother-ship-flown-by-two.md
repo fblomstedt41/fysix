@@ -115,7 +115,7 @@ Seats 1 and 3 share a ship only when seat 2 is played, by a person or a bot. Wit
 
 ## Questions for the customer, at W9b's human check
 
-1. Should the crew be chosen in the setup, rather than the first two people of a team taking the posts by themselves?
+1. Should the crew be chosen in the setup, rather than the first two people of a team taking the posts by themselves? The answer is wanted before the W9b gate, when the formats freeze: it would change the recording and `Crew`.
 2. Should the helm's thrust be a throttle, as now, or a push, as a fighter's?
 3. Should the gunner aim all turrets as one, as now, or each turret by turns?
 4. What should losing a crewed mother ship score? Now each crew member's own ship counts as destroyed: in Strid the other team scores a point for each of them; the computer's mother ship scores nothing. Should it score one point for the ship instead, or more?

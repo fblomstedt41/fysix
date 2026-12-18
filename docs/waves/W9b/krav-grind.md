@@ -1,0 +1,225 @@
+# W9b gate: requirements audit (kravrevisor)
+
+Audited on 2026-12-18 at `02a1e42a` ("Merge W9b part H"), with parts A–H merged into `w9b`. I worked in a detached worktree. Written in English at the customer's request. Requirement IDs, statuses, file names and the game's words are given as the repository has them.
+
+## Verdict
+
+**No Hinder. The statuses are right. All eight requirements are Kan, so none of them holds the gate by its status.**
+
+- **The three `klar` requirements are shown by their tagged tests at the merged commit:** FX_R03.14 (side thrusters), FX_R06.11 (shield in directions) and FX_R06.12 (laser only, one hit). Each passes, and each fails when I plant a fault in the merged code.
+- **The five `pågår` requirements are rightly `pågår`:** FX_R03.13, FX_R07.03.15, FX_R07.07, FX_R11.20 and FX_R12.05. Four of them have the plan's automatic proof in full and wait only for the signed human check. FX_R12.05 also lacks part of the plan's automatic proof: curved hits round a body in a measured series. Its question 5 asks the customer whether a stand-in may count.
+- **Four Brister should be mended, or carried as open points, before the customer signs:**
+  - B1: `0113` asks the customer nothing.
+  - B2: wormholes cannot be tried in a duel as the human check says.
+  - B3: one of the plan's format proofs is not met for the shield in directions.
+  - B4: three part notes still defer work to part H, and part H did not do it.
+- **Seven Noteringar.**
+
+Every Brist and Notering in the part audits is closed at `02a1e42a`, except those listed under N6.
+
+## What I did
+
+- **Read:**
+  - my role file and `CLAUDE.md`;
+  - the plan's W9b section (`docs/genomforandeplan.md` lines 340–371);
+  - `docs/adr/0111`–`0119` in full;
+  - the eight part audits `docs/waves/W9b/krav-a.md` … `krav-h.md` (verdicts, findings and round 2 of each);
+  - the W9b section of `docs/krav/matris.md`, and the eight entries and the cross-wave entries in `docs/krav/krav.yaml`;
+  - the verdict tables of `bild-c.md`, `bild-d.md`, `bild-e.md`, `bild-f.md` and `bild-g.md`;
+  - `README.md`'s headings and its "Det här fungerar" section;
+  - the `vaggrind` skill.
+- **`./gradlew kravCheck`:** exit 0. It reported `414 requirements, 273 done, 369 cited by tests`.
+  - The check includes that `matris.md` and the tables of `kravspecifikation.md` are what `kravGenerate` makes.
+  - The W9b row reads 8 / 3 / 8 / 0.
+- **The `klar` requirements' tests, unfaulted at `02a1e42a`:** 0 failures and 0 skipped in all of these:
+  - `sim`: `SideThrustersTest` (13), `DirectionalShieldTest` (12), `ShieldPartsSumTest` (1), `LaserOnlyTest` (7);
+  - `format`: `SideThrustersFormatTest` (3), `DirectionalShieldRulesFormatTest` (4), `LaserOnlyRulesFormatTest` (6);
+  - `client-core`: `InputMapperTest` (11), `GameViewTest` (56), `LaserOnlyInTheGameTest` (2).
+
+  This matters for FX_R06.12 in particular. `LaserOnlyInTheGameTest` plays two `hard` bots, and part H changed the bots after part B was audited (`0119`, "LaserOnlyInTheGameTest").
+- **Faults planted in the merged code**, all three at once, then reverted with `git checkout -- sim`. The tree was clean afterwards.
+
+  | # | Fault | Caught by |
+  |---|---|---|
+  | P1 | `Ships.sectorFacing` always returns the front part | 6 of the 7 tagged `DirectionalShieldTest` tests; the tagged `GameViewTest.theLeftPartIsDrawnAndToldOnTheShipsLeftAndTurnsWithIt` |
+  | P2 | `Rules.oneHit` always false | the tagged `LaserOnlyTest.underLaserOnly…OneHitDestroys…`; the tagged `LaserOnlyInTheGameTest.inALaserOnlyMatch…`; three untagged tests |
+  | P3 | The side thrusters' torque is 0 (`Ships.java` line 446) | all 4 tagged `SideThrustersTest` tests and 2 untagged ones |
+
+  The tagged tests that P1 did not fail need no fault of their own here: one is the computer's-ships test, and the rest are the format tests.
+- **Searches in the tree at `02a1e42a`:**
+  - the reference images: all six new ones are under `client-gdx/src/test/resources/golden/macos-aarch64/`, from `golden` commits `165a3aa0`, `4860f461`, `1523d242`, `bf3854c2` and `b819537b`;
+  - `@Disabled` and assumptions in the test files W9b changed: none;
+  - `@Krav` tags added since the base `f6249d33`: every one listed in the table of other waves' requirements below, and none removed;
+  - pinned state sums: one added (`0x3f354362c124d271L`, part F), none changed;
+  - the samples: rules v1, bots v4, ships v5 and level v10 were added, and level v9 was already there;
+  - wormholes in the 31 shipped levels: none have any;
+  - `shieldsInDirections` and `onlyWeapon` in `editor-core` and `client-core`'s main code: no hits;
+  - "godkänt av" in W9b's documents: none.
+
+## The eight requirements
+
+| ID | Status | Verdict | The plan's automatic proof | Missing before `klar` |
+|---|---|---|---|---|
+| FX_R03.14 side thrusters | klar | **shown** | Met: `sim` tests of push and turn, ahead of, behind and through the centre (P3 caught); the shipped scout; a key for each side and each player. No flight-lab scene, with the reason in `0112`. No reference sum moved. | Nothing. If the customer's answer to `0112` question 1 (FX_R02.01's "som förval") or question 2 (the scout's values) changes the behaviour, the tests change and this must be audited again. |
+| FX_R06.11 shield in directions | klar | **shown** | Met for `sim`, the rule format (v2, `RulesV1ToV2`, v1 sample) and the image (`game-shield-parts.png`, approved and installed). **Not met:** "editorn läser och skriver fälten" for "sköld per riktning" (B3). That is not in the requirement's text. | Nothing for the text. B3 for the wave. Re-audit if `0114` question 1 (a class rather than a rule set) or question 2 (the whole shield per part) is answered otherwise. |
+| FX_R06.12 laser only, one hit | klar | **shown**, under the builder's reading of "alla" as all the players | Met: the rule set is played in match tests in which one hit destroys (P2 caught), at the merged commit and after part H's bot changes. | Nothing for the text as read. The reading of "alla" has never been put to the customer (B1). |
+| FX_R03.13 mother ship for two | pågår | shown automatically | Met: in `CrewedMotherShipGameTest`, two players' controls steer one mother ship, one at the helm and the other at the guns, and the recording plays back to the same end. | The signed human check: "Två personer flyger ett moderskepp tillsammans". `0117` has questions 1–9 and "How to try it". |
+| FX_R07.03.15 wormholes | pågår | shown automatically | Met: `sim` (velocity kept, the same passage the same each time); level format 10 with migration and sample; the editor reads and writes the fields; the flight lab's world scene judged by `flyglabb-domare`; `game-wormhole.png` approved and installed. | The signed human check. As things stand it cannot be done as the plan words it: no shipped level has a wormhole, and `0115` gives no way to try one (B2). |
+| FX_R07.07 worn terrain | pågår | shown automatically | Met: `sim` (it wears the same in two runs, among others); level format 10; the editor reads and writes the toughness; the lab scene; `game-worn.png` approved and installed. | The signed human check. `0116` has "How to try it" and questions 1–5. |
+| FX_R11.20 ship editor | pågår | shown automatically | Met: `editor-core` builds, saves, reads and flies a shape and a class; the format refuses a faulty outline by name; `editor-ship.png` approved and installed. | The signed human check, "En skeppsform byggs i skeppseditorn och flygs". Question 1 of `0118` must be answered before format 6 freezes at this gate (N2). |
+| FX_R12.05 bots sling and bend their shots | pågår | partly shown | The sling, and "lower levels do not", are met in the measured series (`BotTricksSeriesTest`, 16 seeds). **Not met:** "träffar med krökta skott i en uppmätt serie". The series has 2 grazing hits round a body in 64 duels, not asserted. Its asserted count of hits while the bot aims by its search also passes with the found heading thrown away (`krav-h.md` round 2, plant S1), and `0119` now says only that. Hits round a body are shown only in `BotTricksTest`'s purpose-built scene. | (1) The signed human check, and (2) either a series that shows curved hits round a body, or the customer's "yes" to `0119` question 5. The signature on the human check must not by itself be read as that "yes" (N1). |
+
+None of the eight has a `manuell:` line, and none needs one yet (N1).
+
+## Other waves' requirements that W9b touches
+
+| ID (wave, status) | What W9b did | Verdict |
+|---|---|---|
+| FX_R02.01 (W1, klar) | The scout's turn from its side thrusters dies away over 0.5 s, not 0.05 s. A class without thrusters is unchanged. | Stands for the pilot's own turn: `krav-a.md` ran `ShipControlTest` unchanged and planted against it. I did not re-run it. Whether "som förval" allows the thrusters' turn is `0112` question 1, rightly asked. |
+| FX_R02.05 (W3, pågår) | `InputMapperTest.theSideThrustersHaveAKeyOfTheirOwn…` is tagged with it | Acceptable: the side keys can be remapped per player |
+| FX_R03.04 (W8, klar) | The class balance under "Riktad sköld" is outside 35–65 %. Under the modern rules, part H moved the asserted row's figures, and they stay inside the band. | The balance is not asserted under the new rule set, and `0114` question 1 says so. The figures after part H are the builder's measurements (`0119`). I did not re-run them. |
+| FX_R07.09 (W1, klar) | Tag on `WormholeTest.aMouthWithoutRoomForAShipRoundItIsAnError` | A stretch, with precedent (`krav-d.md` N4). The false tag on the pair test was removed (`krav-d.md` B2, closed). |
+| FX_R11.04 (W5, klar) | Tag on `WormholeEditorTest.theSecondMouthPlaced…` | Right: a mouth is placed and moved. The false tag on the rename test was removed. |
+| FX_R11.14 (W1, klar) | Tags on the level v9 → v10 tests for wormholes and toughness | Right: an older version is read and brought over, and the new field is refused in the old version, by name |
+| FX_R18.07 (W1, pågår) | Tag on `BotsFormatTest.aFileOfVersionFourGetsTheTricksValues…` | Right, as for versions 2 and 3 |
+| FX_R18.23 (W1, klar) | Tag on `EditorShipTest.aDuelInAnOwnClassPlaysBackAndIsRefusedByItsDataOnceTheClassHasChanged` | Right: the recording is refused by its data checksum once the own class has changed (`krav-g.md` round 2, P4 and P6) |
+| FX_R19.05 (W1, klar) | Tags on the format tests of wormholes and toughness, and on two `BotsFormatTest` tests | Right: each asserts the field's path (for example `walls[golv].material.toughness`, `behaviour.curveHeadings`), and the file comes from `FormatException` |
+| FX_R19.10 (W5, klar) | Tag on `EditorShipTest.ownShipFilesTheGameCannotTake…` | Borderline (N6): the test asserts that the file is left alone, where the text says "sparas undan". The requirement stays `klar` on its fourteen other tests. |
+
+## Findings
+
+### B1 (Brist): `0113` puts no question to the customer, though `FX_R06.12`'s `klar` rests on readings the customer has not seen
+
+- **What.** Every other part note of W9b ends with "Questions for the customer, at W9b's human check"; `0113` has none (its sections are Context, Decision, Tests, Not checked, Requirements, Reviews). Yet `0113` says its choices are "the builder's (`0111`), for the customer to change", and several of them shape what the customer will meet:
+  - **"alla" means all the players** (`0113` line 22): the computer's ships and the level's turrets keep their weapons. `klar` rests on this reading.
+  - **One hit holds for every ship, the computer's too** (line 24). The setup offers the rules row in every mode but the mission (`DuelSetup.java` lines 550 and 887). So Waves under "Bara laser" gives the player the laser alone, while every enemy keeps its own weapons and destroys the player with one shot.
+  - **A mission is flown under Modern** (line 22), and the setup still offers a number of bombs that do nothing.
+  - **The hardest duel bot hesitates with the laser** (line 32): 3 to 14 shots in two minutes, and on Tvillingarna no one was shot down. Part H did not change this (B4).
+- **Why it matters.** The customer accepted the plan section without his own check (`0111`). The human check, "läget med bara laser", is his only chance to change these choices, and the questions are how he learns of them. A requirement set `klar` on an unasked reading of its key word is exactly what the gate's questions exist to bring out.
+- **Fix.** Add "Questions for the customer, at W9b's human check" to `0113`:
+  - Is "alla" the players only, or the computer's ships and turrets too?
+  - Should Waves offer "Bara laser" at all, and if so with the enemies on the laser too?
+  - Is the hesitant bot acceptable for now?
+  - Should a mission be flyable under the rule set?
+
+### B2 (Brist): the wormholes cannot be tried "i en duell" as the human check says, and `0115` gives no way to do it
+
+- **What.**
+  - The plan's human check: "En spelare provar … maskhålen … i en duell".
+  - None of the 31 levels in `assets/levels/` has a wormhole. The 14 that have the field have an empty list.
+  - `0115` has no "How to try it", and none of its questions asks whether a shipped level should have one.
+  - Part E had the same gap for worn walls (`krav-e.md` B3, Brist). It was answered with "How to try it" and question 1 in `0116`; part D was not given the same.
+- **Why it matters.** The person doing the human check must find out alone that a level has to be built in the editor: place two mouths with "." and keep each clear of walls, bodies and the field's edge by the largest ship, or the check refuses it. Without that, the check of FX_R07.03.15 either is not done or is done on a level nobody has checked can be played.
+- **Fix.**
+  - Add "How to try it" to `0115`: open the editor, place two mouths in a duel level, save it under its own name, and choose it in the duel's list of levels.
+  - Add a question: should a shipped duel level have a pair?
+  - Or ship such a level.
+
+### B3 (Brist): the plan's "editorn läser och skriver fälten" is not met for "sköld per riktning", and `0114` says it no longer applies
+
+- **What.**
+  - The plan's automatic proof for the formats names "nya fält för … sköld per riktning … : versionsbyte med migration och exempelfil, och editorn läser och skriver fälten".
+  - The shield in directions became a field of rule format 2 (`RuleSet.shieldsInDirections`). No code writes a rule file, and no editor reads one: `shieldsInDirections` does not occur in `editor-core` or `client-core`'s main code.
+  - `0114` line 112 answers `krav-c.md` N5 with "No longer applies: the field is in the rules".
+  - `krav-c.md` round 2 disputed that answer and left it "to the W9b gate, not to FX_R06.11's text". It is still open at `02a1e42a`.
+- **Why it matters.**
+  - The plan's proof is the gate's criterion, and `0111` says the plan section is built "as it stands". A departure from it is the customer's to accept, not the builder's to declare void.
+  - The version change, the migration and the sample are met (rules v2, `RulesV1ToV2`, `format/src/test/resources/data/v1/rules/modern.json`). Only the editor's part is not.
+- **Fix.** In `0114`, and as an open point in the gate report:
+  - say that the plan's editor proof is not met for this field, because rule sets have no editor;
+  - ask the customer whether that is acceptable.
+
+  This can go with question 1: as a class's field, the shield would come under part G's ship editor.
+
+### B4 (Brist): three part notes defer work to part H, and part H did not do it
+
+- **What.**
+  - `0113` line 32, on the hesitant laser bot: "Part H (FX_R12.05, the bots) is where the bot's aim is changed".
+  - `0116` line 33, on bots and holes in worn walls: "a bot does not fly through a hole or shoot at a wall to open it (part H, `0111`)". Line 72: "The computer's pilots do not know walls wear (part H)".
+  - `0117` line 101, on bots and a crewed mother ship: "they are not taught that it is crewed (part H)".
+  - `0119` changes none of these: it adds the sling and the curved aim only, and mentions neither the laser bot, nor worn walls, nor crews. Part H is merged, so these pointers now lead nowhere.
+- **Why it matters.** A reader of `0113`, `0116` or `0117` is told that W9b deals with these in part H. It does not. That is a document saying more than the code does, if only about the future. Only `0117` question 5 puts one of them to the customer.
+- **Fix.**
+  - Reword the four places to say that W9b does not do it.
+  - Where it is a choice, ask: `0113` (B1) and `0116` (should bots use the holes in worn walls?).
+
+### N1 (Notering): the human check's signature lines and the `manuell:` pointers are still to be made, and FX_R12.05 needs more than a signature
+
+- **What.**
+  - None of the five `pågår` requirements has `manuell:` in `krav.yaml`.
+  - In W9, the requirements that waited for the human check point to `docs/waves/W9/grindrapport.md`. W9b has no `grindrapport.md` yet.
+- **Why it matters.**
+  - When the gate report is written, it needs one line per requirement for the customer's "FX_R…: godkänt av <namn> <datum>". `krav.yaml` must then point to it, as W9 does.
+  - For FX_R12.05, the line must say that the signature covers the human check only. The plan's series proof is still missing unless the customer answers `0119` question 5 with yes (`0119`, "Requirements"), and a bare signature must not be read as that answer (`CLAUDE.md` rule 1, `0009`).
+- **Fix.** None now. This is for the gate report.
+
+### N2 (Notering): some of the customer's questions bear on formats that freeze at this gate
+
+- **What.** Four formats freeze at W9b's gate: level format 10, rule format 2, ship format 6 and bots format 5 (`0112`, `0113`, `0115`, `0118`, `0119`). Three questions bear on them:
+  - `0118` question 1 (the outline's reach and its 24 corners) says itself that "the answer is wanted before the W9b gate".
+  - `0114` question 1: if the answer is "a class's", it needs a field in ship format 6.
+  - `0112` question 2 (the scout's values) changes only data, not a format.
+- **Why it matters.** Once a format is frozen, a change to it needs a new version with its migration. The gate report should ask the format questions before the signature, not after.
+- **Fix.** None now. This is for the gate report.
+
+### N3 (Notering): `0112`'s questions leave out one behaviour that the note itself leaves to the human check
+
+- **What.**
+  - `0112` line 100 (its "Reviews" section) says: a 0.1 s tap of the turn key, with the thrusters' turn on, leaves about 16°/s, "which builds up again over about a second". It says this is "left to the human check, with the alternative of capping only the turn applied".
+  - Questions 1 and 2 do not mention it.
+- **Why it matters.** The customer reads the questions. He is not likely to find a choice placed among the review answers.
+- **Fix.** Add it as question 3.
+
+### N4 (Notering): the line between `klar` and `pågår` is drawn differently in different parts
+
+- **What.**
+  - Parts A, B and C set `klar` on tests. Their requirements' texts are behaviours that can be measured, and the plan's human check still plays them.
+  - Parts D, E, F and G held `pågår` for the human check, though their automatic proof was complete.
+- **Why it matters.**
+  - Both follow `CLAUDE.md` rule 1. The second is stricter, and A, B and C have precedent (FX_R03.12 in W8, `krav-a.md`).
+  - The gate report should still say that the human check covers all eight requirements, three of them already `klar`.
+  - If an answer to `0112` questions 1–2 or `0114` questions 1–2 changes behaviour, FX_R03.14 or FX_R06.11 must be audited again.
+- **Fix.** None needed.
+
+### N5 (Notering): a doubled phrase in `0119`'s "How to try it"
+
+- **What.** `0119` line 154 reads "… as the requirements audit's second round measured them (`docs/waves/W9b/krav-h.md`), as the requirements audit measured; …".
+- **Why it matters.** This is the paragraph that guides the human check. The figures in it are right.
+- **Fix.** Drop the second "as the requirements audit measured".
+
+### N6 (Notering): Noteringar carried open from the part audits
+
+All of these are acceptable as open points. None touches a requirement's text.
+
+- **B N1.** That the menu offers "Bara laser" is shown by reading the code only. No test steps the rules row.
+- **D N6, E N6, E R2-N4.** `LabTest` does not assert the world scene `varlden`. The lab's measurements of wormholes and worn walls are held by `./gradlew labb` alone, as those of three other scenes are.
+- **E N1.** No `client-core` test holds that the map and the radar draw a wall that wears. The image holds the radar.
+- **E R2-N3.** Giving every wall of Grottan a toughness goes over the cap of 16 384 squares. "How to try it" uses one wall.
+- **F N1, N3, R2-N1.**
+  - The camera is held by no test.
+  - The second team's crew is tested but not asked about.
+  - "som ett skydd" is the level's label, not a fact any test judges.
+- **G N5.** FX_R19.10 is tagged on `ownShipFilesTheGameCannotTake…`, a test that asserts the file is left alone, where the text says "sparas undan och ersättas med förval". It follows the precedent of `GameSessionTest.anOwnLevelThatCannotBeReadIsNamed…`, which carries the same gap.
+- **H R2-N2.** The series' two hits round a body are grazes, 5–12 e deep. They are reported and not asserted.
+
+### N7 (Notering): `README.md` says nothing of W9b
+
+- **What.** Neither the opening paragraph nor "Det här fungerar" mentions W9b. Nothing in the README claims more than is shown.
+- **Why it matters.** Step 7 of the gate updates the README. For W9b it may claim only what `check` or a person has shown. In particular:
+  - curved hits round a body are not shown in a measured series;
+  - "Riktad sköld" is not in balance;
+  - no shipped level has wormholes or walls that wear.
+- **Fix.** None now. This is for the gate.
+
+## Not checked
+
+- **Not run:**
+  - `./gradlew quick` or `check`, which another worktree is running for the gate, so the render tests and the `golden` images at the merged commit are its to show;
+  - `labb`, `soak` and `perf`;
+  - the slow `BotTricksSeriesTest`;
+  - the tests of the five `pågår` requirements;
+  - `ShipControlTest`, `ClassBalanceTest` and `BotLadderTest`.
+- **Taken from the part audits and not repeated:** the figures in `0112`–`0119` (balance tables, bot series, cost bounds), and the round-1 and round-2 fault plants. I checked at `02a1e42a` that each Brist they name is answered in the note or the test list, and planted again only P1–P3 above.
+- **Not looked at:** whether the frozen interfaces and formats changed in W9b were changed properly (`PlayerInput`, `ShipState`, `SimEvent.Destroyed`, the outline check on ship versions 2–5). That is `arkitekturvakt`'s.
+- **Not done:** I did not play the game. How any of the eight plays, looks or feels is for the human check.
+- **Assumed, not checked:** that the quoted answer in `0111` is the customer's words.

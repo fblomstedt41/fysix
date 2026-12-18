@@ -101,7 +101,7 @@ At start, and when the player leaves the editor after saving a class, the game r
 3. Should a class's weapons, equipment and magazines be chosen in the ship editor too?
 4. Should the editor bound the values to ranges of their own, beyond what the format refuses, so that an own class cannot be far stronger than the game's?
 5. A bot in a seat flies the class chosen for it, own ones included. Should the bots of a team mode's free places, or the computer's ships, fly own classes too, and should own classes be offered in missions?
-6. Is the name enough as the class's name in the menus, or should a class have a display name of its own?
+6. Is the name enough as the class's name in the menus, or should a class have a display name of its own? The answer is wanted before the W9b gate, when the formats freeze: it would change ship format 6, as a field.
 7. A recording of a match with an own class that has since changed is refused. Should it rather be warned of and played?
 8. A class of radius 9.97 e or more cannot start on Vågbrytaren, so the editor refuses to save it. Should it rather be saved and offered on the levels it can play, or should the levels make room?
 
