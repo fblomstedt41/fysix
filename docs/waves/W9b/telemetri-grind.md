@@ -271,3 +271,124 @@ Two things the series shows that `0119` does not dwell on:
 - The probe follows `TeamMatches.playGame`: the same seating, the first second of drawn controls, and the same seeds.
   - Its bots-only matches are therefore what the soak would give if Moderskeppen were in its list, except for the computer slots, which `playGame` lacks.
   - Setups run twice on the same build gave the same results.
+
+## Round 2
+
+Date: 2026-12-18. Reviewed: `w9b-gate` at `2bb08ee9`, in a detached worktree: round 1's `02a1e42a`, then the gate fixes `41fd894b` (code) and `7372a62a` (docs). Read: `git diff 02a1e42a 2bb08ee9` for `ai/`, `sim/src/main` and `0117`'s addendum. I changed no code, test, requirement or data file, and committed nothing. I planted two faults and reverted each; the tree is clean but for this report. My probes were compiled and kept outside the repository, against a copy of the build's classes (end of this section).
+
+### Verdict, round 2
+
+**0 Hinder, 1 Brist, 6 Noteringar.** Both round-1 Brister are closed. The fix for B2 leaves a narrower stall of its own (R2-B1): with a crew that holds still, in the game's seating, bots can shoot at a core that takes no damage until the clock runs out.
+
+**The numbers still do not show whether the game is fun.** They show how bots attack a mother ship crewed by my scripts. They cannot show whether defending one is fun, or whether a person at the guns does better than my script.
+
+### Round-1 Brister
+
+| Round 1 | Closed? | What I checked |
+|---|---|---|
+| **B1:** no bot measurement plays Moderskeppen | **Closed** | Below, "B1" |
+| **B2:** in `0117`'s "How to try it" setup the bots wait at their start for 180 s | **Closed**, with a narrower stall left (R2-B1) | Below, "B2" |
+
+#### B1: Moderskeppen in the soak and the balance series (checked)
+
+- **The list.** `TeamMatches.LEVELS` (`ai/src/test/java/net/force2dev/fysix2/ai/TeamMatches.java:45-52`) names Moderskeppen. `playGame` and `play` now pass the computer's classes and weapons for a level with mother ships, and fly the drones' slots with medium computer pilots (`computerShips`, `armed`, `computers`). For a level without mother ships, all three give nothing, so those matches play as before (read).
+- **The tie test (planted).** `TeamBotsTest.theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel` lists `assets/levels`, keeps the files with a team mode, and compares that with the list. It is untagged, so it runs in `quick`. Planted: Moderskeppen removed from `LEVELS`. The test fails, and its message names `levels/moderskeppen.json` as missing. Reverted.
+- **The soak's matches (checked, probe).** I called `SoakTest.teamMatch` itself, by reflection, for Moderskeppen: 20 seeds, both orders, 4 and 8 ships, 80 matches. This is the soak's own code, with its non-number and inside-wall checks. Result: 0 problems. The numbers equal `0117`'s table:
+
+  | Ships | Team 0's share | First place's side | At the limit | Mean length | Points a match | Idle spells a match | Closest approach, median |
+  |---|---|---|---|---|---|---|---|
+  | 4 | 52.5 % | 52.5 % | 40 of 40 | 75 s | 4.13 | 0.05 | 29 e |
+  | 8 | 65.0 % | 55.0 % | 40 of 40 | 40 s | 4.28 | 0.05 | 21 e |
+
+  `OBJECT` deaths are 80 of 363 and 62 of 278 (22 %), and no mother ship was lost. Round 1's N1 stands: among bots, the carriers are hazards and not targets.
+  - I did not run the full soak, because it runs in another worktree. So I have not seen the claim that the soak's other 3,600 lines and its 1,000 duels are W9b's line for line. From reading `DuelBot`: the new code reaches a match only through `crewedPart`, which returns null when no mother ship is crewed. `mayFire` gives the same answer as before when there is no part. The soak crews nothing.
+- **The balance series (checked, run).** `./gradlew :ai:slowTest --tests '*TeamBalanceTest*' --rerun` passed in 987 s. `ai/build/bots/lag.md` has 16 rows:
+  - Moderskeppen battle: 167 / 205 / 28, team 0's share **45.3 %** (interval 40.4–50.1 %), 400 with points, 355 at the limit. These are `0117`'s numbers.
+  - The 15 other rows: 47.4–54.0 %, as in round 1.
+  - My probe, which calls `TeamMatches.play` the way the test does, gives the same 167 / 205 / 28 (R2-N3).
+
+#### B2: the bots and a crewed mother ship (checked, plant and probe)
+
+- **The plant.** `crewedPart` made to return null. `CrewedMotherShipBotsTest` then fails at "seed 1: the bots of team 1 fired 0 shots, and Västra lost 0.0 in 30.0 s". Reverted. The test is untagged and runs in `quick`.
+- **Round 1's "How to try it" probe, rerun.** Strid on Moderskeppen, 4 ships: people in seats 1 and 3 crew Västra, and bots sit in seats 2 and 4. 20 seeds, both orders. The crew are scripts:
+  - "still": the helm holds still and the gunner aims at the nearest enemy and fires;
+  - "goes": the helm flies round the planet toward the nearest enemy and the gunner leads its target.
+
+  I ran each with two pairs of bots:
+  - the soak's seating, which round 1 used: Gry in seat 2 and Frej in seat 4;
+  - the game's seating: `DuelSetup.nameBots` gives each seat its own named opponent, in the order of `personalities.bots()`, so Bruno in seat 2 and Dag in seat 4 (read, `DuelSetup.java:312`, `GameFlow.java:920`).
+
+| Seating, crew | At the clock, 0–0 | First harm to Västra | Västra lost | Crew won | Gunner's kills | `OBJECT` deaths |
+|---|---|---|---|---|---|---|
+| Round 1, soak seating, still | 40 of 40 | never | 0 | 0 | 0 | 0 |
+| Round 1, soak seating, goes | 39 of 40 | – | 0 | 0 (1 won) | 0.03 a match | – |
+| Soak seating, still | **0** | 8.6 s, every match | 40 of 40, median 56 s | 0 | 0 | 123, all Frej's (R2-N1) |
+| Soak seating, goes | **0** | 8.3–8.4 s, every match | 40 of 40, median 48 s | 0 | 0 | 123 |
+| Game seating, still | **9** | 15–17 s, every match | 31 of 40, median 61 s | 0 | 0 | 7 |
+| Game seating, goes | **1** | 15–16 s, every match | 39 of 40, median 43 s | 0 | 0 | 0 |
+
+- **Closed.** The bots no longer wait. In all 160 matches they reached Västra and hurt it within 17 s, as `0117`'s addendum says.
+  - Västra's loss gives the other team two of its three points, one per crew member (`0117` question 4).
+  - In my probe, the crew's fighters after the loss are left idle by the script. So "the crew won 0" is the script's doing after that point, not a measure of the game.
+  - What is measured is how long Västra lasts against two medium bots with a scripted crew: about 45–60 s.
+- **What is left** is R2-B1: 9 of the 40 "still" matches in the game's seating.
+
+### R2-B1 (Brist): bots shoot a core that takes no damage
+
+- **What (checked).** In the game's seating with a helm that holds still, 9 of 40 matches still end 0–0 at 180 s.
+  - In each of the 9, the bots have broken 15–18 of Västra's 20 parts, including all 4 turrets. Then Västra stops losing anything, for 20–120 s (sampled every 20 s), until the clock runs out.
+  - Every one of the 9 still has its shield generator (`kind` `shield`) and its core.
+  - In seed 2 order 0 and seed 3 order 1, which I traced every 10 s, the two bots fire 71–105 shots every 10 s, and Västra loses 0. This lasts from 90 s and from 70 s to the end.
+- **Why (read).**
+  - `DuelBot.crewedPart` (`ai/src/main/java/net/force2dev/fysix2/ai/internal/DuelBot.java:1832`) targets the nearest standing turret, and when no turret is left, the core.
+  - `MotherShips` says: "While a shield generator stands, the shield takes the damage of every part first … and the core takes no damage at all; when the last generator is lost … the core can be hurt" (`sim/src/main/java/net/force2dev/fysix2/sim/internal/MotherShips.java:45-48`).
+  - So once the turrets are gone, a bot aims at the one part that cannot be hurt. It hits the generator only by chance.
+- **Not covered by a test.** `CrewedMotherShipBotsTest` stops at the first harm, within 30 s. Nothing plays a crewed match to its end.
+- **Why it matters.**
+  - It is round 1's B2 again, narrower: the setup `0117` gives for trying it can still give the playtest a minute or two where the bots fire and nothing happens.
+  - It needs a helm that holds still, which is a natural way to play a gun platform.
+  - With a helm that moves, 1 of 40 matches stalled. With 8 ships, none did.
+- **Severity: Brist**, for the customer to fix or accept. One fix: aim at the generator before the core, or at any part that "opens the way in". `0117` question 11 asks how bots should treat mother ships, and this is part of the answer.
+
+### Noteringar, round 2
+
+- **R2-N1: Frej flies into the crewed carrier (checked).**
+  - In the soak's seating, every one of the 123 `OBJECT` deaths in the 40 "still" matches is Frej's: about three a match, which is all three lives in almost every match.
+  - Each death is 15–185 e from Västra's centre, which has a radius of 180, and is booked on no one, so it scores nothing.
+  - Gry, in the same matches, never dies that way. With Bruno and Dag it happens 7 times in 40 matches with a still helm, and 0 times with a moving one.
+  - Frej is the most aggressive personality (aggression 1.0, which scales `closeIn` by 0.6 and `approachSpeed` by 1.5, `personalities.json`). I did not trace whether the carrier's pull or Frej's approach does it.
+  - Frej is second in the team order, so he flies free places in larger team matches. The 8-ship crewed matches had 80 `OBJECT` deaths in 40.
+  - For the playtest: a bot ramming the ship it attacks may look foolish.
+- **R2-N2: the crewed side's numbers move (checked, probe, soak seating).** Round 1's N2 and N3 numbers no longer hold:
+  - One person alone at the helm: the crew's share is 35.0 % (4 ships, still), 28.7 % (4, goes), 13.8 % (8, still) and 15.0 % (8, goes). In round 1 these were 15.0, 17.5, 22.5 and 27.5 %.
+  - Two people: 7.5 % and 5.0 % with 8 ships, where round 1 had 10.0 and 5.0 %. Västra is now lost in 31–32 of 40 of those matches, where round 1 had 0.
+  - My scripted gunner still destroyed 0 ships in all 240 crewed matches (N3 stands).
+- **R2-N3: the Moderskeppen balance row sits at the band's edge by chance (checked, probe).**
+  - Its share is 45.25 %, which is 0.25 points inside the band; `0117` rounds this to 0.3.
+  - Over 1,200 matches (seeds 1–600, both orders), team 0's share is **47.5 %** (44.7–50.4 %). Seeds 201–600 alone give 48.7 %.
+  - With the level's two mother ships listed in the other order, which is the same field, seeds 1–200 give 48.9 %.
+  - So the row is inside the band. It may lean a little toward Östra, but seeds 1–200 are a low draw.
+  - The series is seeded, so it will not fail by itself. But any change that alters these matches draws the row again. If the true share is about 47.5 %, about one draw in six would fall below 45 % (assumed, normal approximation).
+  - Choices: more seeds for this row, or accept it.
+- **R2-N4: a Javadoc names a test that does not exist (read).** `TeamMatches.LEVELS`'s Javadoc (`TeamMatches.java:42`) says "`TeamLevelsListTest` holds it". The test is `TeamBotsTest.theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel`.
+- **R2-N5: the soak's checks skip the drones (read).**
+  - `TeamMatches.playGame`'s non-number and inside-wall checks loop over the players' slots only (`for (int i = 0; i < n; i++)`).
+  - A carrier's drone at a non-number would therefore not be reported. Moderskeppen has no walls, so only the non-number check is missing.
+- **R2-N6: bots-only Moderskeppen is unchanged in kind (checked, probe).** In 80 bots-only matches, 0 mother ships were lost and 0.3 parts a match broken. `OBJECT` deaths were 1.9 a match with 4 ships and 1.6 with 8. Round 1's N1 stands.
+
+### Questions for the playtest, round 2
+
+These replace questions 1 and 3 of section 7. Questions 2, 4 and 5 stand.
+
+1. Crewing Västra against two bots: they reach it in 10–20 s, and my scripted crew lost it in about a minute. Can two people hold it, and is defending it fun (R2-N2)?
+2. Hold the helm still and let the turrets work. Do the bots end up firing at the ship to no effect? That would show R2-B1, if it is not fixed.
+3. At the guns: my script still hits almost nothing. Can a person (N3)?
+
+### How I checked, round 2
+
+| What | How |
+|---|---|
+| Plants | `./gradlew :ai:test --tests …` for the tie test and `CrewedMotherShipBotsTest`, each with one planted fault, then `git checkout` of the file |
+| Balance series | `./gradlew :ai:slowTest --tests '*TeamBalanceTest*' --rerun`, at `nice 10`; 987 s of test time, load average 50–80 |
+| Probes | In `/private/tmp/claude-501/s/285900822530/scratchpad/tele2/probe/net/force2dev/fysix2/ai/`: `ModerskeppenProbe.java` (round 1's, now with `TeamMatches.computerShips`, `armed` and `computers`; time of first harm; `WHO` for the seating; death and stall traces), `BalanceProbe.java` (`TeamMatches.play` for the Moderskeppen row; `rev` lists the mother ships in the other order) and `SoakProbe.java` (`SoakTest.teamMatch` by reflection). Run from `ai/` against a copy of the build's classes in `.../tele2/snap/`. Outputs are in `.../tele2/out/`. The scratchpad may be cleared, so the tables above are the record. |
+| Not run | `check`, the full soak and `perf`, which run in another worktree. |

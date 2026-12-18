@@ -223,3 +223,91 @@ All of these are acceptable as open points. None touches a requirement's text.
 - **Not looked at:** whether the frozen interfaces and formats changed in W9b were changed properly (`PlayerInput`, `ShipState`, `SimEvent.Destroyed`, the outline check on ship versions 2–5). That is `arkitekturvakt`'s.
 - **Not done:** I did not play the game. How any of the eight plays, looks or feels is for the human check.
 - **Assumed, not checked:** that the quoted answer in `0111` is the customer's words.
+
+## Round 2
+
+Audited on 2026-12-18 at `2bb08ee9` (branch `w9b-gate`): `w9b` at `02a1e42a`, then the gate fixes `41fd894b` (code) and `7372a62a` (docs), and the gate reports. I worked in a detached worktree and read `git diff 02a1e42a 2bb08ee9` in full for `docs/adr/0112`–`0119`, `docs/krav/matris.md`, `docs/arkitektur/granssnitt.md`, the test files, `Jets.java`, `DataChecks.java`, `ShipDef.java` and `DuelBot.java`.
+
+### Verdict, round 2
+
+**No Hinder. Round 1's four Brister are closed, B4 with a small residue (R2-N1). One new Brist (R2-B1): two of the new tests carry a requirement they do not show. Two Noteringar.**
+
+No status changed: `krav.yaml` is not in the diff. `./gradlew kravCheck`: exit 0, `414 requirements, 273 done, 369 cited by tests`, as in round 1.
+
+### Round 1's findings
+
+| Finding | Closed? | What I checked |
+|---|---|---|
+| B1: `0113` asks nothing | **Closed** | `0113` now has "How to try it" and "Questions for the customer" 1–5. They cover all four of my questions, and add the bomb row. I checked the claims against the code: only the players' pilots are armed by the rule set (`World.java` line 233, `Pilot.armedBy`), so computer ships and mother-ship fighters keep their weapons, as question 1 says. The rule sets are listed as `modern`, `klassisk`, `bara-laser`, `riktad-skold` (`GameData.java` lines 127–130) and the row wraps (`DuelSetup.java` line 1075). So "Right twice … to `Bara laser`" and `0114`'s "Left once … to `Riktad sköld`" are right. `bot {0}, {1}` and Bruno exist (`assets/text/sv.json` line 1440, `personalities.json`). Line 32 no longer says that part H will change the bot, and an addendum says it did not. |
+| B2: no way to try wormholes in a duel | **Closed** | `0115` has "How to try it" and question 5. I ran the route through the editor's own code: a throwaway test opened `assets/levels/grottan.json` with `LevelDocument.open`, placed `ObjectKind.WORMHOLE` at (2400, 800) and (4600, 2200), and ran `LevelCheck.check` with `Shipped.play()`. The mouths came out as `maskhål-1` and `maskhål-2`, paired, `Radie` 40. There were no problems before or after, and the level keeps the name `Grottan`. Then I deleted the test. The key `.` is the 28th in `TOOL_KEYS`, which is `WORMHOLE` (`EditorModel.java` line 93). `saveAsOwn` renames only a level that still has the new level's name (lines 1399–1410), so the duel lists the copy as `Grottan (egen)` (`setup.ownLevel`). The UI words are in `sv.json`. Not checked in the running game: the clicks, F5, and the duel's `Bana` row. |
+| B3: the editor proof for "sköld per riktning" | **Closed in the note** | `0114` question 3 says the plan's proof is not met for this field, asks whether that is acceptable, and links it to question 1. N5 in `0114`'s review list is reworded. The gate report must still list it as an open point (see N1 and N2 below). |
+| B4: deferrals to part H that part H did not do | **Closed, with a residue (R2-N1)** | `0113` line 32 is reworded, with an addendum and question 4. `0116` lines 33 and 72 are reworded, with an addendum and question 6. `0114` and `0115` got addenda for their "does not yet" and "yet". `0119` lists all five under "What part H did not take up". I searched for "part H" in `0111`–`0118`, `docs/arkitektur`, the plan, `README.md` and `krav.yaml`. No other text still says part H will do something. `0117` line 101 is only half reworded (R2-N1). |
+| N1: signature lines, `manuell:`, FX_R12.05 | Open, for the gate report | Unchanged. No `manuell:` line yet, and no `docs/waves/W9b/grindrapport.md`. |
+| N2: format questions before the freeze | **Answered in the notes** | These questions are now marked "wanted before the W9b gate": `0112` Q4 (the order of the W9 and W9b gates), `0114` Q1, `0115` Q4, `0116` Q2, `0117` Q1, `0118` Q6 and Q9, and `0119` Q1 and Q3. The gate report must put them to the customer before the signature. |
+| N3: `0112`'s cap on the thrusters' turn | **Closed** | `0112` Q3. |
+| N4 | No change needed | Unchanged. |
+| N5: doubled phrase in `0119` | **Closed** | Removed. |
+| N6 | Carried, unchanged | — |
+| N7: README | Open, for the gate | Unchanged. |
+
+### The gate fixes' tests
+
+Each was run unplanted at `2bb08ee9`, with 0 failures and 0 skipped: `CrewedMotherShipTest` (13), `JetTest` (6), `ShipBoundsFormatTest` (3), `ShipDocumentTest` (5), `CrewedMotherShipBotsTest` (1) and `TeamBotsTest` (11). I then planted faults in the fixed code, ran the tests, and reverted each with `git checkout HEAD -- <file>`.
+
+| Test | Tag | Verdict | Plant, and what caught it |
+|---|---|---|---|
+| `CrewedMotherShipTest.theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto` | FX_R03.13 | Right: the helm steers the ship out of a corner, which is part of "en som styr" | `MotherShips.java` put back to `02a1e42a`. Fails: "out of the south-west corner: 0.0 e". |
+| `CrewedMotherShipTest.underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield` | FX_R03.13 | Right, but borderline: the gunner's turret firing its own cannon on command is part of "en som sköter vapnen". The rest of the test (one hit, one shield) holds the builder's choice in `0117` Q10, which no requirement's text covers. | Turrets on a mother ship stay silent under a rule set with one weapon (`Turrets.java` line 265). Fails: "the turret fires its own weapon: []". |
+| `CrewedMotherShipBotsTest.theOtherTeamsBotsGoAfterAMotherShipThatPeopleCrewAndHurtIt` | FX_R03.13 | **Wrong tag (R2-B1)** | `DuelBot.java` put back to `02a1e42a`. Fails: "fired 0 shots, and Västra lost 0.0 in 30.0 s". The test is sound; only its tag is wrong. |
+| `ShipBoundsFormatTest.eachBoundRefusesAValueBeyondItByName` | FX_R11.20 | Right: the format refuses a class by the value's name, and the editor shows these messages, as `ShipShapeFormatTest` does under the same tag | `bounds()` skipped. Fails at the first case: the radius 1.9 is refused by the outline's reach check, not by the expected message, so the assertion on the message catches it. |
+| `ShipBoundsFormatTest.aValueAtItsBoundIsRead` | FX_R11.20 | Acceptable, as `ShipShapeFormatTest.aClassWrittenIsInTheCurrentVersion…` | `atMost` made exclusive (`<`). Fails: "radius: at most 400.0, not 400.0". It reads 6 of the 16 bounds at their limit. All 16 go through the same `atMost` or `require`, so the claim "each bound is inclusive" holds. |
+| `ShipBoundsFormatTest.everyShippedClassAndSampleLiesWellInsideTheBounds` | FX_R11.20 | **Wrong tag (R2-B1)** | Not a check of behaviour. It passed with `bounds()` skipped, as a test of data does. |
+| `ShipDocumentTest.aClassBeyondTheFormatsBoundsIsNamedAndNotSaved` | FX_R11.20 | Right: the editor names the fault and does not save | `bounds()` skipped. Fails: "expected [engineForce: at most 10000.0, not 220000.0] but was []". |
+| `JetTest.whatTheJetPushesIsHeldToTheHardCap` | FX_R05.05, FX_R04.15 | Right. For FX_R04.15, the hard cap now holds for what a jet pushes. For FX_R05.05, the jet pushes a ship and a stone. | `Jets.java` put back to `02a1e42a`. Fails: "expected 1500.0 but was 757575.2". |
+| `TeamBotsTest.theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel` | none | Right to have none | Not planted. |
+
+I also checked that the eight W9b requirements still stand after the gate's code changes (`DuelBot`, `MotherShips`, `Jets`, `DataChecks`). I re-ran these with 0 failures: `SideThrustersTest` (13), `DirectionalShieldTest` (12), `LaserOnlyTest` (7), `WormholeTest` (16), `WornWallTest` (12), `ShipShapeFormatTest` (4), `SideThrustersFormatTest` (3), `LaserOnlyRulesFormatTest` (6), `DirectionalShieldRulesFormatTest` (4), `BotTricksTest` (6), `LaserOnlyInTheGameTest` (2, two `hard` bots), `CrewedMotherShipGameTest` (3), `EditorShipTest` (11) and `InputMapperTest` (11). `CrewedMotherShipTest.aMatchWithoutCrewsSumsAsBeforeThem` passes, so the sum `0x3f354362c124d271` holds. The round-1 verdicts on all eight requirements stand.
+
+### R2-B1 (Brist): two of the new tests carry a requirement they do not show
+
+- **What.**
+  - `ai/src/test/java/net/force2dev/fysix2/ai/CrewedMotherShipBotsTest.java` line 135 tags `theOtherTeamsBotsGoAfterAMotherShipThatPeopleCrewAndHurtIt` with FX_R03.13: "Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen". In the test, the two people "touch nothing". It asserts only that the other team's bots fire and that Västra loses shield or hull. That is the bots' behaviour, which the requirement's text does not cover.
+  - `format/src/test/java/net/force2dev/fysix2/format/ShipBoundsFormatTest.java` line 123 tags `everyShippedClassAndSampleLiesWellInsideTheBounds` with FX_R11.20, "En editor för skeppsformer och skeppsklasser". The test checks that the shipped data lies inside the bounds. It runs no editor and no refusal, and it passed with the bounds check switched off.
+- **Why it matters.**
+  - `CLAUDE.md` rule 1 says: "Märk bara ett test med krav som det visar en del av". `matris.md` now cites both tests as evidence for these requirements.
+  - Both requirements are `pågår`, so no status rests on these tests today. But once the customer signs, FX_R03.13 and FX_R11.20 become `klar` with these tests cited.
+  - This is the same kind of finding as `krav-d.md` B2, which was a Brist.
+- **Fix.** Drop both tags and run `./gradlew kravGenerate`. The tests stay, untagged, like `TeamBotsTest.theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel`. If the bots test is to carry a requirement, FX_R12.02 ("utför uppgift eller anfall") is the nearest, but only in part. I would leave it untagged.
+
+### R2-N1 (Notering): `0117` line 101 still says that the bots are not taught about a crewed ship
+
+- **What.** The line reads: "The other team's bots, turrets and missiles hunt only the crewed mother ship's parts that they hunted before; they are not taught that it is crewed (part H). Part H did not take this up; the addendum of the W9b gate teaches the bots, not the turrets or the missiles." The first sentence is now false for the bots. The second corrects it.
+- **Why it matters.** `0117`'s "Not checked" list is what the human check reads. The addendum and question 11 say it correctly.
+- **Fix.** Reword: "The other team's turrets and missiles are not taught that the mother ship is crewed. Part H did not take this up. Since the W9b gate the bots go after it (addendum)."
+
+### R2-N2 (Notering): `0118`'s addendum cites FX_R04.15's "every object", but shots are still not held to the hard cap
+
+- **What.** `0118` line 153 says: "FX_R04.15 calls the cap a safety limit for every object … `Jets.push` holds each ship and loose object it pushes to the hard cap". The jet still pushes shots without a cap (`Jets.java` lines 85–95). No `SpeedLimits.cap` is applied to shots anywhere in `sim` (the cap is used in `World.java` lines 948 and 1007, `Jets.java` and `Prediction.java`).
+- **Why it matters.** The sentence is accurate about what it mends, but a reader may take it to mean that FX_R04.15's cap now holds everywhere. FX_R04.15 is `pågår`, and this audit does not judge it. The gap with shots is older than W9b.
+- **Fix.** Add "Shots are not held, as they are nowhere" to the sentence, or leave it for FX_R04.15's own audit.
+
+### Not checked in round 2
+
+- **Not run:**
+  - `check`, `labb`, `soak` and `perf`, which another worktree runs for the gate;
+  - the slow `TeamBalanceTest`, `BotTricksSeriesTest` and `SharedFramingTest`;
+  - `MatchDeterminismTest`, `ShipControlTest` and `BotLadderTest`.
+- **Taken from the builder, not measured by me:**
+  - `0117`'s figures for Moderskeppen in the soak and the balance series. Team 0's share is 45.3 %, 0.3 points inside the edge of the band, so that row may be sensitive to later bot changes.
+  - The "line for line" soak comparison.
+  - The corner measurements made by a probe outside the repository.
+  - `0118`'s figures for the jet's reach.
+  - `0112`'s "more than half a round" in a second. As a rough check, the scout's figures (force 650, offset 1, mass 6, radius 5, cap 360°/s) give about 230° if fuel and equipment are left out. I did not run it.
+- **Not done:** I did not start the game. The "How to try it" routes were read in the code, and the `0115` route was run through `editor-core`, not clicked.
+- **Not looked at:** whether ship format 6's new bounds and constants were added to the frozen interfaces properly. That is `arkitekturvakt`'s.
+
+The worktree is clean apart from this section: every plant and the throwaway route test were reverted or deleted. I checked with `git status`.
+
+### Verdict
+
+**No Hinder.** B1, B2 and B3 are closed. B4 is closed, with the residue in R2-N1. One new Brist, R2-B1: drop two tags and regenerate the matrix. Two new Noteringar. N1, N2 and N7 are still open, for the gate report. The statuses of all eight W9b requirements stand.

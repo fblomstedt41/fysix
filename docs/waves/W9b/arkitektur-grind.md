@@ -171,3 +171,138 @@ I checked whether each was answered against the ADRs' "Reviews" sections and the
 - B2 is from reading. I did not run a match of "Bara laser" on Moderskeppen.
 - Whether the round-2 fixes of parts E and F do all that their ADRs say, beyond the lines named in N7.
 - Frame time, feel and the pictures: those belong to the human check and to `bildgranskare`.
+
+## Round 2
+
+**Verdict: no Hinder. Round 1's B1, B2 and B3 are closed. Two new Brister (R2-B1, R2-B2) and four Noteringar (R2-N1 to R2-N4).** Both Brister are fixed in documents, or with two lines in `DataChecks`, and both should be settled before ship format 6 freezes.
+
+Reviewed: `2bb08ee9` (branch `w9b-gate`: `02a1e42a`, then the gate fixes `41fd894b` (code) and `7372a62a` (docs), then the round-1 reports and the playtest protocol), against `02a1e42a`. I worked in the detached worktree `gate2-arkitektur`.
+
+### What I ran
+
+- **`./gradlew quick` (once), on the unchanged tree.** BUILD SUCCESSFUL in 6 min 46 s, on a machine loaded by the gate's suite in another worktree; the time says nothing about the 90 s limit. `kravCheck: 414 requirements, 273 done, 369 cited by tests`. The new tests ran in it with no failures: `CrewedMotherShipTest` 13 tests, `CrewedMotherShipBotsTest` 1, `ShipBoundsFormatTest` 3 (their XML results under `build/test-results/test`).
+- **Two planted faults, run together** (`:sim:test --tests CrewedMotherShipTest`, `:format:test --tests ShipBoundsFormatTest`), then reverted:
+  - **P1:** in `Turrets`' constructor, a mother ship's mounted turrets take the rule set's one weapon. `underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield` fails at "the turret fires its own weapon: [TurretFired[… weaponId=laser …]]". So B2's decision is held from the turret side as well as from the side of one hit, which the builder planted.
+  - **P2:** the bound on a piece of equipment's mass removed from `DataChecks.ship`. `eachBoundRefusesAValueBeyondItByName` fails ("Expected FormatException … but nothing was thrown"). So the bounds are held one by one, not only together, which the builder planted.
+- **One probe**, a test file in `format`, run once and deleted: the scout read with mass 2, engine force 2 000, side-thruster force 10 000 and `settle` 10⁹. It is accepted (R2-B2).
+- The worktree is clean but for this file (`git status`).
+- **Build files and rules.** No file under `build-logic/`, no `*.gradle.kts` and nothing in `archtest` is in `git diff 02a1e42a 2bb08ee9`. No rule is switched off or weakened.
+
+### Round 1's Brister
+
+**B1 (`moduler.md`): closed.** I read the five rows in `git diff 02a1e42a 2bb08ee9 -- docs/arkitektur/moduler.md`:
+- `format` now has level 10, ship 6, rules 2 with their ADRs, and the new bounds.
+- `sim` has the side thrusters, the rules, wormholes, wear and crews, and the gate's two changes: the helm's room to turn, and the jet held to the cap.
+- `editor-core`'s **Ansvar** names the ship editor (`ShipDocument`, `0118`), and its content names `ObjectKind.WORMHOLE` and the toughness.
+- `client-core` has the side thrusters' actions, the rule sets, the arcs, the wormhole and wear marks, the crews and the ship tool.
+- `session` counts a gunner's shots.
+
+My round-1 suggestion, a test that holds the version numbers the row cites, was not taken up (R2-N1).
+
+**B2 (rule sets and mother ships): closed.**
+- **The decision.** `0117`'s addendum ("What the rule sets do to a mother ship") decides it: the mother ship is the level's. It keeps its turrets' weapons and its parts' damage under every rule set, and has one shield. A turret's shot still destroys a ship by one hit under `oneHit`. The choice is the builder's, and question 10 puts it to the customer.
+- **The test.** `CrewedMotherShipTest.underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield` holds all four points. I read it, it passed in `quick`, and it caught P1.
+- **Code.** As the addendum says, no main code changed for this. I checked `Combat`, `Turrets` and `World` against round 1's line numbers.
+
+**B3 (which comes first, W9's gate or W9b's freeze): closed in the documents.** `0112`'s addendum of 2026-12-18 sets out both orders:
+- the builder's proposal is that W9's gate comes first, with its fixes made on `w9` and merged into `w9b` before the freeze;
+- the alternative is that W9b's freeze also freezes level 9, tuning 9, settings 3, records 2 and profiles 2.
+
+Question 4 of `0112` asks the customer to choose, before the freeze. That is the paragraph round 1 asked for. The question does not yet reach the customer, though: see R2-B1.
+
+### New findings
+
+#### R2-B1 (Brist): the playtest protocol's list of questions predates the gate's fixes, and leaves out the freeze-order question
+
+- **Where:** `docs/waves/W9b/spelprov.md`, section 9 (lines 270–353), and line 53. The file came in `2bb08ee9` and says it was written for "`02a1e42a` or later".
+- **What its list of questions leaves out,** compared with the ADRs at `2bb08ee9`:
+  - **`0112`:** the list has A1–A2. It lacks Q3, the lingering turn, which section 4 does mention as a thing to notice, and **Q4, which gate comes first**.
+  - **`0113`:** "`0113` has no questions for you" (line 285). It now has five.
+  - **`0114`:** Q3, the field without an editor.
+  - **`0115`:** Q5, a shipped wormhole level.
+  - **`0116`:** Q6, the bots and wear.
+  - **`0117`:** Q10, the rule sets and a mother ship (B2's decision), and Q11, how the bots treat mother ships.
+  - **`0118`:** Q9, the format's bounds.
+- **What it marks "before the gate":** only C1 and G1, and line 53 names only G1. The ADRs now say an answer is wanted before the freeze for:
+  - `0112` Q4;
+  - `0115` Q4 (D4);
+  - `0116` Q2 (E2);
+  - `0117` Q1 (F1);
+  - `0118` Q4, Q6 and Q9 (G4, G6 and the missing G9);
+  - `0119` Q1 and Q3 (H1, H3).
+- **It is also out of date elsewhere.** Section 11 (line 394) still says `0112` to `0115` have no "How to try it". Each has one since `7372a62a`.
+- **Why it matters:** the customer answers by number from this list. Round 1's B3, and the bounds that freeze with ship format 6, are settled only once the customer answers `0112` Q4 and `0118` Q9. As it stands, neither would be asked. This is round 1's N1 again: the questions that touch a freezing format should come first at the human check.
+- **Fix:**
+  - Bring section 9 and line 53 up to the ADRs at `2bb08ee9`, and mark each question that is wanted before the gate.
+  - Put `0112` Q4 first, since its answer decides what the freeze means.
+  - Correct line 394.
+- **Rule instead of a reminder:** the ADRs' "Questions for the customer" are numbered lists. A small check, run where `kravCheck` runs, could compare each ADR's count of questions with the protocol's rows for its letter. I propose it, and do not insist: the protocol is written per wave.
+
+#### R2-B2 (Brist): ship format 6's bounds leave the side thrusters' push and settle open, and `0118` says every value is bounded
+
+- **Where:**
+  - `DataChecks.sideThrusters` (`DataChecks.java:281-291`) bounds `force` at `MOST_SIDE_FORCE` (10 000) and `offset` by the radius. It does not bound `force` over the mass, as `MOST_ACCELERATION` (1 000 e/s²) bounds the engine's force over the mass. It gives `settle` no upper bound.
+  - `0118`'s addendum says "each value of a class has bounds".
+- **Seen (the probe above):** a class of mass 2 with side thrusters of force 10 000 and `settle` 10⁹ is read without complaint. Its side push is 5 000 e/s², five times what the format now allows its engine.
+  - I found no harm beyond that. The hard cap holds the speed, and `Ships.turnBySideThrusters` caps the turn, so a huge `settle` only keeps the thrusters' turn until the pilot turns the other way.
+  - `MotherDef` (`maxSpeed`, `pull`, `pullRange`, `launchEvery` and others), `PartDef`'s values and the magazines are not bounded either. The ship editor does not make mother ships, so these matter less. They still make "each value" untrue.
+- **Why it matters:** `0118` itself says a tighter bound after this gate needs ship format 7. Question 9 asks the customer whether the table is right, and the table does not show what is left unbounded.
+- **Fix (either will do):**
+  - add `sideThrusters.force / mass <= MOST_ACCELERATION` (the scout's is about 108) and a `MOST_SETTLE`, with their lines in `ShipBoundsFormatTest`;
+  - or narrow `0118`'s sentence to the values in the table, and add one row that names what is not bounded, so that question 9 covers it.
+
+#### R2-N1 (Notering): `moduler.md`'s `format` row still cites version numbers that nothing holds
+
+- **Where:** `docs/arkitektur/moduler.md`, line 25.
+- **What it cites:** level 10, ship 6, rules 2, bots 5, tuning 9 and settings 3, all correct today.
+- **Why it matters:** round 1's B1 arose because these numbers were kept by hand. `granssnitt.md`'s `FormatVersion` row is held to `FormatVersion` by a test; this row is not.
+- **Fix:** the same test reads this row too. Alternatively, the row points to `granssnitt.md` and stops citing numbers.
+
+#### R2-N2 (Notering): `0113`'s question 1 does not point to the mother ship's decision
+
+- **Where:** `0113` Q1 (line 62) lists who keeps their own weapons under "Bara laser": the computer's ships, a mother ship's fighters and a level's turrets. It does not mention a crewed mother ship's turrets and gunner, which `0117`'s addendum and Q10 decide.
+- **Why it matters:** a reader of `0113` meets the question round 1's B2 was about, and does not find the answer.
+- **Fix:** one clause: "a mother ship's turrets, its gunner's included, see `0117` (addendum of the W9b gate, Q10)".
+
+#### R2-N3 (Notering): the freeze-order addendum is found only from `0112`
+
+- **Where:**
+  - `0115:13` still says level format 9 "is frozen at W9's gate".
+  - `granssnitt.md`'s `LevelDef` row gives levels 9 and 10 as "not frozen", with no pointer.
+  - The rule on which gate comes first is in `0112`, the side thrusters' note, which a reader of the level format has no reason to open.
+- **Fix:** a pointer to `0112`'s addendum in `0115:13` and in the status column of the `LevelDef` row. Once the customer has answered, also in the `RuleSet`, `ShipDef` and `BotsDef` rows.
+
+#### R2-N4 (Notering): round 1's Noteringar at `2bb08ee9`
+
+- **Closed:**
+  - **N2:** `Formats`' migration Javadoc now names the decor (8 to 9), the toughness (9 to 10) and ship 4 to 5 and 5 to 6. `FormatVersion.LEVEL`'s Javadoc names the toughness.
+  - **N4:** `0116:72` now says part H did not take it up. Each of `0113` to `0116` has an addendum, and `0119` has "What part H did not take up".
+- **Partly closed:**
+  - **N1:** the ADRs now mark their questions that are wanted before the freeze (see R2-B1 for the list).
+  - **Still open:** the `MatchSetup` row of `granssnitt.md` still ends at W8 (part F's N3). The W9b rows still say "not frozen", which is right until the freeze.
+- **Open:**
+  - **N3:** `LevelV9ToV10.java:26`, a `static {}` block filling a map.
+  - **N5:** the plan's W10 "Leveranser" still names only `ShipState.side`.
+  - **N6:** `0118` does not mention side thrusters in the ship editor, and its Q3 does not name them.
+  - **N7:** as round 1 left it.
+
+### What I checked in round 2
+
+- `git diff 02a1e42a 2bb08ee9`, all 33 files. The reports and the protocol were read only where they bear on the freeze.
+- **FX_R18.25.** The only `api` change in the code commit is `ShipDef`'s bounds. `0118`'s addendum and `granssnitt.md`'s `ShipDef` row are in the same commit (`41fd894b`). `7372a62a` changes only Javadoc in `format.api`, together with its ADRs. No `sim.api`, `ai` or `session` public type changed.
+- **Determinism in the added main code** (`MotherShips`, `Jets`, `DuelBot`, `DataChecks`): no `Math.`, `HashMap`/`HashSet`, `Set.of`/`Map.of`, `Random`, thread, clock, non-final static field or `System.out` was added.
+  - `Jets` now writes `vx + ax·dv` through a two-element buffer and `SpeedLimits.cap`. That is the same double as before, unless the result is over the hard cap. This agrees with the unchanged sums `0118` reports, which I did not re-run.
+- **`ai`:** `DuelBot.crewedPart` reads `WorldView.motherShips()` and builds a local `ShipState`. It gives only `PlayerInput`, and changes no simulation state. Its new import of `format.api.PartDef` follows the existing `EnemyDef` import.
+- **Bounds:**
+  - `DataChecks.bounds` refuses NaN, since every comparison with NaN is false.
+  - The bounds are applied wherever `DataChecks.ship` runs, so to every version after its migration.
+  - The only ship class JSON outside `assets/data/ships` and the test samples is `assets/stress/sprayer.json`, which `ShipBoundsFormatTest` includes.
+- **Documents:** the questions and addenda in `0112` to `0119`.
+
+### Not checked
+
+- No `check`, `labb`, soak, balance series or render test. They run in the other worktree. The reference sums and Moderskeppen's soak and balance numbers in `0117` are the builder's, and I did not re-run them.
+- I made no plant for the shield-in-directions half of B2, because a mother ship's shield has no sectors to switch on. That half rests on the test's last three asserts, which I read.
+- Whether the helm's room to turn (`MotherShips.move`) does what `0117` says: that belongs to the levels review and the flight-lab judge. I scanned it only for determinism.
+
+**Round 2 verdict: no Hinder.** From the architecture side, the gate can pass once R2-B1 and R2-B2 are answered. Both should be settled before ship format 6 freezes.

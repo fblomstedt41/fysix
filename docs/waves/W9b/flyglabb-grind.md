@@ -160,3 +160,153 @@ An own level is judged with the first class only (`GameData.java:484`). An own c
 - Whether any of this plays well: the side thrusters, the one-hit laser, the shield in parts, wormholes, wearing walls, the crewed mother ship, a self-built class and the hard bot. That is the W9b human check.
 - Missiles against a crewed mother ship. The seekers' choice of target was not probed.
 - The slow class balance, ladder and team-balance series. They run in `check`, in the other worktree.
+
+## Round 2
+
+Reviewed: `2bb08ee9` (detached, branch `w9b-gate`): round 1's head `02a1e42a`, plus the gate fixes `41fd894b` (code) and `7372a62a` (docs), and the round-1 reports. Read with `git diff 02a1e42a 2bb08ee9`.
+
+### Verdict, round 2
+
+**No Hinder. All three round-1 Brister are closed. Two new Brister, both in the gate fix's own code.**
+
+- **Round 1 B1 is closed.** The bots now go after a crewed mother ship. But they fly into it: R2-B1.
+- **Round 1 B2 is closed.** `0119` now lists the five deferrals, and each of `0113`–`0117` points at that list.
+- **Round 1 B3 is closed.** The format now bounds a class's values, and the jet's push is held to the hard cap. Planted faults are caught for both. A smaller gap is left for the side thrusters: R2-N1.
+- **New: the room-to-turn rule makes walls sticky.** A steered mother ship within about 178 e of a wall, the field's edge or a body cannot move at any heading that leans toward it, even by 2°. Before the fix it could: R2-B2.
+- **Determinism and the lab hold.** The lab's sum is `0x1e14f245d0ef8b0a`, with 103 of 103 rows and 6 of 6 reference values. The pinned sums hold.
+
+### How it was checked
+
+- **Read.**
+  - The diff of `DuelBot` (`crewedPart`, `held`, `mayFire`, `task`), `MotherShips.move`, `getsAway`, `tryStep`, `roomToTurn` and `clear`, `Jets.push`, `SpeedLimits`, `Ships.turnBySideThrusters` and `sidePush`, `ShipDef`'s bounds and `DataChecks.bounds`.
+  - The new tests: `CrewedMotherShipBotsTest`, `CrewedMotherShipTest`'s two new tests, `ShipBoundsFormatTest`, `JetTest.whatTheJetPushesIsHeldToTheHardCap` and `ShipDocumentTest`'s new test.
+  - The addenda of `0113`–`0119`.
+- **Run (in this worktree).**
+  - `./gradlew labb --rerun-tasks`, twice.
+  - `:format:test :sim:test :ai:test :editor-core:test --rerun --no-build-cache`: 178 / 651 / 93 / 132 tests, 0 failures. This includes `MatchDeterminismTest`, `CrewedMotherShipTest` (13), `CrewedMotherShipBotsTest`, `TeamBotsTest`, `JetTest` and `ShipBoundsFormatTest`.
+  - I did not run `check`, the soak or the slow series. They run in the other worktree.
+- **Planted faults, each reverted.**
+  1. `Jets` without the cap: `JetTest` fails at "the fighter at the hard cap … expected 1500.0 but was 757575.2".
+  2. The acceleration bound loosened a billionfold: `ShipBoundsFormatTest` fails ("Expected FormatException … nothing was thrown").
+  3. `crewedPart` returning null: `CrewedMotherShipBotsTest` fails at "seed 1: the bots of team 1 fired 0 shots, and Västra lost 0.0 in 30.0 s".
+  4. The room-keeping in `MotherShips.move` switched off (`keepRoom` always false), with `getsAway` kept: all 13 tests of `CrewedMotherShipTest` still pass. See R2-B2.
+- **Probes.** I wrote three throwaway test classes and deleted them afterwards; `git status` was then clean but for this file:
+  - `ai`: `GateProbe2Test`.
+    - Strid on Moderskeppen with the game's data, four seats (teams 0, 1, 0, 1). One team's two people crew their carrier. The other team's two game bots play at `medium` or `hard`. The carriers' launched fighters are flown by `Bots.computer`, as the game flies them.
+    - It ran 180 s, 120 s, or 50–70 s, with seeds 1–4.
+    - The crew was idle, or the gunner fired at the nearest enemy bot, aiming straight at it with no lead. The crew sat on Västra or on Östra.
+    - It counted bot shots, where they were fired from, the carrier's losses, bot deaths, their cause and place, `Collided` events, and turret shots.
+  - `sim`: `GateHelmProbeTest`.
+    - A 4000 × 4000 field holding a box wall, a wedge wall that makes a 50° notch with the bottom edge, and a planet. The shipped `enemy-carrier` (reach 178 e) is crewed.
+    - The carrier was driven nose first for 4 minutes into the notch, a corner of the box, the box's face, the planet and a corner of the field. It was then given each of six controls for 90 s.
+    - It also swept headings from a face and from an edge.
+    - It drove random helm controls for 15 minutes on each of seeds 1–5.
+    - Every step it checked each standing part against the field's edge, the walls and the planet, by my own geometry.
+    - The same runs were repeated with the room-keeping switched off, and the sweep also with `MotherShips.java` from `02a1e42a`.
+  - `format`: `GateSideProbeTest`. It read a scout with mass 2, engine 2 000 and side thrusters of 10 000 through `Formats.readShip`.
+  - Each probe's first case was run twice and gave the same `stateHash`.
+
+### Table, round 2
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: requirement rows / reference values | 103 of 103 / 6 of 6 | all | none |
+| Lab: state sum after 120 s, two runs | `0x1e14f245d0ef8b0a` both. The reports are the same line for line, except the step-time lines (1.09 against 4.25 ms mean), a measurement under the load of the other worktree's gate suite | `0x1e14f245d0ef8b0a` | none |
+| Passage at half / full escape speed; moon gain; standing moon; cannon hit; orbit at 2 radii | 80.05° / 38.00°; 66.17 e/s; 9.87e-07 e/s; 2.22 e/s; 599.5–600.5 e | as round 1 | none, unchanged |
+| Pinned sums: medium duel (`MatchDeterminismTest`), uncrewed mother ship `0x3f354362c124d271`, side thrusters unused, rule-set fields, shield parts | all green, uncached | hold | none |
+| `CrewedMotherShipBotsTest`, seeds 1–2 | passes. Planted: no part as target → 0 shots, 0 lost | bots hurt the crewed carrier | none |
+| Idle crew on Västra, bots at `medium`, 180 s, seeds 1–4 | first bot shot at 7.8 s; 933–991 shots; Västra broken up at 36.4–63.8 s; bots of the other team dead 4–6 times, **every death `OBJECT`** | they fight | **R2-B1** |
+| As above, `hard` | first shot 7.0 s; 987–1 076 shots; broken at 39.5–87.0 s; 1–4 `OBJECT` deaths (seed 4 also 1 `WAVE`) | they fight | **R2-B1** |
+| Crew on Östra, `medium`, seeds 1–3 | the same picture mirrored: broken at 48.4–78.3 s; 4–6 deaths, all but one `OBJECT` | symmetric | none |
+| The bots' deaths: `Collided` just before each | against `Västra.bog`, `.styrbord1`, `.babord1`–`5`, `.pansar` at an impact speed of 286–435 e/s, 33–182 e from the carrier's centre, all while it stands | no crashes into the target | **R2-B1** |
+| Where the bots fire from (centre of the crewed carrier) | median 474–498 e at `medium`, 461–714 e at `hard`; up to 1 536 e | – | R2-N2 |
+| Gunner firing at the nearest bot (`hard`, seeds 1–3) | 91–95 turret shots in 120 s (seeds 1–2), 4–42 damage dealt, 0 kills; the carrier broke up at the same second as with an idle gunner (39.5 / 39.5, 79.1 / 79.5, 39.5 / 39.5) | – | R2-N2 |
+| Helm: driven into the 50° notch, a box corner, a box face, the planet, a field corner; then "point at the middle, full throttle" | gets out of the notch, the planet and the field corner (1 368–1 911 e). From the box corner and the box face it **does not move** (0 e): it only turns, by 89° and 62° | gets out | **R2-B2** |
+| Helm, the same five places, full turn either way with throttle, or turn alone | out in every case (380–598 e), or a full turn where it stands | turns round | none |
+| Helm sweep: stopped 178 e from a wall's face (heading 0, the wall east), then full throttle along a heading, 60 s | −30°, −60°, −80°, −88°: **0 e**; −92° and beyond: 1 057–1 180 e. At `02a1e42a`: 21, 67, 162 and 1 326 e at the first four | moves along the wall where its parts fit | **R2-B2** |
+| Helm sweep at the field's west edge (centre at x = 178) | −30° … −88°: 973–1 180 e; −92°, −100°, −120°, 150°, 120°: **0 e**. At `02a1e42a`: 654, 162, 67, 21, 67 e at the last five | as above | **R2-B2** |
+| Helm, random controls, 15 min × 5 seeds | no part ever overlaps an edge, wall or planet (worst −0.000 e); longest still spell 2.4–6.2 s; same hash twice | no overlap, never held | none |
+| As above, room-keeping switched off | no overlap; longest still spell 2.6–4.5 s; every corner case gets out (77–1 847 e from "point at the middle") | – | R2-B2 |
+| Format: scout with mass 2, engine 2 000, side force 10 000 | read. Engine 1 000 e/s² (at the bound); side thrusters **5 000 e/s²** | the class is not far stronger than the game's | R2-N1 |
+| Bounds: jet's reach and push at the bounds | 60 × 10 000 / 2 200 = 273 e; 10 000 / 2 = 5 000 e/s² at the nozzle on the least mass | as `0118`'s addendum | none |
+
+### Findings, round 2
+
+#### R2-B1 — Brist: bots that attack a crewed mother ship fly into it and die
+
+- **What.**
+  - With the fix, a hunting bot targets a part of a crewed enemy mother ship: its nearest turret, or its core.
+  - It attacks that part as it would a ship (`DuelBot.java:859`, `attack`). It closes in with thrust while farther than `closeIn × range` (`:1683`). Nearer, it coasts: it has no brake for a target that does not move.
+  - The part sits inside a carrier of radius 180. The bot's way to it crosses the carrier's hull sections, and nothing in the bot treats a mother ship's parts as an obstacle.
+- **Measured.**
+  - On Moderskeppen with an idle crew, the bots of the other team died 1 to 6 times per match. Every death was `OBJECT`.
+  - Each death followed a `Collided` with a part of Västra: the bow, the sides, the armour. The impact speeds were 286–435 e/s, 33–182 e from the carrier's centre, all while it stood.
+  - The first crash came at 9.6–25.3 s, and at 9.6–9.9 s in three of the four runs logged by time.
+  - `CrewedMotherShipBotsTest` ends at the first damage, 8.7 s (`WITHIN = 30`, stopping when Västra has lost something). So it ends before the first crash.
+- **Why it matters.**
+  - This is the human check's route (`0117`, "How to try it": "The other team's bot now flies to Västra and fires at its turrets").
+  - The person testing it will see the bots ram the carrier and blow up, time after time, without the crew firing. The kills are nobody's (`by` is not the crew's).
+  - It was not there in round 1, because the bots never came near a crewed carrier.
+- **Suggested fix.**
+  - Let the attack on a part keep a distance measured from the carrier's reach, not from the part, and brake inside it. For example, close in only to the carrier's radius plus a margin.
+  - Or let the bot's crash check see the mother ships' standing parts as it sees walls.
+  - Extend `CrewedMotherShipBotsTest`: play on for some seconds after the first hit and assert no bot death of cause `OBJECT` against the carrier.
+
+#### R2-B2 — Brist: the room-to-turn rule holds a steered mother ship still at any heading that leans toward a wall
+
+- **What.**
+  - A steered mother ship that has room to turn may not move to a place where it would lack room (`MotherShips.java:569–570`, `roomToTurn` at `:714`). Room means the circle its standing parts sweep, 178 e for the shipped carrier.
+  - So once its centre stands 178 e from a wall face, the field's edge or a body, every move with any part toward that thing is refused whole.
+  - Moving off from rest, the first steps are short, a few hundredths of an e or less. Along a heading even 2° toward the thing, such a step always enters the circle. It is refused. Turning in place does not apply, because the nose is already on the heading. `getsAway` then tries the same heading (`turn == 0`) and gives up.
+  - The ship stands still at full throttle, with no event. Nothing slides it along the wall.
+- **Measured.**
+  - Stopped 178 e from a wall's face, with the wall to its east, at full throttle for 60 s:
+    - −30°, −60°, −80° and −88° gave 0 e;
+    - −92° gave 1 180 e;
+    - at `02a1e42a`, the same four headings gave 21, 67, 162 and 1 326 e.
+  - At the field's west edge, the headings −92° to 120° gave 0 e. At `02a1e42a` they gave 654, 162, 67, 21 and 67 e.
+  - From a box's corner and from its face, "point at the middle, full throttle" did not move it at all in 90 s. The headings were 88.7° and 62° from the wall's normal.
+  - A planet's circle is checked by the same `clear`. I expect the same against Moderskeppen's planet, but I did not run that case.
+- **Why it matters.**
+  - A person at the helm who follows the edge, or steers past the planet at a grazing heading, finds the carrier stuck. It moves again only once its nose points more than 90° away from the obstacle. That is a regression from round 1, where it moved until a part touched.
+  - The room-keeping is not held by any test. Switched off, with `getsAway` kept, all 13 tests of `CrewedMotherShipTest` pass. My probe then got out of every place above (notch, box corner, box face, planet, field corner), with no overlap and no still spell over 4.5 s in 75 minutes of random helm.
+  - So in what I measured, `getsAway` alone frees the carrier, and the room rule costs the slide along walls.
+  - `0117` ("What it costs", line 161) names the 178 e kept from the edge, but not this stop.
+- **Suggested fix.** Choose one:
+  - Drop the room-keeping and keep `getsAway`. The planted fault 4 shows that the tests do not need the room-keeping.
+  - Or, when the move would leave the room, take its part along the room's edge (slide), so that only the part toward the obstacle is refused.
+
+  Either way, add a test: a steered carrier stopped at a wall moves along it at a heading a few degrees toward it. Say the choice in `0117`.
+
+#### R2-N1 — Notering: the side thrusters escape the acceleration bound
+
+- `DataChecks.bounds` holds the engine to `MOST_ACCELERATION` (1 000 e/s²) over the mass. The side thrusters are held only to `MOST_SIDE_FORCE = MOST_ENGINE_FORCE` (10 000), not over the mass (`ShipDef.java:149`, `DataChecks.java:285`).
+- A scout with mass 2, engine 2 000 and side thrusters of 10 000 is read by the format. Its side push is 10 000 / 2 = 5 000 e/s² (`Ships.sidePush`), five times the bound the engine is held to. The fighter's engine gives about 163 e/s².
+- The push goes through the soft cap (`SpeedLimits.addThrust`), and the thrusters' turn is held to the class's turn rate, so nothing runs away. But it is a class "far stronger than the game's" sideways.
+- The editor does not show the side thrusters (round 1 N2), so only a hand-edited file reaches this.
+- The bound freezes with format 6, so `0118` question 9 should name it. If it is to be tightened, the fix is a side force over the mass at most `MOST_ACCELERATION`, or the side force at most the engine force.
+
+#### R2-N2 — Notering: a crew cannot answer the bots' fire, and the carrier breaks in under a minute and a half
+
+- Two bots break up an idle crew's carrier in 36–87 s (3 120 points of shield and hull).
+- They fire from a median 461–714 e from its centre. The spreader reaches 450 e from a turret, and `0117` gives about 575 e from the centre.
+- My gunner fired straight at the nearest bot, with no lead: 91–95 shots, 4–42 damage, 0 kills. The carrier fell at the same second as with an idle gunner.
+- A person aims better than my script, and the helm can close in. Whether this is a fight a crew can win is a balance question for `0117` question 11 and the human check, with these numbers beside it.
+
+### Round-1 findings: status
+
+| Round 1 | Status at `2bb08ee9` | Evidence |
+|---|---|---|
+| **B1**, crewed mother ship meets no opposition | **Closed.** The bots now engage it: shots from 7–8 s, and the carrier is broken up within 36–87 s. New defect from the fix: R2-B1 | the probe; `CrewedMotherShipBotsTest` and its plant |
+| **B2**, part H's five deferrals unrecorded | **Closed.** `0119` "What part H did not take up" lists all five. `0113`–`0116` each carry a dated addendum pointing to it, `0117` covers the mother ship, and questions are added (`0113` q4, `0115` q3, `0116` q6) | read |
+| **B3**, own class's engine force and the jet | **Closed.** The bounds are in format 6 by name. The jet's reach is at most 273 e and its push at most 5 000 e/s². The jet's push is capped (`Jets.java`). `editor-core` refuses by name. Plants caught for the cap and for the acceleration bound. Remaining: R2-N1 | `ShipBoundsFormatTest`, `JetTest`, `ShipDocumentTest`; plants 1 and 2 |
+| N1, curved aim in team modes | stated in `0119` (line 36) | read |
+| N2, side thrusters kept but not shown by the editor | not taken up (Notering) | – |
+| N3, the gunner under "Bara laser" | decided in `0117`'s addendum, with question 10, and held by a test | read; test green |
+| N4, own class against own level checked at start | not taken up (Notering) | – |
+
+### What I could not judge, round 2
+
+- How the bots' attack and the helm feel to a person. That is the W9b human check.
+- Missiles and the computer's turrets against a crewed carrier. `0117` says they are not taught, and I did not probe them.
+- The soak and the team balance series with Moderskeppen. They run in the other worktree.

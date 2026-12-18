@@ -197,3 +197,128 @@ A wall that wears under a pad or a landing zone could let a landed ship fall (`0
 ## What I cannot judge
 
 How the crewed carrier, the wormholes, the worn walls, the side thrusters and the slinging bot feel to play is the W9b human check. So is whether Moderskeppen is fun at the carriers' 25 e/s.
+
+## Round 2
+
+Reviewer: the same, on 2026-12-18, in a detached worktree at `2bb08ee9` (branch `w9b-gate`: `w9b` with parts A–H, then the gate fixes `41fd894b`, code, and `7372a62a`, docs). I read `git diff 02a1e42a 2bb08ee9`. The machine was loaded (load average 83–116 during my runs), and the full suite runs in another worktree, so I ran no `check`: only the targeted tests, my probes and two planted faults below.
+
+### Verdict, round 2
+
+**No Hinder. One Brist (R2-B1), two Notes.** Round 1's B1 and B2 are closed. Every shipped mission is still won by its script.
+
+### What changed under `assets/`
+
+Nothing. `git diff --name-only 02a1e42a 2bb08ee9 -- assets` is empty. Still no level has a wormhole or a wall that wears. Only Moderskeppen (Strid) and Belägringen (a mission, its Härskaren on a path) have mother ships.
+
+### What I ran
+
+| Run | Result |
+|---|---|
+| `:sim:test` `CrewedMotherShipTest`; `:ai:test` `CrewedMotherShipBotsTest`, `TeamBotsTest`; `:client-core:test` `ShippedMissionsTest`, `ShippedLevelsTest`, `TeamLevelsTest`, `CrewedMotherShipGameTest`, `BelagringenTest` | 13, 1, 11, 7, 5, 2, 3, 7 tests, 0 failures (15:32–15:33 UTC) |
+| Round 1's corner probe on Moderskeppen, rebuilt from my scratch copy, extended to all four corners (probe A) | B1 closed, see below |
+| Västra steered at 60 random or edge targets for 30 s each, each followed by 10 s of turning in place and 20 s toward the nearer home side (probe B) | B1 closed |
+| Both carriers crewed and steered at the same point near the north and the south edge, then turned and sent home (probe C) | B1 closed |
+| Västra steered for 300 s at the planet's centre, at Östra and at points beyond the planet, then turned in place and sent home (probe D) | B1 closed; R2-N2 |
+| Plant 1: the room rule off (`keepRoom = false` in `MotherShips.move`), with `CrewedMotherShipTest` and probe A | R2-B1 |
+| Plant 2: `getsAway` always fails, with `CrewedMotherShipTest` | caught |
+
+The probes were scratch tests in `ai/src/test`, removed after each run. Both plants were reverted. `git status` was clean after each.
+
+### Round 1's B1: closed
+
+**The fix.** In `MotherShips.move` (`sim/.../internal/MotherShips.java:567–590`), a carrier at the helm with an engine does two new things:
+
+- It keeps its room to turn round: it does not move to where the circle its standing parts sweep (radius 178 e for the shipped carrier: the bow, 150 + 28) would not lie clear.
+- It gets away (`getsAway`, `:599–613`) when it is held anyway. It tries the step ahead without the turn, then backing along its tail with the turn and without it, then ahead.
+
+A carrier no one steers moves as before. So does Belägringen's Härskaren.
+
+**Probe A (checked).** Driven 240 s at full throttle toward each corner and each edge spot, then given each control for 90 s:
+
+| Aimed at | Stopped at | Middle, throttle | Full turn and throttle, right / left | Full right turn, no throttle |
+|---|---|---|---|---|
+| (0, 0) | (178.0, 179.6), −134.7° | 1786 e, 168° | 598 / 597 e, 180° | 0 e, 180° |
+| (6000, 4000) | (5610.2, 3822.0), 24.5° | 1845 e, 175° | 394 / 434 e, 180° | 0 e, 180° |
+| (0, 4000) | (178.0, 3820.4), 134.7° | 1786 e, 168° | 597 / 598 e, 180° | 0 e, 180° |
+| (6000, 0) | (5610.2, 178.0), −24.5° | 1845 e, 175° | 434 / 394 e, 180° | 0 e, 180° |
+| (0, 400) | (178.0, 537.2), −142.4° | 1886 e, 174° | 394 / 395 e, 180° | 0 e, 180° |
+| (300, 0) | (445.2, 178.0), −129.2° | 1803 e, 165° | 395 / 395 e, 180° | 0 e, 180° |
+
+Round 1's carrier stopped at (142.8, 144.1) and moved 0.1 e in 180 s. Now it stops with its centre 178 e from each edge, and every control gets it out. For the first four rows my numbers are the same as those `0117`'s addendum reports. The two corners `0117` did not name, north-west and south-east, are the mirror of the others to the tenth.
+
+**Probes B, C and D (checked).**
+
+- **B:** in all 60 cycles the carrier turned 80° in 10 s of turning in place, which is its full rate of 8°/s. Toward home it moved at least 339 e in 20 s whenever it was over 200 e away. These cycles stayed in the west half and did not reach the corners; probe A covers them.
+- **C:** the two crewed carriers met with their centres 230 and 284 e apart. Each then turned (33° to 117° in 15 s) and drove 568–936 e home in 40 s. Neither held the other.
+- **D:** steered at the planet's centre, at Östra, or at points behind the planet, Västra stopped 398.0 e from the planet's centre (220 + 178), as `0117` says. Then it turned 180° in place and drove 1150–1183 e home in 60 s.
+
+### Round 1's B2: closed
+
+`0115` now has "How to try it" (`docs/adr/0115-w9b-part-d-wormholes.md:69–82`) and a question 5 on a shipped level with a pair. `spelprov.md` part 2 A follows the same route. I checked each step against the code and data. I did not click through it, since I have no screen.
+
+- **The strings exist** in `assets/text/sv.json`: `Maskhål`, `Par`, `Radie`, `Öppna`, `Fel och varningar`, `Spara som egen`, `Provspela`, `Läge`/`Duell`, `Bana`, `{0} (egen)`. The save status `Sparad som {0}. Spelet erbjuder den nu.` ends as the route says.
+- **The key `.`** is the wormhole tool's. `EditorModel.TOOL_KEYS` (`client-core/.../EditorModel.java:92–93`) gives the 28th tool the 28th key, and `WORMHOLE` is 28th in `EditorSession.Tool`. I read this but did not press the key.
+- **Defaults.** A placed mouth has radius 40 (`assets/data/editor/defaults.json:262–267`).
+- **Pairing.** The second mouth placed pairs with the first unpaired one, both ways (`Editor.pairedMouth`, `editor-core/.../Editor.java:270–283`).
+- **The places fit Grottan** (`levels/grottan.json`, 7000 × 4500, modes `duel`).
+  - (2400, 800) lies 700 e from the floor and 900 e from the pillar (x 3300–3700, y 100–1500).
+  - (4600, 2200) lies 640 e from the shelf's east end (4200, 2700), 1140 e from the pillar's top corner, and over 1700 e from the east cliff.
+  - Both are far more than a mouth's 40 e plus a ship's radius from every wall and start point. Grottan has no bodies.
+  - I did not run the editor's check on a copy with the pair. That the check names nothing is assumed, on the clearances above.
+
+### Missions
+
+Every shipped mission is still won: `ShippedMissionsTest` passed (7 tests, among them `everyShippedMissionHasAScriptThatPlaysItThrough`), and so did `BelagringenTest`. The two code changes cannot reach a mission:
+
+- **The helm's new moves** need a person at the helm (`helm[m] != Crew.NONE`, `MotherShips.java:568`), and `Crews.of` crews only in the team modes.
+- **The bots' new target**, a crewed carrier's part (`DuelBot`), needs a team mode, a hunter, and a mother ship with someone aboard.
+
+No mission, level or campaign file changed.
+
+### Findings, round 2
+
+#### R2-B1 (Brist): the test for B1 stays green with the half of the fix that frees Moderskeppen's north-east corner removed
+
+**What.** I planted the room rule off: `boolean keepRoom = false;` at `MotherShips.java:569`, which leaves only `getsAway`.
+
+- `CrewedMotherShipTest` passed, all 13 tests, `theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto` (`sim/.../CrewedMotherShipTest.java:496`) among them.
+- With the same plant, probe A on Moderskeppen stuck Västra in the north-east corner again. It stopped at (5741.6, 3882.0), heading 24.5°.
+  - Pointed at the middle with full throttle, it moved 87.5 e and turned 42° in 90 s.
+  - With a full right turn and throttle, it did the same: 87.5 e and 42°.
+- The south-west corner, and the left turn in the north-east, still got out with `getsAway` alone.
+
+The other half is held: planting `getsAway` to always fail made the test fail ("from the edge, … turned it 46.9 degrees", the case at `:525`).
+
+**Why it matters.**
+
+- The room rule is what frees the carrier in the corner that round 1 found stuck.
+- The test's north-east case (`:506`) drives straight in at 45° in a square field of 4000. That is symmetric, and `getsAway` alone gets out of it.
+- On Moderskeppen the carrier comes in at 24.5°, and `getsAway` alone does not get out.
+- So the `@Krav("FX_R03.13")` test that stands for B1 does not catch the bug coming back in the case the gate found. The claim in `0117` that the carrier's centre "keeps about 178 e from the field's edge" is held by no test.
+
+**What would mend it.** For the builder; either of these is enough:
+
+- a case driven in at an angle off the diagonal (Moderskeppen's 24.5° into the north-east corner, say) that checks the ship gets out;
+- a check that a steered carrier stops with its centre at least its reach from the edges.
+
+Then plant the room rule off and see the test fail.
+
+#### R2-N1 (Note): the carrier keeps its reach from everything, so it stops sooner
+
+The helm now stops the shipped carrier with its centre 178 e from the edges and 398 e from the planet's centre. Head on, its bow still reaches as far as before. On Moderskeppen it stopped 398 e from the planet's centre, which is where the bow's circle (150 + 28) meets the planet's. That the old code stopped there too is reasoned from the geometry, not measured. At an angle into a corner it stops farther out than before: (178.0, 179.6) against (142.8, 144.1). The guns' reach of about 575 e (round 1's N3) is unchanged, so a carrier at the edge can still fire across the gap.
+
+On a level built in the editor, a gap narrower than twice the carrier's reach, about 356 e, but wider than its hull is now closed to a crewed carrier. Before, it could pass if no turn was asked. No shipped level has such a gap where a carrier sails. This is assumed from the code, not measured.
+
+#### R2-N2 (Note): a helm steered at a point behind the planet stops against it and does not slide round
+
+In probe D, Västra aimed at (4400, 2300) stopped at (2617.1, 2108.7), 398 e from the planet's centre, and stayed there until the helm turned. A person must steer round the planet. That is the helm as built, and it was the same before the fix. Whether it feels heavy is for the human check.
+
+### Round 1's notes
+
+- **N1** (Strid alone gives the carriers to slots 1 and 2), **N4** (own classes judged by size) and **N5** (wormholes and worn walls in player missions): unchanged. Nothing in the diff touches them.
+- **N2** (bots die against the carriers): in a team mode, bots now attack a crewed carrier's turrets and core (`0117` addendum). That may change how often they fly into a crewed carrier. I did not measure it; uncrewed carriers are left alone as before.
+- **N3:** unchanged, but see R2-N1.
+
+### What I cannot judge, round 2
+
+Whether a carrier that stops 178 e from the edge and turns 8°/s in place feels free or heavy to the person at the helm. That is for the W9b human check.
