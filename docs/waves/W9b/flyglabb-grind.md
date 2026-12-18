@@ -450,3 +450,144 @@ The older test's tolerance, relaxed from 1e-9 to 1e-3 e over 5 s, is a justified
 - Whether the reversals I counted under random helm (1 561–9 914 in 15 minutes) are all as small as the ones I broke down at the box's corner (each under 0.0003 e). I only diagnosed the corner.
 - Missiles and the computer's turrets against a crewed carrier, the soak, and the slow series. I did not run them.
 - Whether a bot's shot origins at 186 e (Gry and Frej, seed 1, medium) would break the test's 190 e floor. The test measures from the ship's centre, and I measured from the shot's origin.
+
+## Round 4
+
+Reviewed: `e0312b79` (detached), with `f692d493` before it: the gate fixes after round 3, read with `git diff 9b09345a f692d493` and `git diff f692d493 e0312b79`, and the addendum "Third round" in `0117`.
+
+### Verdict, round 4
+
+**No Hinder, no Brist. R3-B1 is closed. R3-N1 is closed for crewed mother ships. `drawsApart` holds the acceleration bound, the speed cap, the field, the walls, the planet and determinism in every run I made. Three Noteringar, two of them new.**
+
+- **R3-B1 is closed.** Along slanted faces at 60°, 45°, 30° and 10°, leaning 1°–60°, both ways, the carrier slides at 96–100 % of 25·cos(lean). The figures are the same at every face angle. Round Moderskeppen's planet it now goes 1 023–1 316 e in 60 s southward. In round 3 it went 1.7–13 e.
+- **`drawsApart` is sound as physics.**
+  - The velocity change is clipped to `accel·DT`, measured from the velocity the carrier had. The target lies inside the top-speed circle, so the new speed can never pass 25 e/s.
+  - The step is taken only if `fits` and the room rule allow it. `fits` checks the field, the walls, the bodies where they will be after the step, and every anchored object, including the parts of a third mother ship.
+  - The derived touch distance, 0.4154 e for the game's carrier, is an upper bound on how far any part moves in one step. So every part of another mother ship that refused the step is counted.
+  - It oscillates only while a helm presses into the other carrier, and then by at most 0.14 e.
+- **R3-N1 is closed for crewed mother ships.** Over 20 matches with both carriers crewed, contacts fell from 51 to 1 and `OBJECT` deaths from 27 to 1. This is the same as `0117`'s table. For the carrier a bot attacks, the check now reads the carrier as it stands this step, not the copy `partOf` kept from when the bot chose. That too changes only matches with a crew. The bots still do not see a mother ship no one crews. In the human check's own setup, that is Östra: R4-N1.
+- **The sums hold.** The lab gave `0x1e14f245d0ef8b0a` in two runs with `--rerun-tasks`, with 103 of 103 rows and 6 of 6 reference values. The reports are the same apart from the step-time lines. The uncrewed mother ship's `0x3f354362c124d271` and `MatchDeterminismTest` pass, and neither test was edited in `9b09345a..e0312b79`. Every probe run twice gave the same hash.
+
+### How it was checked, round 4
+
+- **Read.**
+  - `MotherShips.move` (`MotherShips.java:588–610`), `drawsApart` (`:647–700`), `slides` (`:713`), `allows` (`:770`), `tryStep`, `fits`, `clear`, `reach`, `roomToTurn`, `lose`.
+  - `DuelBot.awayFromCrash` (`DuelBot.java:1302–1312`).
+  - The four new tests:
+    - `CrewedMotherShipTest:698`, `:792` and `:817`;
+    - `CrewedMotherShipBotsTest:259`.
+  - The diff of the sum tests: none changed.
+- **Run (in this worktree).**
+  - `./gradlew labb` once from the cache, then `./gradlew labb --rerun-tasks` twice.
+  - `:format:test :sim:test :ai:test --rerun --no-build-cache`: 178 / 656 / 96 tests, 0 failures, none skipped. No timed test failed under load.
+  - I did not run `check`, the soak or the slow series.
+- **Planted faults, each reverted.** I copied each file before planting and copied it back after. `git status` shows nothing of mine.
+  1. `drawsApart` returns false at once. `twoCarriersAtTheHelmHeldSideOnByEachOtherGetApartByEitherHelmAlone` fails at "Västra turning right with throttle went 0.025 e".
+  2. `drawsApart` without its `fits` check. `aCarrierPressedAgainstTheEdgeByTheOtherDrawsApartNoFartherThanTheEdge` fails at "Västra left the field at tick 6".
+  3. `drawsApart`'s velocity change allowed to be `accel·DT·1e9`, so the carrier jumps to 25 e/s at once. **All 18 tests of `CrewedMotherShipTest` pass** (R4-N3).
+  4. `SLIDE_STEPS = 0`, so only the axis tries remain. The slanted-face test fails at "along the slanted face, north-east, leaning 30.0: 189.7 e".
+  5. Round 2's slide order: the turned tries run only when no axis try fits. The slanted-face test fails at "… 188.6 e". So R3-B1 is now held by a test.
+  6. The bots' crash check limited to the mother ship whose part the bot attacks. `aBotKeepsOutOfTheWayOfEveryCrewedMotherShipNotOnlyTheOneItAttacks` fails at "seed 3: … [5: Östra.aktertorn-babord]".
+- **Probes.** I wrote two throwaway test classes, ran them and deleted them.
+  - `sim`: `R4DrawApartProbeTest`, on Moderskeppen's field and planet with the game's two carriers.
+    - Each step, by my own geometry, it checked:
+      - the least gap between the two carriers' standing parts;
+      - every part's gap to the edge and to the planet;
+      - each carrier's speed, and how much its speed grew in the step;
+      - steps whose velocity change exceeded `a·DT`;
+      - how often the gap turned while it was under 1 e, and by how much;
+      - the longest spell in which a helm asking for a turn, throttle or a new heading neither moved nor turned.
+    - Cases:
+      - A: the review's held pose, side on. Each helm alone, the other idle, for 30 s, under 9 controls:
+        - full right or full left, with throttle or without;
+        - throttle alone;
+        - point north without throttle;
+        - point west or east with throttle;
+        - point at the other carrier with throttle.
+      - B: the held pose with both helms giving the same control.
+      - C: head on from 2 000 e apart, offset 0, 50, 120 or 200 e. Both helms point at each other with throttle for 60 s; then Västra's alone.
+      - D: Västra crewed against an uncrewed guard Östra at the held pose.
+      - E: the edge pin of `0117` (R3-N2). Östra drives off after 5 s, under each of Västra's 9 controls.
+      - F: random helms on both carriers for 10 minutes, seeds 1–6, from the held pose and from 500 e apart, each run twice.
+      - Slanted faces: 4 face angles × leans of 1°, 10°, 30°, 60° × both ways, 30 s along the face. The planet: leans of 0°, 2°, 10°, 30°, 60°, north and south, 60 s.
+  - `ai`: `R4BotsProbeTest`, Strid on Moderskeppen as `CrewedMotherShipBotsTest.bothCrewed` plays it, for 120 s, seeds 1–10:
+    - with 6 and with 8 seats;
+    - with both carriers crewed, and with Västra crewed alone (Östra the computer's, as in the human check);
+    - once with this commit's `DuelBot`, and once with `f692d493`'s `DuelBot` swapped in, then restored.
+    - It counted the bots' `Collided` with a carrier's part and their `Destroyed` by `OBJECT`. One match was run twice.
+
+### Table, round 4
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: requirement rows / reference values | 103 of 103 / 6 of 6 | all | none |
+| Lab: state sum after 120 s, two `--rerun-tasks` runs | `0x1e14f245d0ef8b0a` both; reports the same but for step times | `0x1e14f245d0ef8b0a` | none |
+| Passage at half / full escape speed; moon gain; cannon hit; orbit at 2 radii | 80.05° / 38.00°; 66.17 e/s; 2.22 e/s; least 599.5 e | as round 3 | none, unchanged |
+| Uncrewed mother ship's sum; `MatchDeterminismTest` | pass; the tests are unchanged since `9b09345a` | unchanged | none |
+| Touch distance, game's carrier: (25 + 178·8°/s)·(1/120 s) | 0.4154 e. It bounds a part's move in one step, since speed ≤ 25 and turn ≤ 8°/s | ≥ any refused step | none |
+| Speed growth per step, every probe run (A–F) | at most 0.066667 e/s, which is exactly `a·DT` = 8/120 | ≤ `a·DT` | none |
+| Top speed, every probe run | at most 25.0000 e/s | ≤ 25 | none |
+| Overlap of the carriers' parts, every probe run | least gap 0.000000 to 0.0015 e, never negative | ≥ 0 | none |
+| Field's edge / planet, every probe run | least gap 0.000000 e / 0.0001 e, never negative | ≥ 0 | none |
+| A: held pose, one helm, 9 controls × 2 helms | Every control but one moves its carrier 72–645 e, and every control that asks a turn turns it 44–180°. Östra driving straight into Västra presses against it: 0.9 e of path in 30 s, which is what that helm asks. Longest held spell 0.01 s | either helm alone gets out | none |
+| A/B: pressing into the other | 58–2 678 turns of the gap within 1 e in 30 s. Each swing at most 0.14 e while pressing (0.018 e when driving straight in). Swings of up to 1.2 e come from draw apart, turn and touch again, which is progress | no build-up | none; R4-N2 for the feel |
+| B: both helms at once, 9 controls | each ends 0.01–687 e apart or pressing as asked; never held more than 0.01 s | no lock | none |
+| C: head on, both pressing, 4 offsets | they meet at up to 25 e/s each and stop; the gap stays ≥ 0; they press until the end | no pass-through | none |
+| D: crewed against an uncrewed carrier | the same figures as A for Västra; `drawsApart` acts against any mother ship's parts | gets out | none |
+| E: pinned against the north edge | in the field throughout (least gap 0.000000–0.00003 e). Once Östra drives off, Västra moves 24–58 e under each control | stays in the field and gets free | none |
+| F: random helms, 12 runs × 10 min, twice each | the same hash twice in all 12; no overlap; longest held spell 0.02 s; speed ≤ 24.96 | deterministic, never held | none |
+| Slanted faces 60°/45°/30°/10°, leaning 1°/10°/30°/60°, both ways, 30 s | 594–595 / 585–586 / 517–518 / 303–304 e. End speed 24.97–25.00 / 24.50–24.53 / 21.34–21.36 / 11.99–12.00, against 25 / 24.62 / 21.65 / 12.50 | 25·cos(lean) | ≤ 4 %; **R3-B1 closed** |
+| Planet, leaning 0°–60°, 60 s | north 1 291–1 386 e, south 1 023–1 316 e (round 3: south 1.7–13 e) | rounds it both ways | none |
+| Bots, both carriers crewed, 20 matches | `f692d493`: 51 contacts (48 with the bot's own team's carrier), 27 `OBJECT` deaths. Now: 1 contact (6 seats, seed 10, `Västra.framtorn-styrbord`), 1 `OBJECT` death | no crashes | **R3-N1 closed** |
+| Bots, Västra crewed alone, 20 matches | `f692d493`: 68 contacts, 43 `OBJECT` deaths. Now: 1 contact with Västra; the rest are with Östra, among them one bot resting on its own Östra from 104 s to the end. 20 `OBJECT` deaths | – | R4-N1 |
+| Bots, same match twice | the same hash `099ff1a848fcb379` | the same | none |
+
+### Findings, round 4
+
+#### R4-N1 — Notering: the bots still fly into the mother ship no one crews, which in the human check is Östra
+
+- **What.** `awayFromCrash` skips a mother ship with neither helm nor gunner (`DuelBot.java:1306`). `0117` leaves this open on purpose: seeing it would move the soak and the balance series.
+- **Measured.** I played 20 matches with Västra crewed alone, which is the human check's setup (`spelprov.md:230`).
+  - Contacts with a carrier: 68 before this commit; now 1 with Västra and the rest with Östra.
+  - `OBJECT` deaths: 43 before, 20 now.
+  - In 6 seats, seed 4, bot 5 (Östra's team) lay against `Östra.styrbord5`, `motor` and `aktertorn-styrbord` from 104 s to the end of the 120 s, at two contacts a step, alive. Before the commit, that seed had no such rest.
+- **Why it matters.**
+  - The commit halves these deaths, but in the human check the other team's bots fly round their own uncrewed Östra.
+  - A bot pressed against its own carrier for many seconds is something a person sees.
+  - This is the telemetry review's R3-N1, which the human check is asked to watch for (`telemetri-grind.md`, question 2).
+- **Left to the customer**, as `0117` says.
+
+#### R4-N2 — Notering: `drawsApart` pushes the carrier sideways with engine force the helm did not ask for
+
+- **What.** `drawsApart` runs whenever the move, the slide and the turn in place are all refused (`MotherShips.java:602–603`). The helm may have asked only a turn, with no throttle. It aims at the top speed straight away from the other carrier.
+- **Measured.**
+  - From the held pose, a turn with no throttle takes the carrier to 8.1–8.7 e/s sideways. It moves it 73–127 e in 30 s while it turns 158–172°.
+  - With one helm pressing into the other carrier, the carrier shakes: up to 2 246 turns of the gap in 30 s, each under 0.14 e.
+- **Why it matters.** It is within the acceleration bound, and it is what frees the two helms. Whether a sideways slip on a turn command, and a shake of a tenth of an e while pressing, read as natural is for the W9b human check. `0117` lists the slip under "Not checked".
+
+#### R4-N3 — Notering: no test holds `drawsApart`'s acceleration bound, or that the sum is needed
+
+- **What.**
+  - With the velocity change uncapped (plant 3), the carrier jumps to 25 e/s in one step, and every test in `CrewedMotherShipTest` still passes.
+  - `0117` notes that the nearest contact alone, in place of the sum, passes too.
+- **Why it matters.** The code is right now; I measured the speed growth at exactly `a·DT` in every run. But a later change to the helm could break the bound unseen.
+- **Suggested fix.** Assert, in the `apart` helper of the two new tests, that a carrier's speed never grows by more than `a·DT` in a step and never passes its top speed.
+
+### Earlier findings: status
+
+| Finding | Status at `e0312b79` | Evidence |
+|---|---|---|
+| **R3-B1**, slide sticks on slanted faces and round a body | **Closed.** 96–100 % of 25·cos(lean) at every face angle, and the planet rounded both ways | probe; `CrewedMotherShipTest:698`; plants 4 and 5 |
+| R3-N1, a bot is blind to a crewed carrier it does not attack | **Closed for crewed mother ships**, 51 contacts → 1. Uncrewed ones: R4-N1 | probe; `CrewedMotherShipBotsTest:259`; plant 6 |
+| Levels review R3-B2, two helms hold each other (checked as physics) | **Closed.** Either helm alone gets out under every control; never held more than 0.02 s in 10-minute random runs | probe A, B, F; plant 1 |
+| Levels review R3-N2, pinned against the edge | stays in the field, and is freed when the other moves off | probe E; plant 2 |
+| R3-N2, the carrier falls in about half a minute | open (Notering), for the human check | not run again |
+| R2-B1, R2-B2, R2-N1 | still closed; tests green | tests |
+| Round 1 N2, N4 | not taken up (Notering) | – |
+
+### What I could not judge, round 4
+
+- How the sideways step apart and the shake while pressing feel at the helm (R4-N2). That is the W9b human check.
+- Locks other than two carriers side on and the edge pin, such as a part held between three others. I searched only by random helms near each other.
+- The soak and the slow series. I did not run them. That they cannot move I took from reading: with no crew, the loop at `DuelBot.java:1302` skips every mother ship, as the old `partOf` test did, and `drawsApart` runs only at a crewed helm. The byte-for-byte claim in `0117` is the builder's.
+- Missiles, the computer's turrets, and launched fighters flown by `Bots.computer` against a crewed carrier. My bot probe held the launched fighters still.

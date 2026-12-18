@@ -456,3 +456,105 @@ R2-N1; round 1's N3, N5 and N7; the `MatchSetup` row; and N6's Q3 (see above). N
 - I made no plant in `MotherShips` or `DuelBot`. `0117` lists the builder's plants.
 
 **Round 3 verdict: no Hinder.** From the architecture side, the gate can pass once R3-B1 is answered in the protocol. The freeze of ship format 6, level format 10, rule format 2 and bots format 5 (and tuning 9, if P2 goes that way) is consistent in code, ADRs and `granssnitt.md`. `0118`'s narrowed claims are true, but for the shipped extreme in R3-N2.
+
+## Round 4
+
+**Verdict: no Hinder. Round 3's R3-B1 is closed, as are R3-N1, R3-N2 and R3-N3. One new Brist (R4-B1, `moduler.md` one round behind) and two Noteringar (R4-N1, R4-N2).** R4-B1 is a two-sentence fix to a document; no code or format changes.
+
+Reviewed: `e0312b79` (branch `w9b-gate`: `65975c2f`, then the golden `9b09345a`, then `f692d493` and `e0312b79`), against `65975c2f`. I worked in the detached worktree `r4-ark`.
+
+### What I ran
+
+- **`./gradlew :sim:test --tests '*CrewedMotherShipTest' :ai:test --tests '*CrewedMotherShipBotsTest' :archtest:test` (once).** BUILD SUCCESSFUL in 39 s. In the XML results:
+  - `CrewedMotherShipTest`: 18 tests, no failures. It holds the uncrewed mother ship's sum `0x3f354362c124d271` (`CrewedMotherShipTest.java:1169`).
+  - `CrewedMotherShipBotsTest`: 4 tests, no failures.
+  - `ArchitectureTest`: 27 tests, no failures.
+- I did not run `quick`, `check` or the rest of `:sim:test` and `:ai:test`. The machine was shared and loaded.
+- **Build files and rules.** No file under `build-logic/`, no `*.gradle.kts` and nothing in `archtest` is in `git diff 65975c2f e0312b79`. No rule is switched off or weakened.
+- **No `api` package, format, data file or `FormatVersion` changed.** The code changes are in `sim.internal.MotherShips` and `ai.internal.DuelBot` only, so FX_R18.25 asks for no new ADR.
+- The worktree was clean after the run (`git status`). The only change I leave is this section.
+
+### Round 3's findings
+
+**R3-B1 (the protocol's G9, F11 and part 6): closed, as of `f692d493`.**
+- G9 (`spelprov.md:365`) now carries both halves of `0118` Q9: the side thrusters' two new bounds, and whether the values with no upper bound may freeze so. It names the same values as `0118`'s "What is not bounded", the part count and direction included.
+- F11 and part 6's "What is new" give the order turrets, shield generators, core, the stand-off and the probe's times, as `0117` Q11 and its second round do.
+- Part 6 step 3 and its box ask about the slide, not about stopping short.
+- The build is moved on, but to `9b09345a`, which predates the slide that part 6 now describes: see R4-N2.
+
+**R3-N1 (`SLIDE_STEP`/`SLIDE_STEPS` Javadoc): closed.** `MotherShips.java:81-93` now says the slide may keep a little less speed than running exactly along a wall, that the field's edges are slid along exactly, and that a helm within 3° of straight at a wall or a body stops. That is what I worked out in round 3.
+
+**R3-N2 (`0118`'s table and list): closed.**
+- `0118:150` gives 8 mines and 8 bombs. I checked them in `assets/data/ships/enemy-minelayer.json:20` and `enemy-bomber.json:20`.
+- `0118:158` adds the part count and `directionDegrees`, with why each is harmless.
+
+**R3-N3 (`BotsDef` and `TuningSet` rows): closed.**
+- `granssnitt.md`'s `BotsDef` status column says version 5 is W9b's one version, not frozen until W9b's gate, and points to `0119` and `0112`'s Q4.
+- The `TuningSet` status column says version 9 is W9's and not yet frozen, at W9's gate or at W9b's as the customer answers (`0112`, addendum, Q4).
+
+**R3-N4 (open from earlier rounds): unchanged.** R2-N1 (`moduler.md`'s `format` row version numbers, still right), round 1's N3 (`LevelV9ToV10`'s `static {}` block), N5, N7, the `MatchSetup` row and N6's Q3. None of them is in this diff. None blocks the freeze.
+
+### Determinism, tuning numbers and Javadoc in the new code
+
+- **Added and changed lines in `sim/src/main` and `ai/src/main`.** I scanned every one. There is no `Math.`, `HashMap`/`HashSet`, `Set.of`/`Map.of`, `Random`, thread, clock, parallel stream, non-final static field or `System.out`/`err`.
+  - `drawsApart`, `slides` and `reach` use `StrictMath` throughout (`cos`, `sin`, `sqrt`, `toRadians`, `hypot`, `max`, `abs`).
+  - They loop in a fixed order: parts by index, free bodies by index, the two axis steps, then `k = 1 … SLIDE_STEPS`.
+  - The ties in `slides` are settled by that order ("of two that keep as much, the one tried first"), not by anything that varies.
+  - `Math.` appears only in the new tests. They are outside the determinism rules, like the 358 other uses in `sim/src/test`.
+- **The slide's choice.** I checked the arithmetic behind "turned further, a step keeps less" (`MotherShips.java:713` on). A turned step's velocity, dotted with the asked one, is `cos² k·SLIDE_STEP · |v|²`. An axis step's is `nvx²` or `nvy²`. Both are in the same units. The first turned step that fits is the best of the turned steps, and the `break` on `kept <= best` is sound.
+- **`drawsApart` reads and writes only the mother ship's own arrays.** It reads the other mother ships' parts through `FreeBodies`' `anchored`, `mother`, `x`, `y` and `defs`. It runs only for a steered mother ship (`helm != Crew.NONE`, engine standing; `MotherShips.java:586`, `:602-604`). So an uncrewed mother ship moves as before, and the uncrewed sum holds.
+- **No tuning numbers.** `drawsApart`'s threshold, `touch`, is derived from the class's `maxSpeed`, `turnRate` and reach, and from `DT`. The step's speed and acceleration are the class's own. No literal was added apart from the axis array's layout. Bots format 5 and ship format 6 are not touched.
+- **`DuelBot.awayFromCrash`** (`DuelBot.java:1302-1312`) now loops over `view.motherShips()`, an ordered list from `WorldView`. It skips the destroyed ones and those with no crew, and only reads. The bot still returns only a `PlayerInput`. `partOf` is still used (`DuelBot.java:1950`, the stand-off), and its Javadoc is updated.
+- **Javadoc.** All the new and changed members are private, so the build's doclint does not see them. I read them all anyway: `drawsApart`, `slides`, `allows`, `reach`, the two constants and the class comment. They agree with the code, but for one sentence (R4-N1).
+
+### Docs against code
+
+- **`0117`'s third round** describes `drawsApart`, the new slide choice and the bots' crash check as the code has them. It names the order (after the turn in place, before getting away), the touch distance (0.41 e for the game's carrier), and that only a steered mother ship next to another is affected. It also says the sum of directions is not shown to be needed. That is said honestly in "Not checked".
+- **`granssnitt.md`** needs no new row: no `api` changed.
+- **`moduler.md`** lags: R4-B1.
+
+### New findings
+
+#### R4-B1 (Brist): `moduler.md`'s `sim` and `ai` rows stop at `0117`'s second round
+
+- **Where:** `docs/arkitektur/moduler.md:26` (`sim`) and `:27` (`ai`).
+  - The `ai` row ends "it stands off outside that ship's reach, and its crash check sees that ship's parts (`0117`, addendum of the W9b gate and its second round)". Since `e0312b79` the crash check sees the parts of every mother ship that people crew, its own team's included (`DuelBot.java:1302`).
+  - The `sim` row says a steered mother ship "slides along a wall, the field's edge or a body … and gets away from a wall or corner (`0117`, addendum and its second round)". Since `e0312b79` it also draws apart from another mother ship whose parts hold it (`MotherShips.drawsApart`). Since `f692d493` the slide takes the step that keeps most speed.
+- **Why it matters:** the row is the module's description. Round 3 found it in step and said so. `e0312b79` changed what both modules do and did not touch it. The `ai` row now reads as if a bot sees only the carrier it attacks, which is the behaviour the telemetry and flight-lab reviews found wrong.
+- **Fix:**
+  - `ai`: "… its crash check sees the parts of every mother ship people crew (`0117`, … second and third rounds)".
+  - `sim`: add "and draws apart from another mother ship whose parts hold it (third round)".
+  - No dependency changes, so `allowedModuleDependencies` stays as it is.
+
+#### R4-N1 (Notering): `drawsApart`'s Javadoc says it comes last, and its review reference is ambiguous
+
+- **Where:** `MotherShips.java:638-646`.
+- **The order.** The Javadoc says it is tried "when nothing else it tries moves it". It is tried before `getsAway` (`:603`), as `0117:296` and the class comment say, and that order is why it works (`0117`'s third round). The method's comment says the opposite of the code.
+- **The reference.** "gate review W9b, round 3, R3-B2" does not say which review. This file's round 3 has no R3-B2; it is `banor-grind.md`'s. `0117` names it ("levels review R3-B2").
+- **A behaviour I worked out and did not measure.** A steered carrier whose helm is idle but still has speed can reach `drawsApart` too. With the helm idle, `turn` is 0 and the asked velocity is 0. If the slowing step does not fit and no slide fits, it then accelerates away from the touching parts, by `accel·DT` that step. It is a small push, the size of one step's braking, and it acts only between two mother ships in contact. `0117` does not mention it. It is for the flight-lab judge or the human check, not for the architecture.
+- **Fix (optional):** "when the move, the slide and the turn in place have failed, before getting away", and "(levels review, `banor-grind.md` R3-B2)".
+
+#### R4-N2 (Notering): the protocol names `9b09345a`, a build in which the slide it describes still held
+
+- **Where:** `spelprov.md:7`, `:58` and `:499-501` name `9b09345a` as the build it was checked against, and "or later" as the one to play.
+- **Why it matters:** part 6 step 3 now says the helm "slides along … a wall or the planet at a slant". That is true from `f692d493`, not at `9b09345a`, where the flight-lab judge measured 1 e in 60 s along a 45° face (`0117`, third round). A player at exactly `9b09345a` would see the helm held.
+  - `e0312b79`'s two changes make no line of part 6 untrue. Östra is the computer's there, so no two helms meet. The team-1 bots now also keep clear of Västra's parts while they attack something else, but the protocol does not describe the crash check.
+  - The protocol's own rule ("if you play a later build, ask the builder first to check this protocol against it") covers this.
+- **Fix:** name `e0312b79`, or the merge into `w9b`, as the build. Say "builds before `f692d493` lack the slide along a slanted face".
+
+### Also not shown
+
+- **Whether `game-crew.png` still matches at `e0312b79`.** It was approved and committed (`9b09345a`) against `65975c2f`. `f692d493` changes the helm's slide, and `e0312b79` changes which mother ships every bot's crash check sees. If the probe has a bot that does not attack Västra, its check now sees Västra too. I did not check the probe's seats. Render tests run in `check`, not in what I ran, and `0117`'s third round does not mention them. The gate's `check` will show it.
+
+### What I checked in round 4
+
+- **The code diff,** in full: `git diff 65975c2f e0312b79` for `sim/src/main`, `ai/src/main` and the two test files' added lines.
+- **The docs diff:** `0117`'s third round and its "Not checked", `0118`'s two lines, `granssnitt.md`'s two rows, `moduler.md`'s `sim` row, and `spelprov.md`'s changes and "Round 3".
+- **Each of round 3's findings** against those diffs and against the ship data files.
+
+### Not checked
+
+- `quick`, `check`, `labb`, the soak, `:ai:slowTest` and the balance series. The figures in `0117`'s third round are the builder's: the slide and draw-apart tables, the bots' contact counts, and the unchanged soak and bots reports. I did not re-run them.
+- Whether the slide and drawing apart behave and feel as `0117` says. That is for the flight-lab judge, the levels review and the human check. I made no plant in `MotherShips` or `DuelBot`; `0117` lists the builder's.
+
+**Round 4 verdict: no Hinder.** From the architecture side, the gate can pass once R4-B1 is fixed in `moduler.md`. The new code keeps to the determinism rules, adds no tuning numbers, and changes no `api` or format. The freeze of ship format 6, level format 10, rule format 2 and bots format 5 (and tuning 9, if P2 goes that way) is unaffected by this round.

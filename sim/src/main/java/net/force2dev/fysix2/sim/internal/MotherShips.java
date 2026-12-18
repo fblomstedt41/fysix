@@ -635,14 +635,15 @@ final class MotherShips {
   }
 
   /**
-   * How a mother ship at the helm gets apart from another mother ship whose parts hold it (gate
-   * review W9b, round 3, R3-B2), when nothing else it tries moves it: it steps straight away from
-   * the other's parts that touch its own, along the sum of the directions from the centre of each
-   * such part to the centre of its own part it touches, toward its top speed, its velocity changing
-   * by its acceleration at most, without turning. A part touches another when the gap between them
-   * is less than its ship's farthest part moves in a step at its top speed and its turn rate. Two
-   * ships at the helm, each inside the other's room to turn round, can thus not hold each other:
-   * either helm alone draws its ship apart. Tells whether it moved.
+   * How a mother ship at the helm gets apart from another mother ship whose parts hold it (levels
+   * review of the W9b gate, R3-B2), when the move, the slide and the turn in place have failed,
+   * before it tries to get away along its nose or tail: it steps straight away from the other's
+   * parts that touch its own, along the sum of the directions from the centre of each such part to
+   * the centre of its own part it touches, toward its top speed, its velocity changing by its
+   * acceleration at most, without turning. A part touches another when the gap between them is less
+   * than its ship's farthest part moves in a step at its top speed and its turn rate. Two ships at
+   * the helm, each inside the other's room to turn round, can thus not hold each other: either helm
+   * alone draws its ship apart. Tells whether it moved.
    */
   private boolean drawsApart(int m, double accel, boolean keepRoom) {
     double touch =

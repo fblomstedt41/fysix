@@ -814,7 +814,8 @@ class CrewedMotherShipTest {
 
   @Test
   @Krav("FX_R03.13")
-  void aCarrierPressedAgainstTheEdgeByTheOtherDrawsApartNoFartherThanTheEdge() throws IOException {
+  void aCarrierPressedAgainstTheEdgeByTheOtherStaysInTheFieldWhateverItsHelmDoes()
+      throws IOException {
     // Västra along the north edge, 0.01 e from it, and Östra along its south side, the other way,
     // 0.01 e from it, their starboard turrets each against the other's hull. Straight away from
     // Östra is across the edge: turning either way, with throttle or without, Västra's helm keeps
@@ -871,15 +872,21 @@ class CrewedMotherShipTest {
 
   /**
    * Steers one of the two carriers with a control for 30 s, the other's helm idle, and checks each
-   * step that every standing part of either lies in the field and none in one of the other's.
-   * Returns how far the steered one's centre got from where it stood, at the farthest, how far it
-   * turned, and how far apart their nearest parts are at the end.
+   * step that every standing part of either lies in the field and none in one of the other's, and
+   * that neither carrier's speed grows by more than its class's acceleration allows in a step nor
+   * passes its top speed (flight lab, gate round 4, R4-N3). Returns how far the steered one's
+   * centre got from where it stood, at the farthest, how far it turned, and how far apart their
+   * nearest parts are at the end.
    */
-  private static double[] apart(Simulation sim, int helm, PlayerInput control) {
+  private static double[] apart(Simulation sim, int helm, PlayerInput control) throws IOException {
+    ShipDef carrier = shipped("enemy-carrier");
+    double most = carrier.engineForce() / carrier.mass() / 120;
+    double top = carrier.mother().maxSpeed();
     MotherShipState start = sim.view().motherShips().get(helm);
     double farthest = 0;
     double turned = 0;
     for (int t = 0; t < 120 * 30; t++) {
+      List<MotherShipState> before = sim.view().motherShips();
       List<PlayerInput> in =
           new ArrayList<>(List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE));
       in.add(helm, control);
@@ -889,8 +896,16 @@ class CrewedMotherShipTest {
       sim.step(new TickInput(sim.tick(), in, List.of()), e -> {});
       assertTrue(
           nearest(sim) >= -1e-9, "their parts overlap by " + -nearest(sim) + " e at tick " + t);
-      for (MotherShipState m : sim.view().motherShips()) {
+      for (int k = 0; k < 2; k++) {
+        MotherShipState m = sim.view().motherShips().get(k);
         assertTrue(inTheField(m), m.id() + " left the field at tick " + t);
+        MotherShipState was = before.get(k);
+        double speed = Math.hypot(m.velocityX(), m.velocityY());
+        double grew = speed - Math.hypot(was.velocityX(), was.velocityY());
+        assertTrue(
+            grew <= most + 1e-9,
+            m.id() + "'s speed grew by " + grew + " e/s at tick " + t + ", at most " + most);
+        assertTrue(speed <= top + 1e-9, m.id() + " went " + speed + " e/s at tick " + t);
       }
       MotherShipState now = sim.view().motherShips().get(helm);
       farthest = Math.max(farthest, Math.hypot(now.x() - start.x(), now.y() - start.y()));
