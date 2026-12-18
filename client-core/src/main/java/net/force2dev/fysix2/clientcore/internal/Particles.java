@@ -320,7 +320,7 @@ public final class Particles {
    * @param tuning the client's tuning values
    */
   public void update(WorldView view, double seconds, ClientTuning tuning) {
-    walls.use(view.walls());
+    walls.use(WornMarks.standing(view));
     bodies.read(view);
     double keep = tuning.particleBounce();
     for (int i = count - 1; i >= 0; i--) {

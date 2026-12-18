@@ -264,6 +264,15 @@ public interface WorldView {
   List<WallDef> walls();
 
   /**
+   * The walls that wear, as they stand (FX_R07.07, docs/adr/0116): for each wall among {@link
+   * #walls()} whose material wears, its pieces left and its edges in play. The same list is given
+   * until a piece breaks off, so that a picture of it can be kept until then.
+   *
+   * @return the walls that wear, in the order of {@link #walls()}; empty on a level without
+   */
+  List<WornWall> wornWalls();
+
+  /**
    * The acceleration that gravity gives any object at a point right now, before the object's own
    * gravity factor.
    *

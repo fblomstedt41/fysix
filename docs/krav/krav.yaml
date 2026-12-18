@@ -847,7 +847,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R07.08
     text: "Plattor ska kunna tillhöra ett lag eller vara öppna för alla."
     prio: Ska

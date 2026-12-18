@@ -171,7 +171,9 @@ public final class AutoZoom {
     }
     // Walls: close to a wall the view is the closest one; with free space around it opens up
     // (FX_R08.05).
-    double free = distanceToNearestWall(world.walls(), ship.x(), ship.y(), tuning.cameraOpenView());
+    double free =
+        distanceToNearestWall(
+            WornMarks.standing(world), ship.x(), ship.y(), tuning.cameraOpenView());
     double need =
         Math.max(tuning.cameraBaseView(), Math.min(tuning.cameraOpenView(), free * WALL_VIEW));
     // Speed: the faster, the more is shown (FX_R08.06). The distance travelled in a set time is

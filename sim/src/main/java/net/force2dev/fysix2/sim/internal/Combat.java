@@ -219,6 +219,7 @@ final class Combat {
         loose = -1;
       }
     }
+    int wall = blockedEdge;
     double reach = StrictMath.min(1, first);
     double endX = px + dx * reach;
     double endY = py + dy * reach;
@@ -228,6 +229,9 @@ final class Combat {
       hurt(target, i, SimEvent.DamageCause.SHOT, weapon.damage(), endX, endY, now, out);
     } else if (loose >= 0) {
       hurtObject(loose, i, weapon.damage(), now, out);
+    } else if (wall >= 0 && first <= 1 && terrain != null) {
+      // A beam that ends on a wall wears it as a shot does (FX_R07.07).
+      terrain.struck(wall, weapon.damage(), now, out);
     }
     return true;
   }
@@ -238,6 +242,7 @@ final class Combat {
    */
   private double blocked(double px, double py, double dx, double dy) {
     double first = Double.POSITIVE_INFINITY;
+    blockedEdge = -1;
     int n =
         walls.query(
             StrictMath.min(px, px + dx),
@@ -247,18 +252,22 @@ final class Combat {
             nearby);
     for (int k = 0; k < n; k++) {
       int e = nearby[k];
-      first =
-          StrictMath.min(
-              first,
-              Geometry.pathCrossesSegment(
-                  px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]));
+      double t =
+          Geometry.pathCrossesSegment(
+              px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]);
+      if (t < first) {
+        first = t;
+        blockedEdge = e;
+      }
     }
     for (int b = 0; b < bodies.count; b++) {
-      first =
-          StrictMath.min(
-              first,
-              Geometry.pathReachesCircle(
-                  px - bodies.x[b], py - bodies.y[b], dx, dy, bodies.defs[b].radius()));
+      double t =
+          Geometry.pathReachesCircle(
+              px - bodies.x[b], py - bodies.y[b], dx, dy, bodies.defs[b].radius());
+      if (t < first) {
+        first = t;
+        blockedEdge = -1;
+      }
     }
     return first;
   }
@@ -430,6 +439,7 @@ final class Combat {
       double first = Double.POSITIVE_INFINITY;
       int target = -1;
       int loose = -1;
+      int wall = -1;
       int n =
           walls.query(
               StrictMath.min(px, px + dx),
@@ -439,12 +449,15 @@ final class Combat {
               nearby);
       for (int k = 0; k < n; k++) {
         int e = nearby[k];
-        first =
-            StrictMath.min(
-                first,
-                Geometry.pathCrossesSegment(
-                    px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]));
+        double t =
+            Geometry.pathCrossesSegment(
+                px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]);
+        if (t < first) {
+          first = t;
+          wall = e;
+        }
       }
+      double wallFirst = first;
       double radius = weapon.shotRadius();
       for (int b = 0; b < bodies.count; b++) {
         // Measured against the body's own motion in the step.
@@ -522,6 +535,9 @@ final class Combat {
               weapon.damage() + weapon.impactDamage() * energy,
               now,
               out);
+        } else if (target < 0 && wall >= 0 && first == wallFirst && terrain != null) {
+          // It struck a wall: one that wears loses the shot's damage (FX_R07.07).
+          terrain.struck(wall, weapon.damage(), now, out);
         }
         if (weapon.explodes() && explosions != null) {
           explosions.blast(hitX, hitY, weapon, slotOf(shots.owner[s]), now, out);
@@ -863,6 +879,17 @@ final class Combat {
   void explodeWith(Explosions explosions) {
     this.explosions = explosions;
   }
+
+  /** The walls that wear, which shots and beams wear where they strike (FX_R07.07). */
+  private Terrain terrain;
+
+  /** Gives the walls that wear, which shots and beams wear where they strike. */
+  void wearWith(Terrain terrain) {
+    this.terrain = terrain;
+  }
+
+  /** The wall edge that {@link #blocked} found first, or -1 when a body or nothing was first. */
+  private int blockedEdge = -1;
 
   /** The level's zones, some of which forbid firing. */
   private Zones zones;

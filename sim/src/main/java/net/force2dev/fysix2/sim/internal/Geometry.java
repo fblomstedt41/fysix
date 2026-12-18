@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.sim.internal;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.Point;
 
@@ -21,6 +22,71 @@ final class Geometry {
       }
     }
     return inside;
+  }
+
+  /**
+   * The part of a polygon inside a box, as the box's four sides cut it in turn (Sutherland and
+   * Hodgman). A hollow polygon that leaves the box and comes back gives one outline, joined along
+   * the box's side; a corner where a side cuts is exactly on that side. Repeated corners are
+   * dropped.
+   *
+   * @return the corners, each as {x, y}; fewer than three when nothing of it is inside
+   */
+  static List<double[]> clipToBox(List<Point> polygon, double x0, double y0, double x1, double y1) {
+    List<double[]> out = new ArrayList<>();
+    for (Point p : polygon) {
+      out.add(new double[] {p.x(), p.y()});
+    }
+    out = clip(out, 0, x0, true);
+    out = clip(out, 0, x1, false);
+    out = clip(out, 1, y0, true);
+    out = clip(out, 1, y1, false);
+    List<double[]> kept = new ArrayList<>();
+    for (double[] p : out) {
+      double[] last = kept.isEmpty() ? null : kept.get(kept.size() - 1);
+      if (last == null || last[0] != p[0] || last[1] != p[1]) {
+        kept.add(p);
+      }
+    }
+    while (kept.size() > 1
+        && kept.get(0)[0] == kept.get(kept.size() - 1)[0]
+        && kept.get(0)[1] == kept.get(kept.size() - 1)[1]) {
+      kept.remove(kept.size() - 1);
+    }
+    return kept;
+  }
+
+  /** Keeps the part of a polygon on one side of a line across one axis. */
+  private static List<double[]> clip(List<double[]> in, int axis, double at, boolean above) {
+    List<double[]> out = new ArrayList<>();
+    for (int i = 0; i < in.size(); i++) {
+      double[] a = in.get(i);
+      double[] b = in.get((i + 1) % in.size());
+      boolean aIn = above ? a[axis] >= at : a[axis] <= at;
+      boolean bIn = above ? b[axis] >= at : b[axis] <= at;
+      if (aIn) {
+        out.add(a);
+      }
+      if (aIn != bIn) {
+        double t = (at - a[axis]) / (b[axis] - a[axis]);
+        double[] cut = new double[2];
+        cut[axis] = at;
+        cut[1 - axis] = a[1 - axis] + t * (b[1 - axis] - a[1 - axis]);
+        out.add(cut);
+      }
+    }
+    return out;
+  }
+
+  /** The signed area of a polygon, positive when its corners go round anticlockwise. */
+  static double area(List<double[]> polygon) {
+    double twice = 0;
+    for (int i = 0; i < polygon.size(); i++) {
+      double[] a = polygon.get(i);
+      double[] b = polygon.get((i + 1) % polygon.size());
+      twice += a[0] * b[1] - b[0] * a[1];
+    }
+    return twice / 2;
   }
 
   /** The distance from a point to a line segment. */

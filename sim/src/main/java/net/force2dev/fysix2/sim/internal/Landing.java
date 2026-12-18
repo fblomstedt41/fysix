@@ -17,12 +17,55 @@ final class Landing {
   private final List<WallDef> wallDefs;
   private final Tuning tuning;
 
+  /** The normal of the wall each ship landed on, where it touched: the way out of its ground. */
+  private final double[] groundX;
+
+  private final double[] groundY;
+
   Landing(Ships ships, Bodies bodies, Walls walls, List<WallDef> wallDefs, Tuning tuning) {
     this.ships = ships;
     this.bodies = bodies;
     this.walls = walls;
     this.wallDefs = wallDefs;
     this.tuning = tuning;
+    this.groundX = new double[ships.restX.length];
+    this.groundY = new double[ships.restX.length];
+  }
+
+  /**
+   * Tells whether the ground under a ship landed on a wall has worn away: no wall is left just
+   * beyond where it touched, against the normal it landed on (FX_R07.07, docs/adr/0116). A wall
+   * beside it does not hold it up. Asked only once a piece of a wall has broken off, so that a
+   * level with no wall that wears plays as it did.
+   */
+  boolean groundIsGone(int i) {
+    if (ships.landedOn[i] != Ships.ON_WALL || walls.goneCount() == 0) {
+      return false;
+    }
+    double depth = ships.radius(i, tuning) + GROUND_DEPTH;
+    return !walls.contains(
+        ships.restX[i] - groundX[i] * depth, ships.restY[i] - groundY[i] * depth);
+  }
+
+  /** How far into the ground beyond its touch a landed ship's ground is looked for, in e. */
+  private static final double GROUND_DEPTH = 1;
+
+  /**
+   * Adds the normals the ships on walls landed on to a state sum, on a level with a wall that
+   * wears, the only one that asks them.
+   */
+  long hash(long hash) {
+    if (walls.pieces == 0) {
+      return hash;
+    }
+    long h = hash;
+    for (int i = 0; i < groundX.length; i++) {
+      if (ships.landedOn[i] == Ships.ON_WALL) {
+        h = StateHash.mix(h, Double.doubleToLongBits(groundX[i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(groundY[i]));
+      }
+    }
+    return h;
   }
 
   /** Gives a landed ship the velocity of what it sits on. */
@@ -117,6 +160,8 @@ final class Landing {
     ships.landedOn[i] = on;
     ships.restX[i] = restX;
     ships.restY[i] = restY;
+    groundX[i] = mover.touchNormalX;
+    groundY[i] = mover.touchNormalY;
     if (on == Ships.ON_WALL) {
       out.add(
           new SimEvent.Landed(

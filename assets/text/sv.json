@@ -542,6 +542,8 @@
     "fieldHelp.material.friction" : "Gånger wall.friction: hur mycket väggen tar av farten längs den.",
     "field.material.damage" : "Skada",
     "fieldHelp.material.damage" : "Gånger damage.wallFactor: hur hårt en hård stöt skadar.",
+    "field.material.toughness" : "Seghet",
+    "fieldHelp.material.toughness" : "Vad varje bit av väggen, 16 e i fyrkant, tål av skott, smällar och hårda stötar innan den bryts loss. Noll för en vägg som inte nöts.",
     "field.bodyDef.id" : "Namn",
     "fieldHelp.bodyDef.id" : "Kroppens namn; inget annat föremål i banan har det.",
     "field.bodyDef.x" : "x",

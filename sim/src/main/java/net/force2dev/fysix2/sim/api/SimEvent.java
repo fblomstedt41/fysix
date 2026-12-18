@@ -38,6 +38,7 @@ public sealed interface SimEvent
         SimEvent.Beamed,
         SimEvent.Jumped,
         SimEvent.WentThrough,
+        SimEvent.BrokeOff,
         SimEvent.ShieldPulsed,
         SimEvent.ObjectTaken,
         SimEvent.ObjectDropped,
@@ -520,6 +521,18 @@ public sealed interface SimEvent
       double toX,
       double toY)
       implements SimEvent {}
+
+  /**
+   * A piece of a wall that wears was worn away by shots, blasts or hard contacts, and is gone
+   * (FX_R07.07, docs/adr/0116). What was behind it is open.
+   *
+   * @param tick the step in which it happened
+   * @param wall the id of the wall it was part of
+   * @param x x of the middle of the piece's square
+   * @param y y of the middle of the piece's square
+   * @param size the side of the piece's square, in e
+   */
+  record BrokeOff(long tick, String wall, double x, double y, double size) implements SimEvent {}
 
   /**
    * A ship emptied its shield in a shockwave round it (FX_R06.04.12). The wave's {@link Exploded}

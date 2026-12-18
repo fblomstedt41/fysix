@@ -157,7 +157,19 @@ final class Waves {
       inside[w][b] = ox * ox + oy * oy <= radius * radius;
     }
     out.add(new SimEvent.Exploded(now, cx, cy, push, speed[w], width[w], far));
+    if (terrain != null) {
+      // A wall that wears is worn by the blast as it starts, as a ship there would be hurt.
+      terrain.blast(cx, cy, push, far, damagePerImpulse, now, out);
+    }
     return w;
+  }
+
+  /** The walls that wear, which every wave wears where it reaches (FX_R07.07). */
+  private Terrain terrain;
+
+  /** Gives the walls that wear, which every wave started from now wears. */
+  void wearWith(Terrain terrain) {
+    this.terrain = terrain;
   }
 
   /**

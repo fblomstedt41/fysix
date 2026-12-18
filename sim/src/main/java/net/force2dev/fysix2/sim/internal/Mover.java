@@ -94,6 +94,12 @@ final class Mover {
   /** Index of the wall last touched; meaningful when {@code touchedWall}. */
   int touchedWallIndex;
 
+  /**
+   * The wall edge of the contact being reported, or NONE for a body: what a wall that wears is worn
+   * at (FX_R07.07). Read while the contact is reported.
+   */
+  int contactEdge = NONE;
+
   /** The surface normal at the last contact, pointing from the surface to the object. */
   double touchNormalX;
 
@@ -332,6 +338,7 @@ final class Mover {
       vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
     }
     if (!resting && impact >= REPORT_SPEED) {
+      contactEdge = hitIsBody ? NONE : hitIndex;
       listener.contact(
           hitIsBody,
           hitIsBody ? hitIndex : walls.wallOf[hitIndex],

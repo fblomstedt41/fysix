@@ -230,6 +230,11 @@ final class AlteredView implements WorldView {
   }
 
   @Override
+  public List<net.force2dev.fysix2.sim.api.WornWall> wornWalls() {
+    return world.wornWalls();
+  }
+
+  @Override
   public Vec2 gravityAt(double x, double y) {
     return world.gravityAt(x, y);
   }

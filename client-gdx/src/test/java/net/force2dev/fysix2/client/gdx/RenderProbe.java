@@ -189,6 +189,9 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       wave rippling the grid on the light's probe level
  *   <li>{@code game-wormhole.png}: W9b part D's wormhole (docs/adr/0115): its two mouths as rings,
  *       player 1 just come out at the second, with a flash at each
+ *   <li>{@code game-worn.png}: W9b part E's worn terrain (docs/adr/0116): the two players have shot
+ *       into a wall that wears between them, each from its side, with the grain of its pieces and
+ *       the dust of the last pieces broken off; above it, rock that does not wear
  *   <li>{@code game-decor.png}: W9 part E's decor on a probe level of its own, the layers moved
  *       against the camera at their own speeds (docs/adr/0106)
  *   <li>{@code editor-decor.png}: the decor probe's level in the editor, its nebula chosen with the
@@ -261,6 +264,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderClasses();
       renderShieldParts();
       renderWormhole();
+      renderWorn();
       renderStandings();
       renderW8Menus();
       renderMotherShip();
@@ -1841,6 +1845,32 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new IllegalStateException("player 1 never went through the probe's wormhole");
     }
     renderGameScreen(hole, 1280, 720, "game-wormhole.png");
+  }
+
+  /**
+   * Worn terrain (FX_R07.07, docs/adr/0116): the two players fire into a wall that wears between
+   * them, each from its side; the picture a few frames after they stop, the dust still flying.
+   * Above the wall, rock that does not wear.
+   */
+  private void renderWorn() {
+    GameSession worn = openGame(replacing("worn.json"));
+    press(worn, "Enter");
+    select(worn, "Starta");
+    press(worn, "Enter");
+    worn.input().keyDown(".");
+    worn.input().keyDown("L-Shift");
+    for (int f = 0; f < 100; f++) {
+      worn.frame(1.0 / 60);
+    }
+    worn.input().keyUp(".");
+    worn.input().keyUp("L-Shift");
+    for (int f = 0; f < 8; f++) {
+      worn.frame(1.0 / 60);
+    }
+    if (worn.view().wornWalls().get(0).pieces().size() > 12 * 9 - 2) {
+      throw new IllegalStateException("the players never wore the probe's wall");
+    }
+    renderGameScreen(worn, 1280, 720, "game-worn.png");
   }
 
   /**

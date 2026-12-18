@@ -10,8 +10,10 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WormholeDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -303,6 +305,32 @@ final class WorldScene implements Scene {
     measurements.add(
         Measurement.near("Maskhål: passager på två sekunder", passes, "", 1, 0, "FX_R07.03.15"));
 
+    // A wall that wears (FX_R07.07): a block of seghet 25, its pieces 16 e square. A stone of mass
+    // 50 at 400 e/s strikes it 320 e/s over the threshold, 160 of harm: one piece breaks off. At
+    // 70 e/s, under the threshold, none. A blast at its face breaks the pieces near it.
+    measurements.add(
+        Measurement.near(
+            "Nött vägg: bitar en sten i 400 e/s bryter loss (seghet 25)",
+            brokenBy(tuning, 400, null),
+            "",
+            1,
+            0,
+            "FX_R07.07"));
+    measurements.add(
+        Measurement.near(
+            "Nött vägg: bitar en sten i 70 e/s bryter loss, under tröskeln",
+            brokenBy(tuning, 70, null),
+            "",
+            0,
+            0,
+            "FX_R07.07"));
+    measurements.add(
+        Measurement.info(
+            "Nött vägg: bitar en smäll med stöten 2500 och räckvidden 250 bryter loss vid väggen",
+            brokenBy(tuning, 0, new Command.Explode(20_200, 20_000, 2500, 250)),
+            "",
+            "skadan avtar till noll på en fjärdedel av räckvidden, som för ett skepp"));
+
     return new SceneResult(
         "varlden",
         "Banans värld",
@@ -310,8 +338,50 @@ final class WorldScene implements Scene {
             + " gravitationspunkt som drar med kvadraten på avståndet och tonar ut sista femtedelen,"
             + " en zon som för med sig det som ligger i den, den mjuka kanten som vänder tillbaka,"
             + " och vad bränsle kostar mot vad en slunga ger. Och W9b:s maskhål (`0115`): det"
-            + " som når en mynning kommer ut vid paret, lika fort, en gång.",
+            + " som når en mynning kommer ut vid paret, lika fort, en gång. Och den nötbara väggen"
+            + " (`0116`): vad en hård stöt och en smäll bryter loss.",
         measurements,
         List.of());
+  }
+
+  /**
+   * How many pieces of a wall that wears, seghet 25, with its face at x 20 200, a stone of mass 50
+   * flying straight at it breaks off in two seconds, or a blast at the start.
+   */
+  private static int brokenBy(TuningSet tuning, double speed, Command blast) {
+    WallDef wall =
+        new WallDef(
+            "klippa",
+            List.of(
+                new Point(20_208, 19_904),
+                new Point(20_400, 19_904),
+                new Point(20_400, 20_096),
+                new Point(20_208, 20_096)),
+            new WallDef.Material(1, 1, 1, 25));
+    List<FreeBodyDef> stone =
+        speed > 0 ? List.of(new FreeBodyDef("sten", 20_000, 20_000, speed, 0, 5, 50)) : List.of();
+    Simulation sim =
+        Simulations.create(
+            new LevelDef(
+                FormatVersion.LEVEL,
+                "slitage",
+                40_000,
+                40_000,
+                List.of(wall),
+                List.of(),
+                stone,
+                List.of(new SpawnDef(10_000, 10_000, 0)),
+                new Point(0, 0),
+                false),
+            tuning,
+            1);
+    int broken = 0;
+    for (int t = 0; t < 120 * 2; t++) {
+      List<SimEvent> events = new ArrayList<>();
+      List<Command> commands = t == 0 && blast != null ? List.of(blast) : List.of();
+      sim.step(new TickInput(sim.tick(), List.of(PlayerInput.NONE), commands), events::add);
+      broken += (int) events.stream().filter(SimEvent.BrokeOff.class::isInstance).count();
+    }
+    return broken;
   }
 }

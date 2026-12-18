@@ -434,6 +434,20 @@ public final class GameView {
                 through.toX(), through.toY(), radius, tuning.explosionFlashLife(), flashShare);
           }
         }
+        case SimEvent.BrokeOff piece -> {
+          // A piece of a wall that wears breaks off as a small explosion whose flash would be as
+          // wide as the piece, its sparks in the wall's colour and with no flash (FX_R07.07).
+          double size = piece.size() / tuning.explosionFlashRadius();
+          particles.emitBurst(
+              piece.x(),
+              piece.y(),
+              0,
+              0,
+              (int) Math.round(tuning.explosionSparks() * size * particleShare),
+              tuning.explosionSparkSpeed() * size,
+              tuning.explosionSparkLife(),
+              WornMarks.colour(view, piece.wall()));
+        }
         case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
             // Sparks in proportion to how hard the ship hit (FX_R14.14).
             particles.emitBurst(

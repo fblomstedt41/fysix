@@ -29,6 +29,7 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.WormholeDef;
@@ -637,6 +638,32 @@ public final class LevelRules {
     }
   }
 
+  /** How many squares a wall that wears may cover in all, over the level's walls. */
+  static final long MAX_WEAR_SQUARES = 16_384;
+
+  /** The squares of {@link Walls#WEAR_CELL} that a wall's box covers. */
+  private static long wearSquares(WallDef wall) {
+    double minX = Double.POSITIVE_INFINITY;
+    double minY = Double.POSITIVE_INFINITY;
+    double maxX = Double.NEGATIVE_INFINITY;
+    double maxY = Double.NEGATIVE_INFINITY;
+    for (Point p : wall.points()) {
+      minX = StrictMath.min(minX, p.x());
+      minY = StrictMath.min(minY, p.y());
+      maxX = StrictMath.max(maxX, p.x());
+      maxY = StrictMath.max(maxY, p.y());
+    }
+    long columns =
+        (long) StrictMath.floor(maxX / Walls.WEAR_CELL)
+            - (long) StrictMath.floor(minX / Walls.WEAR_CELL)
+            + 1;
+    long rows =
+        (long) StrictMath.floor(maxY / Walls.WEAR_CELL)
+            - (long) StrictMath.floor(minY / Walls.WEAR_CELL)
+            + 1;
+    return columns * rows;
+  }
+
   private static List<String> problems(
       LevelDef level,
       TuningSet tuningSet,
@@ -758,6 +785,24 @@ public final class LevelRules {
       if (!inField(level, door.x(), door.y()) || !inField(level, door.toX(), door.toY())) {
         problems.add("doors[" + door.id() + "]: outside the playing field");
       }
+    }
+    // A wall that wears is cut into squares, each of whose pieces is followed through play: their
+    // number is bounded, as the loose objects' is (FX_R07.07, docs/adr/0116).
+    long squares = 0;
+    for (WallDef wall : level.walls()) {
+      if (wall.material().wears()) {
+        squares += wearSquares(wall);
+      }
+    }
+    if (squares > MAX_WEAR_SQUARES) {
+      problems.add(
+          "the walls that wear cover "
+              + squares
+              + " squares of "
+              + (long) Walls.WEAR_CELL
+              + " e; at most "
+              + MAX_WEAR_SQUARES
+              + " are followed: make them smaller or give fewer of them a toughness");
     }
     // What goes through a wormhole comes out at its pair's rim: a ship must have room round each
     // mouth, clear of walls and of any body's path (FX_R07.03.15, docs/adr/0115).

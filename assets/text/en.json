@@ -542,6 +542,8 @@
     "fieldHelp.material.friction" : "Times wall.friction: how much the wall takes of the speed along it.",
     "field.material.damage" : "Damage",
     "fieldHelp.material.damage" : "Times damage.wallFactor: how much a hard knock hurts.",
+    "field.material.toughness" : "Toughness",
+    "fieldHelp.material.toughness" : "What each piece of the wall, 16 e square, takes from shots, blasts and hard knocks before it breaks off. Zero for a wall that does not wear.",
     "field.bodyDef.id" : "Name",
     "fieldHelp.bodyDef.id" : "The body's name; no other object in the level has it.",
     "field.bodyDef.x" : "x",
