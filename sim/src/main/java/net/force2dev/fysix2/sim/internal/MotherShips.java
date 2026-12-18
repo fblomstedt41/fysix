@@ -35,7 +35,11 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * nose, up to its top speed: it is sluggish. It moves only to where every part it has left lies in
  * the field, clear of every wall, of every body where the body will be after the step and of the
  * path of a body circling a centre that stands still, and of every other anchored object; when the
- * move does not fit it turns where it stands if that fits, and stops.
+ * move does not fit it turns where it stands if that fits, and stops. One at the helm keeps, once
+ * it has it, the room to turn round where it stands: it does not move to where the circle its parts
+ * sweep as it turns would not lie as clear as each part must. Should something that moves hold it
+ * all the same, it goes on along its nose without the turn, or, asked to turn, backs away along its
+ * tail, or goes on along its nose, to make room for the turn.
  *
  * <p><b>What each part's loss does.</b> A hull section covers what lies behind it, and its loss
  * opens the way in. A turret's loss silences that turret. While a shield generator stands, the
@@ -560,7 +564,10 @@ final class MotherShips {
         place(m);
         continue;
       }
-      if (fits(m, nx, ny, newHeading)) {
+      // At the helm it keeps the room it has to turn round where it stands (gate review W9b, B1).
+      boolean steered = helm[m] != Crew.NONE && standing(m, PartDef.ENGINE);
+      boolean keepRoom = steered && roomToTurn(m, x[m], y[m]);
+      if (fits(m, nx, ny, newHeading) && (!keepRoom || roomToTurn(m, nx, ny))) {
         x[m] = nx;
         y[m] = ny;
         vx[m] = nvx;
@@ -572,13 +579,69 @@ final class MotherShips {
         vy[m] = 0;
         heading[m] = newHeading;
         turned[m] = turn;
-      } else {
+      } else if (!(steered && getsAway(m, newHeading, turn, speed, accel, keepRoom))) {
         vx[m] = 0;
         vy[m] = 0;
         turned[m] = 0;
       }
       place(m);
     }
+  }
+
+  /**
+   * How a mother ship at the helm gets away from a wall or a corner that holds it (gate review W9b,
+   * B1), when neither the move with the turn nor the turn where it stands fits. Unless it is
+   * backing, it goes on along its nose without the turn. Asked to turn, it makes room for the turn
+   * by moving at up to its top speed: back along its tail, or, when that has no room or it is
+   * already moving ahead, on along its nose; each with the turn if that fits, and without it if
+   * not. Tells whether it moved.
+   */
+  private boolean getsAway(
+      int m, double newHeading, double turn, double speed, double accel, boolean keepRoom) {
+    double along = vx[m] * StrictMath.cos(heading[m]) + vy[m] * StrictMath.sin(heading[m]);
+    if (speed > 0 && along >= 0 && tryStep(m, heading[m], speed, 0, accel, keepRoom)) {
+      return true;
+    }
+    if (turn == 0) {
+      return false;
+    }
+    double first = along > 0 ? kinds[m].maxSpeed() : -kinds[m].maxSpeed();
+    return tryStep(m, newHeading, first, turn, accel, keepRoom)
+        || tryStep(m, heading[m], first, 0, accel, keepRoom)
+        || tryStep(m, newHeading, -first, turn, accel, keepRoom)
+        || tryStep(m, heading[m], -first, 0, accel, keepRoom);
+  }
+
+  /**
+   * Tries a step of a steered mother ship toward a speed along a heading, negative for along its
+   * tail, its velocity changing by its acceleration at most: it takes the step, with the heading
+   * and the turn, when the ship then fits, keeping its room to turn when it is to, and tells
+   * whether it did.
+   */
+  private boolean tryStep(
+      int m, double h, double speed, double turn, double accel, boolean keepRoom) {
+    double dx = StrictMath.cos(h) * speed - vx[m];
+    double dy = StrictMath.sin(h) * speed - vy[m];
+    double change = StrictMath.sqrt(dx * dx + dy * dy);
+    double most = accel * DT;
+    if (change > most) {
+      dx *= most / change;
+      dy *= most / change;
+    }
+    double nvx = vx[m] + dx;
+    double nvy = vy[m] + dy;
+    double nx = x[m] + nvx * DT;
+    double ny = y[m] + nvy * DT;
+    if (!fits(m, nx, ny, h) || (keepRoom && !roomToTurn(m, nx, ny))) {
+      return false;
+    }
+    x[m] = nx;
+    y[m] = ny;
+    vx[m] = nvx;
+    vy[m] = nvy;
+    heading[m] = h;
+    turned[m] = turn;
+    return true;
   }
 
   /** Takes a path's next point when the ship is within its radius of the one it flies to. */
@@ -633,39 +696,68 @@ final class MotherShips {
         continue;
       }
       PartDef part = parts.get(p);
-      double r = part.radius();
       double cx = px + cos * part.x() - sin * part.y();
       double cy = py + sin * part.x() + cos * part.y();
-      if (cx - r < 0 || cy - r < 0 || cx + r > level.width() || cy + r > level.height()) {
+      if (!clear(m, cx, cy, part.radius())) {
         return false;
       }
-      if (walls.contains(cx, cy) || walls.distanceToNearestEdge(cx, cy) < r) {
-        return false;
+    }
+    return true;
+  }
+
+  /**
+   * Tells whether a mother ship at a place has room to turn round where it stands (gate review W9b,
+   * B1): the circle its standing parts sweep as it turns, about its centre, lies as clear as each
+   * part must. A ship with that room can always turn, so that a helm that keeps it is never held in
+   * a corner or against a wall.
+   */
+  private boolean roomToTurn(int m, double px, double py) {
+    double reach = 0;
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      if (!lost[m][p]) {
+        PartDef part = parts.get(p);
+        reach = StrictMath.max(reach, StrictMath.hypot(part.x(), part.y()) + part.radius());
       }
-      for (int b = 0; b < bodies.count; b++) {
-        double reach = bodies.defs[b].radius() + r;
-        if (bodies.defs[b].orbit() != null && bodies.circlesStillCentre(b)) {
-          if (bodies.inPathOf(b, cx, cy, r)) {
-            return false;
-          }
-        } else {
-          double bx = cx - bodies.nextX[b];
-          double by = cy - bodies.nextY[b];
-          if (bx * bx + by * by < reach * reach) {
-            return false;
-          }
-        }
-      }
-      for (int f = 0; f < free.count; f++) {
-        if (!free.anchored[f] || free.mother[f] == m) {
-          continue;
-        }
-        double ox = cx - free.x[f];
-        double oy = cy - free.y[f];
-        double reach = free.defs[f].radius() + r;
-        if (ox * ox + oy * oy < reach * reach) {
+    }
+    return clear(m, px, py, reach);
+  }
+
+  /**
+   * Tells whether a circle of a mother ship lies in the field, clear of the walls, of the bodies
+   * where they will be after the step and of the path of a body circling a still centre, and of
+   * every anchored object that is not its own.
+   */
+  private boolean clear(int m, double cx, double cy, double r) {
+    if (cx - r < 0 || cy - r < 0 || cx + r > level.width() || cy + r > level.height()) {
+      return false;
+    }
+    if (walls.contains(cx, cy) || walls.distanceToNearestEdge(cx, cy) < r) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double reach = bodies.defs[b].radius() + r;
+      if (bodies.defs[b].orbit() != null && bodies.circlesStillCentre(b)) {
+        if (bodies.inPathOf(b, cx, cy, r)) {
           return false;
         }
+      } else {
+        double bx = cx - bodies.nextX[b];
+        double by = cy - bodies.nextY[b];
+        if (bx * bx + by * by < reach * reach) {
+          return false;
+        }
+      }
+    }
+    for (int f = 0; f < free.count; f++) {
+      if (!free.anchored[f] || free.mother[f] == m) {
+        continue;
+      }
+      double ox = cx - free.x[f];
+      double oy = cy - free.y[f];
+      double reach = free.defs[f].radius() + r;
+      if (ox * ox + oy * oy < reach * reach) {
+        return false;
       }
     }
     return true;

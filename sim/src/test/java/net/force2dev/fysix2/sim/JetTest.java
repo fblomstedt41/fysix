@@ -72,6 +72,30 @@ class JetTest {
   }
 
   @Test
+  @Krav({"FX_R05.05", "FX_R04.15"})
+  void whatTheJetPushesIsHeldToTheHardCap() {
+    // An engine far beyond the format's bound, as an own class had it before the bound (flight-lab
+    // judge, W9b gate, B3): its jet would throw a stone at 800 000 e/s, and a fighter at 600 000.
+    ShipDef heavy = TestWorlds.shipClass("heavy", 6, 1_000_000, 1e9, 300);
+    Simulation sim = stones(heavy, new double[] {9994 - 30, 10_000});
+    TestWorlds.runAll(sim, 1, List.of(TestWorlds.thrust()));
+    // Held to the cap by the push, it then moves as it may: no faster.
+    double stone = -sim.view().freeBody(0).velocityX();
+    assertTrue(stone > 1400 && stone <= 1500, "the stone at the hard cap: " + stone);
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(9994 - 26, 10_000, 90)
+            .build();
+    Simulation ships =
+        Simulations.create(
+            TestWorlds.match(level, TestWorlds.modern(), heavy, TestWorlds.fighter()));
+    TestWorlds.runAll(ships, 1, List.of(TestWorlds.thrust(), PlayerInput.NONE));
+    double speed = Math.hypot(ships.view().ship(1).velocityX(), ships.view().ship(1).velocityY());
+    assertEquals(1500, speed, 1e-9, "the fighter at the hard cap, as the world reports it");
+  }
+
+  @Test
   @Krav({"FX_R05.05", "FX_R05.13"})
   void theJetPushesAnotherShipByItsMass() {
     // A second fighter 20 e behind the first one's nozzle, pointing up; it fires a shot that

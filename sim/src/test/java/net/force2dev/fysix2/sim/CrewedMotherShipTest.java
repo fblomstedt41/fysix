@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.Crew;
@@ -432,6 +433,213 @@ class CrewedMotherShipTest {
       was = now;
     }
     assertEquals(heading, ship(lame).heading(), 1e-12, "nor turned");
+  }
+
+  /**
+   * The crewed mother ship of {@link #crewed} put at a place with a heading, in a field of 4000 by
+   * 4000 e, the players' start points far from it.
+   */
+  private static MatchSetup crewedAt(double x, double y, double heading) {
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .spawn(2000, 1800, 0)
+            .spawn(2200, 1800, 0)
+            .spawn(2000, 2200, 90)
+            .motherShip(new MotherShipDef("moder", "carrier", x, y, heading, 1, "guard", ""))
+            .build();
+    return new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon()),
+            List.of(pilot(1), pilot(1), pilot(0)),
+            0L,
+            MatchSetup.DUEL,
+            List.of(carrier()))
+        .withCrews(List.of(new Crew(0, 0, 1)));
+  }
+
+  /**
+   * Drives the crewed mother ship nose first along a heading at full throttle for a minute, until
+   * it stands against what stops it; then steers it with a control for at most a minute. Returns
+   * how far its centre got from where it stood, at the farthest, and how far it turned from its
+   * heading there.
+   */
+  private static double[] outOfTheCorner(double x, double y, double heading, PlayerInput control) {
+    Simulation sim = Simulations.create(crewedAt(x, y, heading));
+    PlayerInput into = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(heading));
+    for (int t = 0; t < 120 * 60; t++) {
+      step(sim, into, PlayerInput.NONE);
+    }
+    MotherShipState stuck = ship(sim);
+    for (int t = 0; t < 120 * 5; t++) {
+      step(sim, into, PlayerInput.NONE);
+    }
+    assertEquals(stuck.x(), ship(sim).x(), 1e-9, "it stands where it was stopped: " + ship(sim));
+    assertEquals(stuck.y(), ship(sim).y(), 1e-9);
+    assertTrue(Math.hypot(stuck.x() - x, stuck.y() - y) > 150, "it drove there: " + stuck);
+    double farthest = 0;
+    double turned = 0;
+    for (int t = 0; t < 120 * 60; t++) {
+      step(sim, control, PlayerInput.NONE);
+      MotherShipState now = ship(sim);
+      farthest = Math.max(farthest, Math.hypot(now.x() - stuck.x(), now.y() - stuck.y()));
+      turned =
+          Math.max(
+              turned, Math.abs(Math.IEEEremainder(now.heading() - stuck.heading(), 2 * Math.PI)));
+    }
+    return new double[] {farthest, turned};
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void theHelmGetsTheShipOutOfACornerOfTheFieldItWasDrivenInto() {
+    // Into the south-west corner, then pointing at the middle with full throttle: within a minute
+    // it has turned round and flown well away (gate review W9b, B1). A half turn at 8 degrees a
+    // second takes 22.5 s; the rest of the minute it flies at up to 25 e/s.
+    PlayerInput middle = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(45));
+    double[] southWest = outOfTheCorner(400, 400, -135, middle);
+    assertTrue(southWest[0] > 300, "out of the south-west corner: " + southWest[0] + " e");
+    assertTrue(southWest[1] > Math.toRadians(170), "turned round: " + southWest[1]);
+    // The north-east corner the same, pointing at the middle.
+    PlayerInput back = new PlayerInput(0f, 1f, 0, (float) Math.toRadians(-135));
+    double[] northEast = outOfTheCorner(3600, 3600, 45, back);
+    assertTrue(northEast[0] > 300, "out of the north-east corner: " + northEast[0] + " e");
+    // A full turn to the right or the left with full throttle, and one without throttle: each
+    // turns it round, and the throttle takes it away.
+    List<PlayerInput> turns =
+        List.of(
+            new PlayerInput(1f, 1f, 0, Float.NaN),
+            new PlayerInput(-1f, 1f, 0, Float.NaN),
+            new PlayerInput(1f, 0f, 0, Float.NaN));
+    for (PlayerInput turn : turns) {
+      double[] out = outOfTheCorner(400, 400, -135, turn);
+      assertTrue(
+          out[1] > Math.toRadians(170), turn + " turned it " + Math.toDegrees(out[1]) + " degrees");
+      assertTrue(out[0] > 200 || turn.thrust() == 0, turn + " moved it " + out[0] + " e");
+    }
+    // A ship that starts nearer the west edge than it reaches, so without the room to turn round,
+    // driven down against the south edge: turning right swings its bow into the west edge, and
+    // the helm backs it away to make room for the turn.
+    for (PlayerInput turn : List.of(turns.get(0), turns.get(2))) {
+      double[] out = outOfTheCorner(90, 300, -90, turn);
+      assertTrue(
+          out[1] > Math.toRadians(170),
+          "from the edge, " + turn + " turned it " + Math.toDegrees(out[1]) + " degrees");
+    }
+  }
+
+  /**
+   * Strid on the crewed level under "Bara laser", one hit destroying a ship, and with the shield in
+   * directions or not: the cannon and the laser in the match.
+   */
+  private static MatchSetup laserOnly(boolean shielded, boolean shieldsInDirections) {
+    MatchSetup base = battle(List.of(new Crew(0, 0, 1)), shielded);
+    RuleSet m = base.rules();
+    RuleSet rules =
+        new RuleSet(
+            m.formatVersion(),
+            "bara-laser",
+            "Bara laser",
+            m.standardFor(),
+            m.lives(),
+            m.timeLimit(),
+            m.weapons(),
+            m.damageFactor(),
+            m.gravityFactor(),
+            m.fuel(),
+            m.deadlyWalls(),
+            m.slingBonus(),
+            m.softCap(),
+            m.predictedPath(),
+            m.autoZoom(),
+            m.gameSpeed(),
+            m.selfHit(),
+            m.friendlyFire(),
+            "laser",
+            true,
+            shieldsInDirections);
+    return new MatchSetup(
+            base.level(),
+            base.tuning(),
+            rules,
+            List.of(TestWorlds.cannon(), TestWorlds.laser()),
+            base.pilots(),
+            0L,
+            MatchSetup.BATTLE,
+            base.ships(),
+            null,
+            net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+            0)
+        .withCrews(base.crews());
+  }
+
+  /** Player 3 fires its laser up at the mother ship once; the events of the steps until it did. */
+  private static List<SimEvent> laserOnce(Simulation sim) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 3; t++) {
+      List<SimEvent> now = new ArrayList<>();
+      sim.step(
+          new TickInput(sim.tick(), List.of(PlayerInput.NONE, PlayerInput.NONE, FIRE), List.of()),
+          now::add);
+      events.addAll(now);
+      if (now.stream().anyMatch(e -> e instanceof SimEvent.Fired f && f.slot() == 2)) {
+        return events;
+      }
+    }
+    throw new AssertionError("player 3 never fired: " + events);
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield() {
+    // The builder's choice (docs/adr/0117, addendum of the W9b gate): a mother ship is the
+    // level's. Under "Bara laser" its turrets keep their own weapons, one hit does not destroy its
+    // parts, and its shield is one shield whatever the rules give the ships.
+    Simulation sim = Simulations.create(laserOnly(false, false));
+    List<SimEvent> fired = laserOnce(sim);
+    assertTrue(
+        fired.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.Fired f && f.slot() == 2 && f.weaponId().equals("laser")),
+        "player 3 fires the laser: " + fired);
+    MotherShipState.Part hit = part(sim, "styrbord");
+    assertEquals(
+        60 - TestWorlds.laser().damage(), hit.hull(), 1e-9, "the laser hurts the part it hits");
+    assertFalse(hit.destroyed(), "one hit does not destroy a mother ship's part");
+    assertTrue(ship(sim).parts().stream().noneMatch(MotherShipState.Part::destroyed));
+    assertFalse(ship(sim).destroyed());
+    // The gunner fires down at player 3: the starboard turret fires its own cannon, not the
+    // laser, and one hit of it destroys player 3's ship, as one hit destroys any ship.
+    PlayerInput down = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, (float) (-Math.PI / 2));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 3 && !sim.view().status(2).destroyed(); t++) {
+      sim.step(
+          new TickInput(sim.tick(), List.of(PlayerInput.NONE, down, PlayerInput.NONE), List.of()),
+          events::add);
+    }
+    assertTrue(
+        events.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.TurretFired f
+                        && f.turret().equals("moder.styrbord")
+                        && f.weaponId().equals("cannon")),
+        "the turret fires its own weapon: " + events);
+    assertTrue(
+        events.stream()
+            .noneMatch(e -> e instanceof SimEvent.TurretFired f && f.weaponId().equals("laser")));
+    assertTrue(sim.view().status(2).destroyed(), "it destroyed player 3's ship");
+    assertTrue(
+        events.stream().filter(e -> e instanceof SimEvent.Damaged d && d.slot() == 2).count() <= 1,
+        "by one hit of a cannon that hurts by 10: " + events);
+    // With the shield in directions as well, the mother ship's one shield takes the laser whole.
+    Simulation shielded = Simulations.create(laserOnly(true, true));
+    double full = ship(shielded).shield();
+    laserOnce(shielded);
+    assertEquals(full - TestWorlds.laser().damage(), ship(shielded).shield(), 1e-9);
+    assertEquals(60, part(shielded, "styrbord").hull(), 1e-9, "the shield took it");
   }
 
   @Test

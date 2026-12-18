@@ -91,6 +91,16 @@ final class BotWorlds {
     return ships;
   }
 
+  /** A ship class as it ships, by its id. */
+  static ShipDef ship(String id) {
+    return read("data/ships/" + id + ".json", Formats::readShip);
+  }
+
+  /** A weapon as it ships, by its id. */
+  static WeaponDef weapon(String id) {
+    return read("data/weapons/" + id + ".json", Formats::readWeapon);
+  }
+
   /** A pilot for a computer's slot, at a difficulty level, flying the shipped enemy types. */
   static Bot computer(LevelDef level, String difficulty, long seed) {
     return Bots.computer(bots(), difficulty, level, enemyShips(), weapons(), seed);

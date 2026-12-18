@@ -8,13 +8,16 @@ import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.Crew;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -34,7 +37,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * is its behaviour. Its difficulty level sets how often it thinks, how far off its aim may be, how
  * eager it is to attack, whether its aim allows for gravity and bends shots round a body, and
  * whether it slings (FX_R12.05). Whether to fire, drop a bomb or lay a mine is checked every step,
- * and it never fires or bombs at a ship that is protected (FX_R12.10).
+ * and it never fires or bombs at a ship that is protected (FX_R12.10). In a team mode, a hunter
+ * also goes after a mother ship of another team that people crew, when it is nearer than any ship
+ * to attack (FX_R03.13, docs/adr/0117, addendum of the W9b gate).
  */
 public final class DuelBot implements Bot {
 
@@ -56,7 +61,10 @@ public final class DuelBot implements Bot {
      * ship it escorts, or keeps away from a ship of another team. Of the same rank as attacking.
      */
     TASK,
-    /** It attacks a ship of another team: the nearest, or the one in the zone it guards. */
+    /**
+     * It attacks a ship of another team: the nearest, or the one in the zone it guards; or, in a
+     * team mode, a part of a mother ship of another team that people crew.
+     */
     ATTACK,
     /** No one to fight: it hovers where it is or holds an orbit. */
     PATROL
@@ -92,6 +100,13 @@ public final class DuelBot implements Bot {
 
   /** The slot it means to shoot at, or -1. */
   private int target = -1;
+
+  /**
+   * The part of a crewed mother ship of another team it means to shoot at instead of a ship, as a
+   * ship that moves straight and that gravity does not pull; null for none (gate review W9b, B1).
+   * Then {@link #target} is -1.
+   */
+  private ShipState part;
 
   /**
    * How near a cautious bot lets the ship it attacks come, as a share of the distance it closes in
@@ -468,8 +483,12 @@ public final class DuelBot implements Bot {
    * target is in play and not protected after coming back (FX_R12.10).
    */
   private boolean mayFire(WorldView view, int slot) {
-    if (orders.gun() == null || target < 0 || Double.isNaN(attackAim)) {
+    if (orders.gun() == null || Double.isNaN(attackAim)) {
       return false;
+    }
+    if (target < 0) {
+      // A mother ship's part is never protected; with no part either, there is nothing to hit.
+      return part != null && (beam ? beamWouldHit(view.ship(slot), part) : onAim(view, slot));
     }
     ShipStatus other = view.status(target);
     if (other.destroyed() || other.invulnerable() > 0) {
@@ -478,6 +497,11 @@ public final class DuelBot implements Bot {
     if (beam) {
       return beamWouldHit(view.ship(slot), view.ship(target));
     }
+    return onAim(view, slot);
+  }
+
+  /** Tells whether its nose lies on the attack aim, within the share the aim needs. */
+  private boolean onAim(WorldView view, int slot) {
     double off =
         StrictMath.abs(
             StrictMath.IEEEremainder(attackAim - view.ship(slot).heading(), 2 * StrictMath.PI));
@@ -508,10 +532,11 @@ public final class DuelBot implements Bot {
         level.aimError() > 0 ? random.nextDouble(-level.aimError(), level.aimError()) : 0;
     target = grudged(view, slot, nearestEnemy(view, slot, ship, null));
     TeamStatus teams = view.teams();
+    int first = -1;
     if (teams.on()) {
       // In a team mode a ship that carries what is the team's to keep comes first, before a grudge
       // (docs/adr/0081, 0085).
-      int first = TeamTasks.priorityTarget(view, slot, ship, teams, values);
+      first = TeamTasks.priorityTarget(view, slot, ship, teams, values);
       target = first >= 0 ? first : target;
     }
     if (EnemyDef.GUARD.equals(orders.behaviour())) {
@@ -519,30 +544,40 @@ public final class DuelBot implements Bot {
       int intruder = nearestEnemy(view, slot, ship, orders);
       target = intruder >= 0 ? intruder : target;
     }
+    part = null;
+    if (teams.on() && first < 0 && EnemyDef.HUNT.equals(orders.behaviour())) {
+      // People aboard a mother ship of another team: its part comes before a farther ship
+      // (gate review W9b, B1).
+      part = crewedPart(view, me.team(), ship, target >= 0 ? view.ship(target) : null);
+      target = part != null ? -1 : target;
+    }
     double aim = Double.NaN;
     attackAim = Double.NaN;
     aimedWithin = values.aimed();
     curved = false;
     dropBomb = false;
     fireSeeker = false;
-    if (target >= 0) {
-      ShipState other = view.ship(target);
+    if (target >= 0 || part != null) {
+      ShipState other = part != null ? part : view.ship(target);
+      // A mother ship's part moves straight, and gravity does not pull it: aimed at as at a ship
+      // that has landed, which follows its surface.
+      ShipState aimed = part != null ? held(part) : other;
       aim =
           orders.gun() == null
               ? StrictMath.atan2(other.y() - ship.y(), other.x() - ship.x())
-              : aimAt(view, ship, other) + error;
+              : aimAt(view, ship, aimed) + error;
       double dx = other.x() - ship.x();
       double dy = other.y() - ship.y();
       boolean inSight =
           Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
-              && view.status(target).invulnerable() <= 0;
+              && (part != null || view.status(target).invulnerable() <= 0);
       double apart = StrictMath.sqrt(dx * dx + dy * dy);
       boolean inRange = apart < range() && inSight;
       if (inSight && apart < gunReach && curving()) {
         // A body in the shot's way: a shot bent round it, or none (FX_R12.05). One it has followed
         // onto the target it fires as far as the gun reaches.
         CurvedAim.Result bent =
-            CurvedAim.aim(view, values, ship, other, muzzleSpeed, shotLife, aim, AIM_STEPS);
+            CurvedAim.aim(view, values, ship, aimed, muzzleSpeed, shotLife, aim, AIM_STEPS);
         if (bent.searched()) {
           curveSearches++;
           inRange = bent.found();
@@ -556,9 +591,9 @@ public final class DuelBot implements Bot {
       }
       if (inRange) {
         attackAim = aim;
-        dropBomb = bombWouldHit(view, ship, me, other);
+        dropBomb = part == null && bombWouldHit(view, ship, me, other);
       }
-      fireSeeker = inSight && seekerWouldFind(ship, me, other);
+      fireSeeker = part == null && inSight && seekerWouldFind(ship, me, other);
     }
     if (doing != Doing.PATROL) {
       holdX = Double.NaN;
@@ -814,6 +849,15 @@ public final class DuelBot implements Bot {
    * ship gone it hunts. One that flees keeps away from a ship of another team within notice.
    */
   private PlayerInput task(WorldView view, int slot, ShipState ship, ShipStatus me, double aim) {
+    if (part != null) {
+      // Only a hunter in a team mode takes a mother ship's part: its team's task comes first.
+      PlayerInput task = TeamTasks.task(flier, view, slot, ship, me, aim, distance(ship, part));
+      if (task != null) {
+        return task;
+      }
+      doing = Doing.ATTACK;
+      return attack(view, ship, me, part, aim);
+    }
     double near = target >= 0 ? distance(ship, view.ship(target)) : Double.MAX_VALUE;
     return switch (orders.behaviour()) {
       case EnemyDef.PATH ->
@@ -1776,6 +1820,73 @@ public final class DuelBot implements Bot {
         && !Walls.inside(view.walls(), x, y)) {
       points.add(new double[] {x, y});
     }
+  }
+
+  /**
+   * The part to shoot at of a mother ship of another team that people crew (gate review W9b, B1),
+   * when it is nearer than the ship it would otherwise attack, or there is none: the nearest
+   * standing turret of such a mother ship, or of one with no turret left its core, while it stands.
+   * As a ship that moves with the mother ship; null for none. A mother ship no one crews is left
+   * alone, as before.
+   */
+  private static ShipState crewedPart(WorldView view, int team, ShipState ship, ShipState other) {
+    double best = other == null ? Double.MAX_VALUE : distance(ship, other);
+    ShipState found = null;
+    for (MotherShipState mother : view.motherShips()) {
+      if (mother.destroyed()
+          || mother.team() == team
+          || (mother.helm() == Crew.NONE && mother.gunner() == Crew.NONE)) {
+        continue;
+      }
+      MotherShipState.Part aimed = null;
+      double nearest = Double.MAX_VALUE;
+      for (MotherShipState.Part p : mother.parts()) {
+        if (!p.destroyed() && PartDef.TURRET.equals(p.kind())) {
+          double d = StrictMath.hypot(p.x() - ship.x(), p.y() - ship.y());
+          if (d < nearest) {
+            nearest = d;
+            aimed = p;
+          }
+        }
+      }
+      if (aimed == null) {
+        for (MotherShipState.Part p : mother.parts()) {
+          if (!p.destroyed() && PartDef.CORE.equals(p.kind())) {
+            nearest = StrictMath.hypot(p.x() - ship.x(), p.y() - ship.y());
+            aimed = p;
+          }
+        }
+      }
+      if (aimed != null && nearest < best) {
+        best = nearest;
+        found =
+            new ShipState(
+                aimed.x(),
+                aimed.y(),
+                mother.velocityX(),
+                mother.velocityY(),
+                mother.heading(),
+                0,
+                0,
+                aimed.radius(),
+                false);
+      }
+    }
+    return found;
+  }
+
+  /** A target as one that has landed: it moves straight, and gravity does not pull it. */
+  private static ShipState held(ShipState other) {
+    return new ShipState(
+        other.x(),
+        other.y(),
+        other.velocityX(),
+        other.velocityY(),
+        other.heading(),
+        0,
+        0,
+        other.radius(),
+        true);
   }
 
   /**

@@ -74,6 +74,7 @@ public final class DataChecks {
     require(notNegative(ship.energyRate()), source, "energyRate: must not be negative");
     require(notNegative(ship.fuel()), source, "fuel: must not be negative");
     require(notNegative(ship.fuelMass()), source, "fuelMass: must not be negative");
+    bounds(ship, source);
     for (String weapon : ship.weapons()) {
       require(weapon != null && !weapon.isBlank(), source, "weapons: an empty name");
     }
@@ -86,6 +87,7 @@ public final class DataChecks {
           item.getValue() != null && notNegative(item.getValue()),
           source,
           "equipment." + item.getKey() + ": the mass must not be negative");
+      atMost(item.getValue(), ShipDef.MOST_EQUIPMENT_MASS, source, "equipment." + item.getKey());
     }
     for (Map.Entry<String, Integer> magazine : ship.magazines().entrySet()) {
       require(
@@ -105,6 +107,49 @@ public final class DataChecks {
     }
     shape(ship, source);
     return ship;
+  }
+
+  /**
+   * Checks a class's values against their bounds on {@link ShipDef} (docs/adr/0118, addendum of the
+   * W9b gate), each by name, so that no class, an own one above all, is far outside the game's: its
+   * engine's jet, whose length and push follow the engine's force, reaches no farther and pushes no
+   * harder than the bound lets it.
+   */
+  private static void bounds(ShipDef ship, String source) {
+    require(
+        ship.radius() >= ShipDef.LEAST_RADIUS,
+        source,
+        "radius: at least " + ShipDef.LEAST_RADIUS + " e, not " + ship.radius());
+    atMost(ship.radius(), ShipDef.MOST_RADIUS, source, "radius");
+    require(
+        ship.mass() >= ShipDef.LEAST_MASS,
+        source,
+        "mass: at least " + ShipDef.LEAST_MASS + ", not " + ship.mass());
+    atMost(ship.mass(), ShipDef.MOST_MASS, source, "mass");
+    atMost(ship.engineForce(), ShipDef.MOST_ENGINE_FORCE, source, "engineForce");
+    require(
+        ship.engineForce() / ship.mass() <= ShipDef.MOST_ACCELERATION,
+        source,
+        "engineForce: at most "
+            + ShipDef.MOST_ACCELERATION
+            + " e/s² over the mass "
+            + ship.mass()
+            + ", not "
+            + round(ship.engineForce() / ship.mass()));
+    atMost(ship.turnRate(), ShipDef.MOST_TURN_RATE, source, "turnRate");
+    atMost(ship.hull(), ShipDef.MOST_HULL, source, "hull");
+    atMost(ship.shield(), ShipDef.MOST_SHIELD, source, "shield");
+    atMost(ship.shieldDelay(), ShipDef.MOST_SHIELD_DELAY, source, "shieldDelay");
+    atMost(ship.shieldRate(), ShipDef.MOST_SHIELD_RATE, source, "shieldRate");
+    atMost(ship.energy(), ShipDef.MOST_ENERGY, source, "energy");
+    atMost(ship.energyRate(), ShipDef.MOST_ENERGY_RATE, source, "energyRate");
+    atMost(ship.fuel(), ShipDef.MOST_FUEL, source, "fuel");
+    atMost(ship.fuelMass(), ShipDef.MOST_FUEL_MASS, source, "fuelMass");
+  }
+
+  /** Refuses a value above its bound, by its name. */
+  private static void atMost(double value, double most, String source, String name) {
+    require(value <= most, source, name + ": at most " + most + ", not " + value);
   }
 
   /** The most corners a ship's outline may have (FX_R11.20, docs/adr/0118). */
@@ -237,6 +282,7 @@ public final class DataChecks {
     SideThrustersDef side = ship.sideThrusters();
     require(ship.mother() == null, source, "sideThrusters: a mother ship has none");
     require(positive(side.force()), source, "sideThrusters.force: must be positive");
+    atMost(side.force(), ShipDef.MOST_SIDE_FORCE, source, "sideThrusters.force");
     require(
         Double.isFinite(side.offset()) && StrictMath.abs(side.offset()) <= ship.radius(),
         source,

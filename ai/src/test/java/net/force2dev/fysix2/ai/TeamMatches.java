@@ -12,13 +12,16 @@ import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -35,14 +38,18 @@ final class TeamMatches {
 
   private TeamMatches() {}
 
-  /** The shipped levels of the team modes, by file. */
+  /**
+   * The shipped levels of the team modes, by file; {@code TeamLevelsListTest} holds it to the
+   * shipped levels.
+   */
   static final List<String> LEVELS =
       List.of(
           "levels/dubbelstjarnan.json",
           "levels/mankarusellen.json",
           "levels/brunnarna.json",
           "levels/vagskalen.json",
-          "levels/fyrklovern.json");
+          "levels/fyrklovern.json",
+          "levels/moderskeppen.json");
 
   static LevelDef level(String path) {
     try (InputStream in = Files.newInputStream(Path.of("..", "assets").resolve(path))) {
@@ -50,6 +57,57 @@ final class TeamMatches {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  /**
+   * The computer's classes a level needs, as the game passes them (client-core's {@code
+   * GameMatch}): the enemy types and each of its mother ships' classes; none for a level without
+   * mother ships, so that the matches of the other levels play as before them.
+   */
+  static List<ShipDef> computerShips(LevelDef level) {
+    if (level.motherShips().isEmpty()) {
+      return List.of();
+    }
+    List<ShipDef> ships = new ArrayList<>(BotWorlds.enemyShips());
+    for (MotherShipDef mother : level.motherShips()) {
+      if (ships.stream().noneMatch(s -> s.id().equals(mother.ship()))) {
+        ships.add(BotWorlds.ship(mother.ship()));
+      }
+    }
+    return ships;
+  }
+
+  /** The weapons, with those of the computer's classes a level needs that they lack. */
+  static List<WeaponDef> armed(List<WeaponDef> weapons, LevelDef level) {
+    List<WeaponDef> all = new ArrayList<>(weapons);
+    for (ShipDef ship : computerShips(level)) {
+      for (String weapon : ship.weapons()) {
+        if (all.stream().noneMatch(w -> w.id().equals(weapon))) {
+          all.add(BotWorlds.weapon(weapon));
+        }
+      }
+    }
+    return all;
+  }
+
+  /**
+   * The computer's pilots of a match's slots after the players' (docs/adr/0084): the fighters its
+   * mother ships launch, as the game flies them (client-core's {@code GameMatch}), at medium.
+   */
+  static List<Bot> computers(
+      Simulation sim, LevelDef level, List<WeaponDef> weapons, int players, long seed) {
+    List<Bot> computers = new ArrayList<>();
+    for (int slot = players; slot < sim.view().shipCount(); slot++) {
+      computers.add(
+          Bots.computer(
+              BotWorlds.bots(),
+              MissionDef.MEDIUM,
+              level,
+              computerShips(level),
+              weapons,
+              seed * 16 + slot));
+    }
+    return computers;
   }
 
   /** The shipped rule set Modern with a time limit, as the setup gives a team mode one. */
@@ -96,17 +154,18 @@ final class TeamMatches {
     for (int team : teams) {
       pilots.add(new Pilot(BotWorlds.fighter(), team, 3));
     }
+    List<WeaponDef> weapons = armed(BotWorlds.weapons(), level);
     Simulation sim =
         Simulations.create(
             new MatchSetup(
                 level,
                 BotWorlds.tuning(),
                 modernFor(seconds),
-                BotWorlds.weapons(),
+                weapons,
                 pilots,
                 seed,
                 mode,
-                List.of(),
+                computerShips(level),
                 null,
                 MissionDef.MEDIUM,
                 limit));
@@ -114,6 +173,7 @@ final class TeamMatches {
     for (int i = 0; i < teams.length; i++) {
       bots[i] = BotWorlds.bot("medium", seed * 16 + i);
     }
+    List<Bot> computers = computers(sim, level, weapons, teams.length, seed);
     SplittableRandom random = new SplittableRandom(seed);
     int points = 0;
     List<SimEvent.Score> kinds = new ArrayList<>();
@@ -132,6 +192,9 @@ final class TeamMatches {
                     random.nextBoolean() ? PlayerInput.BUTTON_FIRE : 0,
                     Float.NaN)
                 : bots[i].decide(sim.view(), i));
+      }
+      for (int k = 0; k < computers.size(); k++) {
+        inputs.add(computers.get(k).decide(sim.view(), teams.length + k));
       }
       List<SimEvent> events = new ArrayList<>();
       sim.step(new TickInput(sim.tick(), inputs, List.of()), events::add);
@@ -237,20 +300,22 @@ final class TeamMatches {
     for (int i = 0; i < teams.length; i++) {
       pilots.add(GameBots.pilot(classes.get(i), teams[i], 3));
     }
+    List<WeaponDef> weapons = armed(GameBots.weapons(), level);
     Simulation sim =
         Simulations.create(
             new MatchSetup(
                 level,
                 BotWorlds.tuning(),
                 modernFor(seconds),
-                GameBots.weapons(),
+                weapons,
                 pilots,
                 seed,
                 mode,
-                List.of(),
+                computerShips(level),
                 null,
                 MissionDef.MEDIUM,
                 limit));
+    List<Bot> computers = computers(sim, level, weapons, teams.length, seed);
     Rival[] bots = new Rival[teams.length];
     List<PersonalitiesDef.Personality> crew = new ArrayList<>(who);
     for (int i = 0; i < teams.length; i++) {
@@ -285,6 +350,9 @@ final class TeamMatches {
                     random.nextBoolean() ? PlayerInput.BUTTON_FIRE : 0,
                     Float.NaN)
                 : bots[i].decide(sim.view(), i));
+      }
+      for (int k = 0; k < computers.size(); k++) {
+        inputs.add(computers.get(k).decide(sim.view(), n + k));
       }
       long tick = sim.tick();
       sim.step(

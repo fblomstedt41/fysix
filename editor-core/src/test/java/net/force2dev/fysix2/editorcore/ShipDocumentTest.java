@@ -147,6 +147,29 @@ class ShipDocumentTest {
   }
 
   @Test
+  @Krav("FX_R11.20")
+  void aClassBeyondTheFormatsBoundsIsNamedAndNotSaved() {
+    // An engine whose jet would reach across the field (flight-lab judge, W9b gate, B3): refused
+    // by the format's bound, by name, and not saved.
+    ShipDocument doc = ShipDocument.create(Shipped.fighter(), "pil");
+    doc.setValue("mass", 1_000);
+    doc.setValue("engineForce", 220_000);
+    assertEquals(List.of("engineForce: at most 10000.0, not 220000.0"), doc.problems());
+    FormatException refused = assertThrows(FormatException.class, () -> doc.file("pil.json"));
+    assertTrue(refused.getMessage().contains("engineForce: at most"), refused.getMessage());
+    assertTrue(doc.fileName() == null && doc.modified(), "nothing saved");
+    // Within the force's bound, but pushing its light hull too hard.
+    doc.setValue("mass", 6);
+    doc.setValue("engineForce", 9_000);
+    assertEquals(
+        List.of("engineForce: at most 1000.0 e/s² over the mass 6.0, not 1500.0"), doc.problems());
+    // And within both, it is saved.
+    doc.setValue("engineForce", 6_000);
+    assertEquals(List.of(), doc.problems());
+    doc.file("pil.json");
+  }
+
+  @Test
   void everyChangeIsUndoneAndDoneAgainAndARefusedOneChangesNothing() {
     ShipDef fighter = Shipped.fighter();
     ShipDocument doc = ShipDocument.create(fighter, "pil");

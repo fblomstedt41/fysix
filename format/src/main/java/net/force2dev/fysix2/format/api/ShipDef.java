@@ -84,6 +84,70 @@ public record ShipDef(
    */
   public static final double MOST_REACH = 1.5;
 
+  // The bounds of a class's values (docs/adr/0118, addendum of the W9b gate). The format refuses a
+  // class outside them by the value's name. Each is wide enough for every shipped class and sample,
+  // the stress level's ship among them, with room; and tight enough that an own class cannot reach
+  // or push across the field with its engine's jet, whose length and push follow the engine's force
+  // (FX_R05.05). In brackets: the shipped classes' extremes.
+
+  /** The least radius of a class, in e (the drone's 4). */
+  public static final double LEAST_RADIUS = 2;
+
+  /** The most radius of a class, in e (the carrier's 180). */
+  public static final double MOST_RADIUS = 400;
+
+  /** The least mass of a class's hull (the drone's 4). */
+  public static final double LEAST_MASS = 2;
+
+  /** The most mass of a class's hull (the carrier's 400). */
+  public static final double MOST_MASS = 2_000;
+
+  /**
+   * The most force of a class's engine (the minelayer's 6 000). With the shipped tuning the jet
+   * then reaches at most 273 e behind the ship, and pushes a ship of the least mass by at most 5
+   * 000 e/s² at the nozzle.
+   */
+  public static final double MOST_ENGINE_FORCE = 10_000;
+
+  /** The most acceleration of a class's engine on its hull alone, in e/s² (the minelayer's 375). */
+  public static final double MOST_ACCELERATION = 1_000;
+
+  /** The most turn rate of a class, in degrees per second (the drone's 420). */
+  public static final double MOST_TURN_RATE = 1_080;
+
+  /**
+   * The most hull points of a class (the stress level's ship's 1 000 000, a hull that does not run
+   * out; of the game's classes, the carrier's 1 000).
+   */
+  public static final double MOST_HULL = 10_000_000;
+
+  /** The most shield points of a class (the carrier's 200). */
+  public static final double MOST_SHIELD = 10_000;
+
+  /** The most seconds before a class's shield recharges (the carrier's 4). */
+  public static final double MOST_SHIELD_DELAY = 60;
+
+  /** The most shield points a class recharges a second (the carrier's 25). */
+  public static final double MOST_SHIELD_RATE = 1_000;
+
+  /** The most energy points of a class (the defender's 200). */
+  public static final double MOST_ENERGY = 10_000;
+
+  /** The most energy points a class recharges a second (the defender's 30). */
+  public static final double MOST_ENERGY_RATE = 1_000;
+
+  /** The most fuel a class's tank holds (the defender's 180). */
+  public static final double MOST_FUEL = 10_000;
+
+  /** The most mass of one unit of fuel (every class's 0.01). */
+  public static final double MOST_FUEL_MASS = 0.1;
+
+  /** The most mass a piece of a class's equipment adds (the defender's afterburner's 1.5). */
+  public static final double MOST_EQUIPMENT_MASS = 10;
+
+  /** The most force of a class's side thrusters (the scout's 650): the engine's most. */
+  public static final double MOST_SIDE_FORCE = MOST_ENGINE_FORCE;
+
   /** The equipment a class can carry. The jump and the shield pulse came in format 4. */
   public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE, JUMP, SHIELD_PULSE);
 

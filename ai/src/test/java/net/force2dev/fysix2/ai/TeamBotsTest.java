@@ -48,6 +48,30 @@ class TeamBotsTest {
   };
 
   @Test
+  void theSoakAndTheBalanceSeriesPlayEveryShippedTeamLevel() throws java.io.IOException {
+    // A team level added to the game but not to TeamMatches.LEVELS would never meet the soak or
+    // the balance series (telemetry review, W9b gate, B1: Moderskeppen was left out).
+    List<String> team =
+        List.of(
+            MatchSetup.BATTLE,
+            MatchSetup.FLAG,
+            MatchSetup.COLLECT,
+            MatchSetup.BALL,
+            MatchSetup.HOLD);
+    List<String> shipped = new ArrayList<>();
+    try (java.util.stream.Stream<java.nio.file.Path> files =
+        java.nio.file.Files.list(java.nio.file.Path.of("..", "assets", "levels"))) {
+      for (java.nio.file.Path file : files.sorted().toList()) {
+        String path = "levels/" + file.getFileName();
+        if (TeamMatches.level(path).modes().stream().anyMatch(team::contains)) {
+          shipped.add(path);
+        }
+      }
+    }
+    assertEquals(shipped, TeamMatches.LEVELS.stream().sorted().toList());
+  }
+
+  @Test
   @Krav({"FX_R09.01.05", "FX_R09.01.06", "FX_R09.01.07", "FX_R09.01.08", "FX_R09.01.09"})
   void botsScoreInEveryTeamModeAndEveryMatchEnds() {
     for (Object[] mode : MODES) {

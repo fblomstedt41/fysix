@@ -7,7 +7,9 @@ import net.force2dev.fysix2.sim.api.SimConstants;
  * strength follow the engine's force. What lies in it is pushed straight back from the ship by the
  * engine's force at the nozzle, falling evenly to nothing at the cone's end, over its own mass.
  * Ships, loose objects and shots are pushed by the part of them that reaches into the cone; a
- * landed ship is held by its surface.
+ * landed ship is held by its surface. A ship or a loose object it pushes is held to the hard cap
+ * (FX_R04.15), as its move holds it, so that what is shown and what the bots see never exceeds it
+ * (flight-lab judge, W9b gate, B3).
  */
 final class Jets {
 
@@ -18,6 +20,9 @@ final class Jets {
   private final Shots shots;
   private final Tuning tuning;
   private final double[] share;
+
+  /** A velocity being pushed, held to the hard cap. */
+  private final double[] velocity = new double[2];
 
   Jets(Ships ships, FreeBodies free, Shots shots, Tuning tuning) {
     this.ships = ships;
@@ -55,8 +60,11 @@ final class Jets {
             change(nx, ny, ax, ay, range, half, ships.x[j], ships.y[j], ships.radius(j, tuning));
         if (change > 0) {
           double dv = force * change / ships.mass(j, tuning) * DT;
-          ships.vx[j] += ax * dv;
-          ships.vy[j] += ay * dv;
+          velocity[0] = ships.vx[j] + ax * dv;
+          velocity[1] = ships.vy[j] + ay * dv;
+          SpeedLimits.cap(velocity, tuning);
+          ships.vx[j] = velocity[0];
+          ships.vy[j] = velocity[1];
         }
       }
       for (int f = 0; f < free.count; f++) {
@@ -67,8 +75,11 @@ final class Jets {
             change(nx, ny, ax, ay, range, half, free.x[f], free.y[f], free.defs[f].radius());
         if (change > 0) {
           double dv = force * change / free.defs[f].mass() * DT;
-          free.vx[f] += ax * dv;
-          free.vy[f] += ay * dv;
+          velocity[0] = free.vx[f] + ax * dv;
+          velocity[1] = free.vy[f] + ay * dv;
+          SpeedLimits.cap(velocity, tuning);
+          free.vx[f] = velocity[0];
+          free.vy[f] = velocity[1];
         }
       }
       for (int s = 0; s < shots.count; s++) {
