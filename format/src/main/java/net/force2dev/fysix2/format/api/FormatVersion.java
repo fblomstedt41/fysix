@@ -24,7 +24,8 @@ public final class FormatVersion {
    * (docs/adr/0086), and version 9 what wave W9 adds, one version for the wave: the music the level
    * is played to (docs/adr/0101), its decor (docs/adr/0106) and how thick its star dust lies
    * (docs/adr/0105), and version 10 what wave W9b adds, one version for the wave: the wormholes
-   * (docs/adr/0115). Raise together with a migration and a file in the old version among the tests.
+   * (docs/adr/0115) and the toughness of a wall that wears (docs/adr/0116). Raise together with a
+   * migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 10;
 

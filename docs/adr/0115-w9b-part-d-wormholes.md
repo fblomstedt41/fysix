@@ -24,7 +24,7 @@ FX_R07.03.15 (Kan, FS-2007): "Föremålet maskhål ska finnas: par som flyttar f
 
 **A tether does not reach through.** A ship that goes through snaps its tether, and the tether of a ship that tows it, each with its `TetherReleased` as broken. A loose object that goes through snaps the tether that holds it. A tether across a mouth would otherwise pull its ends across the field at once.
 
-**What the rest of the game sees.** `SimEvent.WentThrough` tells of a ship or a loose object that went through: which, its radius, the mouth it went in at and the one it came out at, and where it was and is. The radius is in the event because the index of a loose object may have changed by the end of the frame, which runs two steps. A shot passes without an event. Nothing is added to the state sum, since nothing is remembered: the lab's sum is still `0x1e14f245d0ef8b0a`. The computer's pilots know nothing of wormholes yet: their predictions of a flight take no mouth into account. The editor's physics aids (the probe and the passes) leave the wormholes out.
+**What the rest of the game sees.** `SimEvent.WentThrough` tells of a ship or a loose object that went through: which, its radius, the mouth it went in at and the one it came out at, and where it was and is. The radius is in the event because the index of a loose object may have changed by the end of the frame, which runs two steps. A shot passes without an event. Nothing is added to the state sum, since nothing is remembered: the lab's sum is still `0x1e14f245d0ef8b0a`. The computer's pilots know nothing of wormholes yet: their predictions of a flight take no mouth into account. W9b does not teach them (the addendum of 2026-12-18, and question 3). The editor's physics aids (the probe and the passes) leave the wormholes out.
 
 **The picture.** A mouth is three white rings: the outer at its edge, strength 0.7, and two inside at two thirds and one third of its radius, at 0.4 and 0.2. The outer ring is never less than 6 pixels in radius at the reference height, so that the three do not run together. White, so that it is no player's colour and no warning's. Something that goes through flashes at both mouths, as a jump does (`0080`): a flash as large as two and a half of its radius, under the setting for flashes.
 
@@ -63,7 +63,23 @@ FX_R07.03.15 (Kan, FS-2007): "Föremålet maskhål ska finnas: par som flyttar f
 1. Should something come out at the far side of the pair, as built, or at the near side, as if the pair were the same mouth seen from the other end?
 2. Should a tether snap at a mouth, as built, or go through with its ends?
 3. Should the computer's pilots use wormholes? Today they fly as if there were none.
-4. Should a level show which mouth leads to which? Today nothing does, and mouths are not on the map.
+4. Should a level show which mouth leads to which? Today nothing does, and mouths are not on the map. The answer is wanted before the W9b gate: a mark chosen per mouth would be a field of `WormholeDef` in level format 10, which freezes there.
+5. No shipped level has a wormhole, so a player meets one only on a level built in the editor (see "How to try it"). Should a shipped duel level have a pair? (Added at the W9b gate, 2026-12-18, from the gate's requirements audit, B2, and levels review, B2.)
+
+## How to try it
+
+Added at the W9b gate, 2026-12-18, from the route of the playtest protocol. No shipped level has a wormhole (question 5), so a pair is placed in a copy of a duel level:
+
+1. `Editor` in the main menu.
+2. In the list at the top right, choose `levels/grottan.json`, and click `Öppna`.
+3. Take the tool `Maskhål` (its button, or the key `.`). Click once in open space low on the west side of the pillar, at about x 2400, y 800. Click once in open space east of the pillar, above its top, at about x 4600, y 2200. The second mouth pairs itself with the first: the panel's `Par` names the other. Each has `Radie` 40. `x` and `y` can be typed in the panel instead.
+4. Look at `Fel och varningar`. A mouth with too little room round it, clear of walls, bodies and the field's edge by its radius and the largest ship's, or a mouth without a pair, is named there. Move it until nothing is named.
+5. Type a name, `prov` say, in the field beside `Spara som egen`, and click `Spara som egen`. The status line should end `Spelet erbjuder den nu.`
+6. F5 (`Provspela`) flies it alone. For a duel: Esc to the main menu, Spela, Läge: Duell, Bana: Right until `Grottan (egen)`.
+
+A copy of a shipped level keeps the shipped level's name. The name typed is only the file's (`banor/prov.json` among the player's own files), and the duel's list shows the copy as `Grottan (egen)`.
+
+Each mouth is three white rings. Fly into one: the ship flashes at both mouths and comes out of the other on its far side, moving the same way at the same speed. A shot passes too. The bots ignore the mouths (question 3), so the duel is best played against a second person.
 
 ## Requirements
 
@@ -101,3 +117,7 @@ Round 2 reviewed `dae81d04`, appended to the same reports. No review found a Hin
   - **R2-N3:** as the architecture review's R2-B1.
 - **The architecture review:** round 1 is answered. **R2-B1:** telling the loose objects' collisions that an object went through changed nothing, since nothing reads its start after the wormholes. Removed, with the sentence that claimed it.
 - **The requirements audit:** no Hinder and no Brist; round 1's B1 and B2 are closed, and `pågår` stays right until the images' `golden` commit and the human check. **N7:** only the sling passage of "It did not fly the way" was held by a test. Answered, as the flight lab's R2-B2. **N8:** the rings' least size and the flash's size rested on the image. Answered in `GameViewTest`, planted against. **N9:** two lines of this section overstated. Corrected.
+
+## Addendum, 2026-12-18: the bots and wormholes were not taken up by part H (the W9b gate)
+
+"What the rest of the game sees" above says the computer's pilots know nothing of wormholes "yet". That was left to part H, the bots (`0111`). Part H (`0119`) did not take it up. Today a bot predicts every flight, its own, its target's and its shots', as if there were no mouth: the sling's path and the curved aim follow no mouth either. A bot that flies into a mouth by chance goes through, as any ship does. Nothing in W9b changes that. It is open, and question 3 puts it to the customer. `0119` lists it with the other things left to part H.

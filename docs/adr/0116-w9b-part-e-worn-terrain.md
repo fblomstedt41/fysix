@@ -30,7 +30,7 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
 
 **The check bounds the pieces.** The boxes of a level's walls that wear may cover at most 16 384 squares of 16 e in all, as many as a block of about 2 000 e by 2 000 e; the check names how many they cover. Each piece is followed through play and listed in the view.
 
-**What the rest of the game sees.** `WorldView.walls()` is still the level's walls as built. `WorldView.wornWalls()` gives each wall that wears as it stands: its pieces left, each as a wall of the wall's name and material, and its edges in play. The same list is given until a piece breaks off, so that a picture of it can be kept until then. The computer's pilots see the walls as built: a bot does not fly through a hole or shoot at a wall to open it (part H, `0111`).
+**What the rest of the game sees.** `WorldView.walls()` is still the level's walls as built. `WorldView.wornWalls()` gives each wall that wears as it stands: its pieces left, each as a wall of the wall's name and material, and its edges in play. The same list is given until a piece breaks off, so that a picture of it can be kept until then. The computer's pilots see the walls as built: a bot does not fly through a hole or shoot at a wall to open it. This was left to part H (`0111`), which did not take it up (the addendum of 2026-12-18).
 
 **The picture.** A wall that wears is drawn by its edges in play, in the colour its material gives (red for one that hurts more than the standard), dotted along those edges where it bounces more than the standard, as any wall is (FX_R07.06), with a faint dot in each piece left, strength 0.3, where the pieces are at least 5 pixels apart at the reference height. So it is told from rock, and its holes show their own sides. A piece that breaks off throws out sparks as a small explosion would whose flash is as wide as the piece: `explosion.sparks`, `explosion.sparkSpeed` and `explosion.sparkLife` scaled by the piece's side over `explosion.flashRadius`, with no flash. Its sparks are hot in the wall's colour: white at first, then the wall's colour, then red and grey, as every spark. The map and the radar draw it by its edges in play, in the one colour they draw every wall in. The particles and the star dust bounce off, and the camera keeps clear of, the pieces left. There is no sound of its own.
 
@@ -69,7 +69,7 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
 - Walls that wear in a mission, in the team modes, in Waves, or in a recording played back.
 - Doors, pads and the walls round the field never wear: their materials are the standard.
 - A loose object that lies in a wall's square when the piece in front of it breaks is not moved; contact separates what overlaps.
-- The computer's pilots do not know walls wear (part H).
+- The computer's pilots do not know walls wear. Left to part H, which did not take it up (the addendum of 2026-12-18).
 - The time a frame takes with a level whose walls wear over the most squares allowed. The flight lab measured the simulation near the cap: 12 516 pieces built in 110–200 ms, 600 steps in 47–133 ms, a rebuild of the worn walls' view in about 0.8 ms.
 - What breaks a piece still bounces off it: the contact is resolved before the wear (question 5).
 - A long thin wall that wears, laid diagonally, is counted by its bounding box and may be refused though it has few pieces.
@@ -77,15 +77,18 @@ FX_R07.07 (Kan, Förebild): "Förstörbar terräng: väggar som nöts bort av sk
 
 ## How to try it
 
-No shipped level has a wall that wears (question 1). To try one in a duel: open the editor, open a duel level (Grottan, say), select a wall, give it a `Seghet` of 25 in its panel, save the level under a name of its own, and choose it in the duel's list of levels, where the player's own levels are marked as such. Test play in the editor (F5) flies it alone.
+No shipped level has a wall that wears (question 1). To try one in a duel: open the editor, open a duel level (Grottan, say), select a wall, give it a `Seghet` of 25 in its panel, save it with `Spara som egen`, and choose it in the duel's list of levels, where the player's own levels are marked as such. Test play in the editor (F5) flies it alone.
+
+A copy of a shipped level keeps the shipped level's name: the name typed beside `Spara som egen` is only the file's, among the player's own files. So a copy of Grottan is listed in the duel as `Grottan (egen)`, whatever was typed. Only a level still called by the new level's name takes the name typed. (Corrected at the W9b gate, 2026-12-18, from the playtest protocol's N2; this section said before that the level is saved "under a name of its own".)
 
 ## Questions for the customer, at W9b's human check
 
 1. Should every wall of a shipped level wear, some, or none? This part makes none of the shipped levels' walls wear; a level chooses wall by wall.
-2. Is a piece of 16 e the right grain, or should holes be coarser or finer?
+2. Is a piece of 16 e the right grain, or should holes be coarser or finer? The answer is wanted before the W9b gate: a grain made a tuning value takes tuning format 10 ("16 e is a resolution" above), best decided with the formats that freeze there.
 3. Should a blast be shaded by the wall's own face, so that it wears only what it sees, or wear a crater as now?
 4. Should the wall's damage factor make it harder to wear, or is toughness alone right?
 5. Should a ship or a stone that breaks a piece go on through where it was, rather than bounce off it as now?
+6. Should the computer's pilots know that walls wear: fly through the holes, and shoot a wall open? Today they see the walls as built (see the addendum of 2026-12-18). (Added at the W9b gate, 2026-12-18.)
 
 ## Requirements
 
@@ -115,3 +118,7 @@ Round 2 reviewed `3cf62855`; the reports' "Round 2" sections. No Hinder.
 - **The architecture review:** round 1's findings closed. **R2-B1:** the view's pieces were built from their kept edges, so a piece of two prongs covered the notch between them. Answered: each piece is the wall clipped to its square, whose joining stretches enclose nothing; `WallsTest` holds that the pieces add up to the wall and none covers the notch. **R2-N1:** a wall's colour and its spring dot now each live once, in `SceneBuilder`. **R2-N2:** the landing test now holds that the other ship stays landed on whole ground. **R2-N3:** noted.
 - **The flight lab:** 103 of 103 rows met, the sum unchanged; round 1's findings closed. **R2-B1:** a ship landed within 1 e of a wall beside it hung in the air when the floor under it broke. Answered: the ground is looked for against the normal it landed on. **R2-B2:** no test held the cut at a corner on a square's line. Answered by the skylines' test, planted against. **R2-N1:** in a square of three slivers, an edge can be in play three times over; collisions are not changed, and the client draws it thrice. Left. **R2-N2:** the depth the ground is looked for at is not held by a test; it decides only how thin a floor still holds a ship.
 - **The requirements audit:** round 1's findings closed; `pågår` right. **R2-B1:** no test held a wall that hurts falling to red dust. Answered in `GameViewTest`, planted against. **R2-N1:** the map and the radar; the list above now says what holds them. **R2-N3:** every wall of Grottan given a toughness covers more squares than the cap; the steps give one wall. **R2-N4:** the lab's scene; the list now says so.
+
+## Addendum, 2026-12-18: the bots and walls that wear were not taken up by part H (the W9b gate)
+
+This note left the bots and walls that wear to part H, the bots (`0111`), in two places. Part H (`0119`) did not take it up. Today the bots read `WorldView.walls()`, the level's walls as built, not `WorldView.wornWalls()`. So a bot neither shoots through a hole nor flies through one, does not shoot at a wall to open it, and steers clear of rock that is already gone. Nothing in W9b changes that. It is open, and question 6 puts it to the customer, alongside question 3 of `0115` on wormholes. `0119` lists it with the other things left to part H.

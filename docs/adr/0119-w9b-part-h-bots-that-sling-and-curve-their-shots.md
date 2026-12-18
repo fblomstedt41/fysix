@@ -33,6 +33,8 @@ Every level slings past a planet by chance: a pass through a near zone at half t
 
 **Only the duel's bots, at the level whose data says so.** `Orders` gains `tricks`: true for the duel bot (`Bots.duel`, both kinds) and the named opponent (`Bots.rival`), false for a ship the computer flies (`Bots.computer`). A computer ship of the level `hard` aims by the path as before and never slings (question 1).
 
+**The curved aim is also used in the team modes.** The sling is kept out of them (below), but the curved aim is not: `DuelBot.curving` asks only `tricks`, the gun and the level's aim. A team mode's bots are named opponents (`Bots.rival`), so a `hard` bot there bends its shots, and holds its fire when it finds none. The W9b gate's flight-lab review measured it on Moderskeppen with four bots, 4 × 180 s: 64 to 270 searches and 6 to 70 aims found per match, no `hard` bot dead of a body or a wall, `medium` with none. No series asserts it: `TeamBalanceTest` plays `medium` bots. (Added at the W9b gate, 2026-12-18, from the gate's flight-lab review, N1.)
+
 **The data says which levels do it.** Bots' format 5:
 - `Level.slings`: whether a duel bot of the level slings; shipped true only for `hard`.
 - the aim `curved` (`BotsDef.AIM_CURVED`): the path aim, and the search below when a body is in the shot's way; shipped only for `hard`, whose aim was `path`.
@@ -138,6 +140,7 @@ Two other rules were tried and taken out again, because the test still failed on
 - Whether a bot that slings and bends its shots is more fun, or feels harder, to play against. That is the W9b human check.
 - A sling round a body that moves (the moons): the bot slings only round a body that stands still.
 - A sling in the team modes, and by a computer ship: neither slings.
+- The curved aim in the team modes: it is used there, and measured once by the gate's flight-lab review, but no series asserts it.
 - The curved aim against a target under thrust: it predicts the target coasting, as the path aim does.
 - Hits with shots bent round a body on the shipped duel levels: the series shows 2 in 64 duels of `hard`, too few to assert. FX_R12.05's plan asks for curved hits in a measured series of bot matches; only the purpose-built scene shows them.
 
@@ -151,15 +154,27 @@ The sling:
 
 The bot starts in the far corner; the line to you passes both planets. It chooses at once to swing round the nearer one and comes out of the sling with its speed raised. A `medel` bot on that route also falls round that planet, and often earns the sling bonus too, by chance; the difference is that `svår` heads for its pass on purpose and goes round it closer (about 460 e from the planet's centre, against 580–790 e for `medel`, as the requirements audit measured).
 
-The aim round a planet: as above, with Bana: Månringen. Keep the big planet between you and the bot, within about 1 800 e of the bot (its gun's reach). Where the path aim's shot would strike the planet, `svår` searches for a shot that passes close by the planet's rim and fires that, or holds its fire. Both levels still fire into the planet at times: `svår` 4.0 % of its gun shots, `medel` 6.0 %, in 32 duels on Månringen as the requirements audit's second round measured them (`docs/waves/W9b/krav-h.md`), as the requirements audit measured; so the difference is a matter of degree, and what to look for is `svår`'s shot passing the rim. A shot that goes round the planet onto you, with the planet on the straight line, is rare in the series (2 of 33 hits while it aims by its search, both grazes a few e deep).
+The aim round a planet: as above, with Bana: Månringen. Keep the big planet between you and the bot, within about 1 800 e of the bot (its gun's reach). Where the path aim's shot would strike the planet, `svår` searches for a shot that passes close by the planet's rim and fires that, or holds its fire. Both levels still fire into the planet at times: `svår` 4.0 % of its gun shots, `medel` 6.0 %, in 32 duels on Månringen as the requirements audit's second round measured them (`docs/waves/W9b/krav-h.md`); so the difference is a matter of degree, and what to look for is `svår`'s shot passing the rim. A shot that goes round the planet onto you, with the planet on the straight line, is rare in the series (2 of 33 hits while it aims by its search, both grazes a few e deep).
 
 ## Questions for the customer, at W9b's human check
 
-1. "Datorstyrda skepp": should the computer's ships in Vågor and the missions also sling and bend their shots at the hardest level, or, as now, only the duel's bots and the named opponents?
+1. "Datorstyrda skepp": should the computer's ships in Vågor and the missions also sling and bend their shots at the hardest level, or, as now, only the duel's bots and the named opponents? The named opponents of the team modes bend their shots but do not sling; is that right? The answer is wanted before the W9b gate: a choice per kind of ship may need a flag in bots format 5, which freezes there, as `slings` is per level.
 2. A curved shot: the bot now bends its shots round a body that is in the way. The game's aerobatics count a curved shot only when gravity has turned it 30° or more, which the shipped duel levels rarely allow with the cannon (a shot that grazes Tvillingarna's planets is turned by at most 11°, Månringen's by 16°). In `BotTricksTest`'s scene, built for it, the bot's shots round the planet turn 26–28°; on the shipped duel levels its shots along a searched aim mostly pass the rim, turned a few degrees. Is a shot bent round or past a planet onto its target what you meant, or should the bot seek the 30° shot?
-3. Should the hard bot sling also under the classic rules, which give no sling bonus? Now it does: the way round a planet is still a way to its target.
+3. Should the hard bot sling also under the classic rules, which give no sling bonus? Now it does: the way round a planet is still a way to its target. The answer is wanted before the W9b gate: a choice by the rules may need a flag in bots format 5, which freezes there.
 4. Should the hardest level always hold its fire rather than fire into a planet, as now, or keep firing to keep the target dodging?
 5. The plan for FX_R12.05 asks for curved hits in a measured series of bot matches. The series shows the bot aiming by its search and hitting while it does, but its hits round a body are 2 grazes in 64 duels, and it does not tell its hits from those the path aim would have made. May the quick scene's hits round a planet (`BotTricksTest`, a scene built for it) stand in for that, or should the series show more before the requirement is `klar`?
+
+## What part H did not take up
+
+Added at the W9b gate, 2026-12-18 (the gate's requirements audit, B4; flight-lab review, B2; architecture review, N4). Earlier part notes left five pieces of bot behaviour to part H. This part took up none of them. Each of `0113` to `0116` has an addendum of the same date that says so.
+
+- **The hesitant laser bot** (`0113`): under "Bara laser" the duel bot still fires the laser only when its nose lines up, and the curved aim leaves a beam out. `0113` question 4.
+- **The shield's sides** (`0114`): the bot counts on its weakest part, but does not turn a strong side to the enemy or seek out a weak one.
+- **Wormholes** (`0115`): the bots predict every flight as if there were no mouth, and the sling and the curved aim follow none. `0115` question 3.
+- **Walls that wear** (`0116`): the bots see the walls as built, so they neither use nor make holes, and steer clear of rock already gone. `0116` question 6.
+- **A crewed mother ship** (`0117`): what the bots do with one is handled in `0117`'s addendum for the W9b gate.
+
+The first four are open. The fifth is `0117`'s.
 
 ## Reviews of part H
 
