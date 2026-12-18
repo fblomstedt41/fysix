@@ -138,7 +138,8 @@ final class ShipTool {
   /**
    * Saves the class among the player's own files, under the file its name makes, through the
    * format. A class the format refuses is not written, and the status says why; nor is one named as
-   * a class of the game's, which the game would not offer, or one whose file another class has.
+   * a class of the game's, or one that one of the game's levels cannot be played with, neither of
+   * which the game would offer, or one whose file another class has.
    */
   private void save() {
     List<String> problems = document.problems();
@@ -162,6 +163,8 @@ final class ShipTool {
       return;
     }
     try {
+      // A class one of the game's levels cannot be played with is not offered: not saved either.
+      m.data.checkOwnClassPlays(document.ship(), path);
       byte[] bytes = document.file(path);
       if (!m.home.write(path, bytes)) {
         m.status = m.texts.format("editor.shipCannotWrite", path);

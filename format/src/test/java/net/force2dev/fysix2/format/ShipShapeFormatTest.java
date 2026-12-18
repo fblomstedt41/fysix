@@ -168,4 +168,53 @@ class ShipShapeFormatTest {
     written(shaped(fighter, "pil", many.subList(0, 24)));
     written(shaped(fighter, "pil", List.of(new Point(9, 0), new Point(-4, 4), new Point(-4, -4))));
   }
+
+  @Test
+  @Krav("FX_R11.20")
+  void sidesThatTouchALastCornerOnTheFirstAndACentreOnASideAreRefusedByName() {
+    ShipDef fighter = fighter();
+    // A notch from the top whose tip rests on the bottom side: the sides touch, not cross.
+    refused(
+        shaped(
+            fighter,
+            "pil",
+            List.of(
+                new Point(-5, -5),
+                new Point(5, -5),
+                new Point(5, 5),
+                new Point(4, 5),
+                new Point(3, -5),
+                new Point(2, 5),
+                new Point(-5, 5))),
+        "shape: sides 0 and 3 cross");
+    // The last corner where the first is: the wrap from the last to the first is a side too.
+    refused(
+        shaped(
+            fighter,
+            "pil",
+            List.of(new Point(6, 0), new Point(-4, 4), new Point(-4, -4), new Point(6, 0))),
+        "shape[0]: the same point as the corner before");
+    // The centre on the left side: not inside.
+    refused(
+        shaped(
+            fighter,
+            "pil",
+            List.of(new Point(0, -4), new Point(6, -4), new Point(6, 4), new Point(0, 4))),
+        "shape: the centre of mass (0, 0) must lie inside the outline");
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void aClassNameIsLettersDigitsDashesAndUnderscoresSoThatARecordingCarriesIt() {
+    ShipDef fighter = fighter();
+    // A recording's setup line splits at spaces and at ':'.
+    refused(
+        shaped(fighter, "pil två", fighter.shape()),
+        "id: letters, digits, '-' and '_' only, not 'pil två'");
+    refused(shaped(fighter, "pil:1", fighter.shape()), "id: letters, digits, '-' and '_' only");
+    refused(shaped(fighter, "pil/1", fighter.shape()), "id: letters, digits, '-' and '_' only");
+    // Letters beyond a to z, digits, '-' and '_' are a name.
+    ShipDef named = shaped(fighter, "Pil-två_2ö", fighter.shape());
+    assertEquals(named, Formats.readShip(new ByteArrayInputStream(written(named)), "pil.json"));
+  }
 }

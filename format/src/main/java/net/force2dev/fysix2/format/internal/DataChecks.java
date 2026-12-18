@@ -108,19 +108,31 @@ public final class DataChecks {
   }
 
   /** The most corners a ship's outline may have (FX_R11.20, docs/adr/0118). */
-  public static final int MOST_CORNERS = ShipDef.MOST_CORNERS;
+  private static final int MOST_CORNERS = ShipDef.MOST_CORNERS;
 
   /** How far a corner of the outline may lie from the centre, in radii of the ship (0118). */
-  public static final double MOST_REACH = ShipDef.MOST_REACH;
+  private static final double MOST_REACH = ShipDef.MOST_REACH;
+
+  /**
+   * What a class's name may hold: letters, digits, '-' and '_', so that a recording's setup line,
+   * which names the class in a word split at spaces and ':', carries it whole (docs/adr/0118).
+   */
+  private static final Pattern CLASS_NAME = Pattern.compile("[\\p{L}\\p{N}_-]+");
 
   /**
    * Checks a class's outline (FX_R11.20, docs/adr/0118), which the ship editor draws and the game
-   * draws the ship by: a name, at most {@link #MOST_CORNERS} corners, no corner where the one
-   * before it is, no two sides that cross, the centre of mass (0, 0) inside it, and no corner
-   * further from the centre than {@link #MOST_REACH} times the radius the ship collides with.
+   * draws the ship by: a name of letters, digits, '-' and '_', at most {@link #MOST_CORNERS}
+   * corners, no corner where the one before it is, no two sides that cross, the centre of mass (0,
+   * 0) inside it, and no corner further from the centre than {@link #MOST_REACH} times the radius
+   * the ship collides with.
    */
   private static void shape(ShipDef ship, String source) {
     require(ship.id() != null && !ship.id().isBlank(), source, "id: must not be empty");
+    // A recording's setup line names the class in a word split at spaces and ':' (docs/adr/0080).
+    require(
+        CLASS_NAME.matcher(ship.id()).matches(),
+        source,
+        "id: letters, digits, '-' and '_' only, not '" + ship.id() + "'");
     List<Point> shape = ship.shape();
     int n = shape.size();
     require(n <= MOST_CORNERS, source, "shape: at most " + MOST_CORNERS + " corners, not " + n);

@@ -929,8 +929,12 @@ class TextWalkTest {
     editor.command(EditorSession.Command.TEST_PLAY);
     seen.editor(editor);
     editor.command(EditorSession.Command.UNDO);
-    // A name that makes no file, one of the game's, a file that cannot be written; then saved.
+    // A name the format refuses, one that makes no file, one of the game's, a file that cannot be
+    // written; then saved.
     editor.enter("id", "!?");
+    editor.choose("shipPage.save", 0);
+    seen.editor(editor);
+    editor.enter("id", "--");
     editor.choose("shipPage.save", 0);
     seen.editor(editor);
     editor.enter("id", "fighter");

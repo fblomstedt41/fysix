@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -19,10 +20,14 @@ import net.force2dev.fysix2.clientcore.api.EditorSession.Command;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Kind;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Tool;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.internal.DuelRecording;
+import net.force2dev.fysix2.clientcore.internal.OwnClasses;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.session.api.ReplayException;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +40,12 @@ import org.junit.jupiter.api.Test;
 class EditorShipTest {
 
   private static final String PIL = "skepp/pil.json";
+
+  /**
+   * The first of the game's levels whose start points a ship of radius 12 does not fit: four start
+   * points of Vågbrytaren lie less than 10 e outside its body 'kärnan'.
+   */
+  private static final String TOO_SMALL_LEVEL = "levels/vagbrytaren.json";
 
   private static EditorSession.PropertyRow row(EditorSession editor, String path) {
     return EditorSessionTest.row(editor, path);
@@ -328,6 +339,11 @@ class EditorShipTest {
     editor.enter("id", "!?");
     press(editor, "shipPage.save");
     assertEquals(
+        "Skeppet kan inte sparas: id: letters, digits, '-' and '_' only, not '!?'",
+        editor.status());
+    editor.enter("id", "--");
+    press(editor, "shipPage.save");
+    assertEquals(
         "Ge skeppet ett namn med en bokstav eller siffra; det ger filens namn.", editor.status());
     editor.enter("id", "bomber");
     press(editor, "shipPage.save");
@@ -388,13 +404,18 @@ class EditorShipTest {
 
   /** A ship file as the editor would save it: a game's class under another name. */
   private static byte[] shipFile(String from, String id) {
+    return shipFile(from, id, shipped(from).radius());
+  }
+
+  /** The same, with a radius of its own. */
+  private static byte[] shipFile(String from, String id, double radius) {
     ShipDef ship = shipped(from);
     ShipDef renamed =
         new ShipDef(
             FormatVersion.SHIP,
             id,
             ship.shape(),
-            ship.radius(),
+            radius,
             ship.mass(),
             ship.engineForce(),
             ship.turnRate(),
@@ -434,6 +455,8 @@ class EditorShipTest {
     home.files.put("skepp/d-pil.json", shipFile("bomber", "pil"));
     home.files.put("skepp/e-pil.json", shipFile("scout", "pil"));
     home.files.put("skepp/f-anteckning.txt", new byte[] {1});
+    // Too large for the start points of one of the game's levels (FX_R11.20).
+    home.files.put("skepp/g-stor.json", shipFile("scout", "stor", 12));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), null, log, home);
     assertEquals("Fysix 2", game.menu().title(), "the game opens");
@@ -446,10 +469,15 @@ class EditorShipTest {
             "Ett eget skepp gick inte att läsa: skepp/c-moder.json: mother: a mother ship is not"
                 + " flown by a player",
             "Ett eget skepp gick inte att läsa: skepp/e-pil.json: id: 'pil' is the name of another"
-                + " class of your own")) {
+                + " class of your own",
+            // The ship's file first, then the level and why.
+            "Ett eget skepp gick inte att läsa: skepp/g-stor.json: the class 'stor' cannot be"
+                + " played on "
+                + TOO_SMALL_LEVEL
+                + " under ")) {
       assertTrue(notices.contains(expected), expected + " in " + notices);
     }
-    assertEquals(4, log.count("WARNING ett eget skepp gick inte att läsa"), log.lines.toString());
+    assertEquals(5, log.count("WARNING ett eget skepp gick inte att läsa"), log.lines.toString());
     assertTrue(home.files.containsKey("skepp/a-trasig.json"), "the player's file is left alone");
     // The whole one is offered after the game's, and no other.
     game.press("Enter");
@@ -463,5 +491,260 @@ class EditorShipTest {
       game.press("Right");
     }
     assertEquals("jagare, efterbrännare", game.menu().rows().get(game.menu().selected()).value());
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void aNameTheGameOrARecordingCannotTakeIsRefusedWhenSaving() {
+    GameSessionTest.Game game = EditorCampaignTest.inEditor(new MemoryHome());
+    EditorSession editor = buildPil(game);
+    // A recording's setup line splits at spaces and at ':': such a name would not play back.
+    editor.enter("id", "pil två");
+    String name = "id: letters, digits, '-' and '_' only, not 'pil två'";
+    assertEquals("Fel: " + name, problems(editor).get(0));
+    press(editor, "shipPage.save");
+    assertEquals("Skeppet kan inte sparas: " + name, editor.status());
+    editor.enter("id", "pil:1");
+    press(editor, "shipPage.save");
+    assertEquals(
+        "Skeppet kan inte sparas: id: letters, digits, '-' and '_' only, not 'pil:1'",
+        editor.status());
+    // The name of one of the computer's classes.
+    editor.enter("id", "enemy-fighter");
+    press(editor, "shipPage.save");
+    assertEquals(
+        "En av spelets klasser heter enemy-fighter. Ge skeppet ett annat namn.", editor.status());
+    assertFalse(game.home.files.keySet().stream().anyMatch(f -> f.startsWith("skepp/")));
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void aClassOneOfTheGamesLevelsCannotBePlayedWithIsNotSaved() {
+    GameSessionTest.Game game = EditorCampaignTest.inEditor(new MemoryHome());
+    EditorSession editor = buildPil(game);
+    // Radius 12: the format takes it, but four such ships do not fit Vågbrytaren's start points.
+    editor.enter("radius", "12");
+    assertEquals(List.of("Inga fel."), problems(editor));
+    press(editor, "shipPage.save");
+    assertTrue(
+        editor
+            .status()
+            .startsWith(
+                "Skeppet kan inte sparas: "
+                    + PIL
+                    + ": the class 'pil' cannot be played on "
+                    + TOO_SMALL_LEVEL
+                    + " under "),
+        editor.status());
+    assertTrue(editor.status().contains("inside the body 'kärnan'"), editor.status());
+    assertFalse(game.home.files.keySet().stream().anyMatch(f -> f.startsWith("skepp/")));
+    assertEquals("Editor: skeppet pil, inte sparat (ändrat)", editor.title(), "not saved");
+    // At radius 9 it is.
+    editor.enter("radius", "9");
+    press(editor, "shipPage.save");
+    assertEquals("Skeppet är sparat som " + PIL + ".", editor.status());
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void aSaveDoesNotWriteOverAnotherOwnClassWhichIsOpenedFromStartFromAndSavedAgain() {
+    GameSessionTest.Game game = EditorCampaignTest.inEditor(new MemoryHome());
+    EditorSession editor = buildPil(game);
+    press(editor, "shipPage.save");
+    byte[] pil = game.home.files.get(PIL).clone();
+
+    // A new class under the same name: the other's file is not written over.
+    press(editor, "shipPage.new");
+    assertEquals("Skepp: mitt-skepp", editor.propertiesTitle());
+    editor.enter("id", "pil");
+    press(editor, "shipPage.save");
+    assertEquals(
+        "Det finns redan ett eget skepp "
+            + PIL
+            + ". Ge skeppet ett annat namn, eller börja från det.",
+        editor.status());
+    assertTrue(java.util.Arrays.equals(pil, game.home.files.get(PIL)), "the file is as it was");
+
+    // Opened from "Börja från": the class itself, its file, and a save writes that file.
+    startFrom(editor, PIL + " (egen)");
+    startFrom(editor, PIL + " (egen)");
+    assertEquals("Skepp: pil", editor.propertiesTitle());
+    assertEquals(PIL, row(editor, "shipPage.file").value());
+    assertEquals(PIL + " (egen)", row(editor, "shipPage.from").choices().get(5));
+    assertTrue(row(editor, "shipPage.from").chosen().get(5), "the list shows it");
+    assertEquals("9", row(editor, "radius").value());
+    assertEquals("13", row(editor, "shape.0.x").value());
+    editor.enter("engineForce", "4000");
+    press(editor, "shipPage.save");
+    assertEquals("Skeppet är sparat som " + PIL + ".", editor.status());
+    assertEquals(4000, saved(game.home, PIL).engineForce());
+    assertEquals(new Point(9, 1.5), saved(game.home, PIL).shape().get(1));
+    assertEquals(
+        List.of(PIL),
+        game.home.files.keySet().stream().filter(f -> f.startsWith("skepp/")).toList());
+  }
+
+  @Test
+  @Krav({"FX_R11.20", "FX_R18.23"})
+  void aDuelInAnOwnClassPlaysBackAndIsRefusedByItsDataOnceTheClassHasChanged() {
+    MemoryHome home = new MemoryHome();
+    GameSessionTest.Game game = EditorCampaignTest.inEditor(home);
+    EditorSession editor = buildPil(game);
+    press(editor, "shipPage.save");
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    // A duel against a bot, player 1 in Pil with one life.
+    game.select("Spela");
+    game.press("Enter");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.selectNth("   liv", 1);
+    game.press("Left");
+    game.press("Left");
+    game.selectNth("   skepp och utrustning", 1);
+    for (int press = 0; press < 20; press++) {
+      game.press("Right");
+    }
+    assertEquals(
+        "pil (egen), efterbrännare", game.menu().rows().get(game.menu().selected()).value());
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(300);
+    Replay recorded = game.recordings.get(0);
+    assertTrue(recorded.header().setup().contains(":person:pil "), recorded.header().setup());
+
+    // Played back with the class as it was: to the recorded end.
+    byte[] file = home.files.get(PIL);
+    assertEquals(
+        recorded.endHash(),
+        DuelRecording.play(
+            OwnClasses.with(GameSessionTest.data(Map.of()), PIL, file), "test-build", recorded));
+
+    // The class saved again with another engine: the data differ, and the header says so.
+    String text = new String(file, StandardCharsets.UTF_8);
+    String changed = text.replace("\"engineForce\" : 3500", "\"engineForce\" : 5000");
+    assertFalse(changed.equals(text), text);
+    ReplayException refused =
+        assertThrows(
+            ReplayException.class,
+            () ->
+                DuelRecording.play(
+                    OwnClasses.with(
+                        GameSessionTest.data(Map.of()),
+                        PIL,
+                        changed.getBytes(StandardCharsets.UTF_8)),
+                    "test-build",
+                    recorded));
+    assertEquals("the recording was made with other tuning data", refused.getMessage());
+  }
+
+  /**
+   * Tells whether the scene draws an outline of these corners, as a ship is drawn: closed, turned,
+   * moved and scaled alike in x and y, so that its sides keep their lengths to one another.
+   */
+  private static boolean drawsOutline(DrawList scene, List<Point> corners) {
+    int n = corners.size();
+    double[] sides = new double[n];
+    for (int c = 0; c < n; c++) {
+      Point a = corners.get(c);
+      Point b = corners.get((c + 1) % n);
+      sides[c] = Math.hypot(b.x() - a.x(), b.y() - a.y());
+    }
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (!(shape instanceof DrawList.Polyline line) || !line.closed() || line.size() != n) {
+        continue;
+      }
+      double first = Math.hypot(line.x(1) - line.x(0), line.y(1) - line.y(0)) / sides[0];
+      boolean same = first > 0;
+      for (int c = 0; c < n && same; c++) {
+        int d = (c + 1) % n;
+        double side = Math.hypot(line.x(d) - line.x(c), line.y(d) - line.y(c));
+        same = Math.abs(side / first - sides[c]) < 1e-3 * sides[c] + 1e-3;
+      }
+      if (same) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void theOutlineBuiltIsTheOutlineDrawnInATestPlayAndInADuel() {
+    MemoryHome home = new MemoryHome();
+    GameSessionTest.Game game = EditorCampaignTest.inEditor(home);
+    EditorSession editor = buildPil(game);
+    List<Point> pil = corners(editor);
+    assertEquals(9, pil.size());
+    assertFalse(
+        drawsOutline(editor.canvas(800, 600), shipped("fighter").shape()),
+        "the fighter is not on the editor's canvas");
+    // In a test play, by F5.
+    new EditorHand(editor).key("F5");
+    game.session.frame(GameSessionTest.FRAME);
+    assertNull(game.session.editor(), "in the test play");
+    // The camera has settled on the field after its first frames.
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    DrawList flown = game.session.panes(800, 600).get(0).scene();
+    assertTrue(drawsOutline(flown, pil), "Pil is drawn by its own corners");
+    assertFalse(drawsOutline(flown, shipped("fighter").shape()), "no fighter in the test play");
+    game.press("Escape");
+    editor = game.session.editor();
+    press(editor, "shipPage.save");
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    // In a duel, player 1 in Pil and player 2 in the fighter.
+    flyPil(game);
+    DrawList duel = game.session.panes(800, 600).get(0).scene();
+    assertTrue(drawsOutline(duel, pil), "Pil is drawn by its own corners");
+    assertTrue(drawsOutline(duel, shipped("fighter").shape()), "and the fighter by its");
+  }
+
+  @Test
+  @Krav("FX_R11.20")
+  void aSeatKeepsItsOwnClassWhenTheOwnClassesAreReadAgain() {
+    MemoryHome home = new MemoryHome();
+    home.files.put("skepp/pil.json", shipFile("scout", "pil"));
+    home.files.put("skepp/zeta.json", shipFile("bomber", "zeta"));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of(), InputMapperTest.shipped(), System.getLogger("test"), home);
+    // Player 1 chooses the second own class.
+    game.select("Spela");
+    game.press("Enter");
+    game.selectNth("   skepp och utrustning", 1);
+    for (int press = 0;
+        press < 60
+            && !game.menu().rows().get(game.menu().selected()).value().startsWith("zeta (egen)");
+        press++) {
+      game.press("Right");
+    }
+    String zeta = game.menu().rows().get(game.menu().selected()).value();
+    assertTrue(zeta.startsWith("zeta (egen)"), zeta);
+    game.press("Escape");
+    assertEquals("Fysix 2", game.menu().title(), "back in the main menu");
+
+    // A third own class, which sorts before both, is saved in the editor.
+    game.select("Editor");
+    game.press("Enter");
+    EditorSession editor = game.session.editor();
+    new EditorHand(editor).key(",");
+    editor.enter("id", "alfa");
+    press(editor, "shipPage.save");
+    assertEquals("Skeppet är sparat som skepp/alfa.json.", editor.status());
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    assertNull(game.session.editor());
+
+    // The seat still flies Zeta, now one place further down the list.
+    game.select("Spela");
+    game.press("Enter");
+    game.selectNth("   skepp och utrustning", 1);
+    assertEquals(zeta, game.menu().rows().get(game.menu().selected()).value());
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals(shipped("bomber").radius(), game.session.view().ship(0).radius(), 1e-9);
   }
 }

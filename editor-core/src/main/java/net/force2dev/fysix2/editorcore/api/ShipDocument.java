@@ -258,7 +258,8 @@ public final class ShipDocument {
   }
 
   /**
-   * What the format refuses in the class as it is now: its outline or a value, by name.
+   * The first thing the format refuses in the class as it is now, its outline or a value, by name:
+   * the format stops at the first fault, so the list holds at most one.
    *
    * @return the format's words, or an empty list when the class can be saved
    */

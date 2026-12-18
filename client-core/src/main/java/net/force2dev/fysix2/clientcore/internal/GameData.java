@@ -428,6 +428,21 @@ public final class GameData {
    * under every rule set.
    */
   private void checkPlayable(LevelDef level, String path, ShipDef ship, String shipPath) {
+    String problem = unplayable(level, ship);
+    if (problem != null) {
+      // The level, the tuning and the ship class are only wrong together: all are named.
+      throw new FormatException(
+          path + " (with data/tuning.json and " + shipPath + ")", "cannot be played " + problem);
+    }
+  }
+
+  /**
+   * What keeps four ships of a class from playing a level under every rule set, in the game's
+   * words: the rule set, as "under Modern", and what the simulation finds wrong.
+   *
+   * @return the rule set and the problems, or null when the class plays the level
+   */
+  private String unplayable(LevelDef level, ShipDef ship) {
     for (RuleSet set : rules) {
       for (String mode : level.modes()) {
         if (MatchSetup.MISSION.equals(mode)) {
@@ -447,13 +462,11 @@ public final class GameData {
             Simulations.check(
                 new MatchSetup(level, tuning, played, weapons(), pilots, 0L, mode, enemyShips));
         if (!problems.isEmpty()) {
-          // The level, the tuning and the ship class are only wrong together: all are named.
-          throw new FormatException(
-              path + " (with data/tuning.json and " + shipPath + ")",
-              "cannot be played under " + set.name() + ": " + problems);
+          return "under " + set.name() + ": " + problems;
         }
       }
     }
+    return null;
   }
 
   /** How many of the levels ship with the game; the player's own come after them. */
@@ -508,10 +521,33 @@ public final class GameData {
             path, "id: '" + ship.id() + "' is the name of another class of your own");
       }
     }
-    for (int l = 0; l < shipped; l++) {
-      checkPlayable(levels.get(l), levelPaths.get(l), ship, path);
-    }
+    checkOwnClassPlays(ship, path);
     classes.add(ship);
+  }
+
+  /**
+   * Throws, naming the class's file first and then the level, when one of the game's levels cannot
+   * be played with four ships of one of the player's own classes under every rule set, as the
+   * game's classes are judged: the game does not offer such a class (FX_R11.20, docs/adr/0118).
+   *
+   * @param ship the class
+   * @param path its file among the player's, such as "skepp/pil.json"
+   * @throws FormatException naming the file, the class, the level and what is wrong
+   */
+  void checkOwnClassPlays(ShipDef ship, String path) {
+    for (int l = 0; l < shipped; l++) {
+      String problem = unplayable(levels.get(l), ship);
+      if (problem != null) {
+        throw new FormatException(
+            path,
+            "the class '"
+                + ship.id()
+                + "' cannot be played on "
+                + levelPaths.get(l)
+                + " "
+                + problem);
+      }
+    }
   }
 
   /** Lets go of the player's own classes, so that they can be read again. */

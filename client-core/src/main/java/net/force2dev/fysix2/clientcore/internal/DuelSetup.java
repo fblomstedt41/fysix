@@ -771,12 +771,20 @@ public final class DuelSetup {
   /**
    * Offers the classes a player may fly, every one from the start (FX_R13.10): each with its pieces
    * of equipment and none, and from none to the magazine of its second weapon; every player starts
-   * in the first class with its first piece and a full magazine (FX_R03.06, FX_R03.07).
+   * in the first class with its first piece and a full magazine (FX_R03.06, FX_R03.07). Offered
+   * again, as when the player's own classes are read again in another order (FX_R11.20), a place
+   * keeps the class it had by its name, and flies the first class when it is gone.
    *
    * @param offered the classes, the first offered first
    */
   void carry(List<ShipDef> offered) {
+    List<ShipDef> before = classes;
     classes = List.copyOf(offered);
+    if (!before.isEmpty()) {
+      for (int i = 0; i < ships.length; i++) {
+        ships[i] = classIndex(before.get(ships[i]).id());
+      }
+    }
     List<Loadout> all = new ArrayList<>();
     for (int c = 0; c < classes.size(); c++) {
       for (Ability ability : Ability.values()) {
@@ -794,6 +802,16 @@ public final class DuelSetup {
       }
       bombs[i] = magazine(i);
     }
+  }
+
+  /** The place of a class among those offered by its name, or -1. */
+  private int classIndex(String id) {
+    for (int c = 0; c < classes.size(); c++) {
+      if (classes.get(c).id().equals(id)) {
+        return c;
+      }
+    }
+    return -1;
   }
 
   /** The class a player flies; null before the classes are offered. */
