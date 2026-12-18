@@ -254,4 +254,97 @@ class CrewedMotherShipBotsTest {
               + " s");
     }
   }
+
+  @Test
+  void aBotKeepsOutOfTheWayOfEveryCrewedMotherShipNotOnlyTheOneItAttacks() {
+    // Both carriers crewed by people, seats 1 to 4, and a medium bot for each team in seats 5 and
+    // 6: each bot attacks the other team's carrier, and passes its own. When the crash check saw
+    // only the carrier the bot attacked, seed 3's bots flew into their own carrier once and seed
+    // 4's twice, and 51 times in 20 such matches of two or four bots (gate review W9b, round 3,
+    // flight-lab judge R3-N1).
+    for (long seed = 3; seed <= 4; seed++) {
+      List<String> hit = bothCrewed(seed);
+      assertEquals(List.of(), hit, "seed " + seed + ": the bots flew into a carrier's parts");
+    }
+  }
+
+  /**
+   * Strid on Moderskeppen with six seats, teams 0, 1, 0, 1, 0 and 1: Västra crewed by seats 1 and
+   * 3, Östra by seats 2 and 4, at their helms and guns and touching nothing; the game's first two
+   * named bots, at medium, in seats 5 and 6. The carriers' launched fighters hold still. Played for
+   * 120 s. Returns each bot's contact with a carrier's part, as "slot: part".
+   */
+  private static List<String> bothCrewed(long seed) {
+    LevelDef level = TeamMatches.level("levels/moderskeppen.json");
+    ShipDef fighter = BotWorlds.fighter();
+    List<WeaponDef> weapons = TeamMatches.armed(GameBots.weapons(), level);
+    List<net.force2dev.fysix2.sim.api.Pilot> pilots = new ArrayList<>();
+    for (int k = 0; k < 6; k++) {
+      pilots.add(GameBots.pilot(fighter, k % 2, 3));
+    }
+    MatchSetup setup =
+        new MatchSetup(
+                level,
+                BotWorlds.tuning(),
+                TeamMatches.modernFor(300),
+                weapons,
+                pilots,
+                seed,
+                MatchSetup.BATTLE,
+                TeamMatches.computerShips(level),
+                null,
+                MissionDef.MEDIUM,
+                0)
+            .withCrews(List.of(new Crew(0, 0, 2), new Crew(1, 1, 3)));
+    assertEquals(List.of(), Simulations.check(setup));
+    Simulation sim = Simulations.create(setup);
+    PersonalitiesDef.Personality one = GameBots.named().get(0);
+    PersonalitiesDef.Personality two = GameBots.named().get(1);
+    List<PersonalitiesDef.Personality> who = Arrays.asList(null, null, null, null, one, two);
+    Rival[] bots = {
+      null,
+      null,
+      null,
+      null,
+      GameBots.bot("medium", fighter, one, seed * 8 + 4, who),
+      GameBots.bot("medium", fighter, two, seed * 8 + 5, who)
+    };
+    SplittableRandom random = new SplittableRandom(seed);
+    List<String> hit = new ArrayList<>();
+    while (sim.tick() < 120 * 120 && !sim.view().match().over()) {
+      List<PlayerInput> inputs = new ArrayList<>();
+      for (int k = 0; k < 6; k++) {
+        if (bots[k] == null) {
+          inputs.add(PlayerInput.NONE);
+        } else if (sim.tick() < 120) {
+          // A second of drawn controls, as the soak plays, so that the seeds play apart.
+          inputs.add(
+              new PlayerInput(
+                  (float) random.nextDouble(-1, 1), (float) random.nextDouble(), 0, Float.NaN));
+        } else {
+          inputs.add(bots[k].decide(sim.view(), k));
+        }
+      }
+      for (int k = 6; k < sim.view().shipCount(); k++) {
+        inputs.add(PlayerInput.NONE);
+      }
+      sim.step(
+          new TickInput(sim.tick(), inputs, List.of()),
+          event -> {
+            for (Rival bot : bots) {
+              if (bot != null) {
+                bot.accept(event);
+              }
+            }
+            if (event instanceof SimEvent.Collided c
+                && c.mover() == SimEvent.Mover.SHIP
+                && c.moverIndex() >= 4
+                && c.moverIndex() < 6
+                && (c.surfaceId().startsWith("Västra.") || c.surfaceId().startsWith("Östra."))) {
+              hit.add(c.moverIndex() + ": " + c.surfaceId());
+            }
+          });
+    }
+    return hit;
+  }
 }

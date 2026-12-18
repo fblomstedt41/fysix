@@ -110,7 +110,8 @@ public final class DuelBot implements Bot {
 
   /**
    * The mother ship whose part {@link #part} is, as it stood when the bot chose; null with no part.
-   * The bot keeps out of its reach and out of the way of its parts (gate review W9b, round 2).
+   * The bot keeps out of its reach (gate review W9b, round 2); its crash check keeps it out of the
+   * way of the parts of this and of every other mother ship people crew (round 3).
    */
   private MotherShipState partOf;
 
@@ -1234,7 +1235,7 @@ public final class DuelBot implements Bot {
    * Where to point to get away from a crash ahead, or NaN when the coming path is safe. The path is
    * the one the ship would follow with the engine off, as far ahead as its look-ahead, its reaction
    * time and the time its engine needs to stop it from the speed it has. A body it would fall into,
-   * a wall or the edge it would come near, a part of the mother ship it attacks that it would come
+   * a wall or the edge it would come near, a part of a mother ship people crew that it would come
    * near, a ship it touches and a ship it will hit each push it away; it thrusts along the sum.
    */
   private double awayFromCrash(WorldView view, int slot, ShipState ship) {
@@ -1298,10 +1299,14 @@ public final class DuelBot implements Bot {
         break;
       }
     }
-    if (partOf != null) {
-      // The parts of the mother ship it attacks, where they will be as the ship moves on: it does
-      // not fly into its hull (gate review W9b, round 2).
-      double[] off = partAhead(partOf, path, margin);
+    for (MotherShipState mother : view.motherShips()) {
+      // The parts of every mother ship people crew, its own team's too, where they will be as the
+      // ship moves on: it does not fly into its hull, whether it attacks it or not (gate review
+      // W9b, rounds 2 and 3). The parts of one no one crews are not seen, as before.
+      if (mother.destroyed() || (mother.helm() == Crew.NONE && mother.gunner() == Crew.NONE)) {
+        continue;
+      }
+      double[] off = partAhead(mother, path, margin);
       pushX += off[0];
       pushY += off[1];
     }

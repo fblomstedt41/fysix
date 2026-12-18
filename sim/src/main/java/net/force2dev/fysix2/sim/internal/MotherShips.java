@@ -40,8 +40,10 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * sweep as it turns would not lie as clear as each part must. Where its step would not fit, or
  * would leave that room, it slides: it takes as much of the step as runs along the edge it meets,
  * so that it follows a wall, the field's edge or a body rather than stopping at it. Should
- * something that moves hold it all the same, it goes on along its nose without the turn, or, asked
- * to turn, backs away along its tail, or goes on along its nose, to make room for the turn.
+ * something that moves hold it all the same, it steps straight away from the parts of another
+ * mother ship that touch it, so that two at the helm cannot hold each other; else it goes on along
+ * its nose without the turn, or, asked to turn, backs away along its tail, or goes on along its
+ * nose, to make room for the turn.
  *
  * <p><b>What each part's loss does.</b> A hull section covers what lies behind it, and its loss
  * opens the way in. A turret's loss silences that turret. While a shield generator stands, the
@@ -597,7 +599,9 @@ final class MotherShips {
         vy[m] = 0;
         heading[m] = newHeading;
         turned[m] = turn;
-      } else if (!(steered && getsAway(m, newHeading, turn, speed, accel, keepRoom))) {
+      } else if (!(steered
+          && (drawsApart(m, accel, keepRoom)
+              || getsAway(m, newHeading, turn, speed, accel, keepRoom)))) {
         vx[m] = 0;
         vy[m] = 0;
         turned[m] = 0;
@@ -628,6 +632,71 @@ final class MotherShips {
         || tryStep(m, heading[m], first, 0, accel, keepRoom)
         || tryStep(m, newHeading, -first, turn, accel, keepRoom)
         || tryStep(m, heading[m], -first, 0, accel, keepRoom);
+  }
+
+  /**
+   * How a mother ship at the helm gets apart from another mother ship whose parts hold it (gate
+   * review W9b, round 3, R3-B2), when nothing else it tries moves it: it steps straight away from
+   * the other's parts that touch its own, along the sum of the directions from the centre of each
+   * such part to the centre of its own part it touches, toward its top speed, its velocity changing
+   * by its acceleration at most, without turning. A part touches another when the gap between them
+   * is less than its ship's farthest part moves in a step at its top speed and its turn rate. Two
+   * ships at the helm, each inside the other's room to turn round, can thus not hold each other:
+   * either helm alone draws its ship apart. Tells whether it moved.
+   */
+  private boolean drawsApart(int m, double accel, boolean keepRoom) {
+    double touch =
+        (kinds[m].maxSpeed() + reach(m) * StrictMath.toRadians(classes[m].turnRate())) * DT;
+    double cos = StrictMath.cos(heading[m]);
+    double sin = StrictMath.sin(heading[m]);
+    double awayX = 0;
+    double awayY = 0;
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      if (lost[m][p]) {
+        continue;
+      }
+      PartDef part = parts.get(p);
+      double cx = x[m] + cos * part.x() - sin * part.y();
+      double cy = y[m] + sin * part.x() + cos * part.y();
+      for (int f = 0; f < free.count; f++) {
+        if (!free.anchored[f] || free.mother[f] < 0 || free.mother[f] == m) {
+          continue;
+        }
+        double ox = cx - free.x[f];
+        double oy = cy - free.y[f];
+        double apart = StrictMath.sqrt(ox * ox + oy * oy);
+        if (apart > 0 && apart - part.radius() - free.defs[f].radius() < touch) {
+          awayX += ox / apart;
+          awayY += oy / apart;
+        }
+      }
+    }
+    double length = StrictMath.sqrt(awayX * awayX + awayY * awayY);
+    if (length == 0) {
+      return false;
+    }
+    double dx = awayX / length * kinds[m].maxSpeed() - vx[m];
+    double dy = awayY / length * kinds[m].maxSpeed() - vy[m];
+    double change = StrictMath.sqrt(dx * dx + dy * dy);
+    double most = accel * DT;
+    if (change > most) {
+      dx *= most / change;
+      dy *= most / change;
+    }
+    double nvx = vx[m] + dx;
+    double nvy = vy[m] + dy;
+    double nx = x[m] + nvx * DT;
+    double ny = y[m] + nvy * DT;
+    if (!fits(m, nx, ny, heading[m]) || (keepRoom && !roomToTurn(m, nx, ny))) {
+      return false;
+    }
+    x[m] = nx;
+    y[m] = ny;
+    vx[m] = nvx;
+    vy[m] = nvy;
+    turned[m] = 0;
+    return true;
   }
 
   /**
@@ -807,6 +876,11 @@ final class MotherShips {
    * a corner or against a wall.
    */
   private boolean roomToTurn(int m, double px, double py) {
+    return clear(m, px, py, reach(m));
+  }
+
+  /** How far a mother ship's standing parts reach from its centre, in e. */
+  private double reach(int m) {
     double reach = 0;
     List<PartDef> parts = kinds[m].parts();
     for (int p = 0; p < parts.size(); p++) {
@@ -815,7 +889,7 @@ final class MotherShips {
         reach = StrictMath.max(reach, StrictMath.hypot(part.x(), part.y()) + part.radius());
       }
     }
-    return clear(m, px, py, reach);
+    return reach;
   }
 
   /**

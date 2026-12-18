@@ -787,6 +787,146 @@ class CrewedMotherShipTest {
     };
   }
 
+  @Test
+  @Krav("FX_R03.13")
+  void twoCarriersAtTheHelmHeldSideOnByEachOtherGetApartByEitherHelmAlone() throws IOException {
+    // Moderskeppen's two carriers, both crewed, where the gate's third round left them after one
+    // was turned against the other: Västra's fore port turret wedged between Östra's fore port
+    // turret and the hull section behind Östra's bow, each carrier inside the other's room to turn
+    // round. There every control of either helm alone, the other idle, moved its carrier 0.03 e at
+    // most and turned it not at all for 30 s (gate review W9b, round 3, R3-B2). Now a full turn to
+    // the right with throttle draws either one apart, turns it round and takes it away, and one
+    // without throttle turns it round where it is; the parts never lie in the other's.
+    PlayerInput rightAway = new PlayerInput(1f, 1f, 0, Float.NaN);
+    PlayerInput right = new PlayerInput(1f, 0f, 0, Float.NaN);
+    for (int helm = 0; helm < 2; helm++) {
+      String who = helm == 0 ? "Västra" : "Östra";
+      double[] away = apart(Simulations.create(heldSideOn()), helm, rightAway);
+      assertTrue(away[0] > 300, who + " turning right with throttle went " + away[0] + " e");
+      assertTrue(away[1] > Math.toRadians(150), who + " turned " + Math.toDegrees(away[1]));
+      assertTrue(away[2] > 300, who + " left the other " + away[2] + " e apart");
+      double[] round = apart(Simulations.create(heldSideOn()), helm, right);
+      assertTrue(
+          round[1] > Math.toRadians(150),
+          who + " turning right in place turned " + Math.toDegrees(round[1]) + " degrees");
+    }
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void aCarrierPressedAgainstTheEdgeByTheOtherDrawsApartNoFartherThanTheEdge() throws IOException {
+    // Västra along the north edge, 0.01 e from it, and Östra along its south side, the other way,
+    // 0.01 e from it, their starboard turrets each against the other's hull. Straight away from
+    // Östra is across the edge: turning either way, with throttle or without, Västra's helm keeps
+    // it in the field and out of Östra's parts. Drawing apart without asking whether the step fits
+    // took it 0.67 e past the edge. It stays held there while Östra's helm keeps Östra where it
+    // is (gate review W9b, round 3, R3-N2).
+    for (PlayerInput control :
+        List.of(
+            new PlayerInput(1f, 1f, 0, Float.NaN),
+            new PlayerInput(-1f, 0f, 0, Float.NaN),
+            new PlayerInput(0f, 1f, 0, (float) Math.PI))) {
+      apart(Simulations.create(carriers(3000, 3907.99, 0, 3000, 3747.0463, 180)), 0, control);
+    }
+  }
+
+  /**
+   * Moderskeppen's two carriers crewed, placed side on 0.015 e apart at their nearest parts, where
+   * the gate's third round found them held.
+   */
+  private static MatchSetup heldSideOn() throws IOException {
+    return carriers(2107.1, 2604.9, 45.9, 2060.17, 2832.34, -110.7);
+  }
+
+  /**
+   * Moderskeppen's field and planet, its two carriers crewed, Västra's helm in seat 1 and Östra's
+   * in seat 2, Västra and Östra placed each at a place with a heading in degrees.
+   */
+  private static MatchSetup carriers(
+      double westX, double westY, double west, double eastX, double eastY, double east)
+      throws IOException {
+    LevelDef level =
+        TestWorlds.level(6000, 4000)
+            .body("mitten", 3000, 2000, 220, 60, 1100)
+            .spawn(500, 1500, 0)
+            .spawn(5500, 2500, 180)
+            .spawn(500, 2500, 0)
+            .spawn(5500, 1500, 180)
+            .motherShip(
+                new MotherShipDef("Västra", "enemy-carrier", westX, westY, west, 0, "guard", ""))
+            .motherShip(
+                new MotherShipDef("Östra", "enemy-carrier", eastX, eastY, east, 1, "guard", ""))
+            .build();
+    return new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon(), shippedWeapon("spreader")),
+            List.of(pilot(0), pilot(1), pilot(0), pilot(1)),
+            0L,
+            MatchSetup.DUEL,
+            List.of(shipped("enemy-carrier"), shipped("enemy-drone")))
+        .withCrews(List.of(new Crew(0, 0, 2), new Crew(1, 1, 3)));
+  }
+
+  /**
+   * Steers one of the two carriers with a control for 30 s, the other's helm idle, and checks each
+   * step that every standing part of either lies in the field and none in one of the other's.
+   * Returns how far the steered one's centre got from where it stood, at the farthest, how far it
+   * turned, and how far apart their nearest parts are at the end.
+   */
+  private static double[] apart(Simulation sim, int helm, PlayerInput control) {
+    MotherShipState start = sim.view().motherShips().get(helm);
+    double farthest = 0;
+    double turned = 0;
+    for (int t = 0; t < 120 * 30; t++) {
+      List<PlayerInput> in =
+          new ArrayList<>(List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE));
+      in.add(helm, control);
+      while (in.size() < sim.view().shipCount()) {
+        in.add(PlayerInput.NONE);
+      }
+      sim.step(new TickInput(sim.tick(), in, List.of()), e -> {});
+      assertTrue(
+          nearest(sim) >= -1e-9, "their parts overlap by " + -nearest(sim) + " e at tick " + t);
+      for (MotherShipState m : sim.view().motherShips()) {
+        assertTrue(inTheField(m), m.id() + " left the field at tick " + t);
+      }
+      MotherShipState now = sim.view().motherShips().get(helm);
+      farthest = Math.max(farthest, Math.hypot(now.x() - start.x(), now.y() - start.y()));
+      turned =
+          Math.max(
+              turned, Math.abs(Math.IEEEremainder(now.heading() - start.heading(), 2 * Math.PI)));
+    }
+    return new double[] {farthest, turned, nearest(sim)};
+  }
+
+  /** Whether every standing part of a mother ship lies in Moderskeppen's field. */
+  private static boolean inTheField(MotherShipState m) {
+    return m.parts().stream()
+        .allMatch(
+            p ->
+                p.destroyed()
+                    || (p.x() - p.radius() >= -1e-9
+                        && p.y() - p.radius() >= -1e-9
+                        && p.x() + p.radius() <= 6000 + 1e-9
+                        && p.y() + p.radius() <= 4000 + 1e-9));
+  }
+
+  /** How far apart the nearest standing parts of the match's two mother ships are, in e. */
+  private static double nearest(Simulation sim) {
+    double least = Double.POSITIVE_INFINITY;
+    for (MotherShipState.Part a : sim.view().motherShips().get(0).parts()) {
+      for (MotherShipState.Part b : sim.view().motherShips().get(1).parts()) {
+        if (!a.destroyed() && !b.destroyed()) {
+          double gap = Math.hypot(a.x() - b.x(), a.y() - b.y()) - a.radius() - b.radius();
+          least = Math.min(least, gap);
+        }
+      }
+    }
+    return least;
+  }
+
   /**
    * Strid on the crewed level under "Bara laser", one hit destroying a ship, and with the shield in
    * directions or not: the cannon and the laser in the match.
