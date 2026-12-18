@@ -29,11 +29,12 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * The bot that fights (FX_R12.02, FX_R12.03, FX_R12.04): the duel bot, and the pilot of a ship the
  * computer flies (FX_R12.06, FX_R12.07). Each time it thinks, it chooses what to do in priority
  * order: keep out of a crash, dodge fire, refuel or repair when it needs to and the level has a pad
- * for it, do its task or attack, and otherwise hover or hold an orbit. The duel bot's task is to
- * hunt; a computer ship's is its behaviour. Its difficulty level sets how often it thinks, how far
- * off its aim may be, how eager it is to attack and whether its aim allows for gravity. Whether to
- * fire, drop a bomb or lay a mine is checked every step, and it never fires or bombs at a ship that
- * is protected (FX_R12.10).
+ * for it, sling itself round a body in the way to its target when its level slings, do its task or
+ * attack, and otherwise hover or hold an orbit. The duel bot's task is to hunt; a computer ship's
+ * is its behaviour. Its difficulty level sets how often it thinks, how far off its aim may be, how
+ * eager it is to attack, whether its aim allows for gravity and bends shots round a body, and
+ * whether it slings (FX_R12.05). Whether to fire, drop a bomb or lay a mine is checked every step,
+ * and it never fires or bombs at a ship that is protected (FX_R12.10).
  */
 public final class DuelBot implements Bot {
 
@@ -45,6 +46,11 @@ public final class DuelBot implements Bot {
     AVOID_SHOT,
     /** Low on fuel or hull, it goes to a pad that serves it, or sits on it. */
     SERVICE,
+    /**
+     * It slings itself round a body that stands between it and its target (FX_R12.05): a duel bot
+     * whose level slings, hunting outside the team modes.
+     */
+    SLING,
     /**
      * It does its task (FX_R12.07): follows its path, goes back to the zone it guards, keeps by the
      * ship it escorts, or keeps away from a ship of another team. Of the same rank as attacking.
@@ -95,6 +101,36 @@ public final class DuelBot implements Bot {
 
   /** Where its nose must point for a shot at the target, or NaN when it may not fire. */
   private double attackAim = Double.NaN;
+
+  /**
+   * How near its nose must lie to the attack aim for it to fire: the aim's own share, or for a shot
+   * its curved aim found round a body, the narrower one that shot needs (FX_R12.05).
+   */
+  private double aimedWithin;
+
+  /** Whether the attack aim is one its curved aim found round a body. */
+  private boolean curved;
+
+  /** The body it slings round (FX_R12.05), or -1 when it flies no sling. */
+  private int slingBody = -1;
+
+  /** The sense it goes round that body in: +1 counter-clockwise, -1 clockwise. */
+  private double slingSense;
+
+  /** The step its sling began. */
+  private long slingSince;
+
+  /** Whether its sling has taken it into the body's near zone. */
+  private boolean slingInside;
+
+  /** The step its last sling ended; it flies no other within the sling rest. */
+  private long slingEnded = Long.MIN_VALUE / 2;
+
+  /** How many slings it has begun, how many curved aims it searched and how many it found. */
+  private int slings;
+
+  private int curveSearches;
+  private int curvedAims;
 
   /**
    * The most fuel it has seen in its tank: a full tank, which it has at the start, and which on a
@@ -223,6 +259,43 @@ public final class DuelBot implements Bot {
     this.thinkEvery =
         StrictMath.max(1, (int) StrictMath.round(level.reactionTime() / SimConstants.TICK_SECONDS));
     this.random = new SplittableRandom(seed);
+    this.aimedWithin = values.aimed();
+  }
+
+  /**
+   * How many slings it has begun round a body (FX_R12.05).
+   *
+   * @return the number, from its creation
+   */
+  public int slings() {
+    return slings;
+  }
+
+  /**
+   * How many times its curved aim searched for a shot round a body (FX_R12.05).
+   *
+   * @return the number, from its creation
+   */
+  public int curveSearches() {
+    return curveSearches;
+  }
+
+  /**
+   * How many of those searches found a shot to fire.
+   *
+   * @return the number, from its creation
+   */
+  public int curvedAims() {
+    return curvedAims;
+  }
+
+  /**
+   * Tells whether the aim it fires at is one its curved aim found round a body (FX_R12.05).
+   *
+   * @return true from the step it found it until it thinks again
+   */
+  public boolean aimsCurved() {
+    return !Double.isNaN(attackAim) && curved;
   }
 
   /**
@@ -313,6 +386,7 @@ public final class DuelBot implements Bot {
       fireSeeker = false;
       pressAbility = false;
       holdBrake = false;
+      endSling(view.tick());
       return PlayerInput.NONE;
     }
     long tick = view.tick();
@@ -407,7 +481,7 @@ public final class DuelBot implements Bot {
     double off =
         StrictMath.abs(
             StrictMath.IEEEremainder(attackAim - view.ship(slot).heading(), 2 * StrictMath.PI));
-    return off < values.aimed();
+    return off < aimedWithin;
   }
 
   /**
@@ -447,6 +521,8 @@ public final class DuelBot implements Bot {
     }
     double aim = Double.NaN;
     attackAim = Double.NaN;
+    aimedWithin = values.aimed();
+    curved = false;
     dropBomb = false;
     fireSeeker = false;
     if (target >= 0) {
@@ -460,7 +536,25 @@ public final class DuelBot implements Bot {
       boolean inSight =
           Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
               && view.status(target).invulnerable() <= 0;
-      if (StrictMath.sqrt(dx * dx + dy * dy) < range() && inSight) {
+      double apart = StrictMath.sqrt(dx * dx + dy * dy);
+      boolean inRange = apart < range() && inSight;
+      if (inSight && apart < gunReach && curving()) {
+        // A body in the shot's way: a shot bent round it, or none (FX_R12.05). One it has followed
+        // onto the target it fires as far as the gun reaches.
+        CurvedAim.Result bent =
+            CurvedAim.aim(view, values, ship, other, muzzleSpeed, shotLife, aim, AIM_STEPS);
+        if (bent.searched()) {
+          curveSearches++;
+          inRange = bent.found();
+          if (inRange) {
+            curvedAims++;
+            aim = bent.heading();
+            aimedWithin = values.curveAimed();
+            curved = true;
+          }
+        }
+      }
+      if (inRange) {
         attackAim = aim;
         dropBomb = bombWouldHit(view, ship, me, other);
       }
@@ -492,12 +586,221 @@ public final class DuelBot implements Bot {
       return service;
     }
     touchX = Double.NaN;
+    PlayerInput sling = sling(view, ship, me, aim);
+    if (sling != null) {
+      doing = Doing.SLING;
+      return sling;
+    }
     PlayerInput task = task(view, slot, ship, me, aim);
     if (task != null) {
       return task;
     }
     doing = Doing.PATROL;
     return patrol(view, ship, me);
+  }
+
+  // ---- 3b. Sling, before the task or attack (FX_R12.05) ----
+
+  /**
+   * A body's near zone, within which a pass round it counts as a sling, reaches this many of its
+   * radii from its centre: the simulation's rule (FX_R04.14), not a value to tune.
+   */
+  private static final double NEAR_ZONE_RADII = 3;
+
+  /** Tells whether its aim bends shots round a body: a duel bot whose level aims curved. */
+  private boolean curving() {
+    return orders.tricks()
+        && orders.gun() != null
+        && !beam
+        && BotsDef.AIM_CURVED.equals(level.aim());
+  }
+
+  /** Ends its sling, if it flies one, at a step. */
+  private void endSling(long tick) {
+    if (slingBody >= 0) {
+      slingBody = -1;
+      slingEnded = tick;
+    }
+  }
+
+  /**
+   * Slings itself round a body that stands between it and its target (FX_R12.05, docs/adr/0119): a
+   * duel bot whose level slings, hunting outside the team modes, not while it saves its fuel. It
+   * begins when the straight line to a target farther than it closes in to crosses the near zone of
+   * a body that stands still, that its engine can climb away from at a pass its margin above the
+   * surface, and that is nearer to it than to its target by more than its margin, and it has flown
+   * no sling within the sling rest. It goes round on the side the line passes the body, for a pass
+   * between its margin from the surface and {@code slingPass} radii from the centre. While its
+   * coasting path makes that pass within its sling look, and once it is in the near zone, it coasts
+   * with its nose on its aim, firing as it goes; otherwise it pushes toward the point of that pass
+   * at the speed it comes in at, or faster. The sling ends once it has been in the near zone and is
+   * out again; before it is in, when its target comes within the distance it closes in to; and at
+   * the give-up time, counted from the start and again from its coming into the zone. Null when it
+   * flies no sling.
+   */
+  private PlayerInput sling(WorldView view, ShipState ship, ShipStatus me, double aim) {
+    if (!orders.tricks()
+        || !level.slings()
+        || saving
+        || target < 0
+        || view.teams().on()
+        || !EnemyDef.HUNT.equals(orders.behaviour())) {
+      endSling(view.tick());
+      return null;
+    }
+    ShipState other = view.ship(target);
+    long tick = view.tick();
+    boolean far = distance(ship, other) > values.closeIn() * range();
+    if (slingBody < 0) {
+      if (!far || tick - slingEnded < values.slingRest() * SimConstants.TICKS_PER_SECOND) {
+        return null;
+      }
+      int body = bodyInTheWay(view, ship, other, me.acceleration(), values.margin());
+      if (body < 0 || !nearer(view.body(body), ship, other, values.margin())) {
+        return null;
+      }
+      slingBody = body;
+      slingSince = tick;
+      slingInside = false;
+      slingSense = sense(view.body(body), ship, other);
+      slings++;
+    }
+    BodyState body = view.body(slingBody);
+    double fromCentre = StrictMath.hypot(ship.x() - body.x(), ship.y() - body.y());
+    boolean inside = fromCentre < NEAR_ZONE_RADII * body.radius();
+    if (inside && !slingInside) {
+      // In the near zone: the give-up time counts anew for the pass itself.
+      slingInside = true;
+      slingSince = tick;
+    }
+    if ((slingInside && !inside)
+        || (!far && !slingInside)
+        || tick - slingSince > values.slingGiveUp() * SimConstants.TICKS_PER_SECOND) {
+      endSling(tick);
+      return null;
+    }
+    double lowest = body.radius() + ship.radius() + values.margin();
+    double pass = StrictMath.max(values.slingPass() * body.radius(), lowest + values.margin());
+    if (slingInside || passes(view, ship, body, lowest, pass)) {
+      // In the near zone it coasts through: keeping out of a crash comes first.
+      return new PlayerInput(0f, 0f, 0, (float) aim);
+    }
+    // Toward the point of the pass: on its side, square to the line from the ship to the body.
+    double[] in = unit(body.x() - ship.x(), body.y() - ship.y());
+    double px = body.x() + slingSense * pass * in[1];
+    double py = body.y() - slingSense * pass * in[0];
+    double escape = view.escapeSpeedAt(body.x() + body.radius(), body.y());
+    double speed = StrictMath.max(values.cruiseSpeed(), values.slingEntry() * escape);
+    double[] toward = unit(px - ship.x(), py - ship.y());
+    // At least that speed toward the point: faster, as the pull speeds it up, is no harm, and only
+    // what takes it off the line, and the pull across the line, is made up.
+    double along = ship.velocityX() * toward[0] + ship.velocityY() * toward[1];
+    double want = StrictMath.max(speed, along);
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    double pullAlong = pull.x() * toward[0] + pull.y() * toward[1];
+    double acrossX = pull.x() - toward[0] * pullAlong;
+    double acrossY = pull.y() - toward[1] * pullAlong;
+    double ax = (toward[0] * want - ship.velocityX()) * values.steerGain() - acrossX;
+    double ay = (toward[1] * want - ship.velocityY()) * values.steerGain() - acrossY;
+    return push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+
+  /**
+   * Tells whether a body is nearer the ship than its target, by more than the margin: a sling round
+   * it takes the ship past it toward a target beyond. A target as near the body could as well come
+   * round it, and two ships that both slung round it would chase each other round its opposite
+   * sides, out of each other's reach.
+   */
+  private static boolean nearer(BodyState body, ShipState ship, ShipState other, double margin) {
+    return StrictMath.hypot(other.x() - body.x(), other.y() - body.y())
+        > StrictMath.hypot(ship.x() - body.x(), ship.y() - body.y()) + margin;
+  }
+
+  /**
+   * The body that stands still whose near zone the straight line to the target crosses first, with
+   * the ship outside that zone; -1 for none. A body that pulls harder than the engine pushes, at a
+   * pass its margin above the surface, is none: a ship that came too low there could not climb
+   * away.
+   */
+  private static int bodyInTheWay(
+      WorldView view, ShipState ship, ShipState other, double engine, double margin) {
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double length2 = dx * dx + dy * dy;
+    int best = -1;
+    double first = Double.MAX_VALUE;
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      double zone = NEAR_ZONE_RADII * body.radius();
+      double low = body.radius() + ship.radius() + margin;
+      if (body.velocityX() != 0
+          || body.velocityY() != 0
+          || length2 <= 0
+          || view.pullFrom(b, body.x() + low, body.y()) > engine
+          || StrictMath.hypot(ship.x() - body.x(), ship.y() - body.y()) <= zone) {
+        continue;
+      }
+      double u = ((body.x() - ship.x()) * dx + (body.y() - ship.y()) * dy) / length2;
+      double cx = ship.x() + dx * u - body.x();
+      double cy = ship.y() + dy * u - body.y();
+      if (u > 0 && u < 1 && cx * cx + cy * cy < zone * zone && u < first) {
+        first = u;
+        best = b;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * The sense to go round a body in: past it on the side the line to the target passes it, so that
+   * the way round is the shorter; with the body right on the line, the sense the ship already goes
+   * round it in.
+   */
+  private static double sense(BodyState body, ShipState ship, ShipState other) {
+    double side =
+        (other.x() - ship.x()) * (body.y() - ship.y())
+            - (other.y() - ship.y()) * (body.x() - ship.x());
+    if (side != 0) {
+      return StrictMath.signum(side);
+    }
+    double turning =
+        (ship.x() - body.x()) * (ship.velocityY() - body.velocityY())
+            - (ship.y() - body.y()) * (ship.velocityX() - body.velocityX());
+    return turning < 0 ? -1 : 1;
+  }
+
+  /**
+   * Tells whether its coasting path makes the pass it heads for within its sling look: it comes
+   * nearest the body before the path's end, between the lowest pass and the planned one, in the
+   * planned sense, without ending on a body.
+   */
+  private boolean passes(
+      WorldView view, ShipState ship, BodyState body, double lowest, double pass) {
+    int points = StrictMath.max(2, (int) StrictMath.ceil(values.slingLook() / values.pathStep()));
+    PredictedPath path =
+        view.predictPath(
+            ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), values.slingLook(), points);
+    List<Vec2> along = path.points();
+    if (!path.endsOn().isEmpty() || along.size() < 2) {
+      return false;
+    }
+    int nearest = 0;
+    double best = Double.MAX_VALUE;
+    for (int k = 0; k < along.size(); k++) {
+      double d = StrictMath.hypot(along.get(k).x() - body.x(), along.get(k).y() - body.y());
+      if (d < best) {
+        best = d;
+        nearest = k;
+      }
+    }
+    if (nearest == along.size() - 1 || best < lowest || best > pass) {
+      return false;
+    }
+    Vec2 at = along.get(nearest);
+    Vec2 next = along.get(nearest + 1);
+    double turning =
+        (at.x() - body.x()) * (next.y() - at.y()) - (at.y() - body.y()) * (next.x() - at.x());
+    return turning * slingSense > 0;
   }
 
   // ---- 4. Task or attack (FX_R12.02, FX_R12.07) ----
@@ -835,7 +1138,8 @@ public final class DuelBot implements Bot {
                   2 * StrictMath.PI));
       clear = Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y());
     }
-    boolean closing = doing == Doing.ATTACK && distance > range() && clear;
+    // Not while it holds its velocity for a shot bent round a body (FX_R12.05).
+    boolean closing = doing == Doing.ATTACK && distance > range() && clear && !curved;
     switch (me.ability()) {
       case AFTERBURNER ->
           // A burst only where the attack gives gas anyway: not on top of an approach already as
@@ -1327,8 +1631,11 @@ public final class DuelBot implements Bot {
     }
     double closing = closing(ship, other);
     double range = range();
+    // A shot bent round a body leaves with the ship's velocity, and its window is narrow: it holds
+    // its velocity while it turns its nose onto it (FX_R12.05).
     float thrust =
         !saving
+                && !curved
                 && distance > values.closeIn() * range
                 && closing < values.approachSpeed() * level.eagerness()
             ? 1f

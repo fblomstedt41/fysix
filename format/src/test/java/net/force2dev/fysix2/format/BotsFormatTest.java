@@ -34,7 +34,10 @@ class BotsFormatTest {
     assertEquals(FormatVersion.BOTS, bots.formatVersion());
     assertEquals(
         List.of("easy", "medium", "hard"), bots.levels().stream().map(BotsDef.Level::id).toList());
-    assertEquals(BotsDef.AIM_PATH, bots.level("hard").aim());
+    assertEquals(BotsDef.AIM_CURVED, bots.level("hard").aim());
+    // Only the hardest level slings and bends its shots (FX_R12.05).
+    assertEquals(
+        List.of(false, false, true), bots.levels().stream().map(BotsDef.Level::slings).toList());
     assertTrue(bots.behaviour().firingRange() > 0);
   }
 
@@ -48,9 +51,9 @@ class BotsFormatTest {
     BotsDef shipped = read(Files.readString(FILE));
     assertEquals(FormatVersion.BOTS, old.formatVersion());
     assertEquals(shipped.behaviour(), old.behaviour());
-    assertEquals(shipped.levels(), old.levels());
+    assertEquals(asInVersionFour(shipped.levels()), old.levels());
     // A file of version 1 may not hold a field of version 2.
-    String v1 = Files.readString(FILE).replace("\"formatVersion\" : 4", "\"formatVersion\" : 1");
+    String v1 = Files.readString(FILE).replace("\"formatVersion\" : 5", "\"formatVersion\" : 1");
     FormatException error = assertThrows(FormatException.class, () -> read(v1));
     assertTrue(error.getMessage().contains("notice"), error.getMessage());
   }
@@ -67,13 +70,13 @@ class BotsFormatTest {
     BotsDef shipped = read(Files.readString(FILE));
     assertEquals(FormatVersion.BOTS, old.formatVersion());
     assertEquals(shipped.behaviour(), old.behaviour());
-    assertEquals(shipped.levels(), old.levels());
+    assertEquals(asInVersionFour(shipped.levels()), old.levels());
     assertEquals(3, shipped.behaviour().defendEvery());
     assertEquals(0.7, shipped.behaviour().ballWait());
     assertEquals(0.3, shipped.behaviour().ballGuard());
     assertEquals(0.97, shipped.behaviour().hookReach());
     // A file of version 2 may not hold a field of version 3.
-    String v2 = Files.readString(FILE).replace("\"formatVersion\" : 4", "\"formatVersion\" : 2");
+    String v2 = Files.readString(FILE).replace("\"formatVersion\" : 5", "\"formatVersion\" : 2");
     FormatException error = assertThrows(FormatException.class, () -> read(v2));
     assertTrue(error.getMessage().contains("defendEvery"), error.getMessage());
   }
@@ -91,12 +94,59 @@ class BotsFormatTest {
     BotsDef shipped = read(Files.readString(FILE));
     assertEquals(FormatVersion.BOTS, old.formatVersion());
     assertEquals(shipped.behaviour(), old.behaviour());
-    assertEquals(shipped.levels(), old.levels());
+    assertEquals(asInVersionFour(shipped.levels()), old.levels());
     assertEquals(0.8, shipped.behaviour().burstAbove());
     // A file of version 3 may not hold a field of version 4.
-    String v3 = Files.readString(FILE).replace("\"formatVersion\" : 4", "\"formatVersion\" : 3");
+    String v3 = Files.readString(FILE).replace("\"formatVersion\" : 5", "\"formatVersion\" : 3");
     FormatException error = assertThrows(FormatException.class, () -> read(v3));
     assertTrue(error.getMessage().contains("burstAbove"), error.getMessage());
+  }
+
+  /**
+   * The shipped levels as a file of version 4 or older reads: none slings, and the hard level aims
+   * by the path, as it did before version 5 (docs/adr/0119).
+   */
+  private static List<BotsDef.Level> asInVersionFour(List<BotsDef.Level> levels) {
+    return levels.stream()
+        .map(
+            l ->
+                new BotsDef.Level(
+                    l.id(),
+                    l.reactionTime(),
+                    l.aimError(),
+                    l.eagerness(),
+                    BotsDef.AIM_CURVED.equals(l.aim()) ? BotsDef.AIM_PATH : l.aim()))
+        .toList();
+  }
+
+  @Test
+  @Krav("FX_R18.07")
+  void aFileOfVersionFourGetsTheTricksValuesAndFliesExactlyAsBefore() throws IOException {
+    // Version 5 added how a duel bot slings and aims curved, and the levels that do (FX_R12.05,
+    // docs/adr/0119); a file of version 4, the one the game shipped before, flies as it flew: no
+    // level of it slings, and its hard level aims by the path.
+    BotsDef old;
+    try (var in = BotsFormatTest.class.getResourceAsStream("/data/v4/bots.json")) {
+      old = Formats.readBots(in, "data/v4/bots.json");
+    }
+    BotsDef shipped = read(Files.readString(FILE));
+    assertEquals(FormatVersion.BOTS, old.formatVersion());
+    assertEquals(shipped.behaviour(), old.behaviour());
+    assertEquals(asInVersionFour(shipped.levels()), old.levels());
+    assertEquals(BotsDef.AIM_PATH, old.level("hard").aim());
+    assertTrue(old.levels().stream().noneMatch(BotsDef.Level::slings));
+    String v4 = Files.readString(FILE).replace("\"formatVersion\" : 5", "\"formatVersion\" : 4");
+    // A file of version 4 may not hold a field of version 5,
+    FormatException error = assertThrows(FormatException.class, () -> read(v4));
+    assertTrue(error.getMessage().contains("slingPass"), error.getMessage());
+    // nor the aim that came with it.
+    String sample =
+        Files.readString(Path.of("src", "test", "resources", "data", "v4", "bots.json"));
+    FormatException curved =
+        assertThrows(
+            FormatException.class,
+            () -> read(sample.replace("\"aim\" : \"path\"", "\"aim\" : \"curved\"")));
+    assertTrue(curved.getMessage().contains("levels[2].aim"), curved.getMessage());
   }
 
   @Test
@@ -107,8 +157,23 @@ class BotsFormatTest {
         new String[][] {
           {"\"id\" : \"hard\"", "\"id\" : \"medium\"", "given twice"},
           {"\"id\" : \"hard\"", "\"id\" : \"Svår\"", "levels[2].id"},
-          {"\"aim\" : \"path\"", "\"aim\" : \"curved\"", "levels[2].aim"},
-          {"\"aim\" : \"path\"", "\"aim\" : null", "levels[2].aim"},
+          {"\"aim\" : \"curved\"", "\"aim\" : \"bent\"", "levels[2].aim"},
+          {"\"aim\" : \"curved\"", "\"aim\" : null", "levels[2].aim"},
+          {",\n    \"slings\" : true", "", "slings"},
+          {"\"slingPass\" : 2.0", "\"slingPass\" : 1", "behaviour.slingPass"},
+          {"\"slingPass\" : 2.0", "\"slingPass\" : 3", "behaviour.slingPass"},
+          {"\"slingEntry\" : 0.6", "\"slingEntry\" : 0", "behaviour.slingEntry"},
+          {"\"slingLook\" : 4", "\"slingLook\" : 60", "behaviour.slingLook"},
+          {"\"slingGiveUp\" : 15", "\"slingGiveUp\" : -1", "behaviour.slingGiveUp"},
+          {"\"slingRest\" : 10", "\"slingRest\" : 0", "behaviour.slingRest"},
+          {"\"curveSpan\" : 1.3", "\"curveSpan\" : 4", "behaviour.curveSpan"},
+          {"\"curveHeadings\" : 24", "\"curveHeadings\" : 1", "behaviour.curveHeadings"},
+          {"\"curveHeadings\" : 24", "\"curveHeadings\" : 24.5", "behaviour.curveHeadings"},
+          {"\"curveHeadings\" : 24", "\"curveHeadings\" : 1000", "behaviour.curveHeadings"},
+          {"\"curveNarrow\" : 6", "\"curveNarrow\" : -1", "behaviour.curveNarrow"},
+          {"\"curveNarrow\" : 6", "\"curveNarrow\" : 100", "behaviour.curveNarrow"},
+          {"\"curveMiss\" : 4", "\"curveMiss\" : 0", "behaviour.curveMiss"},
+          {"\"curveAimed\" : 0.02", "\"curveAimed\" : 0", "behaviour.curveAimed"},
           {"\"lookAhead\" : 1.5,", "\"lookAhead\" : 1e12,", "behaviour.lookAhead"},
           {"\"eagerness\" : 1,", "\"eagerness\" : 0,", "levels[2].eagerness"},
           {"\"eagerness\" : 1,", "\"eagerness\" : 1.5,", "levels[2].eagerness"},
@@ -131,7 +196,7 @@ class BotsFormatTest {
           {"\"detourSteps\" : [ 800, 1600 ]", "\"detourSteps\" : [ 800, -1 ]", "detourSteps"},
           {"\"margin\" : 55,", "\"margin\" : 55, \"courage\" : 1,", "courage"},
           {"\"margin\" : 55,", "", "margin"},
-          {"\"formatVersion\" : 4", "\"formatVersion\" : 5", "newer game"},
+          {"\"formatVersion\" : 5", "\"formatVersion\" : 6", "newer game"},
         }) {
       assertTrue(text.contains(bad[0]), bad[0]);
       FormatException error =

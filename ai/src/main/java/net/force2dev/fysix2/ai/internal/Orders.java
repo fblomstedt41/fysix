@@ -31,6 +31,8 @@ import net.force2dev.fysix2.format.api.ZoneDef;
  * @param fromAbove whether it comes at its target from above while it has bombs, as a computer ship
  *     does; a duel bot lets its bombs and rockets go wherever it meets the target
  * @param abilities whether it uses the piece of equipment its pilot carries (docs/adr/0080)
+ * @param tricks whether it slings and aims curved when its level does (FX_R12.05, docs/adr/0119): a
+ *     duel bot does, a ship the computer flies in a wave or a mission never
  */
 record Orders(
     String behaviour,
@@ -45,7 +47,8 @@ record Orders(
     int seekerMount,
     WeaponDef seeker,
     boolean fromAbove,
-    boolean abilities) {
+    boolean abilities,
+    boolean tricks) {
 
   /** Copies the lists. */
   Orders {
@@ -56,7 +59,20 @@ record Orders(
   /** What a duel bot does: hunt, with the gun it is given, and nothing else. */
   static Orders duel(WeaponDef gun) {
     return new Orders(
-        EnemyDef.HUNT, List.of(), false, List.of(), "", gun, -1, null, -1, -1, null, false, false);
+        EnemyDef.HUNT,
+        List.of(),
+        false,
+        List.of(),
+        "",
+        gun,
+        -1,
+        null,
+        -1,
+        -1,
+        null,
+        false,
+        false,
+        true);
   }
 
   /**
@@ -105,6 +121,7 @@ record Orders(
         seekerMount,
         seeker,
         false,
+        true,
         true);
   }
 
@@ -162,6 +179,7 @@ record Orders(
         -1,
         null,
         true,
+        false,
         false);
   }
 

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 4,
+  "formatVersion" : 5,
   "behaviour" : {
     "lookAhead" : 1.5,
     "pathStep" : 0.1,
@@ -36,25 +36,38 @@
     "ballWait" : 0.7,
     "ballGuard" : 0.3,
     "hookReach" : 0.97,
-    "burstAbove" : 0.8
+    "burstAbove" : 0.8,
+    "slingPass" : 2.0,
+    "slingEntry" : 0.6,
+    "slingLook" : 4,
+    "slingGiveUp" : 15,
+    "slingRest" : 10,
+    "curveSpan" : 1.3,
+    "curveHeadings" : 24,
+    "curveNarrow" : 6,
+    "curveMiss" : 4,
+    "curveAimed" : 0.02
   },
   "levels" : [ {
     "id" : "easy",
     "reactionTime" : 0.3,
     "aimError" : 0.045,
     "eagerness" : 0.5,
-    "aim" : "straight"
+    "aim" : "straight",
+    "slings" : false
   }, {
     "id" : "medium",
     "reactionTime" : 0.15,
     "aimError" : 0.025,
     "eagerness" : 0.75,
-    "aim" : "local"
+    "aim" : "local",
+    "slings" : false
   }, {
     "id" : "hard",
     "reactionTime" : 0.05,
     "aimError" : 0,
     "eagerness" : 1,
-    "aim" : "path"
+    "aim" : "curved",
+    "slings" : true
   } ]
 }
