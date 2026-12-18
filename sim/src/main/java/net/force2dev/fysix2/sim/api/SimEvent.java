@@ -184,7 +184,8 @@ public sealed interface SimEvent
    * @param x x of where it was
    * @param y y of where it was
    * @param by the slot of the player whose shot destroyed it, or of the ship it hit or was hit by
-   *     when an impact did (FX_R05.13); -1 when no ship did
+   *     when an impact did (FX_R05.13); -1 when no ship did. A shot of a crewed mother ship's
+   *     turret, and what it sets off, is its gunner's (FX_R03.13, docs/adr/0117)
    */
   record ObjectDestroyed(long tick, String id, double x, double y, int by) implements SimEvent {}
 
@@ -204,7 +205,8 @@ public sealed interface SimEvent
    *
    * @param tick the step in which it happened
    * @param slot the slot of the ship that was hurt
-   * @param by the slot of the ship that caused it, or -1 when no ship did
+   * @param by the slot of the ship that caused it, or -1 when no ship did. A shot of a crewed
+   *     mother ship's turret, and what it sets off, is its gunner's (FX_R03.13, docs/adr/0117)
    * @param cause what hurt it
    * @param shieldLoss what the shield lost
    * @param hullLoss what the hull lost
@@ -231,7 +233,8 @@ public sealed interface SimEvent
    * @param tick the step in which it happened
    * @param slot the slot of the ship that was destroyed
    * @param by the slot of the ship that caused it, or -1 when no ship did; its own slot when it
-   *     destroyed itself
+   *     destroyed itself. A shot of a crewed mother ship's turret, and what it sets off, is its
+   *     gunner's (FX_R03.13, docs/adr/0117)
    * @param cause what destroyed it
    * @param x x of the ship
    * @param y y of the ship
@@ -305,7 +308,8 @@ public sealed interface SimEvent
 
   /**
    * A cannon turret of the level fired a shot (FX_R07.03.07). Its shots are no ship's: what they
-   * hit is booked on no one.
+   * hit is booked on no one; but a crewed mother ship's turret's are its gunner's (FX_R03.13,
+   * docs/adr/0117), and the turret is then named as the mother ship's part.
    *
    * @param tick the step in which it happened
    * @param turret the turret's name in the level

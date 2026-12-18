@@ -224,3 +224,156 @@ No Hinder. Three Brist, five Notering.
 - Whether a crewed carrier still launches its fighters, and how the other team's bots treat it (`0117` line 89).
 - The picture beyond one look at `game-crew.png` (`bildgranskare`), and the interfaces (`arkitekturvakt`).
 - `check`, `labb`, `soak` and the determinism suites.
+
+## Round 2
+
+Audited at `f02b093e` ("crew round 1: the gunner scores, crew losses said, rules tested") on 2026-12-18, in a detached scratch worktree (`rev2-krav-f`), against round 1 at `071c18a1`. The fixes are `git diff 071c18a1 f02b093e`. They are answered in "Reviews of part F" of `0117` (lines 130–137).
+
+**Verdict: FX_R03.13 is still shown, in `sim` and in the game, and `pågår` is still right.** Round 1's B1 and B2 are closed. B3 is closed only in part: the keyboard route still leaves out one step. No Hinder. One Brist, three Notering.
+
+### What I did
+
+- **What I read.**
+  - The whole diff in `sim`, `client-core`, `assets` and `docs`.
+  - In full: the new and changed tests in `CrewedMotherShipTest`, and `0117` as it stands.
+  - `Combat.slotOf` (the gunner's booking), `MotherShips.gunnerOf` and `LevelRules` lines 370–395.
+  - The level's `gravityRole`, `LevelDef.GRAVITY_ROLES` and the editor's text for it.
+  - `InputMapper` lines 180–184 and 520–545, and `SettingsEditor.controlRows` and `changeControls`.
+- **Unfaulted runs.**
+  - `./gradlew kravCheck`: `414 requirements, 273 done, 367 cited by tests`. That is the same count as round 1: no new requirement is cited.
+  - FX_R03.13 is `pågår` in `krav.yaml` line 245 and in `kravspecifikation.md` line 179.
+  - The `matris.md` row lists twelve tagged tests and has "–" for the human check. The twelve are:
+    - nine in `CrewedMotherShipTest`;
+    - two in `CrewedMotherShipGameTest`;
+    - one in `GameRenderTest`.
+  - The tagged tests passed:
+    - `CrewedMotherShipTest`: 10 of 10, the nine tagged and the untagged `aMatchWithoutCrewsSumsAsBeforeThem`.
+    - `CrewedMotherShipGameTest`: 2 of 2.
+    - `TeamLevelsTest`: 2 of 2.
+  - `:client-gdx:renderTest --tests '*GameRenderTest.aMotherShipFlownByTwo*'` fails only with "no reference image … game-crew.png", as expected at `f02b093e`.
+    - The rendered `build/render/game-crew.png` has SHA-1 `cda9511a…`. That is byte-identical to the render in the main tree's `client-gdx/build/render/`.
+    - `bild-f.md` approves it. At the time of writing, the main tree holds the `golden` commit `bf3854c2`. I did not audit that commit.
+- **The reference sum, checked against the parent.** `aMatchWithoutCrewsSumsAsBeforeThem` pins `0x3f354362c124d271` and says the parent of part F gave it (`0117` line 87). I checked this as follows:
+  - I took that test alone into a scratch test class.
+  - I put `sim/src/main` back to `071c18a1^` (`ad56df15`) and set `CrewedMotherShipTest` aside, because it does not compile there.
+  - The test passed: the parent gives the same sum.
+  - I then restored everything. `git status` was clean.
+- **Faults planted.** I planted one at a time with `perl` and reverted each with `git checkout`. After each I ran `:sim:test --tests '*MotherShip*'` and read the failing test names from fresh results. Three plants were first refused by Error Prone as unused code. I redid them as conditions that are never true but not constant, and those results are the ones below. `git status` is clean.
+
+| # | Fault | Round 1 | Result at `f02b093e` |
+|---|---|---|---|
+| Q1 | The aim alone is left out of the state sum (`MotherShips.java` line 1017) | S8 | **Not caught** (R2-N2) |
+| Q2 | Posts and aim are all left out of the state sum (lines 1015–1017) | S14 | Caught by `aCrewedMatchRunsToTheSameStateTwice` |
+| Q3 | The check does not name a player aboard two ships (`LevelRules.java` line 389) | S9 | Caught by `theCheckNamesEachCrewItCannotSeat` |
+| Q4 | A turning gunner's aim turns the other way (line 335) | S10 | Caught by `oneAtTheHelmFlies…` |
+| Q5 | A pointing helm is not heard (line 326) | S12 | Caught by `theHelmPoints…` |
+| Q6 | The helm steers with the engine part lost (line 490) | S13 | Caught by `theHelmPoints…` |
+| Q7 | The crew's loss is booked on no one (line 774) | S15 | Caught by `inStridBreakingUp…` |
+| Q8 | A gunner's kill is booked on no one (`Combat.java` line 867) | new | Caught by `inStridAShipTheGunnersTurrets…` |
+| Q9 | A gunner's turret ignores `maxLive` (`Turrets.java` line 268) | new | Caught by `aGunnersTurretFiresNoMoreShots…` |
+| Q10 | The crew come back after one step, not the respawn delay (line 770) | new | Caught by `whenItIsDestroyed…` |
+| Q11 | The crew are not put where the ship was (line 772) | new | Caught by `whenItIsDestroyed…` |
+| Q12 | The aim turns at the slowest turret's rate (line 335) | new | Caught by `oneAtTheHelmFlies…` |
+| Q13 | Crews are summed in every match, crewed or not (line 1014) | new | Caught by `aMatchWithoutCrewsSumsAsBeforeThem` |
+| Q14 | A pointing helm turns with no rate limit (lines 491–497) | new | Caught by `theHelmPoints…` |
+
+- **Not run.** `check`, `labb`, `soak`, the determinism suites and the game. I did not replant the `client-core` faults of round 1 (C5, C7–C10), because the fixes do not touch them.
+
+### Round 1's findings
+
+| Round 1 | Status | Grounds |
+|---|---|---|
+| B1: the planet "shelters from the turrets' fire" | **Closed** | The level's description (`moderskeppen.json` line 78) now reads "Planeten i mitten står mellan skeppen som ett skydd." The claim in `TeamLevelsTest` (line 249) now judges "planeten i mitten står mellan skeppen", which its geometry shows. The words on the turrets' fire are gone. "som ett skydd" (as a shelter) is not judged (R2-N1). |
+| B2: losing a crewed ship in Strid | **Closed** | `0117` lines 50, 54 and 57 and question 4 now say what Strid does. Lives are endless there. The other team scores a point per crew member. The computer's mother ship scores nothing. A crewed ship's turrets book their kills on the gunner. Each rule is held by a test (Q7, Q8). `inStridBreakingUp…` asserts [2, 0] for two crew, [1, 0] for a helm alone, and [0, 0] for the computer's ship. |
+| B3: the keyboard route of "How to try it" | **Partly closed** (R2-B1) | "turn steering" is gone. Line 112 now says that seat 2 must be played. Question 8 asks about the default seats. The step of switching player 3 to the keyboard is still missing. |
+| N1: camera, outline and aim line | Noted, as before | C9 and C10 are still held by no test. `0117`'s "Tests" still does not list `GameRenderTest` (R2-N3). |
+| N2: six rules that fail no test | **Closed, but for one** | Q2–Q7 are now caught. The aim alone in the state sum is still not caught (Q1, R2-N2). |
+| N3: the second team's crew; the default seats | Noted; question 8 added | C5 not replanted. The default-seat case at `0117` line 112 rests on reading, as in round 1. |
+| N4: "spelare" for who boards | **Closed** | The description now says "lagets två första människor" (the team's first two people) and "Botarna och de andra flyger egna skepp" (the bots and the others fly ships of their own). |
+| N5 | Record only | — |
+
+### The tags
+
+The four new tagged tests are all in `CrewedMotherShipTest`.
+
+| Test | Judgement |
+|---|---|
+| `theHelmPointsAtItsClasssRateThrottlesAndBrakesAndSteersNothingWithoutAnEngine` | Right. It is "en som styr" (one who steers), for a pointing helm and an engine lost. Q5, Q6 and Q14 are caught. |
+| `aGunnersTurretFiresNoMoreShotsAtOnceThanItsWeaponAllows` | Acceptable. It is a limit on "sköter vapnen" (handles the weapons). Q9 is caught. |
+| `inStridAShipTheGunnersTurretsDestroyScoresForTheGunnersTeam` | Acceptable. It shows that the gunner's weapons count as the gunner's, which is the builder's choice (`0117` line 50). Q8 is caught. |
+| `inStridBreakingUpACrewedMotherShipScoresAPointForEachOfItsCrew` | Acceptable, as `whenItIsDestroyed…` was in round 1. It shows what becomes of the two, which is the builder's choice. Q7 is caught. |
+| `aMatchWithoutCrewsSumsAsBeforeThem` (untagged) | Right to leave untagged. It guards against a regression and does not show the requirement. |
+
+The eight tags of round 1 are unchanged, and my round 1 judgements of them stand. No test is tagged in advance, and none shows a requirement other than the one it names.
+
+### `0117`'s new claims
+
+| Claim (`0117` line) | Holds? |
+|---|---|
+| A crewed ship's turrets book on the gunner and score in Strid; the computer's turrets book on no one (50) | The gunner's part is tested (Q8). For the computer's turrets, the test asserts only [0, 0] in a match where those turrets need not have destroyed anyone. That is not a test of it. |
+| The crew lose a life where lives count; in Strid, a point each to the other team; the computer's ship scores nothing (54, 57) | Yes, tested (Q7, and `whenItIsDestroyed…`) |
+| Put at the ship's centre; back after the usual wait (55) | Yes, tested (Q10, Q11) |
+| A recording works the crews out again from its header (59) | Yes. C3 was caught in round 1, and `DuelRecording` is unchanged in behaviour. |
+| **"Crews add their posts and the aim to the state sum"** (73) | The posts are tested (Q2). **The aim is not** (Q1, R2-N2). "Only in a match that has one" is tested (Q13). |
+| "Tests" (77–94), including "each rule … the flight lab planted against in round 1 fails a test" (94) | Each listed test exists, is tagged as stated, and passes. Each of the flight lab's round 1 plants that I replanted (Q2–Q14) now fails a test. The reference sum is the parent's (checked above). |
+| "How to try it" (105–112) | The gamepad route holds. **The keyboard route lacks a step** (R2-B1). Line 112 matches `teamOf` and `Crews` as I read them in round 1. No test holds it. |
+| "Reviews of part F" (130–137) | The answers to `krav-f` match the diff, with two exceptions. "B3 … Answered" is only partly so (R2-B1). "N2: answered" leaves out the aim in the sum (R2-N2). |
+
+### Is `pågår` right?
+
+Yes. Every part of the text is shown by tests that fail when the part is removed. `0117` line 128 holds the requirement until the W9b human check, "Två personer flyger ett moderskepp tillsammans" (two people fly a mother ship together), as the plan asks.
+
+Before `klar`:
+
+1. The `golden` commit for `game-crew.png`.
+2. R2-B1 fixed, so that a tester without a gamepad can follow the steps.
+3. The customer's signed human check and answers to questions 1–9.
+
+### Findings
+
+No Hinder. One Brist, three Notering.
+
+#### R2-B1 (Brist): the keyboard route still leaves out switching player 3 to the keyboard
+
+- **What.**
+  - `0117` line 110 says: "Without a gamepad, give player 3 keys of their own in the settings, for turn left, turn right and fire: they then turn the aim with the turn keys."
+  - Player 3 ships on `gamepad1` (`assets/data/settings.json` lines 42–44).
+  - While a player's device is a gamepad, the key rows of "Styrning, spelare 3" are closed. `SettingsEditor.controlRows` gives them `enabled = keyboard` (line 321), and shows the gamepad's controls there instead of keys.
+  - `InputMapper` also ignores the keys of a player whose device is not `keyboard` (line 182).
+  - So the step as written cannot be done. The tester must first set the row "Enhet" (device) to "tangentbord" (keyboard). With that one step added, the rest is right:
+    - a keyboard always turns (`InputMapper` lines 543–546);
+    - the turn direction is now held (Q4);
+    - `SettingsEditor.bind` takes any key that players 1 and 2 do not hold.
+- **Why it matters.** This is the route to the human check that FX_R03.13 waits on, for a tester without a gamepad. Round 1's B3 asked for this exact step.
+- **Fix.** On line 110, say "set Enhet for player 3 to tangentbord, then bind turn left, turn right and fire to free keys".
+
+#### R2-N1 (Notering): "som ett skydd" is the level's label, not a fact any test judges
+
+- **What.**
+  - The new sentence is "Planeten i mitten står mellan skeppen som ett skydd" (the planet in the middle stands between the ships as a shelter). The claim judges only "står mellan skeppen" (stands between the ships).
+  - "som ett skydd" rests on the file's `"gravityRole": "shelter"` (line 86). That is a label from a fixed list (`LevelDef` line 209), which the editor shows as "skydd" (shelter). It is not a property the simulation acts on.
+  - From where the ships start, nothing reaches the planet, as round 1's B1 showed.
+- **Why it matters.** It matters little. The sentence no longer names the turrets' fire, and other levels with the role "shelter" use the word the same way. A tester may still read it as a promise.
+- **Fix (optional).** Drop "som ett skydd", or leave it as the level's stated intent.
+
+#### R2-N2 (Notering): the aim alone is not held in the state sum
+
+- **What.**
+  - Q1 removes `aim[m]` from `MotherShips.hash` (line 1017), and every `*MotherShip*` test passes.
+  - The new part of `aCrewedMatchRunsToTheSameStateTwice` swaps the posts with equal aims, so it holds the posts only.
+  - `0117` line 73 says the aim is in the sum. "Tests" line 84 claims only the posts, which is accurate.
+  - "Reviews of part F" line 137 calls round 1's N2 answered, and that N2 included this (S8).
+- **Why it matters.** An aim left out of the sum would let two replays drift apart unseen in a gunner's aim, until a shot shows it. Q2 shows the sum check works for the posts.
+- **Fix (optional).** Compare two matches whose gunner turns the aim without firing, and leaves everything else equal. Or say in "Not checked" that the aim in the sum is not held.
+
+#### R2-N3 (Notering): round 1's N1 and N3 remain as noted
+
+- The camera aboard (C9, C10) and the second team's crew (C5) are still held by no test.
+- `0117`'s "Tests" still does not list `GameRenderTest.aMotherShipFlownByTwo…`, although it is tagged FX_R03.13 and is in the matrix.
+- These are recorded as noted in `0117` line 137. I agree that they do not touch the verdict.
+
+### Not checked
+
+- The `golden` commit `bf3854c2` and the working-tree changes in the main tree after `f02b093e`.
+- How flying by two feels (the W9b human check), a match actually played, `check`, `labb`, `soak` and the determinism suites.
+- The interfaces and Javadoc of `SimEvent.Destroyed` and `Simulations.check` beyond reading them (`arkitekturvakt`).

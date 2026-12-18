@@ -1,6 +1,6 @@
 # 0117 W9b part F: a mother ship flown by two
 
-**Status:** in force. 2026-12-18, wave W9b, part F (`0111`). Written in English at the customer's request. Changes `sim.api` (`Crew`, `MatchSetup.crews` and `withCrews`, `MotherShipState.helm`, `gunner`, `aim` and `aboard`). No file format changes.
+**Status:** in force. 2026-12-18, wave W9b, part F (`0111`). Written in English at the customer's request. Changes `sim.api` (`Crew`, `MatchSetup.crews` and `withCrews`, `MotherShipState.helm`, `gunner`, `aim` and `aboard`; `SimEvent.Destroyed` also tells of a crew lost with their ship, and a crewed mother ship's turrets book on its gunner, the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`) and `session.api` (`MatchStats` counts those turrets' shots as the gunner's). No file format changes.
 
 ## Context
 
@@ -47,7 +47,7 @@ It does not come back while its player is aboard. `MotherShipState` tells who is
 - A pointing gunner sets it with their direction.
 - A turning gunner turns it with the turn, at the rate of the fastest turret.
 - Each turret turns its barrel toward the aim within its view, and fires while the gunner holds fire, when its barrel is within the turret's aim tolerance.
-- What a crewed ship's turrets do is the gunner's: a ship they destroy is booked on the gunner, and in Strid scores a point for the gunner's team. A turret of the computer's books on no one, as before.
+- What a crewed ship's turrets do is the gunner's: their shots count as the gunner's in the match's statistics, what they hit and destroy is booked on the gunner, and in Strid a ship they destroy scores a point for the gunner's team. A turret of the computer's books on no one, as before. A turret's shot still in the air when its ship breaks up is no one's.
 - A ship with no gunner aims its turrets itself, as before. One with no one at the helm keeps its behaviour (guard, patrol or path).
 
 **The crew go down with the ship.** When the ship breaks up:
@@ -81,7 +81,7 @@ Because team places alternate between the teams, two people share one team's mot
   - in Strid, a ship the gunner's turrets destroy scores for the gunner's team;
   - without a gunner its turrets aim themselves, and without a helm it keeps its behaviour;
   - when the ship is destroyed, its crew each lose a life, are put where it was and come back in ships of their own after the respawn delay;
-  - a crewed match runs to the same state twice, and the posts are in the state sum;
+  - a crewed match runs to the same state twice, and the posts and the aim are each in the state sum by themselves;
   - in Strid, breaking up a crewed mother ship scores a point to the other team for each of its crew, and one of the computer's none;
   - the check names each crew it cannot seat, a player at both posts once.
 - `CrewedMotherShipTest`, untagged: a match with a mother ship and no crews gives the state sum the parent of part F gave (`0x3f354362c124d271`).
@@ -90,7 +90,9 @@ Because team places alternate between the teams, two people share one team's mot
   - the keys of player 1 move and turn it, and the stick and fire of player 3's gamepad aim a turret and make it fire;
   - the display names both posts;
   - the recording plays back to the same end;
-  - bots never crew, and one person takes the helm alone.
+  - bots never crew, and one person takes the helm alone;
+  - the gunner's statistics count the shots of the ship's turrets as theirs.
+- `GameRenderTest.aMotherShipFlownByTwoShowsItsHelmsColourAndItsGunnersAim` (`client-gdx`), tagged FX_R03.13: the reference image `game-crew.png`, the outline in the helm's colour and the gunner's aim line.
 - Planted against: a gunner's fire held and ignored fails the game test; each rule of the simulation the flight lab planted against in round 1 fails a test of `CrewedMotherShipTest`.
 
 ## Not checked
@@ -107,7 +109,7 @@ Because team places alternate between the teams, two people share one team's mot
 3. Set Spelare 2 to a bot and Spelare 3 to människa.
 4. Start the match.
 
-Spelare 1 (arrows, "." to fire) is at Västra's helm. Spelare 3 is at its guns, by default on gamepad 1, whose stick points the aim and whose A button fires. Without a gamepad, give player 3 keys of their own in the settings, for turn left, turn right and fire: they then turn the aim with the turn keys.
+Spelare 1 (arrows, "." to fire) is at Västra's helm. Spelare 3 is at its guns, by default on gamepad 1, whose stick points the aim and whose A button fires. Without a gamepad, in the settings set player 3's "Enhet" to "tangentbord" and give them keys of their own for turn left, turn right and fire: they then turn the aim with the turn keys.
 
 Seats 1 and 3 share a ship only when seat 2 is played, by a person or a bot. With two people in seats 1 and 2, as the setup starts, each is alone at the helm of their own team's mother ship, and neither has a ship of their own (question 8).
 
@@ -135,4 +137,11 @@ Round 1, at `071c18a1`. Reports: `docs/waves/W9b/flyglabb-f.md`, `arkitektur-f.m
 - **The flight lab (`flyglabb-domare`):** 103 of 103 rows met, the sum unchanged; a match with an uncrewed mother ship gives the parent's sum. **B1:** a crewed ship lost gave the other team a point per crew member, which the question about scoring did not say. Answered: it is the rule, said in the decision and question 4, and held by a test. **B2:** a gunner's kills scored nothing, booked on no one. Answered: a crewed ship's turrets book on its gunner, held by a test, planted against. **B3:** nine rules no test held. Answered: tests for the helm's pointing and rate, its throttle and brake, its engine, the respawn delay, the aim's rate, `maxLive`, the posts in the sum, a match without crews summing as before (a reference sum), and a player aboard two ships; each plant now fails a test. **N2:** a player at both posts was named twice; now once. **N3:** `Turrets.bears` removed. **N1, N4, N5:** noted.
 - **The architecture review (`arkitekturvakt`):** **B1:** the crew checks are now in `Simulations.check`'s Javadoc and the `Simulations` row. **B2:** `SimEvent.Destroyed`'s widening is now in its Javadoc, the `SimEvent` row and this note. **B3:** `Turrets.bears` removed. **N1:** that a recording does not name the crews is now said here and in `DuelRecording`. **N2, N3, N5, N6:** noted. **N4:** answered with the flight lab's B3.
 - **The requirements audit (`kravrevisor`):** `pågår` right. **B1:** Moderskeppen's description said its planet shelters from the turrets' fire, which nothing holds. Answered: it now says the planet stands between the ships, which the claim checks, as a shelter, the role its file gives its gravity, and "människor" for who goes aboard (N4). **B2:** the loss of a life in a team mode. Answered in the decision and question 4. **B3:** the keyboard route of "How to try it". Answered: player 3 is given keys in the settings; seat 2 must be played; question 8 for two people in seats 1 and 2. **N2:** answered with the flight lab's B3, and the aim's direction of turning is now held. **N1, N3, N5:** noted.
+
+Round 2, at `f02b093e`. No reviewer found a **Hinder**; every round-1 finding is closed but those noted.
+
+- **The flight lab:** 103 of 103 rows met, the sum unchanged; the pinned sum also holds at the parent. **R2-B1:** a gunner's results showed hits but no shots. Answered: `MatchStats` counts a crewed ship's turrets' shots as its gunner's, held by a test, planted against. **R2-N1:** the aim alone in the sum is now held by a test with both turrets shot off, planted against. **R2-N2:** a crewed ship's blasts spare its own team's mother ships, as a player's do; an uncrewed one's do not. Noted. **R2-N3:** now said in the decision.
+- **The architecture review:** **R2-B1:** the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`, and `TurretFired`, now say a crewed turret's shots are its gunner's, and so does the `SimEvent` row. **R2-B2:** the flight lab's R2-B1, answered there; the `MatchStats` row says so. **R2-N1:** the status line now names the widening. **R2-N2, R2-N3:** noted.
+- **The requirements audit:** `pågår` right. **R2-B1:** the keyboard route now sets player 3's device to the keyboard first. **R2-N2:** answered with the flight lab's R2-N1. **R2-N3:** the image test is now listed. **R2-N1:** "som ett skydd" rests on the level's gravity role, which `ShippedLevelsTest` holds the description to name. Noted.
+- `SharedFramingTest` (slow) is given the mother ships' classes and inputs for their fighters' slots, which the new level needs.
 

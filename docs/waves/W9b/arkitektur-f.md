@@ -161,3 +161,116 @@ Smaller points, not counted as findings:
 - The lab's state sum, which `0117` says is unchanged. I did not run `./gradlew labb`. By reading, `MotherShips.hash` adds nothing when `crewed` is false, and the lab has no setup.
 - That the planted fault (a gunner's fire held and ignored) fails the game test.
 - How flying a mother ship by two feels or looks. That belongs to `flyglabb-domare`, `bildgranskare` and the W9b human check.
+
+## Round 2
+
+Reviewer: `arkitekturvakt`. Reviewed: commit `f02b093e` against `071c18a1` (detached worktree), with the section "Reviews of part F" of `docs/adr/0117`.
+
+### Verdict
+
+No Hinder. All three round-1 Brister are closed. The fix for the flight lab's B2 (the gunner is credited with what the turrets destroy, via `Combat.slotOf`) brings two new Brister. Both are about the `by` slot reaching readers the fix did not update.
+
+- **R2-B1:** the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed` can now be a gunner, whose own ship is out of play. Their Javadoc and the `SimEvent` row still say "the ship that caused it".
+- **R2-B2:** `MatchStats` now books a gunner's hits and kills but none of the gunner's shots. The results table and the saved profile will show more hits than shots fired.
+- Three Noteringar.
+
+`./gradlew quick` passes.
+
+### Round-1 findings
+
+| Finding | State | What I checked |
+|---|---|---|
+| B1: crew checks not in `check`'s Javadoc or the `Simulations` row | **Closed** | `Simulations.java:92-96` names all seven checks. I compared them one by one with `LevelRules.crews` (`LevelRules.java:355-401`) and they match. The `Simulations` row ends "and each crew it cannot seat, by its index (`0117`)". |
+| B2: `Destroyed` widened without saying so; Strid scores per crew member | **Closed** | `SimEvent.java:226-229` says it, and the `SimEvent` row says it. `0117` states the rule and the cause ("by its wave"), and question 4 now gives the true premise. `inStridBreakingUpACrewedMotherShipScoresAPointForEachOfItsCrew` checks 2, 1 and 0 points. One small point is left over: see R2-N1. |
+| B3: `Turrets.bears` unused | **Closed** | It is removed. `grep -rn "bears("` over the tree finds nothing. |
+| N1: crews derived, not recorded | **Closed** | `0117` has a paragraph on it, with the condition for question 1. The call site has a comment (`DuelRecording.java:375-376`). The comment is not in the class Javadoc, but that is enough. |
+| N2: "where a seat is" lives in `GameView` | Open, noted | Unchanged, as the ADR says. |
+| N3: `MatchSetup` row status | Open, noted | Unchanged. |
+| N4: test gaps | **Closed** (two of three parts) | `theCheckNamesEachCrewItCannotSeat` now has a level with two mother ships and checks "aboard another mother ship". `aCrewedMatchRunsToTheSameStateTwice` now swaps the posts with no input and asserts the same heading and aim but a different sum, so the posts are in the sum on their own. `aMatchWithoutCrewsSumsAsBeforeThem` pins the reference sum `0x3f354362c124d271`. Still open: the game test's turret-shot detection by distance. |
+| N5: layout numbers in client code | Open, noted | Unchanged. |
+| N6: reference image missing | **Closed** after the reviewed commit | `bf3854c2` (`golden`) adds `game-crew.png`. That is the order CLAUDE.md asks for. |
+
+The `LevelRules.crews` change keeps the checks deterministic. It walks posts with an `int[]`, and `aboard` is a `List`. It also fixes the double naming (flight lab N2) without hiding "aboard another mother ship" when the posts differ. `Combat.slotOf` went from `static` to an instance method. It reads only `motherShips`' arrays and adds no static state. `carrierOf` is a linear walk, but it only runs when a hit or blast happens. No file under `archtest/`, `build-logic/` or any `*.gradle.kts` is in the diff.
+
+### R2-B1 (Brist): the `by` of three frozen events now names a gunner, and their Javadoc does not say so
+
+**What.** `Combat.slotOf` (`Combat.java:857-868`) now turns a turret's shot into the slot of the gunner of the mother ship that carries it. It is used for:
+
+- a ship hit (`hurt`, `:665`), which gives `Damaged.by` and, at the end, `Destroyed.by`;
+- a loose object or part hit (`hurtObject`, `:534`), which gives `ObjectDestroyed.by` and `MotherShips.coreBy`;
+- an exploding shot's blast (`:543`, `:554`), and so the wave's `by` and everything the wave hurts.
+
+The frozen records' Javadoc still says:
+
+- `Damaged.by`: "the slot of the ship that caused it, or -1 when no ship did" (`SimEvent.java:207`);
+- `Destroyed.by`: the same (`:233`);
+- `ObjectDestroyed.by`: "the slot of the player whose shot destroyed it, or of the ship it hit…" (`:186`).
+
+A gunner's ship is out of play while aboard. So `by` now names a slot whose ship caused nothing and fired nothing.
+
+The `SimEvent` row in `granssnitt.md` gained only the crew's own `Destroyed` (R1 B2). The ADR says it in the text ("a ship they destroy is booked on the gunner"), but it is not in the header's list of api changes (R2-N1).
+
+**Why it matters.** This is the same kind of gap as round 1's B2, on the same frozen interface, made by the fix for it. Readers outside `sim` already act on `by`:
+
+- `TeamPlay.kills` (intended);
+- `MatchStats` (R2-B2);
+- `RivalBot`'s grudge (`RivalBot.java:91-96`). It now holds a grudge against a gunner, and `DuelBot.grudged` passes over that while the gunner's ship is destroyed, so it is harmless.
+
+A reader learns that `by` can name a gunner only by reading `Combat`.
+
+**Fix.** Add one sentence to the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`, for example: "since W9b, for a turret of a crewed mother ship, its gunner (`0117`)". Add the same to the `SimEvent` row.
+
+### R2-B2 (Brist): a gunner gets hits and kills in the stats but no shots
+
+**What.** `MatchStats` (`session.api`) counts:
+
+- shots from `SimEvent.Fired` only (`MatchStats.java:63`);
+- hits from `Damaged` with cause `SHOT` and `by >= 0` (`:64-70`);
+- kills from `Destroyed.by` (`:72-78`).
+
+A turret emits `TurretFired`, never `Fired` (`Turrets.java:280`). After R2-B1, its hits and kills are booked on the gunner. So a player who spends a match at the guns finishes with 0 shots fired and N hits.
+
+The numbers go to the results table (`GameFlow.java:2470-2473`). They are also added to the player's saved profile (`GameFlow.java:1081-1085`) and shown as "shots fired / hits" (`profile.stats2`, `:1928`).
+
+`MatchStats`' class Javadoc promises that it "books every shot, hit and destroyed ship on the right player (FX_R06.09)". Before the fix, the turrets' hits went to no one, which was at least consistent.
+
+No test covers a gunner's stats. I found this by reading the code; I did not run it.
+
+**Why it matters.** It is a public promise of `session.api` that is now broken. The broken numbers are written to a file that lasts beyond the match.
+
+**Fix.** Choose one, and state it in `0117` with a test:
+
+- book a crewed ship's `TurretFired` on its gunner in `MatchStats`. `WorldView.motherShips()` gives the gunner and each part's `id`.
+- or leave the turrets' hits and kills out of a gunner's stats. Only the Strid point follows the gunner.
+
+### R2-N1 (Notering): the ADR's header still lists only the new records
+
+`0117`'s status line says "Changes `sim.api` (`Crew`, `MatchSetup.crews` and `withCrews`, `MotherShipState.helm`, `gunner`, `aim` and `aboard`)". The widening of the frozen `SimEvent.Destroyed` and the new meaning of `by` (R2-B1) are only in the text. The header is where a reader checking frozen interfaces against FX_R18.25 looks first. **Suggestion:** add "and widens `SimEvent.Destroyed` and the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`".
+
+### R2-N2 (Notering): edges of the gunner's booking that the ADR does not mention
+
+- **A team's mother ship parts are spared by crewed turrets but not by uncrewed ones.** `MotherShips.absorb` spares a part from a `by` of its own team unless friendly fire is on (`MotherShips.java:437`). A crewed ship's shots and blasts now carry the gunner as `by`, so they spare another mother ship of the same team. An uncrewed turret's carry -1 and do not. A turret's shot skips only its own carrier (`Combat.java:483`). This matters only on a level with two mother ships on one team. Moderskeppen has one per team.
+- **Shots in the air when the ship breaks up go to no one.** `breakUp` clears `gunner[m]` (`MotherShips.java:777`), so `slotOf` gives -1 for them. That is a fair choice, but "what a crewed ship's turrets do is the gunner's" reads as if it covered them too.
+- **A crew member lost to no one counts as an own crash.** When the core is lost to the computer (a turret of the computer's, a rock, a computer fighter), the crew's `Destroyed` has `by = -1`. `MatchStats` then counts it in `crashes`, which the profile shows as own crashes (`MatchStats.java:76-77`). This dates from round 1 and only became visible with R2-B2.
+
+**Suggestion:** one line each in `0117`, or fold them into the answer to R2-B2.
+
+### R2-N3 (Notering): the game test's turret-shot detection
+
+Round 1's N4 third point is unchanged (`CrewedMotherShipGameTest.java:86-93`). The sim test `aGunnersTurretFiresNoMoreShotsAtOnceThanItsWeaponAllows` also counts by `owner() == -1`, but on a level with no other turret, so it is exact there.
+
+### What I checked in round 2
+
+- **The diff `071c18a1..f02b093e`.** Every main-code hunk:
+  - `Combat.slotOf`, `MotherShips.gunnerOf`, `LevelRules.crews`, `Turrets` (the removal), `Simulations` and `SimEvent` Javadoc, `DuelRecording`;
+  - the level description and its claim in `TeamLevelsTest`;
+  - the two `granssnitt.md` rows, the ADR's new and changed text, and `matris.md`.
+- **Who reads `by` and acts on it.** I grepped for `.by()` in `sim`, `session`, `ai` and `client-core` main code. I also followed `slotOf` through `hurt`, `hurtObject`, `setOff`, `MotherShips.absorb` and `lose`, `Explosions` and `Waves`.
+- **Docs against code.**
+  - The `check` Javadoc against `LevelRules.crews`: they match.
+  - The `Destroyed` Javadoc against `MotherShips.breakUp` (`:762-775`): they match.
+  - ADR question 4 against `TeamPlay.kills` and the new test: they match.
+- **Tests read.** I read the new tests in `CrewedMotherShipTest` (`:246-560`), with the round-1 N4 points in mind.
+- **Determinism.** The diff adds no `Math.`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, threads or non-final statics to main code. Every `Math.` it adds is in test code.
+- **`./gradlew quick`** in the worktree: exit 0, `kravCheck: 414 requirements, 273 done, 367 cited by tests`, `BUILD SUCCESSFUL in 3m 50s`. Other work ran on the machine, so the time says nothing about the 90 s limit. No rule is turned off or weakened.
+- **Not run:** R2-B2's numbers and R2-N2's edges come from reading the code. I did not run `labb`, so I did not check the reference sum against the parent myself. The test asserts it, and the flight lab reports it.

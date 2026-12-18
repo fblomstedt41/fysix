@@ -129,6 +129,63 @@ class CrewedMotherShipGameTest {
 
   @Test
   @Krav("FX_R03.13")
+  void theGunnersStatsCountTheTurretsShotsAsTheirs() {
+    var data = GameSessionTest.data(Map.of());
+    var level =
+        net.force2dev.fysix2.clientcore.internal.ShippedMatches.shippedLevel(
+            data, "levels/moderskeppen.json");
+    var fighter = net.force2dev.fysix2.clientcore.internal.ShippedMatches.fighter(data);
+    List<net.force2dev.fysix2.sim.api.Pilot> pilots = new ArrayList<>();
+    for (int slot = 0; slot < 4; slot++) {
+      pilots.add(new net.force2dev.fysix2.sim.api.Pilot(fighter, slot % 2, 3));
+    }
+    var sim =
+        net.force2dev.fysix2.sim.api.Simulations.create(
+            new net.force2dev.fysix2.sim.api.MatchSetup(
+                    level,
+                    net.force2dev.fysix2.clientcore.internal.ShippedMatches.tuning(data),
+                    net.force2dev.fysix2.clientcore.internal.ShippedMatches.timed(data, 300),
+                    net.force2dev.fysix2.clientcore.internal.ShippedMatches.weapons(data),
+                    pilots,
+                    0L,
+                    "battle",
+                    net.force2dev.fysix2.clientcore.internal.ShippedMatches.enemyShips(data),
+                    null,
+                    "medium",
+                    3)
+                .withCrews(List.of(new Crew(0, 0, 2))));
+    var stats = new net.force2dev.fysix2.session.api.MatchStats(sim.view());
+    var idle = net.force2dev.fysix2.sim.api.PlayerInput.NONE;
+    var up =
+        new net.force2dev.fysix2.sim.api.PlayerInput(
+            0f, 0f, net.force2dev.fysix2.sim.api.PlayerInput.BUTTON_FIRE, (float) (Math.PI / 2));
+    // An input for every slot the match has, the mother ships' fighters' among them.
+    List<net.force2dev.fysix2.sim.api.PlayerInput> inputs = new ArrayList<>();
+    for (int slot = 0; slot < sim.view().shipCount(); slot++) {
+      inputs.add(slot == 2 ? up : idle);
+    }
+    int fired = 0;
+    for (int t = 0; t < 120 * 3; t++) {
+      List<net.force2dev.fysix2.sim.api.SimEvent> events = new ArrayList<>();
+      var input = new net.force2dev.fysix2.sim.api.TickInput(sim.tick(), inputs, List.of());
+      sim.step(input, events::add);
+      for (var event : events) {
+        stats.accept(event);
+        fired +=
+            event instanceof net.force2dev.fysix2.sim.api.SimEvent.TurretFired f
+                    && f.turret().startsWith("Västra.")
+                ? 1
+                : 0;
+      }
+      stats.stepped(input);
+    }
+    assertTrue(fired > 0, "Västra's turrets fired");
+    assertEquals(fired, stats.players().get(2).shotsFired(), "each a shot of the gunner's");
+    assertEquals(0, stats.players().get(0).shotsFired(), "none of the helm's");
+  }
+
+  @Test
+  @Krav("FX_R03.13")
   void botsNeverCrewAMotherShipAndOnePersonTakesTheHelmAlone() {
     GameSessionTest.Game game = battle("bot Bruno, lätt", "bot Cleo, lätt");
     MotherShipState west = game.session.view().motherShips().get(0);

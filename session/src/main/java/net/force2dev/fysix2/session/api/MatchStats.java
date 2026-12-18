@@ -3,6 +3,7 @@ package net.force2dev.fysix2.session.api;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.sim.api.EventSink;
+import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -12,11 +13,11 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * Counts, per player, what happened in a match (FX_R13.01), and books every shot, hit and destroyed
- * ship on the right player (FX_R06.09). Everything is counted from the simulation's events and its
- * view after each step, so the same recording always gives the same numbers. In a mission, flight
- * time, fuel used and top speed are counted up to and with the step that ends it; shots, hits,
- * kills, losses, crashes and sling bonuses are counted from the events until the match ends
- * (docs/adr/0078).
+ * ship on the right player (FX_R06.09), a crewed mother ship's turrets' on its gunner (FX_R03.13).
+ * Everything is counted from the simulation's events and its view after each step, so the same
+ * recording always gives the same numbers. In a mission, flight time, fuel used and top speed are
+ * counted up to and with the step that ends it; shots, hits, kills, losses, crashes and sling
+ * bonuses are counted from the events until the match ends (docs/adr/0078).
  *
  * <p>Register it with {@link Match#addEventListener} and {@link Match#addInputListener}.
  */
@@ -62,6 +63,13 @@ public final class MatchStats implements EventSink, Match.InputListener {
   public void accept(SimEvent event) {
     switch (event) {
       case SimEvent.Fired fired -> shots[fired.slot()]++;
+      case SimEvent.TurretFired fired -> {
+        // A crewed mother ship's turret fires for its gunner (FX_R03.13, docs/adr/0117).
+        int gunner = gunnerOf(fired.turret());
+        if (gunner >= 0) {
+          shots[gunner]++;
+        }
+      }
       case SimEvent.Damaged damaged -> {
         if (damaged.cause() == SimEvent.DamageCause.SHOT
             && damaged.by() >= 0
@@ -80,6 +88,20 @@ public final class MatchStats implements EventSink, Match.InputListener {
       case SimEvent.SlingBonus bonus -> slings[bonus.slot()]++;
       default -> {}
     }
+  }
+
+  /** The gunner of the crewed mother ship a turret is a part of, or -1. */
+  private int gunnerOf(String turret) {
+    for (MotherShipState mother : view.motherShips()) {
+      if (mother.gunner() >= 0) {
+        for (MotherShipState.Part part : mother.parts()) {
+          if (part.id().equals(turret)) {
+            return mother.gunner();
+          }
+        }
+      }
+    }
+    return -1;
   }
 
   @Override

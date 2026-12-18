@@ -173,3 +173,132 @@ Each plant below left `CrewedMotherShipTest` and `CrewedMotherShipGameTest` gree
 - How flying a mother ship by two feels, and whether the throttle and the one aim are right: the W9b human check.
 - Crews in Waves, missions and races, beyond reading (N1).
 - The other team's bots and missiles, which the ADR leaves to part H.
+
+## Round 2
+
+Reviewed: commit `f02b093e` (detached), against round 1's `071c18a1` and part F's parent `ad56df15`, with the section "Reviews of part F" of `docs/adr/0117`.
+
+**Verdict.** Every round-1 finding of mine is closed or answered:
+
+- B1 and B2 are now the stated rule, with tests in Strid.
+- B3's plants are all caught.
+- N2 and N3 are fixed. N1, N4 and N5 are noted, as the ADR says.
+
+The lab's sum is unchanged, and every `krav` row is met. A match with an uncrewed mother ship still sums to the bit as at the parent, in Duel and in Strid.
+
+The new `Combat.slotOf` has one side effect that a player sees. A gunner's hits and kills now reach `MatchStats`, but their shots do not. The results and the profile therefore show a gunner with 0 shots fired and dozens of hits.
+
+I found no **Hinder**, one **Brist** (R2-B1) and three **Noteringar**.
+
+### How it was checked
+
+- **Code read.**
+  - The diff `071c18a1..f02b093e` in `sim`, `client-core` and the ADR.
+  - Every use of a `by` that `slotOf` now feeds:
+    - in `Combat`: `hurt`, `hurtFrom`, `wreck`/`destroy` → `Explosions.ship`, `hurtObject` → `MotherShips.absorb`, `setOff` → `Explosions.object`, `MotherShips.lose` → `breakUp`, and `explosions.blast`;
+    - `Waves` (ships and objects);
+    - `Feats.hit` (reads the shot's owner, not `by`).
+  - Every reader of `SimEvent.Damaged.by()` / `Destroyed.by()` in the repo: `TeamPlay.kills`, `session` `MatchStats`, `ai` `RivalBot`, with `DuelBot.grudged`. `Mission` and `Race` read only `slot()`. `client-core` reads no `by`.
+- **Lab.** `./gradlew labb` at `f02b093e`, exit 0. The state sum after 120 s is `0x1e14f245d0ef8b0a`, and 103 of 103 `krav` rows are `uppfyllt`.
+- **Sim tests.** `./gradlew :sim:test --rerun`: 647 tests, 0 failures, 0 skipped.
+- **Reference sum (run).** I ran a throwaway probe with the pinned test's exact scenario (Duel, hunt, 1200 steps), at `f02b093e` and with `sim/src/main` checked out from `ad56df15`. Both give `0x3f354362c124d271`, the pinned value.
+  - The same probe over 2400 steps also gave equal sums at both commits for Duel/hunt `c275cda3580a5bdc`, Duel/guard `3febf625a8b35daf`, Strid/guard `bd517552c97a2c16` and Strid/hunt `241f99d85ee1fd9`.
+  - So a mother ship without crews adds nothing to the sum in a team mode either. The pinned test covers Duel only.
+- **Gunner's events (run).** In Strid, with crew (0, 1), the gunner pointed down and held fire for 30 s at the enemy fighter 300 e below, as in `inStridAShipTheGunnersTurretsDestroyScoresForTheGunnersTeam`. The run gave:
+  - `Fired` with slot 1: **0**;
+  - `TurretFired`: 150;
+  - `Damaged` with cause SHOT and `by` 1: **58**;
+  - `Destroyed` with `by` 1: 5;
+  - scores [0, 5].
+- **Planted faults.** I made 16 plants, one at a time, through a script. After each I cleared the test results, ran `:sim:test --tests '*CrewedMotherShipTest' :client-core:test --tests '*CrewedMotherShipGameTest'`, read the failing tests from the result files, and restored the file with `git checkout f02b093e -- <file>`. The plants are the ten that round 1 left uncaught (P3, P5–P9, P11, P13–P15, plus P17 as P24), P13 split into two (P13b), and four new ones (P21–P23, P25).
+- **Clean-up.** The probe files are removed. `git status` in the review worktree is clean.
+
+### Round-1 findings
+
+| Round 1 | State at `f02b093e` | How I checked |
+|---|---|---|
+| B1: losing a crewed ship gives 2 points, and the ADR says otherwise | **Closed.** The rule is stated in the Decision, in `SimEvent.Destroyed`'s Javadoc and in question 4. `inStridBreakingUpACrewedMotherShipScoresAPointForEachOfItsCrew` asserts [2,0], [1,0] for a helm alone, and [0,0] uncrewed. | read; P22 caught |
+| B2: the gunner's kills score nothing | **Closed.** `slotOf` books a crewed turret's shot on `gunnerOf(carrier)`. The test asserts `Destroyed.by == 1` and [0,1]. My probe: 5 kills, scores [0,5]. | run; P21 caught |
+| B3: nine rules no test held | **Closed** for every plant of round 1 (table below). | plants |
+| N1: crews accepted in every mode | Noted, unchanged. | read |
+| N2: a wrong-team player at both posts named twice | **Closed.** Judged once, and the test asserts the two-line list. | P23 caught |
+| N3: `Turrets.bears` unused | **Closed.** Removed, and no caller is left (grep). | read |
+| N4: the aim's rate counts lost turrets | Noted, unchanged (`fastestTurret` walks the class's parts). | read |
+| N5: the crew's `Destroyed` says WAVE | Noted, unchanged. Now documented in `SimEvent.Destroyed`. | read |
+
+### Planted faults, round 2
+
+| Fault | Caught by |
+|---|---|
+| P3 The crew come back after 1 step, not the respawn delay | `whenItIsDestroyed…ComeBackInShipsOfTheirOwn` |
+| P5 The helm steers with the engine part lost | `theHelmPointsAtItsClasssRate…SteersNothingWithoutAnEngine` |
+| P6 A pointing helm turns with no rate limit | the same |
+| P7 A helm's pointing ignored | the same |
+| P8 Throttle let go holds the speed (a push) | the same |
+| P9 The aim turns at the slowest turret's rate | `oneAtTheHelmFliesIt…AimsAndFiresItsTurrets` (aim at t = 119) |
+| P11 A gunner's turret ignores `maxLive` | `aGunnersTurretFiresNoMoreShotsAtOnceThanItsWeaponAllows` |
+| P13 Helm and gunner not in the sum | `aCrewedMatchRunsToTheSameStateTwice` (posts swapped) |
+| **P13b The aim alone not in the sum** (`MotherShips.java:1017` removed) | **no** (R2-N1) |
+| P14 Crew summed in every match | `aMatchWithoutCrewsSumsAsBeforeThem` |
+| P15 The check does not name a player aboard two ships | `theCheckNamesEachCrewItCannotSeat` |
+| P21 `slotOf` books a crewed turret on no one, as before | `inStridAShipTheGunnersTurretsDestroyScores…` |
+| P22 The crew's `Destroyed` booked on no one | `inStridBreakingUpACrewedMotherShip…` |
+| P23 A player at both posts judged twice again | `theCheckNamesEachCrewItCannotSeat` |
+| P24 (round 1's P17) Crew not put at the ship's centre | `whenItIsDestroyed…` |
+| P25 A crew member with no lives left gets a respawn delay | no. This plant is equivalent: `Respawns.step` brings back only a ship with lives > 0. Not a finding. |
+
+### Side effects of `slotOf`
+
+These are by reading, except where a run is cited.
+
+- **Self-hits: none possible.** The gunner's own ship is destroyed while aboard, so `canHit` and `hurt` skip it. `breakUp` sets `gunner[m] = NONE` (`MotherShips.java:777`), so a shot that lands after the break-up books on no one. `by == slot` cannot arise from a turret.
+- **Kill credits.** `TeamPlay.kills` scores a crewed turret's kill for the gunner's team, as intended (run). A wreck's wave from such a kill (`Combat.java:924` → `Explosions.ship`) and the waves of a core broken by a gunner are booked on the gunner too. Its chain kills score for the gunner, as a fighter's do.
+- **Mother-ship parts.** `MotherShips.absorb` (`MotherShips.java:435-439`) spares parts of the gunner's own team when `by` is the gunner. A crewed turret's blast, or the wreck wave of its kill, therefore no longer hurts its own or a teammate's mother ship. The same from an uncrewed ship still does (R2-N2).
+- **Teammates.** `Waves` hurt any ship, whoever `by` is. With friendly fire off, a turret's direct shot does not hit its team (`canHit`, by the turret's team). Nothing changed here.
+- **Missions, races.** They read `Destroyed.slot()` only, so they are not affected.
+- **Bots.** `RivalBot` now holds a grudge against a gunner who shot it down. `DuelBot.grudged` falls back to the nearest enemy while that ship is destroyed, which it is while aboard. No stuck target.
+- **Stats.** See R2-B1.
+
+### R2-B1 — Brist: a gunner's results show hits but no shots
+
+- **Where.**
+  - `session` `MatchStats.accept` (`MatchStats.java:64-78`) counts `Fired.slot()` as shots, and `Damaged.by()` with cause SHOT as hits.
+  - A turret's shot is told as `SimEvent.TurretFired` (`Turrets.java:280`), with a turret id and no slot. So the gunner's shots are never counted.
+  - Since `f02b093e` their hits are: `Combat.slotOf`, `Combat.java:861`.
+  - `GameFlow` shows both in the results table (`GameFlow.java:2472-2473`) and adds them to the profile (`GameFlow.java:1083-1084`), which `profile.stats2` shows as "shots, hits".
+- **Scenario (run).** Strid, crew (0, 1). The gunner points at the enemy fighter and holds fire for 30 s. The events give 0 `Fired` for slot 1, 150 `TurretFired`, 58 SHOT `Damaged` by slot 1, and 5 kills. `MatchStats` would therefore show the gunner with 0 shots, 58 hits and 5 kills. That part is read, not run, because `MatchStats` sits in `session`.
+- **Why it matters.**
+  - This is the one match the game crews by itself.
+  - Every crewed Strid shows a person with more hits than shots. The profile keeps that for good, so any later hit rate in a profile is skewed.
+  - Before round 2 the gunner simply had nothing, which was consistent. The fix for B2 made it inconsistent.
+- **Suggested fix.** Count a crewed turret's shot as the gunner's shot. One way is to give `TurretFired` the slot it books on, or emit `Fired` for it. The other is to keep turret hits out of `hits`. Test it in `session`, or in the game test, with a crewed Strid.
+
+### R2-N1 — Not: the aim alone is not held in the sum
+
+`MotherShips.java:1017` mixes the gunner's aim into the sum. Removing just that line (P13b) leaves all tests green.
+
+- `aCrewedMatchRunsToTheSameStateTwice` catches the posts (P13).
+- Its first half compares runs whose turret headings differ too, so the aim is not seen there.
+
+The aim is state carried from step to step. A turning gunner adds to it, and while it lies outside every turret's view the barrels do not show it. A desync of the aim alone would then pass unseen until the aim came back into view.
+
+Suggested test: the same match, with the gunner turning the aim in one run and holding still in the other, while the aim stays outside both turrets' views. The ship's state must be the same and the sums different.
+
+### R2-N2 — Not: a crewed and an uncrewed ship's turrets differ toward their own team's mother-ship parts
+
+- **By reading.** `absorb` spares a part when `by` is of its team (`MotherShips.java:437`).
+  - A crewed turret's blast (an explosive turret weapon), or the wave of a ship it destroys, is booked on the gunner. It no longer hurts its own or a teammate's mother ship.
+  - An uncrewed ship's turret books on −1, so the same still hurts it.
+- **Why only a note.** Today's `enemy-carrier` turrets fire `spreader`, which has no blast. The wreck wave of a fighter killed near the ship is the one case in the shipped game. The new behaviour matches a fighter's, so it is arguably the right one.
+- **Suggested fix.** If the customer wants one rule, say it in `0117`'s decision.
+
+### R2-N3 — Not: a crewed turret's shot in flight when its ship breaks up scores for no one
+
+- **By reading.** `breakUp` sets `gunner[m] = NONE` (`MotherShips.java:777`). A turret shot fired before the break-up that destroys a ship after it is booked on −1. That ship scores nothing in Strid and counts nothing in `MatchStats`.
+- **Why only a note.** It is rare, it is the safe side (no self-credit after respawn), and a fighter's shot in flight still books on its slot after the fighter dies. If it should match that, the turret would need to remember its last gunner. Worth a line in `0117` if kept.
+
+### Not checked
+
+- `MatchStats` was read, not run (R2-B1). The event counts it would see were run.
+- Explosive turret weapons on a crewed ship (R2-N2), beyond reading. No shipped class has one.
+- Everything round 1 listed as not checked: what the crew see, the feel of flying by two, crews outside team modes and the duel, and the other team's bots and missiles.

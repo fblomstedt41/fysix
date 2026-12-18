@@ -107,6 +107,11 @@ class CrewedMotherShipTest {
    * player 3, of team 0, 300 e below it, where its starboard turret would see it.
    */
   private static MatchSetup crewed(Crew crew) {
+    return crewed(crew, true);
+  }
+
+  /** The same, the mother ship with its shield's generator or without. */
+  private static MatchSetup crewed(Crew crew, boolean shielded) {
     LevelDef level =
         TestWorlds.level(8000, 8000)
             .spawn(1000, 1000, 0)
@@ -122,7 +127,7 @@ class CrewedMotherShipTest {
             List.of(pilot(1), pilot(1), pilot(0)),
             0L,
             MatchSetup.DUEL,
-            List.of(carrier()))
+            List.of(carrier(shielded)))
         .withCrews(crew == null ? List.of() : List.of(crew));
   }
 
@@ -484,6 +489,46 @@ class CrewedMotherShipTest {
     assertEquals(ship(one).heading(), ship(swapped).heading());
     assertEquals(ship(one).aim(), ship(swapped).aim());
     assertFalse(one.stateHash() == swapped.stateHash(), "the posts are summed");
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void theGunnersAimIsInTheSumByItself() {
+    // Both turrets shot off, the gunner's aim moves nothing: turned left in one run and right in
+    // the other, the world is the same and the sums are not.
+    List<Simulation> runs = new ArrayList<>();
+    for (int run = 0; run < 2; run++) {
+      Simulation sim = Simulations.create(crewed(new Crew(0, 0, 1), false));
+      for (String turret : List.of("babord", "styrbord")) {
+        for (int k = 0; k < 40 && !part(sim, turret).destroyed(); k++) {
+          MotherShipState.Part at = part(sim, turret);
+          double out = at.y() > ship(sim).y() ? 25 : -25;
+          sim.step(
+              new TickInput(
+                  sim.tick(),
+                  List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE),
+                  List.of(new Command.Explode(at.x(), at.y() + out, 4000, 200))),
+              e -> {});
+          for (int t = 0; t < 30; t++) {
+            step(sim, PlayerInput.NONE, PlayerInput.NONE);
+          }
+        }
+        assertTrue(part(sim, turret).destroyed(), turret + " shot off");
+      }
+      assertFalse(ship(sim).destroyed());
+      PlayerInput turn = new PlayerInput(run == 0 ? -1f : 1f, 0f, 0, Float.NaN);
+      for (int t = 0; t < 60; t++) {
+        step(sim, PlayerInput.NONE, turn);
+      }
+      runs.add(sim);
+    }
+    MotherShipState a = ship(runs.get(0));
+    MotherShipState b = ship(runs.get(1));
+    assertEquals(a.parts(), b.parts());
+    assertEquals(a.x(), b.x());
+    assertEquals(a.heading(), b.heading());
+    assertFalse(a.aim() == b.aim(), "the aims differ: " + a.aim() + ", " + b.aim());
+    assertFalse(runs.get(0).stateHash() == runs.get(1).stateHash(), "the aim is summed");
   }
 
   @Test
