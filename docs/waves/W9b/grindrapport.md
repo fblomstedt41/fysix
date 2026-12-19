@@ -48,7 +48,7 @@ Done by their tests: FX_R03.14 (side thrusters), FX_R06.11 (the shield in direct
 | FX_R11.20, the ship editor | in progress | The human check below (question 3) |
 | FX_R12.05, bots that sling and curve their shots | in progress | The human check below (question 4, with 4 b or 4 c "yes"), **and** either a series that shows curved hits round a body or the customer's "yes" to decision H5. A signature on the human check is not by itself that "yes" (`krav-grind.md`, N1). |
 
-The five now have `manuell: docs/waves/W9b/grindrapport.md`, so that a signature here can move them. Until the customer has signed, they stay `pågår`.
+The five now have `manuell: docs/waves/W9b/grindrapport.md`, so that the customer's signature of their own row under "Signature" can move them; FX_R12.05 moves only if H5 is also answered "yes" or a series shows curved hits round a body. Until the customer has signed, they stay `pågår`.
 
 `./gradlew kravCheck` at `9425d1de`: green, 414 requirements, 273 done, 369 cited by tests.
 
@@ -64,7 +64,7 @@ The gate ran in five rounds after parts A–H were merged (`02a1e42a`): round 1 
 | `flyglabb-domare` | `flyglabb-grind.md` | No Hinder in any round. Brister B1–B3 (round 1: no opposition to a crewed mother ship; part H's deferrals; an own class's engine force), R2-B1, R2-B2 and R3-B1 (the helm sliding along slanted faces) closed. Round 4 and round 5: no Brist. Round 5: the step away holds the acceleration bound, the 25 e/s cap, no overlap and determinism; lab sum `0x1e14f245d0ef8b0a`, 103 of 103, 6 of 6. Two new Noteringar (R5-N1 an invisible shiver almost head on against a slanted face; R5-N2 a moon round a moving planet passes into a mother ship, older than W9b's gate and on no shipped level). |
 | `ban-och-uppdragskritiker` | `banor-grind.md` | No Hinder in any round. Brister B1 (a crewed carrier wedged in a corner), B2 (no level to try wormholes on), R2-B1, R3-B1, R3-B2, R4-B1 (a carrier wedged against the planet alone) and R4-B2 (the protocol) closed. Every shipped mission is won by its script in every round. Round 5 measured 213 wedges of nine kinds and found none held. Two new Noteringar (R5-N1 a carrier pinned by the idle other carrier at the planet, which gets out once the other moves; R5-N2 step 5 takes about 3 minutes). |
 | `telemetrianalytiker` | `telemetri-grind.md` | No Hinder in any round. Brister B1 and B2 (round 1: the wave's one new team level outside every bot measurement, and the setup for a crew stalls) and R2-B1 (bots shooting a core that takes no damage) closed. Rounds 3 and 4: no Brist. Round 4 (`ee12fb25`): the soak's 1,000 duels and 3,680 W8 lines with no problem, the slow series unchanged, no crewed match stalled in 800, bots' crashes into a crewed carrier down from 155 to 2 in 160 matches with both crewed. Two new Noteringar (R4-N1 a bot can sit pressed into its own uncrewed carrier, decision F11; R4-N2 four crashes into a crewed carrier in 320 matches). The numbers do not show whether the game is fun. |
-| `spelprovsledare` | `spelprov.md` | Rounds 1 and 2 by `spelprovsledare`: a core of about 90 minutes, a 50-minute short version, the decisions of `0111`–`0119` gathered in section 9; no Hinder, no Brist, notes N1–N8. Rounds 3, 4 and 5 were checked by the builder against `9b09345a`, `332fa502` and `ee12fb25`, after the other reviews asked for it; the requirements and levels reviews of round 5 checked those rounds' text against the code. Read, not played: no reviewer started the game. |
+| `spelprovsledare` | `spelprov.md` | Rounds 1 and 2 by `spelprovsledare`: a core of about 90 minutes, a 50-minute short version, the decisions of `0111`–`0119` gathered in section 9; no Hinder, no Brist, notes N1–N8. Rounds 3, 4 and 5 were checked by the builder against `9b09345a`, `332fa502` and `ee12fb25`, after the other reviews asked for it; the requirements review's rounds 4 and 5 and the levels review's round 5 checked rounds 3 and 4 against the code; round 5, text only, was read by the requirements review's round 6. Read, not played: no reviewer started the game. |
 
 ## Fixed after the reviews
 
@@ -83,7 +83,7 @@ Once the customer signs, and at the time decision P2 says: **ship format 6, rule
 1. **FX_R12.05's proof** (`krav-grind.md`; decision H5): the series does not show curved hits round a body; only the purpose-built scene does.
 2. **The pinned carrier** (levels R3-N2, R5-N1; flight lab R4-N2; `0117`, fourth and fifth rounds): a carrier pressed against the planet by the other, which then stands idle against it, can be held by turning one way, and rarely by every control, until the other helm moves off. It is not a lock. Whether a person finds the way out without being told is unconfirmed: step 5 of the protocol tells the players (requirements R5-N2), so only the main match can show it.
 3. **Two mother ships placed overlapping freeze** (levels R4-N4), and **a moon circling a moving planet passes into a mother ship** (flight lab R5-N2). No shipped level has either; a level made in the editor could. The fix would be for the match's check to refuse such a level.
-4. **The bots do not see a mother ship no one crews** and may fly into it, or sit pressed into a notch of its hull: 5 of the telemetry review's 880 probe matches had such a spell of 5 s or more, the longest 39 s (`telemetri-grind.md`, R4-N1; `0117`; decision F11). Seeing every mother ship would move the soak's and the balance series' figures. Four bots still crashed into a crewed carrier in 320 matches with eight ships or both carriers crewed (R4-N2).
+4. **The bots do not see a mother ship no one crews** and may fly into it, or sit pressed into a notch of its hull: 5 of the telemetry review's 880 probe matches had such a spell of 5 s or more, the longest 39 s (`telemetri-grind.md`, R4-N1; `0117`; decision F11). Seeing every mother ship would move the soak's and the balance series' figures. In the telemetry review's probes, a scripted crew, idle, still or steering, lost its carrier in about 30–40 s and won none of 360 matches (R3-N3; flight lab R3-N2). Moderskeppen's row in the balance series is 0.25 points inside its band (R2-N3), so a "yes" to F11 could take it out. Four bots still crashed into a crewed carrier in 320 matches with eight ships or both carriers crewed (R4-N2).
 5. **No shipped level has a wormhole or a wall that wears** (decisions D5, E1). The duel of the human check needs a level made in the editor (protocol part 2 A).
 6. **The shield in directions has no editor** (decision C3), and under `Riktad sköld` the classes are out of balance: the bomber takes 17.5 % against the defender (decision C1).
 7. **Architecture notes** (`arkitektur-grind.md`, round 5's list): the `MatchSetup` row's status in `granssnitt.md`; a `static {}` block fills a map in `LevelV9ToV10`, as in two W9 migrations; the plan's W10 section names only `ShipState.side` among W9b's changed records; `0118`'s question 3 does not name side thrusters; `moduler.md`'s `format` row cites version numbers no test holds; the step apart keeps its own list of obstacles (R5-N1); and the parts' carried notes.
@@ -93,7 +93,7 @@ Once the customer signs, and at the time decision P2 says: **ship format 6, rule
 
 ## Questions for the customer
 
-The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** P2 first: it decides when the freeze comes. **H5** decides FX_R12.05's status. They need no play and can be answered in the chat.
+The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** P2 first: it decides when the freeze comes. **H5** is needed, beside question 4 and the signature, before FX_R12.05 can be `klar`. They need no play and can be answered in the chat.
 
 ## The human check
 
@@ -112,12 +112,19 @@ And for all four: nothing named "must change before W10". Play on `w9b-gate` (or
 
 ## Signature
 
-None yet. The gate is passed when the customer has answered questions 1–4 and signed here (`spelprov.md`, sections 12 and 13, has the form). If the answers come in the chat, the builder copies them here word for word, as `docs/adr/0009` says, and says where.
+None yet. A requirement moves to `klar` only on its own row below. A row left empty, "not tried" or "not passed" moves nothing. A signature in `spelprov.md` section 13 is copied here, word for word. The gate is passed when the customer has answered questions 1–4 and signed here (`spelprov.md`, sections 12 and 13, has the form). If the answers come in the chat, the builder copies them here word for word, as `docs/adr/0009` says, and says where.
 
 | | |
 |---|---|
 | Played by | |
 | Date | |
 | Build (commit) | |
-| Result | |
+| FX_R03.13, question 1 (passed / not passed / not tried) | |
+| FX_R07.03.15, question 2 c | |
+| FX_R07.07, question 2 d | |
+| FX_R11.20, question 3 | |
+| FX_R12.05, question 4, with 4 b or 4 c "yes" | |
+| FX_R12.05, decision H5 (yes / no / not answered; without "yes", FX_R12.05 stays `pågår` whatever is signed) | |
+| FX_R03.14, FX_R06.11, FX_R06.12 (already `klar`), questions 2 a, 2 b, 2 e | |
+| Must change before W10 | |
 | Signature of the customer | |

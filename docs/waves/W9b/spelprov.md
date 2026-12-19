@@ -4,7 +4,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 **All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you answer it. Answer in the chat whenever you like, for example "1: yes 4 4 yes, 2: 4 3 4 4 3, 3: yes yes 4 3, 4: yes no yes 4". Or write in `docs/waves/W9b/spelprov-anteckningar.md`. A form to copy is in section 12, and the signature line is in section 13.
 
-**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship, and round 4 at `332fa502`: the helm's slide along slanted faces (`f692d493`), two helms drawing apart (`e0312b79`) and a carrier no longer wedged at the planet (`332fa502`). I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. What changed in rounds 2 to 4 is listed at the end ("Round 2", "Round 3", "Round 4").
+**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship, and round 4 at `332fa502`: the helm's slide along slanted faces (`f692d493`), two helms drawing apart (`e0312b79`) and a carrier no longer wedged at the planet (`332fa502`). I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. Round 5, at `ee12fb25`, changed text only. What changed in rounds 2 to 5 is listed at the end ("Round 2", "Round 3", "Round 4", "Round 5").
 
 **Already settled, so not asked again** (`docs/adr/0111`, your answer of 2026-12-17, "ja, bygg W9b"): W9b is built now, before W9's gate, on its own branch, as the plan's section proposes. You accepted that section without checking it yourself. You may still change its human check (question P1, section 9).
 
@@ -49,7 +49,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
   - **A thing rated 1 or 2:** it becomes a value to try or a fix, and that part is played again on a later build.
   - **A thing not tried** (for example no second person): that sentence of the check stays open, and only that part is played later.
   - **A fault** (a crash, a hang, a thing that does not do what this protocol says): it becomes a fix, with a test that shows it.
-- **The requirements.** FX_R03.14, FX_R06.11 and FX_R06.12 are already `klar` by their tests. Your answers may still change their values. FX_R03.13, FX_R07.03.15, FX_R07.07 and FX_R11.20 stay `pågår` until you have answered their question and signed. **FX_R12.05 needs more:** question 4 b or 4 c answered "yes", and decision H5 (section 9). None of the eight has a `manuell:` line yet (section 11, N4).
+- **The requirements.** FX_R03.14, FX_R06.11 and FX_R06.12 are already `klar` by their tests. Your answers may still change their values. FX_R03.13, FX_R07.03.15, FX_R07.07 and FX_R11.20 stay `pågår` until you have answered their question and signed. **FX_R12.05 needs more:** question 4 b or 4 c answered "yes", and decision H5 (section 9). The five in progress point their human check at `docs/waves/W9b/grindrapport.md` (`manuell:`), where your signature is copied, a row per requirement.
 - **The decisions (section 9) decide nothing for the gate.** They become changes, values to try or proposed changes to requirements. **Eleven are wanted before the gate:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3. Ship format 6, rule format 2, level format 10 and bots format 5 freeze at the gate, and an answer that changes them afterwards needs a new version. P2 decides when that freeze comes: after W9's gate, as the builder proposes, or at W9b's own. Unanswered, a format freezes as built, and a later answer that changes it takes a new version.
 - **No answer stops the build.** The W9b gate is passed only when you have answered questions 1–4 and signed section 13.
 
@@ -383,14 +383,14 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 
 | Requirement | Status now | Part | Question | What moves it |
 |---|---|---|---|---|
-| FX_R03.13 mother ship by two | `pågår` | 6 | 1 | your answer and signature, and a `manuell:` line; F10–F11 may change what the bots and the rules do to it |
+| FX_R03.13 mother ship by two | `pågår` | 6 | 1 | your answer and signature; F10–F11 may change what the bots and the rules do to it |
 | FX_R03.14 side thrusters | `klar` (tests) | 4 a | 2 a | already `klar`; A1–A3 may change values |
 | FX_R06.11 shield in directions | `klar` (tests) | 4 b | 2 b | already `klar`; C1–C3 may change it |
 | FX_R06.12 Bara laser | `klar` (tests) | 5 | 2 e | already `klar`, on B1's reading; B1–B5 may change it |
-| FX_R07.03.15 wormholes | `pågår` | 2 A, 4 c | 2 c | your answer and signature, and a `manuell:` line |
-| FX_R07.07 walls that wear | `pågår` | 2 A, 4 d | 2 d | your answer and signature, and a `manuell:` line |
-| FX_R11.20 ship editor | `pågår` | 2 B–C | 3 | your answer and signature, and a `manuell:` line; G9 settles the format's bounds |
-| FX_R12.05 bots sling and curve | `pågår` | 3 | 4 | your answer with 4 b or 4 c "yes", H5, your signature, and a `manuell:` line |
+| FX_R07.03.15 wormholes | `pågår` | 2 A, 4 c | 2 c | your answer and signature |
+| FX_R07.07 walls that wear | `pågår` | 2 A, 4 d | 2 d | your answer and signature |
+| FX_R11.20 ship editor | `pågår` | 2 B–C | 3 | your answer and signature; G9 settles the format's bounds |
+| FX_R12.05 bots sling and curve | `pågår` | 3 | 4 | your answer with 4 b or 4 c "yes", H5, your signature |
 
 ## 11. For the builder: what was checked, and findings
 

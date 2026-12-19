@@ -639,3 +639,156 @@ The worktree is clean apart from this section: every plant was reverted, and I c
 - Carried and accepted, no action needed: **N4** (the line between `klar` and `pågår`; the gate report should say the human check covers all eight) and **N6** (the part audits' Noteringar).
 
 Every Brist of every round (B1–B4, R2-B1, R3-B1, R4-B1) is closed.
+
+## Round 6
+
+Audited on 2026-12-19 at `27526346` ("docs(waves): the W9b gate report; the gate waits for the customer"), on top of `9425d1de`, `c8f60651` and `ee12fb25`. I worked in a detached worktree. I read `docs/waves/W9b/grindrapport.md` in full, and `git show 27526346` for `README.md`, `docs/krav/krav.yaml` and `docs/krav/matris.md`. I also read `git diff 332fa502 9425d1de` for `0117` and `spelprov.md`; `spelprov.md`'s "Decided in advance" and sections 8, 9 (H), 10, 11, 12 and 13 as they now stand; the plan's W9b section; `0112`'s addendum on the freeze; `0119` question 5; the verdicts and open findings of every round of the six other gate reviews; and `docs/waves/W9/grindrapport.md`'s signature section, for precedent.
+
+### Verdict, round 6
+
+**No Hinder. The statuses are right: 3 `klar`, 5 `pågår`, and the five `manuell:` lines move nothing by themselves. The report's account of FX_R12.05 and of H5 matches N1. R5-N1 is closed and R5-N2 is carried. One new Brist (R6-B1): the signature block has one "Result" for everything, with no row per requirement and no place for H5, which is what N1 asked for. Five new Noteringar.**
+
+The statuses are those of round 5. `git diff 9425d1de 27526346 -- docs/krav/krav.yaml` adds only the five `manuell: docs/waves/W9b/grindrapport.md` lines, to FX_R03.13, FX_R07.03.15, FX_R07.07, FX_R11.20 and FX_R12.05. No `status:` line changed. The three `klar` requirements have no `manuell:`, which is right, because they rest on their tests. The report's "Signature" is empty. `spelprov.md` section 13 still reads "**Not signed.**"
+
+### Runs
+
+- **`./gradlew kravCheck` at `27526346`:** exit 0, `414 requirements, 273 done, 369 cited by tests`. That is the report's figure for `9425d1de`, and it is the same as in rounds 1–5. `kravCheck` includes the check that `matris.md` is what `kravGenerate` makes. So the five rows' new "Mänsklig kontroll" cells are in step with `krav.yaml`.
+- **Counted in the tree, not run:** the test methods tagged `render` in `client-gdx` (11 + 48 + 5 + 1 + 16 + 1 = 82), tagged `slow` (18) and tagged `timed` (5). These agree with the report's 82, 18 and 5. I did not count the 1,944 fast tests or the 2,049 in all, which come from a build output I do not have.
+- **No code has changed since round 5.** `git diff --stat 332fa502 9425d1de` touches only `0117`, `spelprov.md` and the review reports, and `27526346` only documents. So I ran no tests.
+
+### Round 5's findings, and the open round-1 notes
+
+| Finding | Closed? | What I checked |
+|---|---|---|
+| R5-N1: `0117` Q11 and "How to try it" lag the protocol | **Closed** | `c8f60651` adds to `0117` Q11 the bullet "every bot keeps clear of the parts of every crewed mother ship, its own team's too, but it does not see a mother ship no one crews", and the question "Should the bots also keep clear of a mother ship no one crews? … is the protocol's decision F11". "How to try it" points to part 6, steps 3 and 5, and says "that protocol governs where it and this note differ". The report's krav row says "fixed in `c8f60651`", which is right. |
+| R5-N2: "finds the other way" unconfirmed | **Carried** | Open point 2: "Whether a person finds the way out without being told is unconfirmed: step 5 of the protocol tells the players (requirements R5-N2), so only the main match can show it." The protocol's round 5 says the same. |
+| N1: signature lines, `manuell:`, FX_R12.05 | **Mostly met; R6-B1** | The `manuell:` lines are there and point at the report, as W9's do. The FX_R12.05 row (line 49) says what N1 asked: "the human check below (question 4, with 4 b or 4 c "yes"), **and** either a series that shows curved hits round a body or the customer's "yes" to decision H5. A signature on the human check is not by itself that "yes"". Open point 1 and the plan table's "Partly met" agree. That matches `0119` question 5 (H5), the protocol's "FX_R12.05 needs more" and section 10. What is missing is a row per requirement where the customer signs (R6-B1). |
+| N2: questions before the freeze | **Met** | Line 96 lists the eleven, P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3, the same as `spelprov.md` "Decided in advance" and section 12's form, and asks for them before the gate. |
+| N4: the human check covers all eight | **Met** | Line 41: the three `klar` ones "are still part of the plan's human check … a "no" on question 2 a, 2 b or 2 e would leave a done requirement with a failed check". |
+| N6: the part audits' Noteringar | **Left out; acceptable** | I called them "carried and accepted, no action needed" in round 5. None bears on a requirement's text or on a question to the customer. See R6-N3 for those that do. |
+| N7: README | **Met, with R6-N4 and R6-N5** | Five W9b rows (`README.md` lines 60–64). Each claims only what `check` shows, but two rows have small gaps. |
+
+### The gate report, claim by claim
+
+"Checked" means that I read it against the source named. "Not checked" means that it is the builder's run, and I had no way to check it.
+
+| Place | Claim | Verdict |
+|---|---|---|
+| Line 3 | The code at `9425d1de` is `332fa502`'s | **Checked** (`git diff --stat`) |
+| Line 5 | Every Brist fixed and checked again; no Hinder; no person has seen W9b | **Checked** against each review's rounds: every Brist was closed by the review that raised it in a later round |
+| Lines 9–19 | The runs, the load, the figures for `check`, `labb`, `soak`, `perf` and the smoke test | **Not checked**, except as follows. The counts 82, 18 and 5 match the tree. The lab's 103 / 6 / `0x1e14f245d0ef8b0a` and the soak's headline (1,000 duels, 17,104,104 steps, 879 / 121 / 335, 3,680 W8 lines) match the flight lab's round 5 and the telemetry review's round 4, which ran the same code. Time, perf and smoke figures are the builder's alone. |
+| Line 21 | No mother ship, wormhole or wall that wears drawn in the real window | Agrees with the smoke row (a duel between two bots) and with `README.md`'s W3 row. Not re-read in the code. |
+| Lines 27–35 | The plan's automatic proof | **Checked** against the plan's W9b section, row by row. "Met, **except** the shield in directions" (C3) and FX_R12.05's "**Partly met**" are the honest verdicts of rounds 1–5. `EditorShipTest` is in `client-core`, and the plan asks for `editor-core`, but `ShipDocumentTest` (in `editor-core`) builds, saves, reads and flies, so the row stands. |
+| Lines 39–53 | 3 done, 5 in progress; what each lacks; `manuell:`; `kravCheck` | **Checked** (`krav.yaml`, `kravCheck`). Line 51's "so that a signature here can move them" is too broad for FX_R12.05 (R6-B1). |
+| Line 57 | The five rounds and their commits | **Checked** for this review. |
+| Lines 61–66 | Each review's verdicts, Brister and new Noteringar | **Checked** against the reports' verdicts and findings. The architecture, image, flight-lab, levels and telemetry rows give the right IDs and figures, among them 213 wedges (levels round 5), 155 → 2 in 160 (telemetry round 4) and 0.0006 e (flight lab R5-N1, 0.00056 e). |
+| Line 67 | The protocol's rounds 3–5 "checked … against the code" by the requirements and levels reviews of round 5 | **Says more than was done** (R6-N1) |
+| Lines 71–75 | Fixed after the reviews, with commits | **Checked** against the commit list and `0117` / `0118`'s addenda |
+| Line 79 | What freezes, and the W9 versions frozen if W9b's gate is first | **Checked** against `0112`'s addendum (level 9, tuning 9, settings 3, records 2, profiles 2) |
+| Lines 83–92 | Open points | **Checked** against each review's open findings. Points 1–10 are each sourced correctly. What is left out: see R6-N3. |
+| Line 96 | The eleven; "**H5** decides FX_R12.05's status" | The eleven are right. The H5 sentence is short of line 49 (R6-B1). |
+| Lines 100–111 | The plan's check, the protocol's conditions 1–4, its times, and what a builder cannot verify | **Checked**, word for word, against the plan and "Decided in advance" |
+| Lines 113–123 | Signature | R6-B1 |
+
+### README's W9b rows
+
+| Row | Claim | Verdict |
+|---|---|---|
+| Line 60 | Side thrusters; `Riktad sköld` in four parts; `Bara laser` "där alla spelare bara har laser och en träff förstör ett skepp" | Shown by the tests named, for the players' own ships. **Too broad** for a mother ship and its gunner (R6-N4). It does not claim balance under `Riktad sköld`, which is right. |
+| Line 61 | Wormholes keep the speed; walls worn by shots, blasts and ships; level format 10 and the editor; no shipped level has them | **Shown** (`WormholeTest`, `WornWallTest`, the format, editor and lab tests). It says that no one has flown them. |
+| Line 62 | A mother ship for two in Strid on Moderskeppen; the other team's bots go after it; it plays back | **Shown** (`CrewedMotherShipTest`, `CrewedMotherShipGameTest`, and the untagged `CrewedMotherShipBotsTest` in `ai`, rightly cited as a test and not as a requirement's evidence). It says less than `0117`, where any team mode on a level with mother ships crews it, which is fine. |
+| Line 63 | The ship editor: shape, values and bounds in format 6; saved, read and flown | **Shown** (`EditorShipTest`, `ShipDocumentTest`, `ShipBoundsFormatTest`, `ShipShapeFormatTest`) |
+| Line 64 | Bots sling and aim past or round a planet; lower levels do not; curved hits only in a scene | **Shown, as worded.** The evidence column names the gap, as N7 asked. The row lacks the "no person has seen it" line the other four rows carry (R6-N5). |
+
+### R6-B1 (Brist): the signature block has one "Result" for everything, and no place for H5
+
+- **What.**
+  - `grindrapport.md` lines 117–123: one table with "Played by", "Date", "Build (commit)", "Result" and "Signature of the customer". There is no row per requirement and no row for decision H5. W9's gate report has the same table, so this follows a precedent.
+  - N1 asked, in every round since round 1, for "one line per requirement for the customer's 'FX_R…: godkänt av <namn> <datum>'", and that for FX_R12.05 "the line must say that the signature covers the human check only".
+  - Line 49 says this for FX_R12.05 in the requirements table. But line 51 then says "so that a signature here can move them", and line 96 says "**H5** decides FX_R12.05's status". Neither is quite line 49: a signature alone cannot move FX_R12.05, and H5 alone cannot decide it.
+  - The protocol foresees a partial result: "A thing not tried (for example no second person): that sentence of the check stays open, and only that part is played later." A single "Result" cell cannot record that, for example, part 6 was not played while parts 2–5 passed.
+- **Why it matters.** All five `manuell:` lines now point at this one signature. `CLAUDE.md` rule 1 lets a requirement become `klar` on "en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på". A builder who later reads "Result: passed" and a signature could set all five `klar`, FX_R12.05 too, with H5 unanswered. Or they could set FX_R03.13 `klar` after a sitting without a second person. Each requirement needs its own row, so that the signature says what it covers.
+- **Fix.** These are the exact sentences to change in `grindrapport.md`:
+  - Line 51: "The five now have `manuell: docs/waves/W9b/grindrapport.md`, so that a signature here can move them." → "The five now have `manuell: docs/waves/W9b/grindrapport.md`, so that the customer's signature of their own row under "Signature" can move them; FX_R12.05 moves only if H5 is also answered "yes" or a series shows curved hits round a body."
+  - Line 96: "**H5** decides FX_R12.05's status." → "**H5** is needed, beside question 4 and the signature, before FX_R12.05 can be `klar`."
+  - Line 115, after "None yet.": add "A requirement moves to `klar` only on its own row below. A row left empty, "not tried" or "not passed" moves nothing. A signature in `spelprov.md` section 13 is copied here, word for word."
+  - In the table, replace the row "| Result | |" with:
+    - "| FX_R03.13, question 1 (passed / not passed / not tried) | |"
+    - "| FX_R07.03.15, question 2 c | |"
+    - "| FX_R07.07, question 2 d | |"
+    - "| FX_R11.20, question 3 | |"
+    - "| FX_R12.05, question 4, with 4 b or 4 c "yes" | |"
+    - "| FX_R12.05, decision H5 (yes / no / not answered; without "yes", FX_R12.05 stays `pågår` whatever is signed) | |"
+    - "| FX_R03.14, FX_R06.11, FX_R06.12 (already `klar`), questions 2 a, 2 b, 2 e | |"
+    - "| Must change before W10 | |"
+
+### R6-N1 (Notering): line 67 says that the reviews checked the protocol's round 5, and no review did
+
+- **What.** Line 67: "Rounds 3, 4 and 5 were checked by the builder against `9b09345a`, `332fa502` and `ee12fb25` … the requirements and levels reviews of round 5 checked those rounds' text against the code."
+  - My round 4 read the protocol's round 3 (R3-B1 closed).
+  - My round 5 and the levels review's round 5 read its round 4, which `ee12fb25` added.
+  - Its round 5 came in `c8f60651` and `9425d1de`, after those reviews. No review has read it.
+- **What I checked now.** I read the round-5 changes in this round. Step 5's "about 3 min" and "the other helm drives off" agree with `0117`'s fifth round and with `banor-grind.md` R5-N1 and R5-N2 (first touch at 59.4 s, all 7 controls free once the other moves). Step 3's shiver, "far less than a pixel", agrees with `flyglabb-grind.md` R5-N1 (at most 0.00056 e). The code did not change. So there is nothing wrong in the protocol's text. Only the report's sentence about who checked it is wrong.
+- **Fix.** Line 67: "the requirements and levels reviews of round 5 checked those rounds' text against the code." → "the requirements review's rounds 4 and 5 and the levels review's round 5 checked rounds 3 and 4 against the code; round 5, text only, was read by the requirements review's round 6."
+
+### R6-N2 (Notering): the protocol still says that no requirement has a `manuell:` line
+
+- **What.** `27526346` adds the `manuell:` lines but does not touch `spelprov.md`.
+  - `spelprov.md` line 52 still says "None of the eight has a `manuell:` line yet (section 11, N4)".
+  - Section 10 (lines 386–393) still lists "and a `manuell:` line" as missing for the five.
+  - Line 7 says "What changed in rounds 2 to 4 is listed at the end", though a round 5 is there. It also does not name `ee12fb25` among the builds it was checked against.
+- **Why it matters.** It is the customer's text. It now says less than is true, not more, so nothing is claimed without proof. But the customer reads that something is still to be done that has been done.
+- **Fix.**
+  - Line 52: "None of the eight has a `manuell:` line yet (section 11, N4)." → "The five in progress point their human check at `docs/waves/W9b/grindrapport.md` (`manuell:`), where your signature is copied."
+  - Section 10: drop ", and a `manuell:` line" from the five rows.
+  - Line 7: "and round 4 at `332fa502`: …" add ", and round 5 at `ee12fb25`, text only"; and "rounds 2 to 4" → "rounds 2 to 5" (adding ", "Round 5"" to the list).
+
+### R6-N3 (Notering): two open findings that bear on the customer's answers are not in the open points
+
+- **What.** Every review's open Noteringar are in the report or summarised there, with two exceptions that bear on questions the customer answers:
+  - **A scripted crew loses its carrier in about 30–40 s, whatever it does** (`telemetri-grind.md` R3-N3, "Stands" in round 4: "The crew won 0 of 360 four-ship matches with two people aboard"; `flyglabb-grind.md` R3-N2, open "for the human check"). The report gives only "no crewed match stalled in 800". The protocol gives 30–48 s for an idle crew, but not that a crew that steers and fires does no better. That bears on question 1 e and F11.
+  - **The Moderskeppen row of the balance series sits 0.25 points inside its band** (`telemetri-grind.md` R2-N3, "Stands, unchanged" in round 4). Open point 4 says that seeing every mother ship "would move the soak's and the balance series' figures". It does not say that the row could then leave its band. That bears on F11.
+- **Rightly left out, in my judgement:**
+  - my N6 and the architecture review's part notes, which the report summarises as "the parts' carried notes";
+  - the flight lab's round-1 N2 and N4 and the levels review's round-1 notes, which the protocol covers or which touch no question;
+  - the image review's N1–N3 (the side exhaust and a hard bot's shots are in no image). These are for the human check, which line 111 covers in general terms.
+- **Fix.** Add to open point 4: "In the telemetry review's probes, a scripted crew, idle, still or steering, lost its carrier in about 30–40 s and won none of 360 matches (R3-N3; flight lab R3-N2). Moderskeppen's row in the balance series is 0.25 points inside its band (R2-N3), so a "yes" to F11 could take it out."
+
+### R6-N4 (Notering): README's `Bara laser` row is too broad for a mother ship
+
+- **What.** `README.md` line 60: "regeluppsättningen `Bara laser` där alla spelare bara har laser och en träff förstör ett skepp". Under the rule set, a mother ship keeps its turrets' weapons and its parts' hulls (`0117`, "What the rule sets do to a mother ship"; `CrewedMotherShipTest.underTheRuleSetsAMotherShipKeepsItsTurretsWeaponsItsPartsHullsAndItsOneShield`). So a player at the guns fires the carrier's own weapons (`flyglabb-grind.md` N3), and one hit does not destroy a mother ship.
+- **Why it matters.** It is a small case, and it is decision F10 for the customer. But the README is the one place that says "det här fungerar".
+- **Fix.** "regeluppsättningen `Bara laser` där alla spelare bara har laser och en träff förstör ett skepp" → "regeluppsättningen `Bara laser` där varje spelares eget skepp bara har laser och en träff förstör det; ett moderskepp och dess torn följer inte regeluppsättningen (`docs/adr/0117`)".
+
+### R6-N5 (Notering): README's bots row does not say that no person has seen it, and "Läget just nu" stops at W8
+
+- **What.**
+  - `README.md` line 64 ends "… inte i serien (`docs/waves/W9b/grindrapport.md`)". Rows 60–63 each say what no person has tried. Row 64 does not.
+  - Line 5, "Läget just nu", lists W2–W8 as waiting for the customer, and names neither W9 nor W9b. That was so before this commit too, for W9.
+- **Why it matters.** Neither claims too much. But a reader of row 64 alone may take it that the sling has been seen, and a reader of line 5 does not learn that W9b exists or waits.
+- **Fix.**
+  - Line 64: add, after "inte i serien": ". Ingen människa har sett boten slunga sig eller sikta runt en planet".
+  - Line 5: after "… och W8 (lag, lägen och skepp)", add "; W9 (ljud, paket, Flykten) och W9b (de åtta Kan-kraven) är byggda och granskade och väntar likaså", and change "Ingen människa har sett W2 till W8 i rörelse" to "W2 till W9b".
+
+### Not checked in round 6
+
+- **Not run:** `quick`, `check`, `labb`, `soak`, `perf`, the smoke test and any test. The builder's figures for these at `9425d1de` (2,049 tests and 1,944 fast, the times, the perf and smoke figures, and the load) are taken as written. I checked only the counts 82, 18 and 5 in the tree, and those figures that the reviews measured on the same code.
+- **Not re-read in the code:** that the smoke test draws no mother ship, wormhole or worn wall (line 21).
+- **Not mine:** the soundness of the other reviews' own measurements. I checked only that the report quotes them correctly.
+- **Not done:** I did not start the game.
+
+The worktree is clean apart from this section. I checked with `git status`.
+
+### Verdict
+
+**No Hinder.**
+- The statuses stand: 3 `klar` (FX_R03.14, FX_R06.11, FX_R06.12) on their tests, and 5 `pågår` (FX_R03.13, FX_R07.03.15, FX_R07.07, FX_R11.20, FX_R12.05). The five `manuell:` lines point at the report. Nothing is signed, so they move nothing. `kravCheck` is green, and the matrix is in step.
+- The report's account of FX_R12.05 and H5 (lines 34, 49 and 83) matches N1 and `0119` question 5. R5-N1 is closed and R5-N2 is carried. N2 and N4 are met, and N7 is met with two small gaps.
+- One new Brist, R6-B1: give each requirement, and H5, its own row in the signature block, and bring lines 51 and 96 into line with line 49. It should be fixed before the customer signs.
+- Five new Noteringar:
+  - R6-N1: line 67 credits the reviews with reading the protocol's round 5;
+  - R6-N2: the protocol still says that there are no `manuell:` lines;
+  - R6-N3: two telemetry and flight-lab notes that bear on 1 e and F11 are not in the open points;
+  - R6-N4: README's `Bara laser` row and the mother ship;
+  - R6-N5: README's bots row and "Läget just nu".
+- Every Brist of rounds 1–5 is closed.
