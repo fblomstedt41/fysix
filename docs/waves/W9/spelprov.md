@@ -6,6 +6,16 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
 
 **The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-11 in the files and code of commit `f37d628`, and checked again on 2026-12-16 against commit `226b2d88`, the tip of branch `w9`. The commits between them change no file under `assets/`, no screen text, no menu row and no key. What a player sees changed in three ways: the teams' marks (4.5, 8 E), the team bots' tasks (8 E), and heaps at rest (4.6). I did not start the game, build the package or run Gradle. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers.
 
+**Checked again on 2026-12-19, after the merge.** On your word "slå ihop allt" everything built now lies in the one folder `fysix2`, on the branch `main` (`docs/adr/0122`). That is where you play, and the build is `main` at `76fffde8`, which also holds wave W9b. I read this protocol against it, by reading and `git` only: every menu route and count, every word on screen, every key and every level fact below still holds, but for one count (the team levels that play `pursuit` are now six). W9b adds rows, choices and tools beside the ones named here; the notes marked *W9b* say where you meet them. The last section lists what was read and changed.
+
+**W9b is in this build too. None of it is asked here** (it has its own protocol, `docs/waves/W9b/spelprov.md`, signed after this one, `0120`). What you may meet while you judge W9:
+- **The row `Regler`** in the match setup has four choices, not two: `Modern`, `Klassisk`, `Bara laser`, `Riktad sköld`. No part below changes it. Leave it at what it shows (`Modern` in a duel). Under the two new ones the game plays differently: one laser hit destroys a ship, or the shield lies in four parts.
+- **Strid's `Bana` list** ends with a new level, `Moderskeppen`. There the people of a team go aboard a mother ship instead of flying their own ships. Keep `Dubbelstjärnan` (the first) where this protocol says Strid.
+- **The bot at `svår`** now slings itself round planets in a duel and bends its shots round them, in a duel and in the team modes (`0119`). `lätt` and `medel` choose neither. This protocol uses `medel` (2 A), and the team modes' bots fly at `medel` (8 E).
+- **Side thrusters.** `Styrning, spelare 1` to `4` each have two more rows, `Sidomotor vänster` and `Sidomotor höger` (as shipped O and P for player 1, Z and C for player 2, and the d-pad's left and right on a gamepad). Only the class `spanare` has them.
+- **The editor** has two more tools: `.` (`maskhål`) and `,` (`skepp`). `,` shows a ship class in place of the level; V brings the level back. A wall's panel has one more row, `Seghet`.
+- **Your own ship classes,** if you have saved any in the editor, come last on a player's ship row as `… (egen)`.
+
 **Already settled, so not asked again** (`docs/adr/0107`, your answers of 2026-12-11): the five menu and text requirements are yours; Titillium Web stays; the ghost is kept per profile; the slowdown happens with one person at the screen and never with fewer flashes; Flykten was made a little easier; Belägringen got a body. This protocol asks only what those answers left open: how each thing sounds, looks and feels.
 
 ## On one page
@@ -116,11 +126,13 @@ The log goes to `flygningar/spelprov-w9.log`. Every match is saved in `flygninga
 |---|---|---|
 | `drift` | A minor, 76 beats a minute, slow and open | every mission but Flykten and Belägringen |
 | `orbit` | D minor, 100 a minute, the standard | the duels, the races, Vågor |
-| `pursuit` | E minor, 132 a minute, fast | the five team levels, Belägringen, Flykten |
+| `pursuit` | E minor, 132 a minute, fast | the six team levels (the sixth is W9b's `Moderskeppen`), Belägringen, Flykten |
 
 ### A. A duel against a bot: Orbit, the gravity tone, the thump (10 min)
 
 `Spela` (Enter). `Läge` stays `Duell`, `Bana` `Tvillingarna` (the first). On `Spelare 2` press Right until it reads `bot …, medel`. `Starta`.
+
+*W9b:* stop at `medel`. One more step is `svår`, which in this build slings round the planets and bends its shots (`0119`). It is W9b's to judge, not this part's.
 
 1. **The gravity tone.** Fly slowly down toward one of the two planets until you nearly touch it, then away into open space. Then hover close to the small moon. Does the hum come and grow as you near a planet? Does it tell you anything? Is it felt, or does it drone?
 2. **The music.** At first, far from the bot, you should hear calm alone. Fly toward the bot: tension comes in within 900 e. Fire at it: battle comes in. Then fly far away and wait about ten seconds: the layers should go out again. Do they sound calm, tense and like battle? Do they sit together as they come in?
@@ -145,7 +157,7 @@ Drift: 1-5 …   would you keep it on for a long mission? …
 
 ### C. Pursuit (in parts 3 and 7)
 
-You hear Pursuit in Flykten (part 3), with no enemies, so the calm layer only. You hear all of its layers in Belägringen (part 7). If you skip part 7, play one Strid on Dubbelstjärnan against bots for two minutes: `Läge` Right five times from `Duell`, `Skepp 4`, with `Spelare 2` to `4` as `ingen`. Answer for Pursuit after those.
+You hear Pursuit in Flykten (part 3), with no enemies, so the calm layer only. You hear all of its layers in Belägringen (part 7). If you skip part 7, play one Strid on Dubbelstjärnan against bots for two minutes: `Läge` Right five times from `Duell`, `Skepp 4`, with `Spelare 2` to `4` as `ingen`. `Bana` stays `Dubbelstjärnan`, the first (*W9b:* not `Moderskeppen`, the last, where you would go aboard a mother ship). Answer for Pursuit after those.
 
 ```
 Pursuit: 1-5 …   battle layer like battle: …
@@ -208,9 +220,9 @@ Stutter: …   must change before the game is handed over: …
 
 ## 5. The package on another Mac (20 min)
 
-**This part decides the check:** question 6. `./gradlew :desktop:packageCheck` already starts the package on the builder's Mac from an empty folder and fails unless the menu comes within 5 s (`docs/adr/0102`). A computer that already has Java cannot show that a player needs none.
+**This part decides the check:** question 6. `./gradlew :desktop:packageCheck` already starts the package on the builder's Mac from an empty folder and fails unless the menu comes within 5 s (`docs/adr/0102`). A computer that already has Java cannot show that a player needs none. *After the merge:* the builder ran it on the merged build, `main` at `76fffde8`, on 2026-12-19: passed, the main menu drawn 2.95 s after the start, nothing logged as a warning or an error (`grindrapport.md`, addendum of 2026-12-19).
 
-**The builder prepares it** (ask for it before the sitting): `./gradlew :desktop:appImage` on the commit you play, then `ditto -c -k --keepParent desktop/build/package/image/Fysix2.app Fysix2.zip`. It is about 67 MB, for Apple silicon only; it does not run on an Intel Mac. It is not signed by a developer account.
+**The builder prepares it** (ask for it before the sitting): `./gradlew :desktop:appImage` in the folder `fysix2`, on the commit of `main` you play, then `ditto -c -k --keepParent desktop/build/package/image/Fysix2.app Fysix2.zip`. Built from `76fffde8` on 2026-12-19, the program is 65 MB and the zip 46.8 MB; that zip lies beside the folder `fysix2`, as `Fysix2.zip`. It is for Apple silicon only; it does not run on an Intel Mac. It is not signed by a developer account.
 
 **On the second Mac:**
 1. **Check that it has no Java.** In Terminal: `/usr/libexec/java_home -V`. It should say it cannot find any Java (macOS words this in its own way). If a Java is listed, the Mac does not show the point: use another, or note it.
@@ -278,6 +290,8 @@ Bend instead: (yes / no / cannot say)   the moon's look: …
 4. **F5** (`Provspela`) and fly through the level.
 5. Leave without saving: Ctrl+N twice. **Do not use `Spara`** on a shipped level.
 
+*W9b:* the keys above are unchanged. Two tools are new, `.` (`maskhål`) between `dekor framför` and `byggblock`, and `,` (`skepp`) last. They are not part of this. If you press `,` by mistake the canvas shows a ship class instead of the level: press V to get the level back.
+
 - Does the decor read as far behind and near in front as the camera moves?
 - Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow?
 - Does decor in front hide a ship or a shot too much?
@@ -318,7 +332,7 @@ A duel of two people on `Månringen`. Fly far apart until the screen splits, the
 
 **Why.** When one person plays Håll zonen with bots, the person's side wins about three matches in four among bots on Fyrklövern (`docs/adr/0109`, `0110`). The cause is the order in which the named bots are dealt to the teams, not your seat. You chose to keep it and let the playtest ask whether it feels wrong (`0110`). Since 2026-12-11 a team's least cautious bot holds the zone and the others contest; on a level with one zone, such as Fyrklövern, that does not change the lean.
 
-`Spela`, `Läge` Right nine times from `Duell`: `Håll zonen`. `Bana` Right twice from `Månkarusellen`: `Fyrklövern`. Keep `Mål` `först till 60 poäng`, `Tid` `3 min`, `Skepp` `4` and `Lag` `två lag`. On `Spelare 2` press Right until it reads `ingen`. You fly with one bot against two. Play two or three matches. The score line reads `Röda … - Blå …`; you are on the red team.
+`Spela`, `Läge` Right nine times from `Duell`: `Håll zonen`. `Bana` Right twice from `Månkarusellen`: `Fyrklövern`. Keep `Mål` `först till 60 poäng`, `Tid` `3 min`, `Skepp` `4` and `Lag` `två lag`. On `Spelare 2` press Right until it reads `ingen`. You fly with one bot against two. The three bots fly at `medel`, as in the measurements above; W9b changed only `svår`, which no row here chooses. Play two or three matches. The score line reads `Röda … - Blå …`; you are on the red team.
 
 - Does your side seem to win too easily, or the other side's bots seem weak? Does a win feel earned?
 - Can you tell your team from the other by the marks alone: red circles round yours, blue squares round theirs (4.5)?
@@ -435,7 +449,7 @@ These are questions the decision notes leave to you, the customer, rather than t
 | 12.14 | **Rivningen's reactor** now throws the ship at about 40 % of before (top speed 1 265 to 776 e/s), since waves are damped behind walls (`0104`, N5). Accept? |
 | 12.15 | **Panes join all at once** (`0106`): three or four players' panes join into one together, not two of them while the others stay apart. Right reading of FX_R08.17? |
 | 12.16 | **Guests share one ghost** (`0106`, the builder's choice under `0107` answer 3). Keep? |
-| 12.17 | **The W9b plan** (`docs/genomforandeplan.md`, "W9b De åtta Kan-kraven"): its goal, deliveries, proofs and human check are the builder's proposal, which you have not seen (`0107`, answers 8 and 9). Approve, or change? |
+| 12.17 | **The W9b plan** (`docs/genomforandeplan.md`, "W9b De åtta Kan-kraven"): its goal, deliveries, proofs and human check are the builder's proposal, which you have not seen (`0107`, answers 8 and 9). Approve, or change? *Since 2026-12-17 the wave is built as the plan proposes, on your answer "ja, bygg W9b" to the builder's proposal to build it so and gather your changes afterwards (`0111`). That answer signed nothing, so this question stands.* |
 | 12.18 | **The teams' marks by shape** (`0100`, addendum 2026-12-11, the builder's choice, not asked): a circle for red, a square for blue, 4 px outside the player's ring. Keep, or other shapes? |
 
 **Open from W8, not asked here.** `0107` leaves W8's gate questions 4 (the gamepad's layout, `0095`), 7 (the class values against chapter 3's table) and 9 (the builder's two choices in `0098`) open. So are a sound for a dry return and a dry ship in Håll zonen (`0107`, answer 12). They belong to W8's protocol: `docs/waves/W8/spelprov.md`, decisions 95.1, 80.1 and 93.2, 90.1 and 90.3.
@@ -446,14 +460,14 @@ No gate from W2 to W8 is signed. These could be done in the same sitting, each w
 
 - **W2** (`docs/waves/W2/spelprov-protokoll.md`, 5 min): the camera near a planet and in tight passages; whether a sling feels like a win. It fits after part 4. W9's speed lines and sling tone change how a sling feels, so this build is the right one to answer on.
 - **W4** (`docs/waves/W4/spelprov.md`, short version 15 min): whether a fight reads under explosions, and whether the game is as playable with every effect at zero. W9 added glow, light, dust and the grid, so the answer on this build is the one that counts. It fits after part 2 A.
-- **W6** (`docs/waves/W6/spelprov.md`, core 30 min): whether the bots feel fair; win against the easy one, lose against the hard one. It uses the same duel against a bot as part 2 A.
+- **W6** (`docs/waves/W6/spelprov.md`, core 30 min): whether the bots feel fair; win against the easy one, lose against the hard one. It uses the same duel against a bot as part 2 A. *W9b:* the hard bot of this build is not the one W6's protocol was written for: it also slings round planets and bends its shots (`0119`), so "lose against the hard one" is asked of a more cunning bot.
 - **W3** (`docs/waves/W3/spelprov-protokoll.md`): "Hur låter det?" overlaps part 2, but its core is ten matches by two people. It fits only if the second person of part 8 D stays about 20 minutes.
 - **W5** (`docs/waves/W5/spelprov.md`, core 20 min): build a playable level in a quarter of an hour. It fits before part 8 A, in the editor.
 - **W7 and W8** need a beginner and four people. They do not fit this sitting. When the four people of W8 meet, they could also note Pursuit in the team modes, the panes joining, and whether `Tom tank, tillbaka till start` is understood.
 
 ## 14. What only a person can judge
 
-Said once, plainly. I have not started the game. Nothing in this protocol was seen, heard or flown by me. Every fact was read in the files and code at `f37d628`, checked again at `226b2d88`, or taken from the decision notes, whose figures are the builders' probes. The decision notes say the same of themselves: the builders cannot hear, and flew nothing by hand.
+Said once, plainly. I have not started the game. Nothing in this protocol was seen, heard or flown by me. Every fact was read in the files and code at `f37d628`, checked again at `226b2d88` and, after the merge, at `76fffde8` on `main`, or taken from the decision notes, whose figures are the builders' probes. The decision notes say the same of themselves: the builders cannot hear, and flew nothing by hand.
 
 - **How anything sounds:** the tone, the thump, the dip, the music and its layers, on real speakers.
 - **How the picture feels in motion:** glow, light, dust, grid, bent stars, speed lines, the slowdown, the cut to the star.
@@ -552,3 +566,68 @@ Date: ______________     Answers given in: (the chat / spelprov-anteckningar.md)
 ```
 
 Only you sign. The gate report (`docs/waves/W9/grindrapport.md`, "Signatures") has the same line. If you answer in the chat, the builder copies your words into both places, as `docs/adr/0009` says, and tells you where.
+
+## Checked against the merged build, 2026-12-19
+
+**Why.** The protocol was read against the branch `w9`, last at `226b2d88`. On 2026-12-19 the customer had everything merged (`docs/adr/0122`): the folder `fysix2`, on `main` at `76fffde8`, now also holds wave W9b, 63 commits after `w9`'s tip `f6249d33`. This section says what that changed in the protocol.
+
+**How.** By reading and `git` only. I did not run Gradle, start the game, build the package or run a test: the editor's Java extension clashes with the build in this folder (`docs/waves/W9b/grindrapport.md`, "Suites"). Nothing was seen, heard or flown. I started from `git diff w9 main`, found which of the protocol's claims W9b's changes could reach, and read those in the files at `main`. A claim that the diff cannot reach was not read again.
+
+**Read, at `76fffde8`:**
+- `git diff --stat w9 main` whole, and `git diff 226b2d88 w9` (two tests and the README only);
+- `docs/adr/0122`, `0119`, `0117` (who crews), `0112` (the controls), `0111`; `docs/waves/W9b/grindrapport.md` ("Suites"); the diffs of `README.md`, `docs/krav/krav.yaml` and `docs/genomforandeplan.md`;
+- the whole diffs of `assets/text/sv.json`, `assets/text/en.json`, `assets/text/names/en.json`, `assets/data/settings.json`, `assets/data/bots.json`, `assets/data/editor/defaults.json`, `assets/data/ships/scout.json`, the two new rule sets, and every changed line of the thirteen changed levels; `assets/levels/moderskeppen.json`'s head;
+- in `client-core`, the whole diffs of `GameData`, `GameFlow`, `DuelSetup`, `SettingsEditor`, `EditorModel`, `EditorSession`, `EditorTexts`, `GameMatch`, `Action`, `InputMapper`, `PadControl`, and the changed lines of `GameScene`, `GameView` (its texts), `SceneBuilder`, `Radar`, `MapView`, `Dust`, `AutoZoom`, `LevelMarks`; `Crews` whole;
+- in `ai`, the diffs of `Bots`, `Orders`, `Personalities`, and `DuelBot`'s two gates; in `sim`, the diffs of `Waves`, `Mission`, `Mover`, `Turrets`; in `format`, `FormatVersion` and `JsonCodec`.
+
+**Changed in the protocol** (old → new, and what shows it):
+
+| Where | Old | New | Shown by |
+|---|---|---|---|
+| "The build this was checked against" | checked at `226b2d88` on `w9` | one paragraph added: checked on 2026-12-19 against `main` at `76fffde8`, play in `fysix2` on `main` | `0122` |
+| After it | nothing | a list, "W9b is in this build too": what of W9b shows while W9 is judged | the rows below |
+| Part 2, the music table | `pursuit`: "the five team levels" | "the six team levels (the sixth is W9b's `Moderskeppen`)" | `GameData.java:60` (`levels/moderskeppen.json` last in `LEVELS`); `assets/levels/moderskeppen.json` (`"modes" : [ "battle" ]`, `"music" : "pursuit"`) |
+| Part 2 A | nothing after "`bot …, medel`" | a note: stop at `medel`; `svår` is W9b's bot | `assets/data/bots.json` (`hard`: `"aim" : "curved"`, `"slings" : true`; `easy` and `medium`: `"slings" : false`, aims unchanged); `DuelBot.java:658–662` and `689–694`; `DuelSetup.java:461–464` (the seat steps `lätt`, `medel`, `svår`) |
+| Part 2 C | "`Spelare 2` to `4` as `ingen`." | added: `Bana` stays `Dubbelstjärnan`, not `Moderskeppen` | `GameData.java:44–60` (Strid's levels in order: Dubbelstjärnan, Månkarusellen, Fyrklövern, Moderskeppen); `Crews.java:35–55` |
+| Part 5, first paragraph | `packageCheck` "already starts the package on the builder's Mac" | added: last run on W9's code, not on the merged build | `docs/waves/W9b/grindrapport.md:21` |
+| Part 5, "The builder prepares it" | "on the commit you play"; "about 67 MB" | "in the folder `fysix2`, on the commit of `main` you play"; "about 67 MB (measured on W9's code, not on the merged build)" | `0122`; nothing under `desktop/` differs between `w9` and `main` |
+| Part 8 A, after step 5 | nothing | a note: keys unchanged; new tools `.` and `,`; V brings the level back | `EditorModel.java:93` (`"VREWZYBASGPOKLCIHDX23456789.0UJ1QT,"`), `EditorSession.Tool` (`DECOR_FRONT`, `WORMHOLE`, `BLOCK`, …, `TEST`, `SHIP`); `EditorModel.java:764` (the ship is drawn only while the tool `SHIP` is in hand) |
+| Part 8 E | "You fly with one bot against two." | added: the three bots fly at `medel`; W9b changed only `svår` | `DuelSetup.java:273` (`botLevel = filled(1)`), `GameMatch.java:213`; `0119` ("`TeamBalanceTest` plays `medium` bots") |
+| Section 12, 12.17 | "which you have not seen … Approve, or change?" | the question kept; added that the wave is built on the answer "ja, bygg W9b", which signed nothing | `0111`; `docs/genomforandeplan.md:342` |
+| Section 13, W6 | "the same duel against a bot as part 2 A." | added: the hard bot of this build also slings and bends its shots | `0119`; `assets/data/bots.json` |
+| Section 14 | "checked again at `226b2d88`" | "… and, after the merge, at `76fffde8` on `main`" | this section |
+
+No question, no condition of "Decided in advance", no scale and no line of the signature was changed, and no answer was written in.
+
+**Checked and found unchanged:**
+- **The main menu:** eight rows, `Inställningar` four Down from `Spela`, `Editor` three. `GameFlow`'s diff touches no menu row.
+- **`Inställningar`:** 28 rows; the volumes first; `Textstorlek` to `Bakgrundsnät` rows 15–21; `Språk` just above `Tillbaka` (`SettingsEditor.java:63–102`). W9b's two new rows are on the pages `Styrning, spelare 1`–`4` (`SettingsEditor.java:316–322`), which the protocol does not count.
+- **The match setup:** the modes and their order (`GameData.java:63–64`; `DuelSetup`'s diff touches only the classes); every `Bana` count, since `Moderskeppen` is last and has only the mode Strid: the duel's Tvillingarna, Grottan, Månringen; the race's Runt planeten; Håll zonen's Månkarusellen, Vågskålen, Fyrklövern; Samlarkamp's Månkarusellen first; the team rows and their defaults; the seat's choices (`människa`, profiles, `bot …, lätt`, `medel`, `svår`, `ingen`).
+- **The missions:** nothing under `assets/missions/` or `assets/campaigns/` differs, so Flykten is eight Right from `Övningen`, Belägringen one Left, and there are thirteen. `tools/playtest/framsteg-alla-oppna.json` is unchanged, and the formats of progress, profiles and settings keep their versions.
+- **Every word on screen the protocol quotes:** the two text files only gained lines, but for the editor's help line, which gained `. maskhål` and `, skepp`.
+- **Level facts:** the thirteen changed shipped levels differ only in `formatVersion` 9 → 10, `"toughness" : 0.0` on each wall and an empty `wormholes` list. No shipped level has decor, a wormhole, a wall that wears or a heap. The editor's `A` still makes a round object (`defaults.json`, `"shape" : [ ]`).
+- **Sound, music, tuning, looks:** `assets/data/audio.json`, `assets/data/tuning.json`, `assets/data/looks.json`, `assets/sounds/` and `assets/music/` do not differ. The other levels' `music` did not change.
+- **Flykten and Belägringen:** `flykten.json`, `belagringen.json` (the mission) and their tests do not differ; the levels `novan.json` and `belagringen.json` differ only as above. `Waves` now strikes the side of a ship that faces the blast, which matters only under `Riktad sköld`.
+- **The editor (8 A):** `8`, `9`, V, F5, Ctrl+N and Esc; `Öppna`, `Spara`, `Provspela`; the decor's rows `Parallax`, `Färg` (`vit`, `fast blå`) and `Styrka`.
+- **The bots:** `lätt` and `medel` have `"slings" : false` and their old aims; the computer's ships in Vågor and the missions never sling or bend (`Orders.tricks`, false in `Bots.computer`). A crew goes aboard only in a team mode on a level with mother ships (`Crews.java:35–37`), and `Moderskeppen` is the only such shipped level, so Belägringen's mother ship is as it was.
+- **The start and the package:** nothing under `desktop/`, `tools/`, `build-logic/` or the root's build files differs, so `./gradlew run`, the progress file and `./gradlew :desktop:appImage` are as written. The folder was already `fysix2` in every command.
+- **The picture in an ordinary match:** the changes in `GameScene`, `GameView`, `SceneBuilder`, `Radar`, `MapView`, `Dust` and `LevelMarks` draw shield parts, worn walls, wormholes and a crew's lines, none of which a shipped level has under `Modern` or `Klassisk` off `Moderskeppen`.
+
+**Not checked:**
+- Anything by running. The counts are worked out from the code's lists, as before, not pressed.
+- That `lätt` and `medel` bots fly step for step as on `w9`. I read the two gates and the data, not the whole of `DuelBot`'s diff (593 lines). W9b's gate report says `check` and `soak` were green at `9425d1de`, whose code is `main`'s (only the README and documents differ); I did not run them.
+- The Håll zonen lean (8 E: "about three matches in four") and Flykten's probe figures (part 3's box) on the merged build. They are W9's measurements. Their tests are unchanged and are in the `check` above; the figures were not measured again.
+- The package from `main`: not built, its size not measured, `packageCheck` and `frameTime` not run on the merged build by anyone (W9b's gate report, "Not run at this gate").
+- What an older settings file in `~/.fysix2/` shows for the new keys (`0112` says it gets them when no player uses them; not read in the code).
+- The section 15 line numbers into code. Two were looked at: `DesktopLauncher.java:55` holds; N6's `SceneBuilder.java:402–410` is now `408–416`. Section 15 is left as the record of the earlier rounds, its worktree `fysix2-w9` is gone (`0122`).
+- W9b's own protocol, and the older waves' protocols named in section 13.
+
+**Findings for the builder:**
+- **M1. The package of the build the customer plays has not been built or started.** **Brist.** *Answered by the builder on 2026-12-19:* `packageCheck` and `frameTime` were run at `76fffde8` in a clean worktree; the results are in `grindrapport.md`'s addendum, and part 5 above gives the sizes.
+  - *What:* part 5 decides the gate, and its premise is that `packageCheck` starts the package on the builder's Mac. That was shown on W9's code. `docs/waves/W9b/grindrapport.md:21` says the task was not run at W9b's gate.
+  - *Why it matters:* the customer would carry a package to a second Mac that no one has started. Run `./gradlew :desktop:packageCheck` on `main`, in a clean worktree, when the zip is made, and give the size.
+- **M2. W9's gate report still names `226b2d8` as the build.** **Notering.** *Answered:* the report's addendum of 2026-12-19 says which build is played and which suites cover it.
+  - *What:* `docs/waves/W9/grindrapport.md:3` and `:71` say the suites ran on `226b2d8` and the protocol was checked against it. I changed only this protocol.
+  - *Why it matters:* the customer now plays `main`. The suites that cover that code are W9b's gate's, at `9425d1de`. The report should say so when it is next written, as `0122` does.
+- **M3. The answers will name a commit that also holds W9b.** **Notering.** `0122` says so. A sound or a picture rated here is rated with W9b's additions in the build, and part 5's package carries W9b too.
+- **M4. The customer can step into W9b by one key press.** **Notering.** `Regler` (one Left or two Right from `Modern`), `Bana` in Strid (one Left from `Dubbelstjärnan`) and a seat's `svår` each change what is judged. The notes say so at 2 A, 2 C and 8 E, and in the list at the top. If an answer looks odd, ask which rule set, level and bot level were on screen.

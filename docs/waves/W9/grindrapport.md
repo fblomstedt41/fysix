@@ -198,6 +198,15 @@ Part E (`docs/adr/0106`) leaves these questions to W9's human check and play tes
   - Is the ghost of the best lap (`ghost.strength` 0.3) ever taken for a ship?
   - Is the cut between one pane and two (`camera.joinShare` 0.8) too abrupt?
 
+## Addendum, 2026-12-19: after the merge into one folder
+
+On the customer's word "slå ihop allt" everything built lies on `main`, in the folder `fysix2` (`docs/adr/0122`). The customer plays W9's protocol there, in a build that also holds W9b. This addendum says what that changes in this report. Nothing above is changed, and nothing here signs anything.
+
+- **The build to play** is `main` at `76fffde8` or later, not `226b2d8`. The suites above ran on `226b2d8`. The suites that cover the code now played are W9b's gate's, all green at `9425d1de` (`docs/waves/W9b/grindrapport.md`, "Suites"). The commits after `9425d1de` change documents and the README only.
+- **The protocol** was read again against `76fffde8` by `spelprovsledare`, by reading only. One count changed (six team levels play `pursuit`), and notes were added where W9b's additions show. It found no Hinder, one Brist (M1, the package, answered below) and three Noteringar (`spelprov.md`, "Checked against the merged build, 2026-12-19").
+- **The package** (`./gradlew :desktop:packageCheck`, at `76fffde8`, in a clean worktree outside the editor, 2026-12-19): **passed.** Only macOS arm64's native code in the package, and the check named all 12 planted others. The package started from an empty folder, with its own Java (21.0.11), drew the main menu 2.95 s after the start (FX_R19.04: at most 5 s), and logged no warning or error. The program is 65 MB and its zip 46.8 MB. Whether it runs on another computer is still the customer's check (question 6); FX_R19.08 stays `pågår`.
+- **The frame time** (`./gradlew :desktop:frameTime`, at `76fffde8`, same worktree, one run, in the night of 2026-12-19): **within the limit.** 0.04 % of the frames took longer than 16.7 ms (at most 1 % allowed): 4 of 10,174 frames in 60 s after 10 s of warm-up, 169.5 frames a second; mean 5.90 ms, 99th percentile 9.58 ms, longest 21.36 ms. The level held its load: 200 ships and rocks, 2,008 shots at the fewest, 20,000 particles, 8 waves. Drawn at 1920 × 1080, vertical sync off. The load average was 2.48 at the start and 4.81 at the end. The editor was open, so the machine was quieter than on 2026-12-16 (load 9 to 17) but not closed down as question 1 asks. It is one run, and a measurement, not a test. **FX_R19.01 stays `pågår`**, and question 1 stands: what the customer wants as its proof.
+
 ## Signatures
 
 None yet. The gate is passed when the customer has played and signed here (`docs/waves/W9/spelprov.md`, section 17, has the form).

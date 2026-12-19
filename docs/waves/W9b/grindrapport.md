@@ -18,7 +18,7 @@ All were run one after the other on `9425d1de`, in a clean worktree outside the 
 | `./gradlew :desktop:smoke` | Green. A duel between two bots in the real window for 60 s: 18,581 frames in 68.8 s, the main menu drawn 3.72 s after the program started and the duel 0.06 s after its key (FX_R19.04: at most 5 s and 2 s), 152 sounds started, no warning or error logged. |
 | `./gradlew kravCheck` | Green (below). |
 
-Not run at this gate: W9's `frameTime` and `packageCheck`, which are W9's proof and change with nothing in W9b that they measure; they wait for W9's own rerun on a quiet machine (`docs/waves/W9/grindrapport.md`, question 1). The smoke test plays a duel only: no mother ship, wormhole or wall that wears was drawn in the real window by any suite. The image tests draw them through the same drawing chain, off screen.
+Not run at this gate: W9's `frameTime` and `packageCheck`, which are W9's proof and change with nothing in W9b that they measure; they wait for W9's own rerun on a quiet machine (`docs/waves/W9/grindrapport.md`, question 1). Both were run after the merge, at `76fffde8` on 2026-12-19: the package passed, and the frame time was within the limit in one run (`docs/waves/W9/grindrapport.md`, addendum of 2026-12-19). The smoke test plays a duel only: no mother ship, wormhole or wall that wears was drawn in the real window by any suite. The image tests draw them through the same drawing chain, off screen.
 
 ## The plan's automatic proof
 
