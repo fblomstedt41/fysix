@@ -248,12 +248,12 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
    - When Västra breaks up, both of you come back in fighters of your own after the usual wait, and the other team scores a point for each of you.
 4. Play a match. Watch when the other team comes, and how readily. *If time:* swap seats (the helm's person moves to seat 3's controls) and play again.
 5. *Optional, for decision F8 (2 min):* the same with people in seats 1 and 2 and seat 3 `ingen`. Each of you is then alone at the helm of your own team's mother ship. With `Skepp` `4` the game adds a bot of its own to each team, and each bot comes at the other team's crewed mother ship.
-   - *New in round 4 (1 min):* drive the two carriers into each other side on, then let each of you in turn try to get away, the other idle: turn without throttle, then with. Then one of you pushes the other against the planet and stops; can the pushed one get away alone? Turning one way may still hold it while the other carrier stands against it (`0117`, fourth round); try the other way.
+   - *New in round 4 (about 3 min, most of it getting the two carriers together; the bots shoot at them meanwhile):* drive the two carriers into each other side on, then let each of you in turn try to get away, the other idle: turn without throttle, then with. Then one of you pushes the other against the planet and stops; can the pushed one get away alone? Turning one way may still hold it while the other carrier stands against it (`0117`, fourth round); try the other way. Rarely, neither way frees it while the other carrier stands against it; then the other helm drives off, and it gets out (`0117`, fifth round). Note which happened.
 
 ```
 Who was where clear: (yes / partly / no)
 Helm 1-5: …   throttle or push: …   out of a corner: (yes / no / not tried)   the slide along an edge, as meant: …
-The step away: as meant / pushed / not seen   two carriers side on, each got away alone: (yes / no / not tried)   off the planet: …
+The step away: as meant / pushed / not seen   two carriers side on, each got away alone: (yes / no / not tried)   off the planet: alone / the other way / only when the other drove off / not tried
 Guns 1-5: …   one aim for all: …   hit the bots as they came: …
 The bots came: too soon / right / too late / not at all   too many: …   bots flying into their own Östra: …
 Losing the ship and coming back: …   scoring: …   shots in the computer's red: …
@@ -515,3 +515,11 @@ Checked again on 2026-12-19 by the builder against `332fa502` (branch `w9b-gate`
 - **Part 6:** the bots keep clear of every crewed mother ship's parts, their own team's too, but not of Östra, which no one crews; the box asks whether they fly into it. Step 3 describes the helm's new step away from what holds it, and step 5 gains a one-minute try of two carriers side on and against the planet; the box asks about both.
 - **F11** also asks whether the bots should keep clear of a mother ship no one crews (requirements review R4-N3).
 - **Not changed:** every key, row, menu count and screen text, the setup, the other parts, the decisions' numbers, the signature. The core stays about 90 minutes; step 5 is optional.
+
+## Round 5
+
+Checked again on 2026-12-19 by the builder against `ee12fb25` (branch `w9b-gate`), after the levels review's round 5 (R5-N1, R5-N2) and the requirements review's round 5 (R5-N2). No code changed since `332fa502`. What changed:
+
+- **Part 6, step 5:** about 3 minutes, not 1: in the levels review's runs of this setup the carriers first touched at about 59 s, with the bots shooting parts off meanwhile. If neither way of turning frees a carrier pressed against the planet, the other helm drives off (R5-N1). The box asks which happened.
+- **Not changed:** every key, row, menu count and screen text, the setup, the other parts, the decisions' numbers, the signature. The core stays about 90 minutes; step 5 is optional.
+- **What this step cannot show** (requirements review R5-N2): step 5 tells the players to try the other way, so it does not show whether a person who has not been told finds the way out. That stays unconfirmed unless it happens in the main match of step 4.

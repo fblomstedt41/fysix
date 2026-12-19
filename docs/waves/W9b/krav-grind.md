@@ -526,3 +526,116 @@ The worktree is clean apart from this section: every plant was reverted, and I c
   - R4-N3: the uncrewed-carrier choice is not asked.
 - N1, N2 and N7 are still open, for the gate report.
 - The statuses of all eight W9b requirements stand: 3 `klar`, 5 `pågår`.
+
+## Round 5
+
+Audited on 2026-12-19 at `ee12fb25` ("docs: W9b playtest protocol checked against 332fa502"), on top of `3bcb180f` and `332fa502`. I worked in a detached worktree. I read `git diff e0312b79 ee12fb25` in full for `CrewedMotherShipTest.java`, `MotherShips.java`, `Bodies.java`, `Walls.java`, `docs/krav/matris.md`, `docs/adr/0117` (addendum: "Tests", "Fourth round", "Not checked"), `moduler.md` and `docs/waves/W9b/spelprov.md`. I also read the commit messages of the three commits, `spelprov.md` sections 1, 6, 8, 10, 12 and 13 as they now stand, and `0117`'s "How to try it" and question 11 as they now stand.
+
+### Verdict, round 5
+
+**No Hinder. R4-B1 is closed: `spelprov.md` now describes the step away and gives a way to try it, and it was checked against `332fa502`. R4-N1, R4-N2 and R4-N3 are closed, R4-N3 in the protocol only. The three new FX_R03.13 tags are right, none is in advance, and the matrix is in step. No new Brist. Two new Noteringar (R5-N1, R5-N2).**
+
+The statuses are right: 3 `klar` (FX_R03.14, FX_R06.11, FX_R06.12) and 5 `pågår` (FX_R03.13, FX_R07.03.15, FX_R07.07, FX_R11.20, FX_R12.05). `git diff e0312b79 ee12fb25 -- docs/krav/krav.yaml` is empty. None of the eight has a `manuell:` line, and none is `klar` on a human check. FX_R03.13 gains three tests but stays `pågår` for the signed human check, which is right. `spelprov.md` section 13 still reads "**Not signed.** Nothing in this protocol is approved."
+
+### Runs
+
+- **`./gradlew quick kravGenerate kravCheck` at `ee12fb25`:** BUILD SUCCESSFUL, exit 0, in 8 min 6 s on the loaded machine.
+  - `kravCheck`: `414 requirements, 273 done, 369 cited by tests`. That is the same as round 4, as it should be: FX_R03.13 was already cited.
+  - `git status` was clean after `kravGenerate`. So `matris.md` matches the tags.
+  - In that run `:sim:test` and `:ai:test` came from the build cache, so I ran the suite myself, below.
+- **Unplanted, run by me with `--no-build-cache --rerun`:** `CrewedMotherShipTest`: 21 tests, 0 failures, 0 skipped, 17.8 s for the suite (the longest test, the press against the planet, 17.8 s).
+- **The matrix diff.** Only the FX_R03.13 row changed. `…DrawsApartNoFartherThanTheEdge` became `…StaysInTheFieldWhateverItsHelmDoes`, and the row gained exactly the three new tests below. It lost none. No other row changed.
+
+### Round 4's findings, and the open round-1 notes
+
+| Finding | Closed? | What I checked |
+|---|---|---|
+| R4-B1: the feel of the step apart has no way into the human check | **Closed** | `ee12fb25` adds a "Round 4" to `spelprov.md`, against `332fa502`. Its note at the top and "What you need" now name `332fa502` or later, and what each older build lacks. Part 6 step 3 describes the step away ("Where the helm can neither move, slide nor turn, held by the other carrier, the planet, a wall or an edge, Västra steps straight away from what holds it, sideways if need be, though you only asked to turn") and asks whether it reads "as the ship working itself free, or as being pushed". That agrees with the code: `drawsApart` comes after the move, the slide and the turn in place, and steps from the field's bounds, walls, bodies, a moon's path and anchored objects. Step 5, which seats one person at each carrier's helm, gains a one-minute try: the two carriers side on, each getting away with the other idle, then one pushed against the planet. The box gains "The step away: as meant / pushed / not seen   two carriers side on, each got away alone: …   off the planet: …". So each case `0117` hands to the human check now has a step and a line. The bots: the protocol now says they keep clear of every crewed carrier, "its own team's too", and asks whether they fly into the uncrewed Östra. It does not say that in the main match no bot shares Västra's team; step 5, where each team has a bot and a crewed carrier, is where that case can arise. The bots' crash check is outside FX_R03.13's text (R2-B1), so this does not touch a requirement. Its code is unchanged since `e0312b79`, and `ee12fb25` changes only `spelprov.md`, so `332fa502` is the right build to check against. |
+| R4-N1: `e0312b79`'s trailer names FX_R11.20 | **Closed** | `3bcb180f`'s message says "The previous commit's FX_R11.20 should have read FX_R03.13 alone", as proposed. The trailers of the three new commits read `Krav: FX_R03.13`. Each touches FX_R03.13's tests, code or human check, and nothing else of a requirement. |
+| R4-N2: the pinned test's name | **Closed** | Renamed `aCarrierPressedAgainstTheEdgeByTheOtherStaysInTheFieldWhateverItsHelmDoes`. `0117` names the old name and the reason, and the matrix is regenerated. No code or note but the reports still uses the old name. |
+| R4-N3: the uncrewed-carrier choice not asked | **Closed in the protocol; residue in `0117` (R5-N1)** | `spelprov.md` F11 now asks "Should the bots also keep clear of a mother ship no one crews, as they now keep clear of crewed ones?", with the soak and the balance series named. `0117` question 11 is not changed. |
+| N1: signature lines, `manuell:`, FX_R12.05 | **Open, for the gate report** | Unchanged. There is no `docs/waves/W9b/grindrapport.md`, and none of the five `pågår` requirements has `manuell:`. FX_R12.05 still needs `0119` question 5 (in the protocol, 4 b or 4 c and H5) answered yes, or the series proof. A bare signature must not be read as that answer. |
+| N2: questions that bear on formats that freeze at this gate | **Open, for the gate report** | `spelprov.md` section 12 lists the eleven "before the gate". None is answered. |
+| N7: `README.md` says nothing of W9b | **Open, for the gate** | `git diff e0312b79 ee12fb25 -- README.md` is empty. |
+
+### The tags added in these commits
+
+I planted each fault in `MotherShips.java` and ran the three new tests and the two two-carrier tests (`--tests '*CrewedMotherShipTest.aCarrier*' --tests '*CrewedMotherShipTest.twoCarriers*'`, `--no-build-cache --rerun`). After each plant I reverted with `git checkout HEAD -- <file>`, and checked with `git status`.
+
+| Test | Tag | Verdict |
+|---|---|---|
+| `CrewedMotherShipTest.aCarrierWedgedAgainstThePlanetGetsAwayByItsHelmAlone` (`332fa502`) | FX_R03.13 | **Right.** Each of seven controls of Östra's helm, wedged as the levels review found it, takes it over 50 e and turns it over 60° in 30 s. Through `apart`, every step keeps both carriers in the field, out of the planet and out of each other, and holds the speed bound. Part of "en som styr": a helm that can steer its ship off what holds it. |
+| `CrewedMotherShipTest.aCarrierPressedAgainstThePlanetByTheOtherGetsAwayByItsHelmAloneOnceTheOtherIsIdle` (`332fa502`) | FX_R03.13 | **Right.** The press is driven, not placed, for 40 s with no overlap and nothing in the planet. Then each of four turns of Östra's helm takes it over 40 e and turns it over 45°. Same part of the requirement. |
+| `CrewedMotherShipTest.aCarrierWedgedInACornerOrAgainstAPathOrAnAnchoredObjectGetsAwayByItsHelmAlone` (`332fa502`) | FX_R03.13 | **Right.** Four things that hold the carrier (a soft field's corner, two walls, a moon's path, an anchored object), four turns each. Each gets it over 40 e away and turns it over 120°. Every step, no standing part lies in what holds it, and the speed bound holds. Same part of the requirement. |
+| `twoCarriersAtTheHelmHeldSideOnByEachOtherGetApartByEitherHelmAlone` and the renamed edge test (`3bcb180f`: the speed bound added to `apart`) | FX_R03.13, kept | **Right.** The new asserts hold the helm to its class's acceleration and top speed, which is part of steering the ship as its class allows. |
+
+| Plant in `drawsApart` | What caught it |
+|---|---|
+| PB: without the field's edge | The corner test: "a soft field's corner, PlayerInput[turn=1.0, thrust=1.0, …] moved it 0.013888888888998419 e and turned it 0.0 deg". 4 of 5 passed. |
+| PC: without the walls | The corner test: "two walls, … moved it 0.013888888888998419 e and turned it 0.0 deg". |
+| PD: without the bodies that do not circle a still centre | The wedge test: "PlayerInput[turn=0.0, thrust=1.0, buttons=0, aimAngle=1.8804153] moved it 0.056111111111413335 e and turned it 0.0 deg". The press test: "… moved it 0.0 e and turned it 0.0 deg from 357.67233778774795 e from the planet's centre". |
+| PE: without the path of a body circling a still centre | The corner test: "a moon's path, … moved it 0.056111111111413335 e and turned it 0.0 deg". |
+| PF: anchored objects limited to other mother ships' parts, as in the third round | The corner test: "an anchored object, … moved it 0.056111111111413335 e and turned it 0.0 deg". |
+| PG: `drawsApart` without its limit on the change of velocity (`if (change > most)` never true) | Four of five: the wedge test ("Östra's speed grew by 24.453690018345146 e/s at tick 0, at most 0.06666666666666667"), the corner test ("its speed grew by 10.683095826822004 e/s at tick 10"), the press test (by distance: "moved it 0.008571481971972182 e … from 302.2734874642018 e") and the two-carrier test ("Västra's speed grew by 5.203809543426322 e/s at tick 19"). |
+
+PB to PF give `0117`'s planted figures to the last digit. PG is my own plant. `0117`'s figure ("24.999999999999996 e/s at tick 0") is for a plant it describes only as "drawing apart without it", so the two figures need not agree.
+
+No test in these commits is tagged in advance. Each tag shows behaviour that the code has at `332fa502`, and each kind of thing the step steps away from is held by a plant that fails a tagged test.
+
+### The notes' wording
+
+- **`0117`, "Tests".** The three new entries match the tests: the poses (heading 197.3°, gaps 0.01 e, 300.23 e; 420 e and 260 e, 45° in, 40 s), the controls, the bounds (50 e and 60°; 40 e and 45°; 40 e and 120°), and the planted figures (above).
+- **`0117`, "Fourth round".**
+  - The rule's description matches `drawsApart`: the five kinds of thing, the sum of unit directions, the "touch" distance, the velocity limit, the `fits` and `keepRoom` check, and the place after the turn in place and before getting away. The `steered` gate is unchanged.
+  - "Where only another mother ship touches, the code adds the same directions in the same order": the new terms add zero there, and the two-carrier tests pass unchanged. I did not compare sums bit for bit beyond what `aMatchWithoutCrewsSumsAsBeforeThem` holds.
+  - The 28 of 144 presses that still hold Östra one way, and R4-N4's overlap, are honest limits.
+  - **Taken from the builder, not measured by me:** the 144 presses and 504 other presses, the measured table, the 28 holds and the traced one, and the lab and sum results. The soak was not run. `0117` says so ("shown by reading the code, not by a run").
+- **`0117`, "Not checked".** Each of its three bullets on the human check now has a step in the protocol, but see R5-N2.
+- **`moduler.md`.** The `sim` row now names drawing apart "from whatever holds its parts", and the `ai` row the crash check for every crewed mother ship. That is `arkitekturvakt`'s to judge; I checked only that it claims nothing the code lacks.
+- **`spelprov.md`.** "Read, not played", against `332fa502`. "Pressed against the other carrier, a helm that keeps pressing may shiver very slightly" rests on the levels review's jitter (`banor-grind.md` R4-N2), not on a test. That is fine for a protocol, which only tells the players what they may see.
+
+### R5-N1 (Notering): `0117` question 11 and "How to try it" lag the protocol
+
+- **What.**
+  - `0117` question 11 (line 440 onward) still says only that a bot "keeps out of the way of its parts". It does not ask the uncrewed-carrier question that `spelprov.md` F11 now asks.
+  - `0117`'s addendum "How to try it" (line 433) says "The route above stands". It does not point to the step away or to the protocol's step 5.
+- **Why it matters.** `spelprov.md` section 9 says its table holds "every question the decision notes `0111`–`0119` leave to you". F11 now asks more than its source. The customer answers from the protocol, so nothing is lost. But anyone who reads `0117` alone, or traces F11's answer back to it, sees a narrower question.
+- **Fix.** One line in `0117` question 11 and in "How to try it", at the next commit that touches `0117`. Or the gate report says that `spelprov.md` F11 governs.
+
+### R5-N2 (Notering): step 5 tells the players the way out, so it cannot show whether they find it
+
+- **What.** `0117`, "Not checked", fourth round, second bullet: "Whether a person at the helm finds the other way, and how it feels, is for the W9b human check." `spelprov.md` part 6 step 5 tells the players beforehand: "Turning one way may still hold it while the other carrier stands against it …; try the other way."
+- **Why it matters.** Step 5 shows that the other way works by hand, and how it feels. It does not show whether a player who has not been told finds it. That can only show in the main match, if the case arises there. A signature on question 1 should not be read as an answer to "finds it".
+- **Fix.** None in the protocol is needed. The gate report should carry "whether an untold player finds the other way" as unconfirmed, unless the customer reports meeting the hold in the main match.
+
+### Not checked in round 5
+
+- **Not run:** `check`, `labb`, `soak`, `perf` and the slow tests. `CrewedMotherShipBotsTest` came from the build cache in `quick`, and its code is unchanged since round 4. I did not run it again.
+- **Not planted:** a step away from the nearest touching thing alone, in place of the sum. `0117` says it was not searched.
+- **Taken from the builder, not measured by me:** every figure in `0117`'s "Fourth round" that no test asserts (listed above).
+- **Not done:** I did not start the game, and I did not play the protocol's new steps.
+- **Not looked at, and not mine:**
+  - the levels review's R4-N4 (two mother ships placed overlapping freeze), which `0117` leaves open; no requirement's text turns on it;
+  - `quick`'s time budget, with `CrewedMotherShipTest` at 17.8 s for the suite and 8 min 6 s for the whole run on this loaded machine (`arkitekturvakt`'s).
+
+The worktree is clean apart from this section: every plant was reverted, and I checked with `git status`.
+
+### Verdict
+
+**No Hinder.**
+- R4-B1 is closed: the protocol describes the step away, gives a step and a form line for each case `0117` hands to the human check, and was checked against `332fa502`.
+- R4-N1 and R4-N2 are closed. R4-N3 is closed in the protocol, with a residue in `0117` (R5-N1).
+- The three new FX_R03.13 tags each show part of the requirement, and each kind of thing the step steps away from is held by a plant that fails a tagged test. The speed bound is held too. None is tagged in advance. `matris.md` is in step.
+- Two new Noteringar:
+  - R5-N1: `0117` question 11 and "How to try it" lag the protocol;
+  - R5-N2: step 5 tells the players the way out, so "finds the other way" stays unconfirmed.
+- The statuses of all eight W9b requirements stand: 3 `klar`, 5 `pågår`. None is `klar` on a human check, and nothing is signed.
+
+**Still open across all rounds, for the gate:**
+- **N1:** the customer's own signature line per requirement, the `manuell:` pointers, and for FX_R12.05 an explicit answer to `0119` question 5, or the series proof. A bare signature must not count as that answer.
+- **N2:** the eleven questions wanted before the formats freeze, put to the customer before the signature.
+- **N7:** `README.md` updated for W9b at step 7 of the gate, claiming only what `check` or a person has shown.
+- **R5-N1** and **R5-N2** (above).
+- Carried and accepted, no action needed: **N4** (the line between `klar` and `pågår`; the gate report should say the human check covers all eight) and **N6** (the part audits' Noteringar).
+
+Every Brist of every round (B1–B4, R2-B1, R3-B1, R4-B1) is closed.

@@ -432,7 +432,11 @@ Nothing else moved:
 
 ### How to try it
 
-The route above stands. The other team's bot now flies to Västra and fires at its turrets. A match with an idle crew is therefore no longer a wait, but the crew must fight it off.
+The route above stands. The other team's bot now flies to Västra and fires at its turrets. A match with an idle crew is therefore no longer a wait, but the crew must fight it off. The step away from what holds a carrier (third and fourth rounds) is tried in the W9b playtest protocol, part 6, steps 3 and 5 (`docs/waves/W9b/spelprov.md`); that protocol governs where it and this note differ.
+
+### Fifth round: what the gate's reviews found (2026-12-19)
+
+The levels review's round 5 (`docs/waves/W9b/banor-grind.md`, R5-N1) found what the fourth round says it did not reach: a carrier held by every one of its controls while the other carrier stands idle against it at the planet, in 3 of the review's 160 presses, once in its random-helm runs, and at R4-B1's pose with the other carrier placed 0.05 e off. Each time it got out with every control once the other helm moved off. So it is R3-N2's pin, not a lock, as above; the claim that none of the 144 presses left Östra held by all four turns holds only for those presses. The protocol now says that if neither way frees it, the other helm drives off. No code changed.
 
 ### Questions for the customer
 
@@ -442,7 +446,8 @@ The route above stands. The other team's bot now flies to Västra and fires at i
     - it fires from outside the mother ship's reach and keeps out of the way of its parts; two medium bots then break up an idle crew's carrier in 30–48 s;
     - it leaves the computer's mother ships alone;
     - it fires no seeker at them;
-    - the computer's turrets do not aim at a crewed enemy mother ship.
+    - the computer's turrets do not aim at a crewed enemy mother ship;
+    - every bot keeps clear of the parts of every crewed mother ship, its own team's too, but it does not see a mother ship no one crews, and may fly into it.
 
-    Should the bots go after a crewed mother ship first, before nearer ships? Should they also break the computer's? Should missiles and turrets go after one? This answers question 5 for the bots.
+    Should the bots go after a crewed mother ship first, before nearer ships? Should they also break the computer's? Should missiles and turrets go after one? Should the bots also keep clear of a mother ship no one crews? This answers question 5 for the bots, and is the protocol's decision F11.
 

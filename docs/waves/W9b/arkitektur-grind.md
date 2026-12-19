@@ -558,3 +558,125 @@ Reviewed: `e0312b79` (branch `w9b-gate`: `65975c2f`, then the golden `9b09345a`,
 - Whether the slide and drawing apart behave and feel as `0117` says. That is for the flight-lab judge, the levels review and the human check. I made no plant in `MotherShips` or `DuelBot`; `0117` lists the builder's.
 
 **Round 4 verdict: no Hinder.** From the architecture side, the gate can pass once R4-B1 is fixed in `moduler.md`. The new code keeps to the determinism rules, adds no tuning numbers, and changes no `api` or format. The freeze of ship format 6, level format 10, rule format 2 and bots format 5 (and tuning 9, if P2 goes that way) is unaffected by this round.
+
+## Round 5
+
+**Verdict: no Hinder, and no open Brist. Round 4's R4-B1 is closed, as are R4-N1 and R4-N2. One new Notering (R5-N1).** `332fa502` changes only `sim.internal`, and its documents follow it: `0117`'s fourth round and `moduler.md`'s `sim` row. It changes no `api` package, format, data file or `FormatVersion`.
+
+Reviewed: `ee12fb25` (branch `w9b-gate`: `e0312b79`, then `3bcb180f` (the speed bound's test, `moduler.md`, `drawsApart`'s Javadoc and the round-4 reports), `332fa502` (the step apart from whatever holds a carrier) and `ee12fb25` (the protocol)), against `e0312b79`. I worked in the detached worktree `r5-ark`.
+
+### What I ran
+
+- **`./gradlew :sim:test --tests '*CrewedMotherShipTest' :ai:test --tests '*CrewedMotherShipBotsTest' :archtest:test` (once).** BUILD SUCCESSFUL in 1 min 59 s, on a machine with a load average near 80. In the XML results:
+  - `CrewedMotherShipTest`: 21 tests, no failures. That is round 4's 18 and `332fa502`'s three: the wedge against the planet, the press against the planet, and the corner, path and anchored object.
+  - `CrewedMotherShipBotsTest`: 4 tests, no failures. `:ai:test` came from Gradle's build cache, which keys on the inputs, so the result is this tree's.
+  - `ArchitectureTest`: 27 tests, no failures.
+- **`:ai:test --tests '*MatchDeterminismTest'`:** 2 tests, no failures. So the medium duel's reference sum holds. `CrewedMotherShipTest.aMatchWithoutCrewsSumsAsBeforeThem` holds the uncrewed mother ship's sum `0x3f354362c124d271`, and it passed in the run above.
+- **One probe**, a test file in `sim`, run twice and deleted. The game's carrier, crewed, on a 4 000 e field with a wall edge and with a soft edge, was driven at full throttle for 120 s at headings 90°, 0°, 45° and 200°, then held at full throttle for 5 s more. I wanted to know whether the step apart now makes a carrier driven head on at an edge shiver instead of stop. It does not:
+  - head on (90° and 0°), it stands with its centre 178 e from the edge, the room it keeps. Over the 5 s it creeps along the edge by under 0.000 03 e, at under 0.000 01 e/s. That is the float drift the existing corner test allows for ("a millionth of an e/s");
+  - into the corner (45°), it does not move at all;
+  - at 200°, it slides along the edge at 8.6 e/s.
+  - Edge kind made no difference. With its room kept, no part comes within the touch distance (0.41 e) of the edge, so the step apart is not reached. I did not probe a carrier that has lost its room.
+- The worktree was clean after the runs (`git status`). The only change I leave is this section.
+- **Build files and rules.** No file under `build-logic/`, no `*.gradle.kts` and nothing in `archtest` is in `git diff e0312b79 ee12fb25`. No rule is switched off or weakened.
+- I did not run `quick`, `check`, `labb` or the rest of `:sim:test` and `:ai:test`, since the machine was loaded.
+
+### Round 4's findings
+
+**R4-B1 (`moduler.md` one round behind): closed, in `3bcb180f` and `332fa502`.** I compared the old and new rows word by word (`git diff --word-diff e0312b79 ee12fb25 -- docs/arkitektur`).
+- `ai` (`moduler.md:27`): "its crash check sees the parts of every mother ship people crew, its own team's too (`0117`, addendum of the W9b gate and its second and third rounds)". That is what `DuelBot.awayFromCrash` does, and the text I proposed.
+- `sim` (`moduler.md:26`): the helm slides "taking the step that keeps the most speed" (`f692d493`), and "draws apart from whatever holds its parts, another mother ship, a body, a wall or the field's edge (`0117`, addendum and its second, third and fourth rounds)" (`e0312b79`, `332fa502`).
+  - The row does not name a moon's path or an anchored object. "A body" and `0117` cover them, so I do not count that as a gap.
+- No module's responsibility or dependencies changed, so `allowedModuleDependencies` needs nothing.
+
+**R4-N1 (`drawsApart`'s Javadoc): closed.**
+- **The order.** The Javadoc now says "when the move, the slide and the turn in place have failed, before it tries to get away along its nose or tail". That is what the call at `MotherShips.java:603-605` does.
+- **The reference.** It now says "levels review of the W9b gate, R3-B2 and R4-B1", which is `banor-grind.md`'s.
+- **The idle helm.** I said a steered carrier whose helm is idle can reach the step apart. Since `332fa502` it can do so against anything, not only another mother ship. I worked it out again and did not measure it. The change of velocity is held to `accel·DT`, as when braking, and it only turns the last braking step into a step of up to 0.067 e/s away from what touches. That is too small to matter for the architecture.
+
+**R4-N2 (the protocol's build): closed, as of `ee12fb25`.** `spelprov.md:7` and `:58` now name `332fa502`, the last code commit, and say what each older build lacks: "before `f692d493` … the slide along a slanted face or the planet". The protocol's "Round 4" says what changed. Part 6 gains the step away and the two-carriers try, and F11 asks about uncrewed mother ships.
+
+### `332fa502` against the rules
+
+- **FX_R18.25 and the documents.** The code change is in `sim.internal` only: `MotherShips`, `Bodies` and `Walls`. No `api` type, format, data file, `FormatVersion` or tuning value changed, so no new ADR is required and `granssnitt.md` needs no row. `0117`'s fourth round and `moduler.md`'s `sim` row are in the same commit anyway, and they describe the code:
+  - what the carrier steps away from;
+  - the order: after the turn in place, before getting away;
+  - that only a carrier at the helm reaches the rule;
+  - the touch distance;
+  - the speed bound.
+- **What touches is what `clear` refuses.** I compared `drawsApart` (`MotherShips.java:653-712`) with `clear` (`:924-957`), kind by kind:
+  - the field's bounds: `cx - r < touch` against `cx - r < 0`, and the same for the other three sides;
+  - the walls: `Walls.addAway` against `distanceToNearestEdge`. Both skip the same `off` edges, so an open door and a worn piece count the same way in both;
+  - a body, at `nextX`/`nextY`, against the same;
+  - a body circling a still centre: `Bodies.addAwayFromPath` against `inPathOf`, with the same centre and the same gap;
+  - an anchored object: `free.anchored[f] && free.mother[f] != m` in both. The third round's `free.mother[f] < 0` exclusion is gone, as the Javadoc says.
+
+  `clear` also refuses a centre inside a wall (`walls.contains`), which `drawsApart` has no term for. A standing part is never inside a wall, since every step is taken only where `clear` holds, so this is not a gap. See R5-N1 for how the two lists are kept together.
+- **Determinism.** I scanned every added line in `sim/src/main`. There is no `Math.`, `HashMap`/`HashSet`, `Set.of`/`Map.of`, `Random`, thread, clock, parallel stream, non-final static field or `System.out`/`err`.
+  - The only new `static` is a method, `MotherShips.addAway`.
+  - Square roots, `abs`, `min` and `max` are `StrictMath`.
+  - The sum is built in a fixed order: parts by index, then the edge, walls by edge index, bodies by index, and anchored objects by index.
+  - The integer terms of the field's edge add `+0` or `±1` exactly.
+  - `new double[2]` per call is only on the path where the move has already failed.
+- **"The same step as the third round".** `0117` says that where only another mother ship touches, the code adds the same directions in the same order. The order is the same. The touch test is now `apart - (r + R) < touch`, where it was `apart - r - R < touch`. These two can differ in the last bit, but only for a gap within one rounding of the touch distance. That is no threat to determinism, since each run computes the same, and no recorded sum includes a crewed carrier in contact.
+- **Javadoc.** The new methods are package-private or private, so doclint does not see them. I read them all anyway: the class comment, `drawsApart`, `MotherShips.addAway`, `Walls.addAway` and `Bodies.addAwayFromPath`. Each agrees with its code.
+- **Nothing unused.** `Walls.addAway` and `Bodies.addAwayFromPath` are each called once, from `drawsApart`.
+- **No tuning numbers.** No literal was added apart from the field edge's `1` and `0`. The touch distance is derived as before.
+- **The test of `3bcb180f`.** The two-carrier tests and the edge test now check every step that a carrier's speed grows by no more than its acceleration allows in a step, and stays within its top speed. `0117` reports the plant that caught the third round's step apart without that bound. I did not re-plant it.
+
+### New findings
+
+#### R5-N1 (Notering): the step apart keeps its own copy of what `clear` refuses
+
+- **Where:**
+  - `MotherShips.drawsApart` (`:668-684`) lists the kinds of things that touch, and `clear` (`:924-957`) lists the kinds it refuses. The Javadoc ties them together ("What touches is what `clear` keeps its parts from"), and so does `0117`. Nothing in the code does.
+  - `Walls.addAway` (`Walls.java:717-735`) repeats `Geometry.distanceToSegment`'s projection line for line, to get the nearest point as well as the distance.
+  - `Bodies.addAwayFromPath` (`Bodies.java:199-216`) repeats `inPathOf`'s centre and gap test. Its caller tests `circlesStillCentre` before the call, and the method tests it again.
+- **Why it matters:** `332fa502`'s fourth-round plants show that the step apart needs each kind it has today. No test fails if `clear` gains a kind that `drawsApart` lacks, or if one copy of the projection or the centre changes and the other does not. A carrier could then be held again by the new kind, which is the shape of the levels review's R4-B1.
+- **Fix (optional):**
+  - a `Geometry` helper that gives the nearest point on a segment, used by both `distanceToSegment` and `Walls.addAway`;
+  - a `Bodies` helper for a path's centre;
+  - a line in `clear`'s Javadoc pointing to `drawsApart`.
+
+  There is no build rule to propose: this is a pairing inside one class.
+
+### Findings still open across all rounds
+
+None is a Hinder or a Brist. None blocks the gate or the freeze.
+
+- **Round 1 N1, remainder (= part F's N3):** the status column of `granssnitt.md`'s `MatchSetup` row still ends at W8's freeze (`0098`). `MatchSetup.crews` is in the description only.
+- **Round 1 N3:** `LevelV9ToV10.java:26` fills a private static map in a `static {}` block, as W9's `LevelV8ToV9.java:25` and `SettingsV2ToV3.java:25` do. The ArchUnit rule W9 proposed (no static initializer in a deterministic module constructs a `java.util` collection) is not taken up.
+- **Round 1 N5:** the plan's W10 "Leveranser" (`genomforandeplan.md:375`) still names only `ShipState.side` among W9b's changed records.
+- **Round 1 N6, remainder:** `0118` Q3 (`0118:101`) asks about weapons, equipment and magazines in the ship editor, not side thrusters. `0118:160` does say the editor shows none.
+- **Round 1 N7:** the per-part Noteringar, as round 1 listed them:
+  - part C A3;
+  - part F N1 (crews derived again on playback), N2 and N5;
+  - part G R2-N1 (no test that a match in the game's classes keeps its checksum) and N5;
+  - part E N3 and R2-N3;
+  - part H N2, N3, N4 and R2-N1;
+  - part B N7.
+- **R2-N1:** `moduler.md`'s `format` row cites version numbers that no test holds. They are still right: level 10, ship 6, rules 2, bots 5, tuning 9 and settings 3 agree with `FormatVersion`.
+- **R5-N1:** above.
+
+Closed over the rounds: B1–B3, N2, N4; R2-B1, R2-B2, R2-N2, R2-N3; R3-B1, R3-N1, R3-N2, R3-N3; R4-B1, R4-N1, R4-N2. R2-N4, R3-N4 and N7 itself are summaries of others.
+
+### Also not shown
+
+- **Whether `game-crew.png` still matches.** It was approved against `65975c2f`. `f692d493`, `e0312b79` and `332fa502` each change how a crewed carrier or the bots near it move. Render tests run in `check`, which I did not run, so the gate's `check` will show it.
+- **The levels review's R4-N4,** two mother ships placed overlapping still freeze. `0117` leaves it open as a change to the match's check. It is not an architecture finding, and I name it only because the check would live in `sim`'s `LevelRules`.
+
+### What I checked in round 5
+
+- **The code diff,** in full: `git diff e0312b79 ee12fb25 -- sim/src/main`, and the test names and helpers of `CrewedMotherShipTest`.
+- **The docs diff:**
+  - `moduler.md`, word by word;
+  - `0117`'s fourth round and its "Not checked";
+  - `spelprov.md`'s changes and its "Round 4".
+- **The open findings of rounds 1 to 4,** each against the tree at `ee12fb25`. I read the `granssnitt.md` `MatchSetup` row, `0118:101` and `:160`, `genomforandeplan.md:375`, the three `static {}` blocks in `format/internal` and `moduler.md:25`.
+
+### Not checked
+
+- `quick`, `check`, `labb`, the soak, `:ai:slowTest` and the balance series. The figures in `0117`'s fourth round are the builder's, and I did not re-run them: the 144 presses, the table, the plants, and the soak shown by reading.
+- A carrier that has lost its room, pressed head on, and whether it shivers there. Whether the step apart feels as `0117` says belongs to the flight-lab judge, the levels review and the human check. I made no plant in `MotherShips`.
+
+**Round 5 verdict: no Hinder, and no open Brist.** From the architecture side the gate can pass. `332fa502` keeps to the determinism rules, adds no tuning numbers, and changes no `api` or format, and `moduler.md` and `0117` follow it. The freeze of ship format 6, level format 10, rule format 2 and bots format 5 (and tuning 9, if P2 goes that way) is unaffected. The open Noteringar above can be carried past the gate.
