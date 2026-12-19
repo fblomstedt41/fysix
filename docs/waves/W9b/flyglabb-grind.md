@@ -591,3 +591,138 @@ Reviewed: `e0312b79` (detached), with `f692d493` before it: the gate fixes after
 - Locks other than two carriers side on and the edge pin, such as a part held between three others. I searched only by random helms near each other.
 - The soak and the slow series. I did not run them. That they cannot move I took from reading: with no crew, the loop at `DuelBot.java:1302` skips every mother ship, as the old `partOf` test did, and `drawsApart` runs only at a crewed helm. The byte-for-byte claim in `0117` is the builder's.
 - Missiles, the computer's turrets, and launched fighters flown by `Bots.computer` against a crewed carrier. My bot probe held the launched fighters still.
+
+## Round 5
+
+Reviewed: `ee12fb25` (detached), with the round's two code commits: `3bcb180f` (the speed bound held by a test) and `332fa502` (a carrier wedged at the planet gets away). Read with `git diff e0312b79 ee12fb25` and the addendum "Fourth round" in `0117`. `ee12fb25` itself changes only `spelprov.md`.
+
+### Verdict, round 5
+
+**No Hinder, no Brist. The step away from whatever holds a carrier is sound as physics in every run I made: the acceleration bound, the 25 e/s cap, no overlap, no push through anything, and determinism. The uncrewed and non-crew sums are untouched. R4-N3 is closed. Two Noteringar, both new; one of them is older than this commit.**
+
+- **The step is bounded the same way as round 4's.**
+  - The velocity change is clipped to `accel·DT` from the velocity the carrier had, toward a target on the top-speed circle, so the new speed cannot pass 25 e/s.
+  - The step is taken only where `fits` and the room rule allow it. `drawsApart` reads the same things `clear` keeps parts from: the field's bounds, the walls, the bodies where they will be after the step, the ring of a body circling a still centre, and every anchored object. So it cannot step into anything `fits` knows about.
+  - Measured in every probe run: speed growth at most 0.066667 e/s a step, exactly `a·DT`. Top speed at most 25.0000 e/s. The least gap from a part to the field, a wall, a body, an anchored object or the other carrier was 0.000000 e or more.
+- **It frees what it was meant to free.**
+  - Wedged across a corner, deep in a V notch, or between the planet and the idle other carrier: every turn of the helm, with throttle or without, frees it unless that turn drives it back into the wedge. The other way always frees it.
+  - In 72 presses in the manner of `0117`, no carrier was held by all four turns. 25 were held by one or two turns, as `0117` reports (R4-N2 below).
+- **The sums hold.**
+  - The lab gave `0x1e14f245d0ef8b0a` in two `--rerun-tasks` runs, with 103 of 103 rows and 6 of 6 reference values. That is round 4's sum. The reports are the same but for the step-time lines.
+  - The uncrewed mother ship's `0x3f354362c124d271`, `MatchDeterminismTest` and `CrewedMotherShipBotsTest` pass. No sum test and nothing in `ai` changed in `e0312b79..ee12fb25`.
+  - Every probe I ran twice gave the same hash.
+- **New:**
+  - Within about 1° of head-on against a slanted wall, the step now makes the carrier shiver by 0.0006 e, where before it stood still (R5-N1).
+  - A moon whose centre moves passes straight through a mother ship. That was the same before this commit (R5-N2).
+
+### How it was checked, round 5
+
+- **Read.**
+  - `MotherShips.move` (`MotherShips.java:499–611`), `drawsApart` (`:653–712`), `addAway` (`:718`), `slides`, `allows`, `tryStep`, `fits`, `clear` (`:924`).
+  - `Bodies.addAwayFromPath` (`Bodies.java:199–216`) against `inPathOf` (`:180`). `Walls.addAway` (`Walls.java:717–735`). `Edges.walls`, for how a wall-edged field gets its walls.
+  - The three new tests and the changed `apart` helper in `CrewedMotherShipTest`, and `0117`'s fourth-round addendum.
+- **Run (in this worktree).**
+  - `./gradlew labb --rerun-tasks`, twice.
+  - `:sim:test --tests CrewedMotherShipTest` and `:ai:test --tests MatchDeterminismTest --tests CrewedMotherShipBotsTest`, with `--rerun --no-build-cache`. 21, 2 and 4 tests, 0 failures.
+  - I did not run `check`, the whole module suites, the soak or the slow series. The machine's load average was 34–54 throughout.
+- **Planted fault, reverted.** I made `drawsApart`'s velocity change uncapped (`accel·DT·1e9`). Four tests of `CrewedMotherShipTest` fail, each on the speed bound. For example, `aCarrierWedgedAgainstThePlanetGetsAwayByItsHelmAlone` fails at "Östra's speed grew by 25.0 e/s at tick 0". In round 4 all 18 passed (R4-N3).
+- **Comparison with the code before.** For the cases that looked new, I copied `e0312b79`'s `MotherShips.java` in, ran the same probes, and copied this commit's back. `Bodies` and `Walls` only gained methods, so the old file builds against them.
+- **Probes.** I wrote three throwaway test classes in `sim`, ran them and deleted them. `git status` shows only this file.
+  - Each step, by my own geometry, they checked:
+    - every standing part's gap to the field, to every wall polygon (including the walls round a wall-edged field), to every body's disc, to an anchored object and to the other carrier;
+    - speed, speed growth and the velocity change in a step;
+    - velocity reversals;
+    - the longest spell in which a helm asking for a turn neither moved nor turned.
+  - Cases:
+    - A, head-on presses for 60 s: the north edge, wall-edged and soft; an axis wall; a 45° wall; Moderskeppen's planet from the west and the south-west; an anchored object of the planet's size; a moon's ring from outside and from inside; a convex wall vertex.
+    - B, corners, 0.01 e from both edges: a soft field, two walls, and a wall-edged field. 9 headings each, among them nose into the corner (45°) and the test's 135°. 6 controls each: the four turns, pointing at the middle, and pointing into the corner.
+    - G, slanted faces at 10°, 30°, 45° and 60°, pressed at 0°, ±0.5°, ±1°, ±2°, ±2.9°, ±3.5° and ±10° from head-on. 30 s in, then 30 s measured.
+    - H and I, a 50° V notch. The carrier was driven in nose first from three offsets and three headings, and placed deep in it with its parts 0.01 e from both faces, nose in and tail in. 6 controls.
+    - C and L, lanes 186–300 e wide, against the carrier's beam of 184 e and length of 356 e. The lanes ran between a body and the field's edge (wall-edged and soft) or between two bodies. The carrier was driven in along the lane for 50 s, then given the four turns.
+    - D and K, two carriers and Moderskeppen's planet.
+      - D: 48 presses of my own.
+      - K: 72 presses as in `0117`'s test, rotated to the planet's four sides, with Östra's port or starboard toward the planet, leaning 20°, 45° or 70° in, for 20, 40 or 60 s. Then Västra went idle and Östra's helm got each of its four turns.
+      - Two of them traced for the shiver.
+    - E, random helms on both carriers near the planet for 10 minutes, four seeds, from two starts, each run twice.
+    - F, a moon circling a still point, passing a carrier pressed against its ring.
+    - J, a moon circling a planet that itself circles, beside a carrier that was idle, turning or flying.
+
+### Table, round 5
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Lab: requirement rows / reference values | 103 of 103 / 6 of 6 | all | none |
+| Lab: state sum after 120 s, two `--rerun-tasks` runs | `0x1e14f245d0ef8b0a` both; reports the same but for step times | `0x1e14f245d0ef8b0a` (round 4) | none |
+| Passage at half / full escape speed; moon gain; standing moon; cannon hit; orbit at 2 radii | 80.05° / 38.00°; 66.17 e/s; 9.87e-07 e/s; 2.22 e/s; least 599.5 e | as round 4 | none, unchanged |
+| Uncrewed mother ship's sum; `MatchDeterminismTest`; `CrewedMotherShipBotsTest` | pass; no sum test changed since `e0312b79` | unchanged | none |
+| `drawsApart` uncapped (plant) | 4 of 21 tests fail on the speed bound | caught | none (R4-N3 closed) |
+| Speed growth per step, every probe run | at most 0.066667 e/s | ≤ `a·DT` = 8/120 | none |
+| Top speed, every probe run | at most 25.0000 e/s | ≤ 25 | none |
+| Gap from a part to the field, walls, planet, anchored object, moon's disc (still centre), other carrier | least 0.000000 e, never negative, in A–I, K, L and E | ≥ 0 | none |
+| A: head-on, edges and axis walls | stops; creeps at most 0.0005 e in the last 10 s; 0 reversals | stops | none |
+| A: head-on, planet or anchored object | slides off round it, 101–122 e in the last 10 s; least gap 0.0003–0.001 e | no overlap | none |
+| A/F: against a moon's ring as the moon passes | keeps 0.46–0.96 e from the moon's disc; slides along the ring; then turns free | no overlap | none |
+| G: slanted face, lean 0°, −0.5°, −1° | moves 0.11–0.14 e in 30 s, as before; the motion across the face reverses 28–1 486 times, over at most 0.00056 e. At `e0312b79`: 0–4 times, over 0.00000 e | stands | **R5-N1** |
+| G: lean +0.5° to ±10° | the same as at `e0312b79` to the last digit (5.2–117 e along the face) | unchanged | none |
+| B: corners, 3 kinds × 9 headings × the four turns | each turn frees it: 48–402 e, turned 144–180°; least gap 0.0000–0.0008 e | gets out | none |
+| B: pointing into the corner | turns into it and presses, as asked | presses | none |
+| H/I: V notch, driven in or placed 0.01 e from both faces | each turn frees it: nose in 93–94 e, 70–72°; tail in 87–155 e, 74–180°. Pointing in presses, as asked | gets out | none |
+| C/L: lanes 186–220 e wide | a turn with throttle one way leaves the lane (253–311 e, 180°). Turning round inside a lane narrower than the carrier's length is impossible by geometry. Where the turn jams, it stands still for the rest of the run (up to 26 s) and never overlaps. At `e0312b79` the same controls jammed, wobbling 0.15 e along its nose | no overlap; some way out | none |
+| D: 48 presses of my own, then each of the four turns | none held | gets away | none |
+| K: 72 presses as in `0117` | held by all four turns: 0. Held by one or two: 25 (24 at a 70° lean, both turns one way; 1 by one turn, still for 29 s). The other turn frees it: 49–259 e. `0117`: 0 and 28 of 144 | as `0117` says | R4-N2 |
+| K: shiver while held | at most 0.05 e in 20 s; steps up to 0.00056 e; up to 1 200 reversals in 20 s | nothing a person sees | R4-N2 |
+| E: random helms, 8 runs × 10 min, twice each | the same hash twice in all 8; least gap ≥ 0; longest hold while asking a turn 0.40 s | deterministic, never held | none |
+| J: a moon of a circling planet passing the carrier | the moon's disc goes 79–90 e into the carrier, idle or at the helm. The same at `e0312b79` | no overlap | **R5-N2** (older) |
+
+### Findings, round 5
+
+#### R5-N1 — Notering: pressed within about 1° of head-on against a slanted wall, the carrier now shivers where it stood still
+
+- **What.**
+  - Within about 3° of head-on, none of the slide's turned tries, which go up to 87°, runs along the face. So the move, the slide and the turn in place all fail. `drawsApart` now finds the wall and steps away. The next tick the throttle takes the carrier back.
+  - Against an edge or an axis wall this does not happen. There the axis try of `slides` takes a near-zero step along the face first (`MotherShips.java:739–750`).
+- **Measured.**
+  - At 0°, −0.5° and −1° from head-on, against faces at 10°, 30°, 45° and 60°, the motion across the face reverses 28 to 1 486 times in 30 s, over at most 0.00056 e. At `e0312b79` it reverses 0–4 times, over nothing.
+  - Along the face it moves 0.11–0.14 e in 30 s, the same as before.
+  - From +0.5° on, and from ±2° on, the runs are the same to the last digit as before.
+  - The pin between the planet and the idle other carrier (R4-N2) shows the same kind of shiver: steps up to 0.00056 e, up to 1 200 reversals in 20 s.
+- **Why it matters.**
+  - It is a thousandth of an e, so no one should see it. The velocity the carrier reports flips between about ±0.07 e/s, and that reaches whatever reads the parts' velocity.
+  - `spelprov.md` says "head on, it stops", and mentions a shiver only when pressing against the other carrier.
+- **Suggested.** Nothing in the code. If the shiver is to go, `drawsApart` could skip a step back toward what the helm drives into. Whether the shiver shows on screen is for the W9b human check.
+
+#### R5-N2 — Notering, older than this commit: a moon whose centre moves passes through a mother ship
+
+- **What.**
+  - `fits` and `drawsApart` treat a body that circles a still centre as its whole ring. Any other body, such as a moon of a planet that itself circles, they treat as its disc at the next step.
+  - So a carrier never steps into such a moon, but nothing keeps the moon out of the carrier's way. The level check accepted a mother ship beside that moon's sweep.
+- **Measured.** A planet circles (3000, 2000) at 1 200 e, and a moon of radius 60 circles it at 400 e. A carrier stands 1 560 e from the centre. The moon's disc goes 79–90 e into the carrier's parts:
+  - idle;
+  - turning without throttle (still for 2.7 s while the moon passes);
+  - turning with throttle.
+
+  With `e0312b79`'s `MotherShips` the figures are the same to the digit.
+- **Why it matters.**
+  - No shipped level has it. Moderskeppen and Belägringen each have one body, and it stands still.
+  - A level made in the editor could have it. The moon would then go through a carrier, crewed or not, as through nothing.
+  - It is outside this commit, and I did not check what the moon does to the parts it passes.
+- **Suggested.** Have the match's check refuse a mother ship within reach of the sweep of a body whose centre moves, or treat that sweep as a ring as well.
+
+### Earlier findings: status
+
+| Finding | Status at `ee12fb25` | Evidence |
+|---|---|---|
+| R4-N3, no test holds `drawsApart`'s acceleration bound | **Closed.** `apart` and `freed` assert the speed growth and the cap each step. The plant fails four tests. They bound the growth of the speed, not the change of the velocity. That is enough here: the step apart starts at or near rest, so an uncapped step shows as growth (25.0 e/s at tick 0; 20.0 e/s at tick 229 in the press test) | plant; tests green |
+| Levels review R4-B1, a carrier wedged at the planet (checked as physics) | **Closed.** The placed wedges at the planet, a moon's ring, an anchored object, field and wall corners and a V notch are all freed by every turn that does not drive back in. No press in 72 left a carrier held by all four turns | probes B, I, K; `CrewedMotherShipTest`; plant |
+| R4-N2, the sideways step and the shake | open (Notering). The step now acts against walls, edges and bodies too, and the shake reaches a slanted wall (R5-N1). Held one way between the planet and the idle other carrier: 25 of 72 presses | probes G, K |
+| R4-N1, the bots fly into an uncrewed Östra | open, left to the customer. `ai` is unchanged; `spelprov.md` now asks about it | read |
+| R3-N2, the carrier falls in about half a minute | open (Notering), for the human check | not run again |
+| R3-B1, R2-B1, R2-B2, R2-N1 | still closed; tests green | tests |
+| Round 1 N2, N4 | not taken up (Notering) | – |
+
+### What I could not judge, round 5
+
+- How the step away feels at the helm. That covers the sideways slip, the shiver, and finding the "other way" out of the planet pin. It is the W9b human check, part 6, which now asks about it.
+- Doors, walls that wear, and lock shapes with three or more things that stand still. I tried two contacts and the lanes.
+- The soak, the balance series and the slow series. I did not run them. That they cannot move I took from reading: `drawsApart` is reached only when `steered`, which needs a helm and a standing engine (`MotherShips.java:587`, `:603–605`). The uncrewed sum's test passes.
+- What a moon passing through a carrier does to its parts (R5-N2).
