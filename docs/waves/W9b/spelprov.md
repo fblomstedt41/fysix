@@ -4,7 +4,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 **All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you answer it. Answer in the chat whenever you like, for example "1: yes 4 4 yes, 2: 4 3 4 4 3, 3: yes yes 4 3, 4: yes no yes 4". Or write in `docs/waves/W9b/spelprov-anteckningar.md`. A form to copy is in section 12, and the signature line is in section 13.
 
-**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, and round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship. I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. What changed in rounds 2 and 3 is listed at the end ("Round 2", "Round 3").
+**The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship, and round 4 at `332fa502`: the helm's slide along slanted faces (`f692d493`), two helms drawing apart (`e0312b79`) and a carrier no longer wedged at the planet (`332fa502`). I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. What changed in rounds 2 to 4 is listed at the end ("Round 2", "Round 3", "Round 4").
 
 **Already settled, so not asked again** (`docs/adr/0111`, your answer of 2026-12-17, "ja, bygg W9b"): W9b is built now, before W9's gate, on its own branch, as the plan's section proposes. You accepted that section without checking it yourself. You may still change its human check (question P1, section 9).
 
@@ -55,7 +55,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 ## What you need
 
-- **The W9b build:** the builder's folder `fysix2-w9b`, beside `fysix2`, on branch `w9b-gate` at `9b09345a` or later (or on `w9b`, once the gate's fixes are merged into it). The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off. W9's playtest build is branch `w9`, a different folder.
+- **The W9b build:** the builder's folder `fysix2-w9b`, beside `fysix2`, on branch `w9b-gate` at `332fa502` or later (or on `w9b`, once the gate's fixes are merged into it). The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off; builds before `f692d493` lack the slide along a slanted face or the planet; in builds before `e0312b79` two carriers at the helm can hold each other, and before `332fa502` a carrier can be wedged against the planet for good. W9's playtest build is branch `w9`, a different folder.
 - **A second person** for parts 4–6, about 40 minutes. Two players share one keyboard; a third control (keyboard keys or a gamepad) is needed in part 6.
 - **A gamepad** (optional), plugged in before the game starts. It is player 3 as shipped. It can also try the side thrusters on the d-pad (part 4, optional).
 
@@ -229,7 +229,7 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
 
 **Who is where.** In Strid on `Moderskeppen`, the first two people of a team, in seat order, crew its mother ship: the first at the helm, the second at the guns. Bots never crew. Team places alternate, so **seats 1 and 3 are one team** (red), and seat 2 must be played, by a person or a bot, for seat 3 to be on seat 1's team. With `Skepp` `4`, the game fills the fourth place with a bot of its own at `medel`, so the other team is seat 2's bot and that one. The other team's mother ship, Östra, is the computer's.
 
-**What is new since the gate's fixes (`0117`, addendum).** The other team's bots now come at a crewed mother ship. Before, they waited at their start, and a match with a crew was a long wait. A bot of the other team, and a fighter Östra launches, goes after Västra when it is nearer than any ship of yours, or when none of yours is in play: its turrets first, then its shield generators, then its core. It holds off outside Västra's reach and fires from there; it does not fly into the hull. It does not drop bombs or fire seekers at it, and Östra's own turrets and missiles do not go after Västra. In the builder's probe, with an idle crew, two medium bots broke Västra up in 30–48 s, and two hard ones in 26–32 s (`0117`, addendum, "Second round"). So the crew must now fight them off, and Västra can be lost.
+**What is new since the gate's fixes (`0117`, addendum).** The other team's bots now come at a crewed mother ship. Before, they waited at their start, and a match with a crew was a long wait. A bot of the other team, and a fighter Östra launches, goes after Västra when it is nearer than any ship of yours, or when none of yours is in play: its turrets first, then its shield generators, then its core. It holds off outside Västra's reach and fires from there; it does not fly into the hull. Every bot keeps clear of the parts of every mother ship people crew, its own team's too (`0117`, third round). It does not see a mother ship no one crews, so the other team's bots may fly into their own Östra: note it if you see it. It does not drop bombs or fire seekers at it, and Östra's own turrets and missiles do not go after Västra. In the builder's probe, with an idle crew, two medium bots broke Västra up in 30–48 s, and two hard ones in 26–32 s (`0117`, addendum, "Second round"). So the crew must now fight them off, and Västra can be lost.
 
 1. **The gunner's controls.**
    - *With a gamepad:* nothing to do. Player 3 is gamepad 1. The left stick points the aim; A or RB fires.
@@ -243,16 +243,19 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
 3. `Starta`. The display reads `Rorsman på Västra, fart …` and `Skytt på Västra`. The ship's outline is in the helm's colour, and the gunner's aim is a line from its centre past its edge.
    - **The helm:** ← → turn the ship at its class's rate. ↑ is a throttle, not a push: held, the ship goes to its top speed; let go, it slows to a stop. If the engine part is shot off, the ship drifts.
    - **The helm and the edges (new since the gate's fixes).** Västra no longer sticks in a corner. It keeps the room to turn round where it stands (its centre about 180 e from an edge, and about 400 e from the planet's centre). Driven at an edge, a wall or the planet at a slant, it slides along it instead of stopping; head on, it stops with that room kept. Turned away, it turns where it stands and flies off. Try it once: full throttle into an edge at a slant, follow it into a corner, then turn and fly out.
+   - **The step away (new in round 4).** Where the helm can neither move, slide nor turn, held by the other carrier, the planet, a wall or an edge, Västra steps straight away from what holds it, sideways if need be, though you only asked to turn (`0117`, third and fourth rounds). Does it read as the ship working itself free, or as being pushed? Pressed against the other carrier, a helm that keeps pressing may shiver very slightly.
    - **The guns:** one aim for all turrets. Each turret turns toward it within its own view and fires while fire is held. The bots come at the turrets: aim at them as they close in.
    - When Västra breaks up, both of you come back in fighters of your own after the usual wait, and the other team scores a point for each of you.
 4. Play a match. Watch when the other team comes, and how readily. *If time:* swap seats (the helm's person moves to seat 3's controls) and play again.
 5. *Optional, for decision F8 (2 min):* the same with people in seats 1 and 2 and seat 3 `ingen`. Each of you is then alone at the helm of your own team's mother ship. With `Skepp` `4` the game adds a bot of its own to each team, and each bot comes at the other team's crewed mother ship.
+   - *New in round 4 (1 min):* drive the two carriers into each other side on, then let each of you in turn try to get away, the other idle: turn without throttle, then with. Then one of you pushes the other against the planet and stops; can the pushed one get away alone? Turning one way may still hold it while the other carrier stands against it (`0117`, fourth round); try the other way.
 
 ```
 Who was where clear: (yes / partly / no)
 Helm 1-5: …   throttle or push: …   out of a corner: (yes / no / not tried)   the slide along an edge, as meant: …
+The step away: as meant / pushed / not seen   two carriers side on, each got away alone: (yes / no / not tried)   off the planet: …
 Guns 1-5: …   one aim for all: …   hit the bots as they came: …
-The bots came: too soon / right / too late / not at all   too many: …
+The bots came: too soon / right / too late / not at all   too many: …   bots flying into their own Östra: …
 Losing the ship and coming back: …   scoring: …   shots in the computer's red: …
 ```
 
@@ -348,7 +351,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 | F8 | On a level with mother ships, should one person alone on a team go aboard at all, or fly a ship of their own and leave the mother ship to the computer? |
 | F9 | A crewed ship's turrets fire in the computer's red, and the radar shows it as any mother ship. Should the crew's shots and ship be marked in their colours? |
 | F10 | Should a mother ship's turrets follow the rule set: fire the laser under `Bara laser`, or have a part destroyed by one hit? Now neither: the mother ship is the level's, under every rule set. |
-| F11 | How should the bots treat mother ships? Now a bot of a team mode, and a fighter a mother ship launches, goes after a crewed enemy mother ship's turrets, then its shield generators, then its core, when that ship is nearer than any enemy ship or there is none, and fires from outside its reach (two medium bots broke an idle crew's ship up in 30–48 s); it leaves the computer's mother ships alone and fires no seeker at one; the computer's turrets do not aim at a crewed one. Should the bots go after a crewed ship first, before nearer ships? Break the computer's too? Should missiles and turrets go after one? (part 6; question 1 e) |
+| F11 | How should the bots treat mother ships? Now a bot of a team mode, and a fighter a mother ship launches, goes after a crewed enemy mother ship's turrets, then its shield generators, then its core, when that ship is nearer than any enemy ship or there is none, and fires from outside its reach (two medium bots broke an idle crew's ship up in 30–48 s); it leaves the computer's mother ships alone and fires no seeker at one; the computer's turrets do not aim at a crewed one. Should the bots go after a crewed ship first, before nearer ships? Break the computer's too? Should missiles and turrets go after one? Should the bots also keep clear of a mother ship no one crews, as they now keep clear of crewed ones? (Seeing every mother ship would move the soak's and the balance series' figures, so it is left to you, `0117`, third round.) (part 6; question 1 e) |
 
 **G. The ship editor (`0118`)**
 
@@ -503,3 +506,12 @@ Checked again on 2026-12-18 by the builder against `9b09345a` (branch `w9b-gate`
 - **F11** follows `0117`'s Q11: the order of targets, the stand-off and the times.
 - **G9** carries both halves of `0118`'s Q9: the side thrusters' two new bounds, and whether the values with no upper bound may freeze so.
 - **Not changed:** every key, row, menu count and screen text, the setup, the other parts, the decisions' numbers, the signature.
+
+## Round 4
+
+Checked again on 2026-12-19 by the builder against `332fa502` (branch `w9b-gate`), after the levels review's R4-B2, the requirements review's R4-B1 and the architecture review's R4-N2. Read, not played. What changed:
+
+- **The build:** `332fa502` or later ("What you need", and the note at the top). The note on older builds names what each lacks.
+- **Part 6:** the bots keep clear of every crewed mother ship's parts, their own team's too, but not of Östra, which no one crews; the box asks whether they fly into it. Step 3 describes the helm's new step away from what holds it, and step 5 gains a one-minute try of two carriers side on and against the planet; the box asks about both.
+- **F11** also asks whether the bots should keep clear of a mother ship no one crews (requirements review R4-N3).
+- **Not changed:** every key, row, menu count and screen text, the setup, the other parts, the decisions' numbers, the signature. The core stays about 90 minutes; step 5 is optional.
