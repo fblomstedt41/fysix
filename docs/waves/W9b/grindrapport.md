@@ -106,7 +106,7 @@ The protocol is `spelprov.md`: one sitting of about an hour and a half, the last
 3. **The ship editor** (FX_R11.20, parts 2 B–C): a shape built, saved and flown; the editor rated 3 or higher.
 4. **The bots** (FX_R12.05, part 3): a duel against a bot at `svår`, rated 3 or higher as an opponent.
 
-And for all four: nothing named "must change before W10". Play on `w9b-gate` (or `w9b` once merged) at `9425d1de` or later, in the folder `fysix2-w9b`.
+And for all four: nothing named "must change before W10". Play on `main` at `b653bb1a` or later, in the folder `fysix2` (`0122`: since 2026-12-19 everything built lies there).
 
 **What a builder cannot verify:** whether any of it is fun or understood by a person; how the side thrusters' turn feels; whether the shield's arcs, a wormhole's flight and a wall wearing read in play; whether two people can crew a mother ship together, and how the helm's slide and step away feel; whether the ship editor serves its purpose; whether the hard bot is seen to sling and aim round planets. No reviewer and no builder started the game for W9b.
 

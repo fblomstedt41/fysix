@@ -55,7 +55,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 ## What you need
 
-- **The W9b build:** the builder's folder `fysix2-w9b`, beside `fysix2`, on branch `w9b-gate` at `332fa502` or later (or on `w9b`, once the gate's fixes are merged into it). The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off; builds before `f692d493` lack the slide along a slanted face or the planet; in builds before `e0312b79` two carriers at the helm can hold each other, and before `332fa502` a carrier can be wedged against the planet for good. W9's playtest build is branch `w9`, a different folder.
+- **The W9b build:** the folder `fysix2`, on branch `main`, at `b653bb1a` or later. Since 2026-12-19 everything built lies there (`0122`); the folder `fysix2-w9b` and the branch `w9b-gate` are gone. The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off; builds before `f692d493` lack the slide along a slanted face or the planet; in builds before `e0312b79` two carriers at the helm can hold each other, and before `332fa502` a carrier can be wedged against the planet for good. W9's playtest is played in the same folder (`0122`).
 - **A second person** for parts 4–6, about 40 minutes. Two players share one keyboard; a third control (keyboard keys or a gamepad) is needed in part 6.
 - **A gamepad** (optional), plugged in before the game starts. It is player 3 as shipped. It can also try the side thrusters on the d-pad (part 4, optional).
 
@@ -96,7 +96,7 @@ Player 3 is the first gamepad: the left stick points, RT gives gas, A or RB fire
 ## 1. Start (5 min)
 
 1. Make sure the screen is awake and the sound on. Plug in the gamepad, if you have one.
-2. In the W9b folder, run:
+2. In the folder `fysix2`, run:
 
    ```
    mkdir -p flygningar && ./gradlew run 2>&1 | tee -a flygningar/spelprov-w9b.log

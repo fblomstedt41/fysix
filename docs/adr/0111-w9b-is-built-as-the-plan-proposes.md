@@ -1,6 +1,6 @@
 # 0111 W9b is built as the plan proposes
 
-**Status:** in force. 2026-12-17, wave W9b, its start. Written in English at the customer's request. Changes no code, no `api` package and no file format.
+**Status:** in force. 2026-12-17, wave W9b, its start. Written in English at the customer's request. Changes no code, no `api` package and no file format. The branch and the folder of its own are replaced by `0122` (2026-12-19): everything built lies on `main`.
 
 ## Context
 

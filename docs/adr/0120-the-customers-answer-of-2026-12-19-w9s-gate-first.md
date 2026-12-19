@@ -1,6 +1,6 @@
 # 0120 The customer's answer of 2026-12-19: W9's gate first
 
-**Status:** in force. 2026-12-19, wave W9b, before the gate. Written in English at the customer's request. Changes no `api` package and no file format. It answers `0112`'s question 4, the W9b protocol's decision P2, so it decides when formats freeze. It changes the status column of `docs/arkitektur/granssnitt.md` for level format 10, tuning format 9 and bots format 5.
+**Status:** in force. 2026-12-19, wave W9b, before the gate. Written in English at the customer's request. Changes no `api` package and no file format. It answers `0112`'s question 4, the W9b protocol's decision P2, so it decides when formats freeze. It changes the status column of `docs/arkitektur/granssnitt.md` for level format 10, tuning format 9 and bots format 5. Its way of working ("made on `w9` … merged into `w9b`") is replaced by `0122`: such a change is made on `main`. The order of the gates stands.
 
 ## Context
 
