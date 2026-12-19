@@ -1,6 +1,6 @@
 # 0112 W9b part A: side thrusters
 
-**Status:** in force. 2026-12-17, wave W9b, part A (`0111`). Written in English at the customer's request. Changes `sim.api` (`PlayerInput`, `ShipState`), `format.api` (`ShipDef`, the new `SideThrustersDef`, ship format 6), and `clientcore.api` (`Action`, `PadControl`).
+**Status:** in force. 2026-12-17, wave W9b, part A (`0111`). Written in English at the customer's request. Changes `sim.api` (`PlayerInput`, `ShipState`), `format.api` (`ShipDef`, the new `SideThrustersDef`, ship format 6), and `clientcore.api` (`Action`, `PadControl`). Question 4 is answered in `0120` (addendum of 2026-12-19).
 
 ## Context
 
@@ -125,3 +125,7 @@ This is the builder's proposal, for the customer to decide. Nothing in it is dec
 **Question for the customer, at W9b's human check.**
 
 4. Which gate comes first: W9's, so that W9b's formats freeze only after it, as the builder proposes? Or W9b's, so that its freeze also freezes W9's versions, and a change asked at W9's gate afterwards takes a new version? The answer is wanted before the W9b gate, when its formats freeze.
+
+## Addendum, 2026-12-19: question 4 answered
+
+The customer answered question 4 in the chat: "ja, W9:s grind först". So W9's gate comes first, and the proposal above holds, on the builder's account. `0120` records the question and the answer word for word, and what they do and do not decide.

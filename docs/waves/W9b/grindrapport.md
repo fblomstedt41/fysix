@@ -76,7 +76,7 @@ The gate ran in five rounds after parts A–H were merged (`02a1e42a`): round 1 
 
 ## What the gate freezes, and when
 
-Once the customer signs, and at the time decision P2 says: **ship format 6, rule format 2, level format 10 and bots format 5.** The builder's proposal is that they freeze only once W9's gate is signed, and that a change W9's gate asks for is made on `w9` and merged into `w9b` first (`0112`, addendum of 2026-12-18). If W9b's gate comes first, its freeze also freezes the W9 versions W9b reads: level format 9, tuning format 9, settings format 3, records format 2, profiles format 2. Unanswered, a format freezes as built, and a later answer that changes it takes a new version. A freeze note in `docs/adr/` follows the answer to P2.
+**Ship format 6, rule format 2, level format 10 and bots format 5.** The customer answered P2 on 2026-12-19: "ja, W9:s grind först" (`0120`). So these formats freeze once the customer signs this gate, and not before W9's gate is signed. The W9 versions W9b reads (level format 9, tuning format 9, settings format 3, records format 2, profiles format 2) freeze at W9's gate. A change W9's gate asks for is made on `w9` and merged into `w9b` before the freeze (`0112`, addendum of 2026-12-18). Unanswered, a format freezes as built, and a later answer that changes it takes a new version. The freeze note in `docs/adr/` is written when this gate is signed.
 
 ## Open points
 
@@ -93,7 +93,7 @@ Once the customer signs, and at the time decision P2 says: **ship format 6, rule
 
 ## Questions for the customer
 
-The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** P2 first: it decides when the freeze comes. **H5** is needed, beside question 4 and the signature, before FX_R12.05 can be `klar`. They need no play and can be answered in the chat.
+The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** P2 is answered (2026-12-19, `0120`: W9's gate first). Ten remain. **H5** is needed, beside question 4 and the signature, before FX_R12.05 can be `klar`. They need no play and can be answered in the chat.
 
 ## The human check
 

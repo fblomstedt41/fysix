@@ -50,7 +50,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
   - **A thing not tried** (for example no second person): that sentence of the check stays open, and only that part is played later.
   - **A fault** (a crash, a hang, a thing that does not do what this protocol says): it becomes a fix, with a test that shows it.
 - **The requirements.** FX_R03.14, FX_R06.11 and FX_R06.12 are already `klar` by their tests. Your answers may still change their values. FX_R03.13, FX_R07.03.15, FX_R07.07 and FX_R11.20 stay `pågår` until you have answered their question and signed. **FX_R12.05 needs more:** question 4 b or 4 c answered "yes", and decision H5 (section 9). The five in progress point their human check at `docs/waves/W9b/grindrapport.md` (`manuell:`), where your signature is copied, a row per requirement.
-- **The decisions (section 9) decide nothing for the gate.** They become changes, values to try or proposed changes to requirements. **Eleven are wanted before the gate:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3. Ship format 6, rule format 2, level format 10 and bots format 5 freeze at the gate, and an answer that changes them afterwards needs a new version. P2 decides when that freeze comes: after W9's gate, as the builder proposes, or at W9b's own. Unanswered, a format freezes as built, and a later answer that changes it takes a new version.
+- **The decisions (section 9) decide nothing for the gate.** They become changes, values to try or proposed changes to requirements. **Eleven are wanted before the gate:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3. Ship format 6, rule format 2, level format 10 and bots format 5 freeze at the gate, and an answer that changes them afterwards needs a new version. P2 decides when that freeze comes. You answered it on 2026-12-19: W9's gate first, so the freeze waits for W9's signature (`0120`). Unanswered, a format freezes as built, and a later answer that changes it takes a new version.
 - **No answer stops the build.** The W9b gate is passed only when you have answered questions 1–4 and signed section 13.
 
 ## What you need
@@ -281,14 +281,14 @@ For any of 1–4, also say if something **must change before W10**.
 
 These are every question the decision notes `0111`–`0119` leave to you, in their own order. None stops the build. None decides the gate. Answer any by its number. Each number is the note's own question number under the note's letter (A3 is `0112`'s question 3), with one exception: P2 is `0112`'s question 4, which is about the plan. The ones marked **before the gate** touch a format that freezes at the gate: ship format 6, rule format 2, level format 10, bots format 5. Unanswered, a format freezes as built.
 
-**Before the gate, in one line:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1, H3. P2 first: it decides when the freeze comes.
+**Before the gate, in one line:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1, H3. P2 is answered (W9's gate first, `0120`). Ten remain.
 
 **P. The plan (`0111`, and `0112`'s addendum)**
 
 | No. | The question, in short |
 |---|---|
 | P1 | The plan's section "W9b De åtta Kan-kraven" is the builder's proposal, which you accepted without checking it yourself. `0111` leaves you free to change its human check at this gate. Is the check (the four sentences above) the right one? (W9's protocol asks the same as its decision 12.17.) |
-| P2 | **Before the gate.** Which gate comes first? W9's, so that W9b's formats freeze only once W9's gate is signed, and a change W9's gate asks for is made on `w9` and merged into `w9b` before the freeze (the builder's proposal)? Or W9b's, so that its freeze also freezes the W9 versions W9b reads (level 9, tuning 9, settings 3, records 2, profiles 2), and a change asked at W9's gate afterwards takes a new version? (`0112`, question 4) |
+| P2 | **Before the gate.** Which gate comes first? W9's, so that W9b's formats freeze only once W9's gate is signed, and a change W9's gate asks for is made on `w9` and merged into `w9b` before the freeze (the builder's proposal)? Or W9b's, so that its freeze also freezes the W9 versions W9b reads (level 9, tuning 9, settings 3, records 2, profiles 2), and a change asked at W9's gate afterwards takes a new version? (`0112`, question 4) **Answered 2026-12-19:** "ja, W9:s grind först" (`0120`). |
 
 **A. Side thrusters (`0112`)**
 
@@ -462,7 +462,7 @@ Readings of "Decided in advance" (as written, or changed to: …):
 5:
 Must change before W10:
 Decisions (the number, then the answer; leave out what you do not want to answer):
-  before the gate: P2 …   C1 …   D4 …   E2 …   F1 …   G1 …   G4 …   G6 …   G9 …   H1 …   H3 …
+  before the gate: P2 answered (0120)   C1 …   D4 …   E2 …   F1 …   G1 …   G4 …   G6 …   G9 …   H1 …   H3 …
   others:  P1 …   A1 …   A3 …   B4 …   F11 …   H5 …
 Anything else:
 ```
