@@ -1,6 +1,6 @@
 # 0119 W9b part H: bots that sling and curve their shots
 
-**Status:** in force. 2026-12-18, wave W9b, part H (`0111`). Written in English at the customer's request. Changes the bots' data format (version 5: ten values in `BotsDef.Behaviour`, the flag `BotsDef.Level.slings`, the aim `BotsDef.AIM_CURVED`) and what `ai.api`'s `Bots.duel` and `Bots.rival` make of it; no signature of `ai.api` changes. `0118` is part G's.
+**Status:** in force. 2026-12-18, wave W9b, part H (`0111`). Written in English at the customer's request. Changes the bots' data format (version 5: ten values in `BotsDef.Behaviour`, the flag `BotsDef.Level.slings`, the aim `BotsDef.AIM_CURVED`) and what `ai.api`'s `Bots.duel` and `Bots.rival` make of it; no signature of `ai.api` changes. `0118` is part G's. The customer answered questions 1, 3 and 5 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -193,3 +193,7 @@ Round 2, at `929ff1e3`. No reviewer found a **Hinder**; every round-1 finding is
 ## Requirements
 
 FX_R12.05 stays `pågår`. Two things are missing before it can be `klar`: the W9b human check, since whether a bot at the hardest level slings and bends its shots as a player would expect is a person's judgement; and a measured series that shows curved hits round a body, which this one does not (see Not checked), unless the customer answers question 5 that the quick scene may stand in for it.
+
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered questions 1, 3 and 5 of "Questions for the customer" in the chat, each to keep what is built; question 5 so that `BotTricksTest`'s scene may stand in for curved hits in the series. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.

@@ -1,6 +1,6 @@
 # 0114 W9b part C: the shield in directions
 
-**Status:** in force. 2026-12-17, wave W9b, part C (`0111`). Written in English at the customer's request. Changes `format.api` (`RuleSet.shieldsInDirections`, rule format 2) and `sim.api` (`ShipStatus.sectors`).
+**Status:** in force. 2026-12-17, wave W9b, part C (`0111`). Written in English at the customer's request. Changes `format.api` (`RuleSet.shieldsInDirections`, rule format 2) and `sim.api` (`ShipStatus.sectors`). The customer answered question 1 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -145,3 +145,7 @@ Round 2 reviewed `14622e99`, the rule set. The round-2 sections of the same repo
 ## Addendum, 2026-12-18: the bot and the shield's sides were not taken up by part H (the W9b gate)
 
 "What the rest of the game sees" above says the duel bot "does not yet" turn a strong side to the enemy or aim at a weak one. That was left to part H, the bots (`0111`). Part H (`0119`) did not take it up. Today the duel bot counts on its weakest part: it trades fire while that part holds its share, and dodges once a side is open. It does not turn its strong side to the enemy, and it does not seek out the enemy's weak side. Nothing in W9b changes that. It is open, for the customer to raise at the human check if it matters. `0119` lists it with the other things left to part H.
+
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered question 1 of "Questions for the customer" in the chat, each to keep what is built. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.

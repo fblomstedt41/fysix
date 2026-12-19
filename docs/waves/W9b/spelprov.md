@@ -20,7 +20,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 | 6 **A mother ship flown by two** | 15 min | you and the second person | FX_R03.13 |
 | 7 Afterwards | 2 min | you | |
 | 8 Questions 1–5 | 10 min | you | the gate |
-| 9 Decisions P1–H5 | 20 min, any time | you | the builder's choices; eleven are wanted before the gate |
+| 9 Decisions P1–H5 | 20 min, any time | you | the builder's choices; the eleven wanted before the gate are answered (`0120`, `0121`) |
 
 **The core (about 90 min):** parts 1–8. That answers the plan's check. The second person is needed from part 4 to part 6, about 40 minutes. They can also come first: parts 4–6 then come before parts 2–3, but part 4 needs the test level from part 2 A, so do 2 A first (10 min).
 
@@ -50,7 +50,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
   - **A thing not tried** (for example no second person): that sentence of the check stays open, and only that part is played later.
   - **A fault** (a crash, a hang, a thing that does not do what this protocol says): it becomes a fix, with a test that shows it.
 - **The requirements.** FX_R03.14, FX_R06.11 and FX_R06.12 are already `klar` by their tests. Your answers may still change their values. FX_R03.13, FX_R07.03.15, FX_R07.07 and FX_R11.20 stay `pågår` until you have answered their question and signed. **FX_R12.05 needs more:** question 4 b or 4 c answered "yes", and decision H5 (section 9). The five in progress point their human check at `docs/waves/W9b/grindrapport.md` (`manuell:`), where your signature is copied, a row per requirement.
-- **The decisions (section 9) decide nothing for the gate.** They become changes, values to try or proposed changes to requirements. **Eleven are wanted before the gate:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3. Ship format 6, rule format 2, level format 10 and bots format 5 freeze at the gate, and an answer that changes them afterwards needs a new version. P2 decides when that freeze comes. You answered it on 2026-12-19: W9's gate first, so the freeze waits for W9's signature (`0120`). Unanswered, a format freezes as built, and a later answer that changes it takes a new version.
+- **The decisions (section 9) decide nothing for the gate.** They become changes, values to try or proposed changes to requirements. **Eleven are wanted before the gate:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3. Ship format 6, rule format 2, level format 10 and bots format 5 freeze at the gate, and an answer that changes them afterwards needs a new version. P2 decides when that freeze comes. You answered it on 2026-12-19: W9's gate first, so the freeze waits for W9's signature (`0120`). You answered the other ten the same day, each as built (`0121`). Unanswered, a format freezes as built, and a later answer that changes it takes a new version.
 - **No answer stops the build.** The W9b gate is passed only when you have answered questions 1–4 and signed section 13.
 
 ## What you need
@@ -281,7 +281,7 @@ For any of 1–4, also say if something **must change before W10**.
 
 These are every question the decision notes `0111`–`0119` leave to you, in their own order. None stops the build. None decides the gate. Answer any by its number. Each number is the note's own question number under the note's letter (A3 is `0112`'s question 3), with one exception: P2 is `0112`'s question 4, which is about the plan. The ones marked **before the gate** touch a format that freezes at the gate: ship format 6, rule format 2, level format 10, bots format 5. Unanswered, a format freezes as built.
 
-**Before the gate, in one line:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1, H3. P2 is answered (W9's gate first, `0120`). Ten remain.
+**Before the gate, in one line:** P2, C1, D4, E2, F1, G1, G4, G6, G9, H1, H3. All eleven are answered, on 2026-12-19: P2 in `0120` (W9's gate first), the other ten in `0121` (each as built). An answer can still be changed until the freeze.
 
 **P. The plan (`0111`, and `0112`'s addendum)**
 
@@ -312,7 +312,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 
 | No. | The question, in short |
 |---|---|
-| C1 | **Before the gate.** A rule set, as built, or a class's? No value the builder found let a class with it keep FX_R03.04's balance (35–65 %). Under the rule set the classes are out of balance (the bomber takes 17.5 % against the defender): should the band hold there too? A class's shield in directions would be a field of ship format 6, out of rule format 2. |
+| C1 | **Before the gate.** A rule set, as built, or a class's? No value the builder found let a class with it keep FX_R03.04's balance (35–65 %). Under the rule set the classes are out of balance (the bomber takes 17.5 % against the defender): should the band hold there too? A class's shield in directions would be a field of ship format 6, out of rule format 2. **Answered 2026-12-19:** "Regel, som byggt" (`0121`). |
 | C2 | Should each part hold the class's whole shield, as built, so that four parts hold four times as much? Or should the class's shield be split over the parts? |
 | C3 | The plan's proof says "editorn läser och skriver fälten". No editor reads or writes a rule file, so for this field it is not met. Is that acceptable for this gate? (If C1 is "a class's", the ship editor would have to take the field.) |
 
@@ -323,7 +323,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 | D1 | Should a thing come out at the far side of the pair, as built, or at the near side, as if the pair were one mouth seen from the other end? |
 | D2 | Should a tether snap at a mouth, as built, or go through with its ends? |
 | D3 | Should the computer's pilots use wormholes? Today they fly as if there were none, and part H did not change that. |
-| D4 | **Before the gate.** Should a level show which mouth leads to which? Today nothing does, and mouths are not on the map. A mark chosen per mouth would be a field of level format 10. |
+| D4 | **Before the gate.** Should a level show which mouth leads to which? Today nothing does, and mouths are not on the map. A mark chosen per mouth would be a field of level format 10. **Answered 2026-12-19:** "Nej, som byggt" (`0121`). |
 | D5 | No shipped level has a wormhole: a player meets one only on a level built in the editor. Should a shipped duel level have a pair? |
 
 **E. Walls that wear (`0116`)**
@@ -331,7 +331,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 | No. | The question, in short |
 |---|---|
 | E1 | Should every wall of a shipped level wear, some, or none? Today none does; a level chooses wall by wall. |
-| E2 | **Before the gate.** Is a 16 e piece the right grain, or should holes be coarser or finer? A grain of its own would be a tuning value, tuning format 10. |
+| E2 | **Before the gate.** Is a 16 e piece the right grain, or should holes be coarser or finer? A grain of its own would be a tuning value, tuning format 10. **Answered 2026-12-19:** "16 e, som byggt" (`0121`). |
 | E3 | Should a blast wear only what it sees of the wall's face, or a crater, as now? |
 | E4 | Should the wall's damage factor (`Skada`) also make it harder to wear, or is `Seghet` alone right? |
 | E5 | Should a ship or a stone that breaks a piece go on through where it was, rather than bounce off it, as now? |
@@ -341,7 +341,7 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 
 | No. | The question, in short |
 |---|---|
-| F1 | **Before the gate.** Should the crew be chosen in the setup, rather than the first two people of a team taking the posts by themselves? It would change the recording and `Crew`. |
+| F1 | **Before the gate.** Should the crew be chosen in the setup, rather than the first two people of a team taking the posts by themselves? It would change the recording and `Crew`. **Answered 2026-12-19:** "Som byggt" (`0121`). |
 | F2 | Should the helm's thrust be a throttle, as now, or a push, as a fighter's? |
 | F3 | Should the gunner aim all turrets as one, as now, or each turret by turns? |
 | F4 | What should losing a crewed mother ship score? Now a point to the other team for each crew member; the computer's mother ship scores nothing. One point for the ship instead, or more? |
@@ -357,25 +357,25 @@ These are every question the decision notes `0111`–`0119` leave to you, in the
 
 | No. | The question, in short |
 |---|---|
-| G1 | **Before the gate.** Is 1.5 times the radius the right reach for an outline, and 24 corners enough? Or should the radius follow the outline by itself? |
+| G1 | **Before the gate.** Is 1.5 times the radius the right reach for an outline, and 24 corners enough? Or should the radius follow the outline by itself? **Answered 2026-12-19:** "Som byggt" (`0121`). |
 | G2 | Should corners also be moved with the mouse on the canvas? |
 | G3 | Should a class's weapons, equipment and magazines be chosen in the ship editor too? |
-| G4 | **Before the gate, with G9.** Should the editor hold an own class to ranges of its own, narrower than the format's bounds (G9), so that it cannot be far stronger than the game's classes? If the format itself should hold such ranges, they must be set before the freeze. |
+| G4 | **Before the gate, with G9.** Should the editor hold an own class to ranges of its own, narrower than the format's bounds (G9), so that it cannot be far stronger than the game's classes? If the format itself should hold such ranges, they must be set before the freeze. **Answered 2026-12-19:** "Nej, fritt" (`0121`). |
 | G5 | A bot in a seat flies the class chosen for it, own ones included. Should the bots of a team mode's free places, or the computer's ships, fly own classes too, and should own classes be offered in missions? |
-| G6 | **Before the gate.** Is the name enough as the class's name in the menus, or should a class have a display name of its own? A display name would be a field of ship format 6. |
+| G6 | **Before the gate.** Is the name enough as the class's name in the menus, or should a class have a display name of its own? A display name would be a field of ship format 6. **Answered 2026-12-19:** "Det räcker" (`0121`). |
 | G7 | A recording of a match with an own class that has changed since is refused. Should it rather be warned of and played? |
 | G8 | A class of radius 9.97 e or more cannot start on Vågbrytaren, so the editor refuses to save it. Should it be saved and offered on the levels it can play, or should the levels make room? |
-| G9 | **Before the gate.** Are the format's bounds right for format 6? Among them: radius 2–400 e, mass 2–2 000, engine force at most 10 000 and at most 1 000 times the mass, turn rate at most 1 080 °/s, shield and energy at most 10 000 (the whole table is in `0118`'s addendum). Since the second fixes, also the side thrusters' force over the mass (at most 1 000) and their `settle` (at most 10 s). And: may the values with no upper bound freeze so (a mother ship's motion and fighters, its parts and their number, a turret's turn rate, a part's direction, a side thruster's offset; listed in `0118`'s addendum under "What is not bounded")? A looser bound later is a widening; a tighter one needs format 7. (part 2 B step 3) |
+| G9 | **Before the gate.** Are the format's bounds right for format 6? Among them: radius 2–400 e, mass 2–2 000, engine force at most 10 000 and at most 1 000 times the mass, turn rate at most 1 080 °/s, shield and energy at most 10 000 (the whole table is in `0118`'s addendum). Since the second fixes, also the side thrusters' force over the mass (at most 1 000) and their `settle` (at most 10 s). And: may the values with no upper bound freeze so (a mother ship's motion and fighters, its parts and their number, a turret's turn rate, a part's direction, a side thruster's offset; listed in `0118`'s addendum under "What is not bounded")? A looser bound later is a widening; a tighter one needs format 7. (part 2 B step 3) **Answered 2026-12-19:** "Ja, som byggt" (`0121`). |
 
 **H. The bots (`0119`)**
 
 | No. | The question, in short |
 |---|---|
-| H1 | **Before the gate.** Should the computer's ships in Vågor and the missions also sling and bend their shots at the hardest level, or, as now, only the duel's bots and the named opponents? The named opponents of the team modes bend their shots but do not sling: is that right? A choice per kind of ship may need a flag in bots format 5. |
+| H1 | **Before the gate.** Should the computer's ships in Vågor and the missions also sling and bend their shots at the hardest level, or, as now, only the duel's bots and the named opponents? The named opponents of the team modes bend their shots but do not sling: is that right? A choice per kind of ship may need a flag in bots format 5. **Answered 2026-12-19:** "Som byggt" (`0121`). |
 | H2 | The game's aerobatics count a curved shot only when gravity has turned it 30° or more, which the shipped duel levels rarely allow with the cannon (at most 11° past Tvillingarna's planets, 16° past Månringen's). In the scene built for it the bot's shots round the planet turn 26–28°; on the shipped levels its searched shots mostly pass the rim, turned a few degrees. Is a shot bent round or past a planet onto its target what you meant, or should the bot seek the 30° shot? |
-| H3 | **Before the gate.** Should the hard bot sling also under `Klassisk`, which gives no sling bonus? Now it does. A choice by the rules may need a flag in bots format 5. |
+| H3 | **Before the gate.** Should the hard bot sling also under `Klassisk`, which gives no sling bonus? Now it does. A choice by the rules may need a flag in bots format 5. **Answered 2026-12-19:** "Ja, som byggt" (`0121`). |
 | H4 | Should the hardest level always hold its fire rather than fire into a planet, or keep firing to keep the target dodging? |
-| H5 | **Decides FX_R12.05's status.** The plan asks for curved hits in a measured series of bot matches. The series shows the bot hitting while it aims by its search, but its hits round a body are 2 grazes in 64 duels, and it does not tell its hits from those the path aim would have made. May the purpose-built scene's hits round a planet (`BotTricksTest`) stand in for that, or should the series show more before the requirement is `klar`? |
+| H5 | **Decides FX_R12.05's status.** The plan asks for curved hits in a measured series of bot matches. The series shows the bot hitting while it aims by its search, but its hits round a body are 2 grazes in 64 duels, and it does not tell its hits from those the path aim would have made. May the purpose-built scene's hits round a planet (`BotTricksTest`) stand in for that, or should the series show more before the requirement is `klar`? **Answered 2026-12-19:** "det räcker. behöver inte visa mer." (`0121`). The test may stand in; FX_R12.05 still needs question 4 and your signature. |
 
 **Left to this check by the reviews, not asked as questions.** They are in parts 2 A, 4 b and 4 c. A note on any of them is welcome: how faint a worn shield part is, and whether the full arcs look like a dashed ring (`0114`); a pair of mouths and a ship just out stacking at far zoom, the exit's flash under the ship, and the `.` key being easy to miss (`0115`). And one the notes leave open for you to raise if it matters, with no question of its own: the duel bot does not turn its strong shield side to you or seek out your weak one (`0114`, addendum of the gate).
 
@@ -462,8 +462,8 @@ Readings of "Decided in advance" (as written, or changed to: …):
 5:
 Must change before W10:
 Decisions (the number, then the answer; leave out what you do not want to answer):
-  before the gate: P2 answered (0120)   C1 …   D4 …   E2 …   F1 …   G1 …   G4 …   G6 …   G9 …   H1 …   H3 …
-  others:  P1 …   A1 …   A3 …   B4 …   F11 …   H5 …
+  before the gate: all eleven answered on 2026-12-19 (0120, 0121); write here only an answer you change
+  others:  P1 …   A1 …   A3 …   B4 …   F11 …   (H5 answered, 0121)
 Anything else:
 ```
 

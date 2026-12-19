@@ -1,6 +1,6 @@
 # 0118 W9b part G: the ship editor
 
-**Status:** in force. 2026-12-18, wave W9b, part G (`0111`). Written in English at the customer's request. Changes `format.api` (`Formats.writeShip`, `ShipDef.MOST_CORNERS` and `MOST_REACH`, and a stricter check of a class's name and outline, in every ship version read), `editorcore.api` (`ShipDocument`, new) and `clientcore.api` (`EditorSession.Tool.SHIP`). No format version changes.
+**Status:** in force. 2026-12-18, wave W9b, part G (`0111`). Written in English at the customer's request. Changes `format.api` (`Formats.writeShip`, `ShipDef.MOST_CORNERS` and `MOST_REACH`, and a stricter check of a class's name and outline, in every ship version read), `editorcore.api` (`ShipDocument`, new) and `clientcore.api` (`EditorSession.Tool.SHIP`). No format version changes. The customer answered questions 1, 4, 6 and 9 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -180,3 +180,6 @@ These are the format's bounds, frozen with format 6 at this gate: a looser bound
 
 9. Are the format's bounds in the table above right for format 6, and may the values under "What is not bounded" (a mother ship's motion, fighters and parts, a side thruster's offset) freeze unbounded? Wanted before the W9b gate's freeze, with question 4.
 
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered questions 1, 4, 6 and 9 of "Questions for the customer" in the chat, each to keep what is built. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.

@@ -1,6 +1,6 @@
 # 0117 W9b part F: a mother ship flown by two
 
-**Status:** in force. 2026-12-18, wave W9b, part F (`0111`). Written in English at the customer's request. Changes `sim.api` (`Crew`, `MatchSetup.crews` and `withCrews`, `MotherShipState.helm`, `gunner`, `aim` and `aboard`; `SimEvent.Destroyed` also tells of a crew lost with their ship, and a crewed mother ship's turrets book on its gunner, the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`) and `session.api` (`MatchStats` counts those turrets' shots as the gunner's). No file format changes.
+**Status:** in force. 2026-12-18, wave W9b, part F (`0111`). Written in English at the customer's request. Changes `sim.api` (`Crew`, `MatchSetup.crews` and `withCrews`, `MotherShipState.helm`, `gunner`, `aim` and `aboard`; `SimEvent.Destroyed` also tells of a crew lost with their ship, and a crewed mother ship's turrets book on its gunner, the `by` of `Damaged`, `Destroyed` and `ObjectDestroyed`) and `session.api` (`MatchStats` counts those turrets' shots as the gunner's). No file format changes. The customer answered question 1 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -451,3 +451,6 @@ The levels review's round 5 (`docs/waves/W9b/banor-grind.md`, R5-N1) found what 
 
     Should the bots go after a crewed mother ship first, before nearer ships? Should they also break the computer's? Should missiles and turrets go after one? Should the bots also keep clear of a mother ship no one crews? This answers question 5 for the bots, and is the protocol's decision F11.
 
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered question 1 of "Questions for the customer" in the chat, each to keep what is built. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.

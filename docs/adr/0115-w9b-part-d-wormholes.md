@@ -1,6 +1,6 @@
 # 0115 W9b part D: wormholes
 
-**Status:** in force. 2026-12-17, wave W9b, part D (`0111`). Written in English at the customer's request. Changes `format.api` (`WormholeDef`, `LevelDef.wormholes`, level format 10), `sim.api` (`SimEvent.WentThrough`), `editorcore.api` (`ObjectKind.WORMHOLE`) and `clientcore.api` (`EditorSession.Tool.WORMHOLE`).
+**Status:** in force. 2026-12-17, wave W9b, part D (`0111`). Written in English at the customer's request. Changes `format.api` (`WormholeDef`, `LevelDef.wormholes`, level format 10), `sim.api` (`SimEvent.WentThrough`), `editorcore.api` (`ObjectKind.WORMHOLE`) and `clientcore.api` (`EditorSession.Tool.WORMHOLE`). The customer answered question 4 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -121,3 +121,7 @@ Round 2 reviewed `dae81d04`, appended to the same reports. No review found a Hin
 ## Addendum, 2026-12-18: the bots and wormholes were not taken up by part H (the W9b gate)
 
 "What the rest of the game sees" above says the computer's pilots know nothing of wormholes "yet". That was left to part H, the bots (`0111`). Part H (`0119`) did not take it up. Today a bot predicts every flight, its own, its target's and its shots', as if there were no mouth: the sling's path and the curved aim follow no mouth either. A bot that flies into a mouth by chance goes through, as any ship does. Nothing in W9b changes that. It is open, and question 3 puts it to the customer. `0119` lists it with the other things left to part H.
+
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered question 4 of "Questions for the customer" in the chat, each to keep what is built. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.

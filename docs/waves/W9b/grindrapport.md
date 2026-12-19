@@ -46,7 +46,7 @@ Done by their tests: FX_R03.14 (side thrusters), FX_R06.11 (the shield in direct
 | FX_R07.03.15, wormholes | in progress | The human check below (question 2 c) |
 | FX_R07.07, walls that wear | in progress | The human check below (question 2 d) |
 | FX_R11.20, the ship editor | in progress | The human check below (question 3) |
-| FX_R12.05, bots that sling and curve their shots | in progress | The human check below (question 4, with 4 b or 4 c "yes"), **and** either a series that shows curved hits round a body or the customer's "yes" to decision H5. A signature on the human check is not by itself that "yes" (`krav-grind.md`, N1). |
+| FX_R12.05, bots that sling and curve their shots | in progress | The human check below (question 4, with 4 b or 4 c "yes"), **and** either a series that shows curved hits round a body or the customer's "yes" to decision H5. A signature on the human check is not by itself that "yes" (`krav-grind.md`, N1). The customer gave that "yes" on 2026-12-19 (`0121`), so the human check is what remains. |
 
 The five now have `manuell: docs/waves/W9b/grindrapport.md`, so that the customer's signature of their own row under "Signature" can move them; FX_R12.05 moves only if H5 is also answered "yes" or a series shows curved hits round a body. Until the customer has signed, they stay `pågår`.
 
@@ -80,7 +80,7 @@ The gate ran in five rounds after parts A–H were merged (`02a1e42a`): round 1 
 
 ## Open points
 
-1. **FX_R12.05's proof** (`krav-grind.md`; decision H5): the series does not show curved hits round a body; only the purpose-built scene does.
+1. **FX_R12.05's proof** (`krav-grind.md`; decision H5): the series does not show curved hits round a body; only the purpose-built scene does. The customer answered H5 on 2026-12-19: the scene may stand in (`0121`).
 2. **The pinned carrier** (levels R3-N2, R5-N1; flight lab R4-N2; `0117`, fourth and fifth rounds): a carrier pressed against the planet by the other, which then stands idle against it, can be held by turning one way, and rarely by every control, until the other helm moves off. It is not a lock. Whether a person finds the way out without being told is unconfirmed: step 5 of the protocol tells the players (requirements R5-N2), so only the main match can show it.
 3. **Two mother ships placed overlapping freeze** (levels R4-N4), and **a moon circling a moving planet passes into a mother ship** (flight lab R5-N2). No shipped level has either; a level made in the editor could. The fix would be for the match's check to refuse such a level.
 4. **The bots do not see a mother ship no one crews** and may fly into it, or sit pressed into a notch of its hull: 5 of the telemetry review's 880 probe matches had such a spell of 5 s or more, the longest 39 s (`telemetri-grind.md`, R4-N1; `0117`; decision F11). Seeing every mother ship would move the soak's and the balance series' figures. In the telemetry review's probes, a scripted crew, idle, still or steering, lost its carrier in about 30–40 s and won none of 360 matches (R3-N3; flight lab R3-N2). Moderskeppen's row in the balance series is 0.25 points inside its band (R2-N3), so a "yes" to F11 could take it out. Four bots still crashed into a crewed carrier in 320 matches with eight ships or both carriers crewed (R4-N2).
@@ -93,7 +93,7 @@ The gate ran in five rounds after parts A–H were merged (`02a1e42a`): round 1 
 
 ## Questions for the customer
 
-The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** P2 is answered (2026-12-19, `0120`: W9's gate first). Ten remain. **H5** is needed, beside question 4 and the signature, before FX_R12.05 can be `klar`. They need no play and can be answered in the chat.
+The protocol gathers every question the notes `0111`–`0119` leave to the customer (`spelprov.md`, section 9). None stops the build, and none decides the gate. **Eleven are wanted before the gate**, because they touch a format that freezes there: **P2, C1, D4, E2, F1, G1, G4, G6, G9, H1 and H3.** **All eleven are answered**, in the chat on 2026-12-19, without the customer's own check: P2 in `0120` (W9's gate first), the other ten in `0121`, each as built, so no format changes. **H5** is answered too (`0121`): "det räcker. behöver inte visa mer." The purpose-built scene may stand in for curved hits in the series. FX_R12.05 still needs question 4 and the signature before it can be `klar`. The protocol's other decisions are still open.
 
 ## The human check
 
@@ -124,7 +124,7 @@ None yet. A requirement moves to `klar` only on its own row below. A row left em
 | FX_R07.07, question 2 d | |
 | FX_R11.20, question 3 | |
 | FX_R12.05, question 4, with 4 b or 4 c "yes" | |
-| FX_R12.05, decision H5 (yes / no / not answered; without "yes", FX_R12.05 stays `pågår` whatever is signed) | |
+| FX_R12.05, decision H5 (yes / no / not answered; without "yes", FX_R12.05 stays `pågår` whatever is signed) | Yes. The customer, in the chat, 2026-12-19, without their own check: "det räcker. behöver inte visa mer." Question and answer word for word in `0121`. This row alone moves nothing: the row above must be signed too. |
 | FX_R03.14, FX_R06.11, FX_R06.12 (already `klar`), questions 2 a, 2 b, 2 e | |
 | Must change before W10 | |
 | Signature of the customer | |

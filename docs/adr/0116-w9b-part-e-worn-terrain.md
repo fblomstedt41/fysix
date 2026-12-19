@@ -1,6 +1,6 @@
 # 0116 W9b part E: walls that wear
 
-**Status:** in force. 2026-12-18, wave W9b, part E (`0111`). Written in English at the customer's request. Changes `format.api` (`WallDef.Material.toughness`, level format 10) and `sim.api` (`WornWall`, `WorldView.wornWalls()`, `SimEvent.BrokeOff`).
+**Status:** in force. 2026-12-18, wave W9b, part E (`0111`). Written in English at the customer's request. Changes `format.api` (`WallDef.Material.toughness`, level format 10) and `sim.api` (`WornWall`, `WorldView.wornWalls()`, `SimEvent.BrokeOff`). The customer answered question 2 on 2026-12-19 (`0121`; addendum last).
 
 ## Context
 
@@ -122,3 +122,7 @@ Round 2 reviewed `3cf62855`; the reports' "Round 2" sections. No Hinder.
 ## Addendum, 2026-12-18: the bots and walls that wear were not taken up by part H (the W9b gate)
 
 This note left the bots and walls that wear to part H, the bots (`0111`), in two places. Part H (`0119`) did not take it up. Today the bots read `WorldView.walls()`, the level's walls as built, not `WorldView.wornWalls()`. So a bot neither shoots through a hole nor flies through one, does not shoot at a wall to open it, and steers clear of rock that is already gone. Nothing in W9b changes that. It is open, and question 6 puts it to the customer, alongside question 3 of `0115` on wormholes. `0119` lists it with the other things left to part H.
+
+## Addendum, 2026-12-19: the customer's answers
+
+The customer answered question 2 of "Questions for the customer" in the chat, each to keep what is built. `0121` records each question and answer word for word, and what they do and do not decide. Nothing in this note's decision changes.
