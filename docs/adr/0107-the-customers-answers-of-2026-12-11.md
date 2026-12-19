@@ -1,6 +1,6 @@
 # 0107 The customer's answers of 2026-12-11
 
-**Status:** in force. 2026-12-11, wave W9, the gate. Written in English at the customer's request. Changes no `api` package and no file format. It changes the requirement file: five origins, and the wave of eight requirements, which now lie in a new wave `W9b`.
+**Status:** in force. 2026-12-11, wave W9, the gate. Written in English at the customer's request. Changes no `api` package and no file format. It changes the requirement file: five origins, and the wave of eight requirements, which now lie in a new wave `W9b`. Answer 2 (the font) is replaced by `0123` (2026-12-20): the headings take Audiowide, and Titillium Web stays for long texts.
 
 ## Context
 
