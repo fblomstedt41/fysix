@@ -248,6 +248,7 @@ krav:
     vag: W9b
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9b/grindrapport.md
   - id: FX_R03.14
     text: "Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt."
     prio: Kan
@@ -806,6 +807,7 @@ krav:
     vag: W9b
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9b/grindrapport.md
   - id: FX_R07.03.16
     text: "Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning."
     prio: Ska
@@ -848,6 +850,7 @@ krav:
     vag: W9b
     ursprung: Förebild
     status: pågår
+    manuell: docs/waves/W9b/grindrapport.md
   - id: FX_R07.08
     text: "Plattor ska kunna tillhöra ett lag eller vara öppna för alla."
     prio: Ska
@@ -1646,6 +1649,7 @@ krav:
     vag: W9b
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9b/grindrapport.md
   - id: FX_R11.21
     text: "Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand."
     prio: Ska
@@ -1724,6 +1728,7 @@ krav:
     vag: W9b
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9b/grindrapport.md
   - id: FX_R12.06
     text: "Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas."
     prio: Ska

@@ -528,3 +528,169 @@ These replace round 2's questions 1 and 2. Round 2's question 3 and section 7's 
 - Why Frej turned into the hull in R3-N2's crash with a gunner that fires.
 - Whether the easy bots' longer spells are bots waiting to come back.
 - How any of this feels to a person.
+
+## Round 4
+
+Date: 2026-12-19. Reviewed: `ee12fb25`, in a detached worktree: round 3's `65975c2f`, then `9b09345a` (an image), `f692d493` (the helm slides along slanted faces and the planet), `e0312b79` (two helms draw apart; bots keep clear of every crewed mother ship), `3bcb180f` (a test of the carriers' speed bound), `332fa502` (a carrier at the helm steps away from whatever holds it) and `ee12fb25` (the playtest protocol). Read: `git diff 65975c2f ee12fb25 -- '*.java'`, `0117`'s third and fourth rounds, and the protocol's round 4. I changed no code, test, requirement or data file, and committed nothing. My probes were compiled and kept outside the repository (end of this section).
+
+To compare like with like, I built round 3's commit `65975c2f` in a second detached worktree in the session's scratchpad, copied its classes, and removed that worktree again. Every probe below ran against both commits' classes.
+
+**Load.** The load average was 31–96 throughout, on 8 cores: the VS Code Java extension, Spotlight, and four other review agents running Gradle in their own worktrees. My Gradle run and my probes ran at `nice 10`.
+
+### Verdict, round 4
+
+**0 Hinder, 0 Brister, 2 Noteringar (new).**
+
+- **The soak and the slow series do not move.** The soak's headline and its Moderskeppen rows are round 3's. 256 of its lines that I replayed on round 3's classes are in the new file byte for byte. The slow series' reports equal round 3's in every count I compared. That is what the code says: the changed code acts only for a mother ship that people crew, and no soak or slow test crews one.
+- **What should move, moves, and in the direction `0117` says.**
+  - With both carriers crewed, the bots' crashes into a carrier went from 155 to 2 in 160 matches, and their contacts with its parts from 1,196 to 7.
+  - With one or two people aboard one carrier, the bots' crashes into it went from 97 to 2 in 640 matches. Many of those before were the crew's own team-mate: the crash check now sees a crewed carrier of its own team too.
+- **No crewed match stalled.** In 800 crewed matches on each commit, none ended 0–0 at the clock. At medium and hard, with two people aboard and four ships, no spell after the first harm lasted 10 s with no loss to the crewed carrier. My scripted crew still loses it in 30–40 s (R3-N3 stands).
+- **The helm's new rules left no carrier held in my flights.** Each time a helm asked for thrust and its carrier did not move for 2 s or more, the carrier had lost its engine. No carrier part was ever inside the planet or inside the other carrier.
+- **What is left is the carriers that no one crews** (R3-N1, which the builder left open for the customer on purpose). A bot can sit pressed into a notch in its own uncrewed carrier's hull for up to 39 s (R4-N1).
+
+**The numbers still do not show whether the game is fun.** They show scripted crews against bots. How the helm's step away feels, whether two people can hold a carrier, and whether a bot stuck on its own carrier looks broken are for the human check.
+
+### Round-3 findings
+
+| Round 3 | Status | What I checked |
+|---|---|---|
+| **R3-N1**: bots fly into a mother ship they are not attacking | **Closed for crewed carriers. Stands for uncrewed carriers**, by design (`0117`, third round; protocol F11). R4-N1 adds a stuck case | Probe, below |
+| **R3-N2**: bots still hit the crewed carrier, or fire from inside its reach, in rare setups | **Closed with four ships.** In 360 matches: 0 crashes (4 before), 0 contacts (19 before), and the nearest shot was 170 e from its centre (122 e and 66 e before). **A remainder with eight ships** (R4-N2) | Probe |
+| **R3-N3**: Västra falls in about 35 s whatever my crew does | **Stands.** Medians 31.1–39.8 s at medium. The crew won 0 of 360 four-ship matches with two people aboard | Probe |
+| **R3-N4**: what `CrewedMotherShipBotsTest` covers | **Stands, wider** (read). A fourth test, `aBotKeepsOutOfTheWayOfEveryCrewedMotherShipNotOnlyTheOneItAttacks`, plays both carriers crewed, seeds 3–4, for 120 s. All four tests are still medium, with crews that touch nothing and drones held still, and still carry no `@Krav` | Read |
+| **R3-N5** (= R2-N5): the soak's non-number check skips the drones | **Stands** (read, `TeamMatches.java:382`). My probe checks every slot, drones included: no non-number in 1,760 matches | Read, probe |
+| **R2-N3**: the Moderskeppen balance row sits at the band's edge | **Stands, unchanged**: see "The slow series" | `lag.md` |
+
+### What moved, and why
+
+#### The soak (checked, run)
+
+- `./gradlew soak :ai:slowTest --rerun`, at `nice 10`. `soakTest` ran in full, not from the cache: 2,621 s of test time. The W8 part took 968 s on 4 threads.
+- **Duels:** 1,000 matches, 17,104,104 steps, 879 decided, 121 drawn, 335 at the limit, 0 problems. This is the headline of rounds 1–3.
+- **W8 part:** 3,680 lines (1,760 team matches, 1,920 class duels), 0 problems.
+  - Moderskeppen, 4 ships: team 0's share 52.5 %, first place's side 52.5 %, 40 at the limit, 75 s, 4.13 points, 0.05 idle spells a match.
+  - 8 ships: 65.0 %, 55.0 %, 40 s, 4.28 points.
+  - These are round 2's and round 3's figures.
+- **Line for line.** Round 3's soak files are gone: the scratchpad was cleared by a reboot. So I replayed the soak's own code, `SoakTest.teamMatch` by reflection, on round 3's classes for 256 matches:
+  - all 80 Moderskeppen lines;
+  - the 176 team-match lines of seeds 1–2 on every team level and mode, both seatings.
+
+  All 256 are in the new `matcher-w8.jsonl` byte for byte.
+- **Compared by headline and by reading only:** the duel part and the class duels. No level of either has a mother ship, and the changed code acts only where a mother ship has a crew. In `ai`, the crash check skips a mother ship with neither helm nor gunner (`DuelBot.java:1302-1312`). In `sim`, the slide and the step apart are reached only when `steered`, that is with a helm (`MotherShips.java:587-606`). No soak or slow test crews a mother ship: among the tests of `ai` and `sim`, only `CrewedMotherShipBotsTest` and `CrewedMotherShipTest` call `withCrews` (checked with grep; the game's `GameMatch` calls it too).
+- For whoever compares next, the `shasum`s are `985620d8be49…` for `matcher.jsonl` and `a0abd61a6c7e…` for `matcher-w8.jsonl`.
+
+#### The slow series (checked, run)
+
+- 14 tests in 6 classes, all passed. The whole run (`soak` and `slowTest`) took 1 h 15 min. The soak's test time was 2,621 s, and `TeamBalanceTest`'s 913 s.
+- I have no copy of round 3's reports (the scratchpad was cleared by a reboot). So I compared the new reports with the counts that rounds 1–3 of this report and `0117` record:
+  - `slungor.md`: `hard` chose 127 and 61 slings, and earned 158 sling stunts and 155 bonuses while slinging. It ran 9,481 curve searches, and hit 33 times while aiming by them, 2 of the hits round a body. No `hard` duel crashed (0 of 64). Hits: 1,668 and 1,743 for `hard`, 2,312 and 2,139 for `medium`. **Equal.**
+  - `stege.md`: Cleo 24–3 (13 drawn, 39 on the clock), Gry 26–2 (12, 31); Dag at `easy` 3 of 40 (7.5 %) by planet or wall. **Equal.**
+  - `klasser.md`: Dag 53.8, 47.5, 46.3, 52.5, 46.3 and 56.3 %, 44 of 240 on the clock; Holger's scout against the defender 70.0 % and fighter against the defender 67.5 %. **Equal.**
+  - `fiender.md`: the players win 8, 6 and 0 of 8 waves; the harder enemy type wins 37–40 of 40. **Equal.**
+  - `lag.md`: the 15 W8 rows at 47.4–54.0 %. Moderskeppen battle: 167 / 205 / 28, team 0's share **45.3 %** (40.4–50.1 %), 400 with points, 355 at the limit. **Equal** to rounds 2 and 3 and to `0117`.
+  - `personalities.md` was written. Its bots are medium and crew nothing, so it cannot move; I did not compare it row by row.
+- **R2-N3 therefore stands as round 3 put it.** The row is 0.25 points inside its band, and was not drawn again, because nothing in this round reaches it.
+
+#### Bots-only Moderskeppen (checked, probe)
+
+- 80 matches (4 and 8 ships, the game's seating, 20 seeds, both orders) gave byte-identical outputs on the two commits. That is every field of my probe: deaths, contacts, shots and carrier state.
+- So round 1's N1 and R3-N1 are untouched among bots. In these 80 matches, 113 of the bots' 502 deaths are `OBJECT` deaths at a carrier, 63 of them at the bot's own.
+
+#### Crewed matches (checked, probe, both commits)
+
+Strid on Moderskeppen, 180 s, first to 3, 20 seeds, both team orders: 40 matches a row. The carriers' drones are flown by the computer, as `GameMatch` does, except in the two rows marked "drones still". The crews are scripts:
+- "idle": touches nothing;
+- "still": the helm holds still, and the gunner aims at the nearest enemy and fires;
+- "goes": the helm points round the planet at the nearest enemy at full throttle and stops within 900 e, and the gunner leads its target.
+
+The seatings are those of round 3. My probe at round 3's commit gives round 3's four-ship table to the decimal, for every row with an idle or still helm, and its one-person figures (32 of 40 broken up, median 84.6 s; 12 of 40, the crew's side winning 13). The one difference is one shot in a count of about 8,700. The rows with a moving helm differ from round 3's, because the helm script is new. With eight ships I get 28–38 break-ups in 40 where round 3 had 30–38, perhaps from a different eight-ship seating. I compare these only commit against commit.
+
+**Four ships, two people aboard.** For each commit: how many crewed carriers broke up; the median time to break-up and its range; the longest spell after the first harm with no loss to the carrier (and how many matches had one of 10 s or more); the bots' crashes into the crewed carrier; and their contacts with its parts.
+
+| Seating, crew | Round 3's code | Now |
+|---|---|---|
+| Game (Bruno, Dag), idle | 40; 37.0 s (31.1–47.2); 2.6 s; 0; 0 | 40; 37.3 s (31.1–41.2); 2.8 s; 0; 0 |
+| Game, still | 40; 37.0 s (30.7–47.2); 3.3 s; 0; 0 | 40; 37.4 s (30.7–41.6); 3.3 s; 0; 0 |
+| Game, goes | 40; 39.2 s (34.5–61.2); 5.0 s; 0; 3 | 40; 39.8 s (32.9–49.9); 3.7 s; 0; 0 |
+| Soak (Gry, Frej), idle | 40; 36.0 s (31.4–43.9); 3.5 s; 0; 0 | 40; 36.7 s (31.4–45.4); 4.1 s; 0; 0 |
+| Soak, still | 40; 34.9 s (29.4–51.9); 7.5 s; **2**; 6 | 40; 36.6 s (29.4–56.9); 6.3 s; 0; 0 |
+| Soak, goes | 40; 36.2 s (30.5–49.6); 3.0 s; 0; 0 | 40; 37.4 s (30.5–52.8); 5.3 s; 0; 0 |
+| Frej and Ada, idle | 40; 30.6 s (26.8–36.2); 3.4 s; 0; 0 | 40; 31.1 s (26.8–36.2); 3.4 s; 0; 0 |
+| Game, **hard**, idle | 40; 29.5 s (27.5–37.7); 3.6 s; 0; 0 | 40; 29.5 s (27.5–35.5); 2.6 s; 0; 0 |
+| Game, **easy**, idle | 40; 50.1 s (41.3–91.0); 21.3 s [3]; **2**; 10 | 40; 51.6 s (42.1–92.9); 27.1 s [3]; 0; 0 |
+
+- **No stall.** All 720 matches (both commits) broke the crewed carrier up, and none ended 0–0 at the clock.
+- **The bots stand off.** Crashes went from 4 to 0, and contacts from 19 to 0. Shots fired from within 190 e of its centre went from 33 to 21, of about 79,000. The nearest shot was 170 e from its centre, against 122 e and 66 e before.
+  - 170 e abeam is outside the hull. The carrier's sides reach 74 e from its centre, and its side turrets 92 e (read, `enemy-carrier.json`). The 178 e reach is to the tip of the bow.
+  - A few more such shots came in two rows: from 0 to 6 in the soak seating with an idle crew, and from 8 to 12 with a still helm. None crashed.
+- **Break-up comes 0.3–1.7 s later at medium** (medians), and in the game's seating the slowest break-up dropped from 47.2 s to 41.2 s.
+  - 36 of the 40 lines of the game seating with an idle crew changed, though no bot crashed there before.
+  - My explanation (assumed, not traced): before, a bot saw Västra's hull only while it aimed at one of Västra's parts. A Västra drone that is nearer than any part becomes the bot's target. While chasing it, the bot did not see Västra's hull. Now it does.
+- **Easy bots** still have 3 matches with a spell of 10 s or more. The longest is now 27.1 s, against 21.3 s. No easy match stalled: the latest break-up was at 92.9 s. Whether these spells are bots waiting to come back is still not traced (round 3).
+
+**Bots and the crewed carrier, by setup.** For each commit: the bots' crashes (`OBJECT` deaths) into a crewed carrier, then their contacts with its parts. The contacts count each step in touch, so a bot resting against a part counts many times.
+
+| Setup (40 matches a row) | Round 3's code | Now |
+|---|---|---|
+| Four ships, two aboard (9 rows above, 360 matches) | 4; 19 | 0; 0 |
+| One person alone at the helm (game seating still and goes, soak seating still, 120 matches) | **58; 181** | 0; 0 |
+| Eight ships, two aboard (game seating idle, still and goes; soak seating still; 160 matches) | **35; 107** | 2; 3 |
+| Both carriers crewed, 6 and 8 seats, drones flown (80) | **82; 182** | 1; 3 |
+| Both carriers crewed, 6 and 8 seats, drones still (80) | **73; 1,014** | 1; 4 |
+
+- **Both crewed.** `0117` measured 51 contacts falling to 1, in 20 matches of 120 s with drones held still. Mine are 180 s, 80 matches each way, and agree in kind.
+- **One person alone at the helm** (the single-player case of `0117`): their team-mate bot no longer flies into the carrier they fly.
+  - Before, bots crashed into the crewed carrier 18 times in 40 matches in the game's seating, all of them the crew's own team-mate (no bot of the other team died at any carrier). In the soak's seating it was 32 times; I did not split those by team.
+  - Now the carrier breaks up in 36 of 40 matches in the game's seating (32 before), median 102.9 s (84.6 s before). In the soak's seating it breaks up in 9 of 40 (12 before), and the crew's side wins 14 of 40 (13 before).
+- **Eight ships:** the 2 crashes left are R4-N2.
+- **Uncrewed carriers are unchanged in kind** (R3-N1). Over all the crewed setups, the bots' contacts with an uncrewed carrier went from 8,025 to 10,571. Most of these are the one wedge of R4-N1.
+
+**The helm (checked, probe).**
+- In the 200 matches with a moving helm on each commit, I counted spells of 2 s or more in which the helm asked for thrust and the carrier moved less than 0.01 e a step without turning.
+  - Round 3's code had 10 such spells, all in the one-person rows. Now there are 13: 9 there and 4 with eight ships.
+  - In every one, the carrier had lost its last engine (`MotherShipState.moving()` false), so it could not move. None was held by the planet, an edge or the other carrier: its parts were 466–1,008 e from the planet's surface, at least 1,364 e from an edge and at least 1,898 e from the other carrier's parts.
+  - The 4 new ones with eight ships came from a different course of those matches, not from the helm rules.
+- In all 1,760 probe matches, no standing part of a carrier lay inside the planet or inside a part of the other carrier, at any step.
+- **What this does not show.** My helm script never drives into the planet or into the other carrier on purpose, so it never reached the new step apart (`drawsApart`). The wedges `0117` mends were reached by placing the carriers, and the levels and flight-lab reviews own them. The total distance my moving helms flew was the same on both commits (362 e and 201 e a match on average, with four ships): the slide picks a different step only where the first step does not fit.
+
+### Noteringar, round 4
+
+- **R4-N1: a bot can sit pressed into a notch in its own uncrewed carrier's hull (checked, probe, both commits).**
+  - **Eight ships, game seating, helm goes, seed 14, order 1.** Bruno (team 0) flies into Västra, his own carrier, which no one crews, at 153 e/s at 22.5 s, and does not die.
+    - He then sits at speed 0–1 e/s in the notch between the port hull sections `babord2` and `babord3`, about (32, 68) e from Västra's centre in its frame, outside the hull.
+    - He stays in touch with those parts until the match ends at 62.4 s: 39 s. On round 3's code the same happens, and lasts until that match ends at 42.3 s.
+    - In order 0 (the mirror image), the same bot does the same at Östra for 14 s.
+  - **One person at the helm, game seating, helm goes, seed 12, order 0** (now only): Dag sits against Östra, his own carrier, for 10 s, from 74 s.
+  - **Among bots alone** (8 ships, game seating, the same on both commits): in seed 7 order 0, Gry sits against Västra's `styrbord5` and engine for 8.0 s, until the match ends. In seed 15 order 1, the longest such spell is 5.7 s.
+  - **The soak's own matches do not have it.** Its four idle spells on Moderskeppen (80 matches) are bots waiting at their spawn points (checked, traced). The soak's measure, 10 s within 25 e of one place, would count such a bot if it held still, but would not tell it from a bot waiting to come back.
+  - **Why (read).** The crash check sees no mother ship that no one crews (`DuelBot.java:1302-1312`). That is R3-N1, which `0117` (third round) left open for the customer, because mending it would move the soak and the balance series.
+  - **Why it matters.**
+    - A ship that sticks is what my role looks for. In the playtest, the other team's bots fly near Östra, which no one crews. The protocol's part 6 box now asks about "bots flying into their own Östra".
+    - If the customer answers F11 "yes, keep clear of uncrewed mother ships too", the soak's Moderskeppen lines and `lag.md`'s Moderskeppen row will be drawn again. That row sits 0.25 points inside its band (R2-N3).
+  - Rare: on the current commit, 5 of my 880 probe matches had a bot in touch with a carrier for 5 s or more (gaps under 0.5 s bridged), and 1 had one over 15 s. Round 3's code had 5 too.
+- **R4-N2: the remainder of R3-N2, with eight ships (checked, probe).**
+  - In the soak seating with a still helm, seed 7, both orders, Gry (team 1) flies into the crewed carrier's port hull at 418 e/s at 15.9 s and dies.
+  - Over the 160 eight-ship matches with two people aboard, there are 2 crashes, against 35 on round 3's code. With both carriers crewed there are 2 in 160 (one with drones flown, one with them held still).
+  - Since this round the crash check sees a crewed carrier whatever the bot attacks, so Västra was in view. I did not trace why the check failed; the speed is high, and the check's look-ahead depends on it.
+  - Rare: 4 crashes into a crewed carrier in 320 matches with eight ships or both carriers crewed, and none in 480 others.
+
+### Questions for the playtest, round 4
+
+This replaces round 3's question 2. Round 3's question 1, round 2's question 3, and section 7's questions 2, 4 and 5 stand.
+
+1. Watch the other team's bots near Östra, which no one crews, especially four against four. Does one sit pressed against its hull for many seconds, and does it look broken (R4-N1, F11)?
+
+### How I checked, round 4
+
+| What | How |
+|---|---|
+| Soak and slow series | `./gradlew soak :ai:slowTest --rerun` at `nice 10`. The soak's `rapport.md` and both JSONL files were read; the slow series' reports in `ai/build/bots/` were compared with the figures recorded in rounds 1–3 of this report and in `0117` |
+| Round 3's classes | `git worktree add --detach` of `65975c2f` in the scratchpad, `./gradlew :ai:testClasses` there, classes copied to `.../tel4/snap-old/`, then `git worktree remove`. The new classes were copied from this worktree to `.../tel4/snap-new/` |
+| Probes | In `/private/tmp/claude-501/s/847755036103/scratchpad/tel4/`: `probe/.../CrewProbe.java` and `probe2/.../CrewProbe.java` (the crewed and bots-only matches; `probe2` adds the held-helm spells under thrust, contact spells and traces), `SoakModProbe.java` and `SoakSubProbe.java` (`SoakTest.teamMatch` by reflection), `IdleProbe.java` (where the soak's idle spells are). `CrewProbe` and `SoakModProbe` were compiled against both class copies, `SoakSubProbe` against round 3's and `IdleProbe` against the new; all were run from `ai/`. Outputs are in `.../tel4/out/` and `.../tel4/out2/` (`old` and `new`). The scratchpad may be cleared, so the tables above are the record |
+| Not run | `check` and `perf`. Neither is in my brief |
+
+**What I could not verify:**
+- The new step apart from the planet, an edge or the other carrier, in a match. My helm never reached it.
+- Why Gry crashed at 418 e/s (R4-N2), and why the bot in R4-N1 stays pressed rather than backing out.
+- How any of this feels to a person.
