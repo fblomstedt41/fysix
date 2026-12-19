@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
@@ -831,6 +832,224 @@ class CrewedMotherShipTest {
     }
   }
 
+  @Test
+  @Krav("FX_R03.13")
+  void aCarrierWedgedAgainstThePlanetGetsAwayByItsHelmAlone() throws IOException {
+    // Östra where the gate's fourth round found it wedged: its centre 300.23 e from the centre of
+    // Moderskeppen's planet, heading 197.3 degrees, its hangar and its fore starboard turret each
+    // 0.01 e from the planet, inside the planet's room to turn round; Västra far off at its
+    // start, idle. Each move along its nose or tail and each turn drove one of the two parts into
+    // the planet, and nothing stepped it straight away from a body: every control of Östra's helm
+    // moved it 0.06 e and turned it not at all (levels review R4-B1). Now each control draws it
+    // apart from the planet and gets it away, over 50 e, turning it over 60 degrees in 30 s (it
+    // went 98-483 e and turned 89.6-180 degrees); it never lies in the planet or Västra.
+    double[] at = wedgedAgainstThePlanet(197.3, 0.01);
+    double middle = Math.atan2(2000 - at[1], 3000 - at[0]);
+    double home = Math.atan2(2000 - at[1], 4400 - at[0]);
+    for (PlayerInput control :
+        List.of(
+            new PlayerInput(0f, 1f, 0, (float) middle),
+            new PlayerInput(1f, 1f, 0, Float.NaN),
+            new PlayerInput(-1f, 1f, 0, Float.NaN),
+            new PlayerInput(1f, 0f, 0, Float.NaN),
+            new PlayerInput(-1f, 0f, 0, Float.NaN),
+            new PlayerInput(0f, 1f, 0, (float) home),
+            new PlayerInput(0f, 1f, 0, 0f))) {
+      double[] away =
+          apart(Simulations.create(carriers(1600, 2000, 0, at[0], at[1], 197.3)), 1, control);
+      String moved =
+          control + " moved it " + away[0] + " e and turned it " + Math.toDegrees(away[1]) + " deg";
+      assertTrue(away[0] > 50 && away[1] > Math.toRadians(60), moved);
+    }
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void aCarrierPressedAgainstThePlanetByTheOtherGetsAwayByItsHelmAloneOnceTheOtherIsIdle()
+      throws IOException {
+    // Östra 420 e east of Moderskeppen's planet, heading south, its starboard side toward it;
+    // Västra 260 e farther east, pointing at Östra's centre at full throttle, pressing it, while
+    // Östra's helm steers 45 degrees in from along the planet, for 40 s. With Västra within its
+    // room to turn round, Östra keeps no room from the planet and comes in against it, 357.7 e from
+    // its centre, Västra against its other side. Then Västra's helm goes idle. Before the gate's
+    // fourth round each of the four turns of Östra's helm, with throttle or without, then moved it
+    // 0.0 e in 30 s (levels review R4-B1: pressed together, the two carriers take one inside the
+    // planet's room, where it wedges). Now each takes it over 40 e and turns it over 45 degrees
+    // (46-369 e, 54-180 degrees).
+    for (PlayerInput control :
+        List.of(
+            new PlayerInput(1f, 1f, 0, Float.NaN),
+            new PlayerInput(-1f, 1f, 0, Float.NaN),
+            new PlayerInput(1f, 0f, 0, Float.NaN),
+            new PlayerInput(-1f, 0f, 0, Float.NaN))) {
+      Simulation sim = Simulations.create(carriers(3680, 2000, 180, 3420, 2000, -90));
+      for (int t = 0; t < 120 * 40; t++) {
+        MotherShipState west = sim.view().motherShips().get(0);
+        MotherShipState east = sim.view().motherShips().get(1);
+        double toPlanet = Math.atan2(2000 - east.y(), 3000 - east.x());
+        List<PlayerInput> in =
+            new ArrayList<>(
+                List.of(
+                    new PlayerInput(
+                        0f, 1f, 0, (float) Math.atan2(east.y() - west.y(), east.x() - west.x())),
+                    new PlayerInput(0f, 1f, 0, (float) (toPlanet + Math.toRadians(45))),
+                    PlayerInput.NONE,
+                    PlayerInput.NONE));
+        while (in.size() < sim.view().shipCount()) {
+          in.add(PlayerInput.NONE);
+        }
+        sim.step(new TickInput(sim.tick(), in, List.of()), e -> {});
+        assertTrue(nearest(sim) >= -1e-9, "pressed, they overlap at tick " + t);
+        assertTrue(toThePlanet(sim.view().motherShips().get(1)) >= -1e-9, "in the planet: " + t);
+      }
+      MotherShipState pressed = sim.view().motherShips().get(1);
+      double[] away = apart(sim, 1, control);
+      String moved =
+          control
+              + " moved it "
+              + away[0]
+              + " e and turned it "
+              + Math.toDegrees(away[1])
+              + " deg from "
+              + Math.hypot(pressed.x() - 3000, pressed.y() - 2000)
+              + " e from the planet's centre";
+      assertTrue(away[0] > 40 && away[1] > Math.toRadians(45), moved);
+    }
+  }
+
+  @Test
+  @Krav("FX_R03.13")
+  void aCarrierWedgedInACornerOrAgainstAPathOrAnAnchoredObjectGetsAwayByItsHelmAlone()
+      throws IOException {
+    // The game's carrier where it has no room to turn round, wedged by two parts, each 0.01 e from
+    // what holds it: across a corner of the field, heading 135 degrees, its foremost starboard hull
+    // section on the north edge and its aftmost on the east edge; across the same corner made by
+    // two walls; and against the path of a moon circling a still point, or an anchored object, as
+    // R4-B1's Östra against the planet. A field whose edge is a wall has walls round it, so the
+    // corner is tried in a soft-edged field, where only the field's bounds hold the carrier. Every
+    // move along its nose or tail and every turn drives a part into what holds it: each turn of its
+    // helm moved it 0.01-0.06 e and turned it not at all (levels review of the W9b gate, R4-B1).
+    // Each turn, with throttle or without, now draws it apart and gets it away, over 40 e, and
+    // turns it over 120 degrees in 30 s (51-398 e, 144-180 degrees), never into what holds it.
+    double[] corner = intoTheCorner(135, 6000, 4000, 0.01);
+    double[] round = wedgedAgainstThePlanet(197.3, 0.01);
+    java.util.function.ToDoubleFunction<MotherShipState.Part> inCorner =
+        p -> Math.min(6000 - p.x(), 4000 - p.y()) - p.radius();
+    java.util.function.ToDoubleFunction<MotherShipState.Part> outOfTheRound =
+        p -> Math.hypot(p.x() - 3000, p.y() - 2000) - 220 - p.radius();
+    List<String> holders =
+        List.of("a soft field's corner", "two walls", "a moon's path", "an anchored object");
+    for (int h = 0; h < holders.size(); h++) {
+      for (PlayerInput control :
+          List.of(
+              new PlayerInput(1f, 1f, 0, Float.NaN),
+              new PlayerInput(-1f, 1f, 0, Float.NaN),
+              new PlayerInput(1f, 0f, 0, Float.NaN),
+              new PlayerInput(-1f, 0f, 0, Float.NaN))) {
+        MatchSetup setup =
+            switch (h) {
+              case 0 ->
+                  shippedCarrierAt(
+                      TestWorlds.level(6000, 4000).edge(LevelDef.EDGE_SOFT),
+                      corner[0],
+                      corner[1],
+                      135);
+              case 1 ->
+                  shippedCarrierAt(
+                      TestWorlds.level(8000, 6000)
+                          .box("öster", 6000, 0, 8000, 6000)
+                          .box("norr", 0, 4000, 6000, 6000),
+                      corner[0],
+                      corner[1],
+                      135);
+              case 2 ->
+                  shippedCarrierAt(
+                      TestWorlds.level(6000, 4000)
+                          .orbiting("måne", 100, 0, 300, 3000, 2000, 120, 60, 0),
+                      round[0],
+                      round[1],
+                      197.3);
+              default ->
+                  shippedCarrierAt(
+                      TestWorlds.level(6000, 4000)
+                          .free(
+                              new FreeBodyDef(
+                                  "klippa", 3000, 2000, 0, 0, 220, 1000, 0, List.of(), true,
+                                  false)),
+                      round[0],
+                      round[1],
+                      197.3);
+            };
+        double[] away = freed(Simulations.create(setup), control, h < 2 ? inCorner : outOfTheRound);
+        String moved =
+            holders.get(h)
+                + ", "
+                + control
+                + " moved it "
+                + away[0]
+                + " e and turned it "
+                + Math.toDegrees(away[1])
+                + " deg";
+        assertTrue(away[0] > 40 && away[1] > Math.toRadians(120), moved);
+      }
+    }
+  }
+
+  /**
+   * Where the game's carrier stands, with a heading in degrees, across the north-east corner of a
+   * field of a width and a height, its standing parts that reach farthest east and north each a gap
+   * from the edge.
+   */
+  private static double[] intoTheCorner(double heading, double width, double height, double gap)
+      throws IOException {
+    double h = Math.toRadians(heading);
+    double east = Double.NEGATIVE_INFINITY;
+    double north = Double.NEGATIVE_INFINITY;
+    for (PartDef p : shipped("enemy-carrier").mother().parts()) {
+      east = Math.max(east, Math.cos(h) * p.x() - Math.sin(h) * p.y() + p.radius());
+      north = Math.max(north, Math.sin(h) * p.x() + Math.cos(h) * p.y() + p.radius());
+    }
+    return new double[] {width - east - gap, height - north - gap};
+  }
+
+  /**
+   * Steers the one crewed mother ship of a match with a control for 30 s, and checks each step that
+   * every standing part keeps a gap of at least none from what holds it, and that its speed grows
+   * by no more than its class's acceleration allows in a step and passes not its top speed. Returns
+   * how far its centre got from where it stood, at the farthest, and how far it turned.
+   */
+  private static double[] freed(
+      Simulation sim,
+      PlayerInput control,
+      java.util.function.ToDoubleFunction<MotherShipState.Part> gap)
+      throws IOException {
+    ShipDef carrier = shipped("enemy-carrier");
+    double most = carrier.engineForce() / carrier.mass() / 120;
+    double top = carrier.mother().maxSpeed();
+    MotherShipState start = ship(sim);
+    double farthest = 0;
+    double turned = 0;
+    for (int t = 0; t < 120 * 30; t++) {
+      MotherShipState was = ship(sim);
+      stepAll(sim, control);
+      MotherShipState now = ship(sim);
+      for (MotherShipState.Part p : now.parts()) {
+        assertTrue(
+            p.destroyed() || gap.applyAsDouble(p) >= -1e-9,
+            p.id() + " lay " + -gap.applyAsDouble(p) + " e in what holds it at tick " + t);
+      }
+      double speed = Math.hypot(now.velocityX(), now.velocityY());
+      double grew = speed - Math.hypot(was.velocityX(), was.velocityY());
+      assertTrue(grew <= most + 1e-9, "its speed grew by " + grew + " e/s at tick " + t);
+      assertTrue(speed <= top + 1e-9, "it went " + speed + " e/s at tick " + t);
+      farthest = Math.max(farthest, Math.hypot(now.x() - start.x(), now.y() - start.y()));
+      turned =
+          Math.max(
+              turned, Math.abs(Math.IEEEremainder(now.heading() - start.heading(), 2 * Math.PI)));
+    }
+    return new double[] {farthest, turned};
+  }
+
   /**
    * Moderskeppen's two carriers crewed, placed side on 0.015 e apart at their nearest parts, where
    * the gate's third round found them held.
@@ -872,11 +1091,11 @@ class CrewedMotherShipTest {
 
   /**
    * Steers one of the two carriers with a control for 30 s, the other's helm idle, and checks each
-   * step that every standing part of either lies in the field and none in one of the other's, and
-   * that neither carrier's speed grows by more than its class's acceleration allows in a step nor
-   * passes its top speed (flight lab, gate round 4, R4-N3). Returns how far the steered one's
-   * centre got from where it stood, at the farthest, how far it turned, and how far apart their
-   * nearest parts are at the end.
+   * step that every standing part of either lies in the field, out of the planet (gate round 4,
+   * R4-B1) and none in one of the other's, and that neither carrier's speed grows by more than its
+   * class's acceleration allows in a step nor passes its top speed (flight lab, gate round 4,
+   * R4-N3). Returns how far the steered one's centre got from where it stood, at the farthest, how
+   * far it turned, and how far apart their nearest parts are at the end.
    */
   private static double[] apart(Simulation sim, int helm, PlayerInput control) throws IOException {
     ShipDef carrier = shipped("enemy-carrier");
@@ -899,6 +1118,9 @@ class CrewedMotherShipTest {
       for (int k = 0; k < 2; k++) {
         MotherShipState m = sim.view().motherShips().get(k);
         assertTrue(inTheField(m), m.id() + " left the field at tick " + t);
+        assertTrue(
+            toThePlanet(m) >= -1e-9,
+            m.id() + " lay " + -toThePlanet(m) + " e in the planet at tick " + t);
         MotherShipState was = before.get(k);
         double speed = Math.hypot(m.velocityX(), m.velocityY());
         double grew = speed - Math.hypot(was.velocityX(), was.velocityY());
@@ -914,6 +1136,49 @@ class CrewedMotherShipTest {
               turned, Math.abs(Math.IEEEremainder(now.heading() - start.heading(), 2 * Math.PI)));
     }
     return new double[] {farthest, turned, nearest(sim)};
+  }
+
+  /**
+   * Where the game's carrier stands, with a heading in degrees, when its hangar and its fore
+   * starboard turret each lie a gap from Moderskeppen's planet, its centre outside the planet.
+   */
+  private static double[] wedgedAgainstThePlanet(double heading, double gap) {
+    double h = Math.toRadians(heading);
+    double cos = Math.cos(h);
+    double sin = Math.sin(h);
+    // The two parts' centres from the carrier's: the hangar (-40, -66) and the turret (75, -82).
+    double ax = 3000 - (cos * -40 - sin * -66);
+    double ay = 2000 - (sin * -40 + cos * -66);
+    double ra = 220 + 18 + gap;
+    double bx = 3000 - (cos * 75 - sin * -82);
+    double by = 2000 - (sin * 75 + cos * -82);
+    double rb = 220 + 10 + gap;
+    double dx = bx - ax;
+    double dy = by - ay;
+    double d = Math.hypot(dx, dy);
+    double along = (ra * ra - rb * rb + d * d) / (2 * d);
+    double across = Math.sqrt(ra * ra - along * along);
+    // Of the two places, the one where the carrier lies outside the planet: the far one.
+    double mx = ax + along * dx / d;
+    double my = ay + along * dy / d;
+    double x1 = mx - across * dy / d;
+    double y1 = my + across * dx / d;
+    double x2 = mx + across * dy / d;
+    double y2 = my - across * dx / d;
+    return Math.hypot(x1 - 3000, y1 - 2000) > Math.hypot(x2 - 3000, y2 - 2000)
+        ? new double[] {x1, y1}
+        : new double[] {x2, y2};
+  }
+
+  /** How far a mother ship's nearest standing part lies from Moderskeppen's planet, in e. */
+  private static double toThePlanet(MotherShipState m) {
+    double least = Double.POSITIVE_INFINITY;
+    for (MotherShipState.Part p : m.parts()) {
+      if (!p.destroyed()) {
+        least = Math.min(least, Math.hypot(p.x() - 3000, p.y() - 2000) - 220 - p.radius());
+      }
+    }
+    return least;
   }
 
   /** Whether every standing part of a mother ship lies in Moderskeppen's field. */

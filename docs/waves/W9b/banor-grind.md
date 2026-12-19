@@ -538,3 +538,208 @@ From each end point, it got 1131–2203 e toward home in 90 s. No part overlappe
 - **A real gunner.** My scripted gunner hit nothing. Whether two people can hold Västra against two bots, I cannot say.
 - **The lock, further.** The other 48 joint controls at `65975c2f` in R3-B2's open-field lock. Whether the gunners' point-blank fire breaks such a lock. How the turrets behave on a carrier crewed by a helm alone (step 5).
 - **Larger runs.** I did not run `check`, the slow tests, the soak or the balance series. For those I rely on `0117`'s "Second round".
+
+## Round 4
+
+Reviewer: the same, on 2026-12-18/19, in a detached worktree at `e0312b79` (round 3's fixes: `MotherShips.drawsApart`, and the bots keeping clear of every crewed mother ship's parts). I read `git show e0312b79` and `f692d493` for `MotherShips`, `DuelBot` and `CrewedMotherShipTest`, and `0117`'s "Third round". I measured rather than took the ADR's word. The machine was loaded (load average 14–28), so I ran no `check`: only the targeted tests, one plant and my probes.
+
+### Verdict, round 4
+
+**No Hinder. Two Brister (R4-B1, R4-B2), four Notes.** R3-B2 is closed. R3-B1 and R3-N3 are closed, R3-N2 is narrowed, and R3-N1 stands. Every shipped mission is still won by its script.
+
+- **R4-B1:** a crewed carrier can end up wedged against the planet on its own, where neither helm, alone or together, can move it. This is older than `e0312b79`. It came up in my probes of the fix because carriers now stay in contact and keep moving.
+- **R4-B2:** the playtest protocol has no step and no box field for the new step apart. `0117` hands its feel to the human check.
+
+### What changed under `assets/`
+
+Nothing. `git diff --stat 65975c2f e0312b79 -- assets` is empty. `spelprov.md` changed in `f692d493` (see R3-B1 below).
+
+### What I ran
+
+| Run | Result |
+|---|---|
+| `:sim:test` `CrewedMotherShipTest`; `:format:test` `ShipBoundsFormatTest`; `:ai:test` `CrewedMotherShipBotsTest`, `TeamBotsTest`; `:client-core:test` `BelagringenTest`, `CrewedMotherShipGameTest`, `ShippedLevelsTest`, `ShippedMissionsTest`, `TeamLevelsTest` | 18, 3, 4, 11, 7, 3, 5, 7, 2 tests, 0 failures (23:03 UTC) |
+| Plant: `drawsApart` always returns false (`MotherShips.java:647`), with `CrewedMotherShipTest` | caught by `twoCarriersAtTheHelmHeldSideOnByEachOtherGetApartByEitherHelmAlone`: "Västra turning right with throttle went 0.025 e" |
+| Probe A: R3-B2's resting poses placed on the shipped level, 7 controls × 2 helms × 30 s | closed, see below |
+| Probe B: R3-B2's procedure driven, 12 targets × 2 turn senses × 2 press times (48 drives) | no lock of both; 4 edge pins (R3-N2) |
+| Probe C: 24 head-on rams and 24 chases, from random starts | no lock of both; 1 planet pin (R3-N2) |
+| Probe D: Västra driven into the north-east, south-west and north-west corners and onto the north edge, Östra pressed onto it; Västra's 7 controls with Östra idle and with Östra pressing | R3-N2 |
+| Probe E: the step apart and the pressing helm, from R3-B2's poses | R4-N1, R4-N2 |
+| Probe F: both helms at random for 1500 s × 3 seeds, a third of the time pressing at the other carrier; each 10 s stall evaluated | no lock of both; R4-B1 |
+| Probe F again, and the trace G, with `MotherShips.java` of `f692d493` (before `drawsApart`), then restored | lock of both in seed 1; R4-B1 is older |
+| Probe H: from four pins and R4-B1's wedge (replayed), the pinner drives off; the held helm's 4 controls × 60 s | R3-N2, R4-B1 |
+| Probe I: R3-N3 again, each carrier at the planet and then at 7 points past or behind it | R3-N3 closed |
+| Trace J: probe F, seed 3, ticks 85 000–106 320, how Östra came to the planet | R4-B1 |
+
+**How the probes were run.** They were one scratch test class in `ai/src/test`, deleted afterwards.
+
+- They loaded `assets/levels/moderskeppen.json`. Where a pose was placed, the two `motherShips` entries were rewritten in the file's text.
+- They used the computer's classes and weapons as `TeamMatches` gives them. Both carriers were crewed, with `Crew(0, 0, 2)` and `Crew(1, 1, 3)`. The gunners and launched fighters were idle.
+- Every step, they checked every standing part of each carrier against the field's edge, the planet (radius 220) and the other carrier's standing parts. They also recorded each carrier's speed.
+- The seven controls are R3-B2's: point at the middle with throttle; a full turn either way, with and without throttle; point home; point at its own side.
+- "Held" means it moved less than 5 e and turned less than 5° in 30 s.
+
+Over about 13 million steps (30 hours of play), no part ever overlapped the edge, the planet or the other carrier from a reachable pose, and no carrier's speed exceeded 25.000 e/s. The plant and the swapped file were reverted, the probe deleted, and `git status` is clean.
+
+### R3-B2: closed
+
+**The lock I found.** Placed at `0117`'s poses on the shipped level, both carriers idle, each helm alone got out. These are the poses I reported, with Östra's to two decimals: V (2107.1, 2604.9, 45.9°), Ö (2060.17, 2832.34, −110.7°). For each control, the figures are how far it went, how far it turned, and the gap at the end:
+
+- **Västra:**
+  - point at the middle: 612.4 e, 81.4°, 503.7 e;
+  - full turn with throttle: 387.7 e and 180°, or 225.3 e and 155.3°;
+  - full turn without throttle: 103.3 e and 158.3°, or 126.6 e and 159.4°;
+  - point home: 404.5 e, 180°;
+  - point at its own side: 226.1 e, 134.1°.
+- **Östra:** 72.5–361.8 e and 74.3–180° for every control.
+
+That is `0117`'s table to the tenth. (At the poses rounded as I reported them, to one decimal, the carriers overlap by 0.009 e. See R4-N4.)
+
+**Locks reached by driving.**
+
+| Probe | Runs | Both held | One held, the other free |
+|---|---|---|---|
+| B: R3-B2's procedure | 48 | 0 | 4, all against the north or south edge (R3-N2) |
+| C: rams | 24 | 0 | 0 |
+| C: chases | 24 (5 ended in contact) | 0 | 1, against the planet (R3-N2) |
+| F: random helms, 3 × 1500 s | 6 stalls evaluated | 0 | 2 against the planet (R3-N2), and R4-B1 |
+
+**The same script before the fix (checked).** With `f692d493`'s `MotherShips.java`, probe F's seed 1 locked both carriers at V (1799.45, 1885.14), Ö (1675.45, 1688.11), near Västra's start, from tick 159 720 (1331 s) to the end. All 7 controls of either helm moved it 0.0 e. With `e0312b79`, the same seeds have no such lock. So the fix removes locks reached by driving, not only the one I placed.
+
+**What the test covers.** The plant shows that the new test needs `drawsApart`. As `0117` says, it does not show that the sum of directions is needed rather than the nearest contact alone. I did not search for a part wedged between three others.
+
+### What the fix brings on Moderskeppen
+
+- **Pushing through.** None seen. `drawsApart` takes its step only where the carrier fits (`MotherShips.java:691`), and keeps its room when it has it. No step of any probe put a part into the edge, the planet or the other carrier.
+- **Sideways while the helm only turns.** From R3-B2's poses, a full turn without throttle for 30 s moved each carrier 72–127 e. The top speed was 8.5–8.7 e/s, about a third of top speed. In the corners (probe D) it moved 0–2.4 e. I saw no carrier near top speed sideways because of the step apart. `0117` says "up to its top speed", which is what the code allows. See R4-N1.
+- **Jitter.** A helm pointed at the other carrier's centre presses, draws apart, and presses again. See R4-N2.
+- **Abuse.** See R4-N3.
+
+### R3-B1: closed
+
+At `f692d493`, `spelprov.md` part 6 has what R3-B1 asked for:
+
+- step 3 has the slide ("Driven at an edge, a wall or the planet at a slant, it slides along it … Try it once: full throttle into an edge at a slant, follow it into a corner");
+- the box has "the slide along an edge, as meant";
+- the intro and F11 have `0117`'s Q11 wording, with 30–48 s (medium) and 26–32 s (hard) to break Västra up;
+- "the other team scores a point for each of you" stays.
+
+The step apart came after this; see R4-B2.
+
+### R3-N3: closed
+
+Each carrier, steered at the planet's centre, stopped 398.0 e from it, as before. It was then steered for 120 s at each of seven points:
+
+- straight behind the planet, on the other carrier's start line;
+- 300 e and 800 e off that line, either side;
+- (3300, 800) and (2700, 3200).
+
+It went 1225–2164 e every time, and ended 216–358 e short of the point. Some points lie at or near the other carrier, which stood at its start. The two carriers' rows mirror each other.
+
+In round 3, straight behind gave 0.0–0.1 e. Västra's slow run toward (3300, 800) gave 445 e. Now that run is 1599.8 e, ending 249 e short. `f692d493`'s slide on slanted faces mends this.
+
+### R3-N2: narrowed, stands
+
+A carrier pinned by the other against an edge, a corner or the planet:
+
+- **North-east corner** (probe D, the same case as round 3). Pinned by Östra, now idle, Västra gets out with every throttle control: 358–431 e and 135–180°. In round 3 it moved 0.0 e.
+- **South-west and north-west corners.** Västra moved 11–58 e and turned 24–115° in 30 s, but stayed against Östra (gap 0.00–0.44 e).
+- **Edges** (probe B, 4 cases). Västra stood 98.8 e and 105.1 e from the south and north edges, inside its own room. All 7 controls moved it 0.0 e.
+- **Planet** (probe C chase 1, probe F). The held carrier was 300.8–356.7 e from the planet's centre. In two of the three cases, all 7 controls moved it 0.0 e. In the third (356.7 e), 4 of the 7 did.
+
+In every case where the pinner then drove off (probe H: the south edge and three planet pins, each way), the held carrier got out with every control tried: 122.8–1095.8 e and 102.7–180°. It needs the other helm to move off, as `0117` says. So it is still a tactic, not a lock, and a note for the playtest (F8). R4-B1 is the exception.
+
+### R3-N1: stands
+
+I did not measure it again. `CrewedMotherShipBotsTest` passes, so the bots still hurt Västra within its 30 s. `0117` reports that the bots' change touches only crewed mother ships. So the times of an idle crew may have moved, and I have not checked them.
+
+### Missions
+
+Every mission is still won: `ShippedMissionsTest` (7) and `BelagringenTest` (7) passed. By reading:
+
+- `drawsApart` acts only for a steered carrier (`MotherShips.java:586`, `:602–604`). Belägringen's Härskaren follows its path and has no helm.
+- `DuelBot`'s new check skips mother ships no one crews (`DuelBot.java:1302–1308`). No mission crews one.
+
+No mission, level or campaign file changed.
+
+### Findings, round 4
+
+#### R4-B1 (Brist): a carrier can be wedged against the planet alone, where no helm can move it
+
+**What (probes F, H, trace J).**
+
+- **When.** In probe F, seed 3, both carriers crewed, Östra came to rest at tick 101 760 (848 s). Its centre was 300.22 e from the planet's centre, heading 197.3°. Two parts that stick out on its starboard side were against the planet: the hangar (−40, −66, radius 18) and the fore starboard turret (75, −82, radius 10). I computed both gaps from its pose as within 0.1 e. It stayed there to the end of the trace (tick 106 320), while Västra moved 104–410 e away.
+- **From there (replayed).** Västra drove off, either way. Then Östra's helm tried four controls for 60 s each: point at the middle, a full turn with throttle either way, point at its own side. Each moved it 0.0 e and turned it 0.0°.
+- **Placed at that pose,** with Västra 104 e away, all 7 controls moved Östra 0.0 e.
+- **Who can free it.** The other carrier was not touching it, so nothing either helm can do frees it, alone or together. I did not try shooting its parts off.
+
+**How it gets there.**
+
+1. **Losing the room rule.** Whether a carrier keeps its room to turn (`keepRoom`, `MotherShips.java:587`) is judged by `roomToTurn` → `clear` (`:878`, `:900`). `clear` also counts the other mother ship's parts (`:921–922`). So while the other carrier's parts lie within a carrier's 178 e turning circle, it has "no room" and keeps none. Not from the planet, and not from the edge either.
+2. **Getting in.** The two carriers, pressed together, then move one of them inside the planet's room circle. Trace J: from 398 e Östra came to 305 e from the planet's centre. Of that 113 e:
+   - 78.6 e came in turned steps while touching Västra;
+   - 16.0 e came in unturned steps while touching (the step apart, or going on along the nose);
+   - 18.8 e came out of contact.
+3. **Wedging.** Inside that circle it has no room, so it keeps none even alone. It drives on until two of its parts touch the convex planet. Then:
+   - each move along its nose or tail, and each turn, drives one of the two contacts in;
+   - no rule gives a step straight away from a body or the edge. `drawsApart` looks only at other mother ships.
+
+**It is older than `e0312b79` (checked).** Before `drawsApart`, the same script (probe G, with `f692d493`'s `MotherShips.java`) also took carriers inside the planet's room circle: down to 335.8, 336.5 and 347.1 e from its centre. A carrier pressed against an edge also comes inside its room (probe B: 98.8 e from the south edge). The lone wedge itself I saw only with `e0312b79`, once in 4500 s of random helms. The fix lets carriers stay in contact and keep moving where before they locked, so they get there more often. I did not trace it in the older code.
+
+**Why it matters.** It is the same harm as R3-B2, but worse: the helm is out of the match for good, and no control of either helm frees it. It needs both carriers crewed and pressed together near the planet. That is the protocol's optional step 5 (F8), and the level's main use with four people. It does not lock a mission, and the match still ends by its time or points, so it is a Brist.
+
+**What would mend it.** This is for the builder. Possibilities:
+
+- judge `keepRoom` against what stands still only (the edge, walls, bodies), not against the other mother ship. Then a carrier pressed by another never comes inside the planet's or the edge's room;
+- or give a carrier without room a step straight away from a body or the edge that holds it, as `drawsApart` does for mother ships;
+- in either case, a test that presses one crewed carrier with the other toward the planet, then checks that its centre stays at least its reach from the planet's rim and that its helm alone gets away.
+
+#### R4-B2 (Brist): the protocol has no step for the step apart
+
+**What.** `0117`'s "Third round", "Not checked", says of the step apart: "the carrier moves sideways, up to its top speed, while the helm asks for a turn. That is for the W9b human check." `spelprov.md` was last checked against `9b09345a`, before `e0312b79`, and has nothing on it:
+
+- part 6, step 5 (F8, both carriers crewed) does not ask the two helms to meet;
+- the box asks nothing about it;
+- "What you need" asks for `9b09345a` or later, which may lack the fix.
+
+**Why it matters.** The same as R3-B1. The playtest is the only check of how it feels, and without a step it will likely go untried. It also bears on R3-N2, R4-B1 and F8.
+
+**What would mend it.** Ask for `e0312b79` or later. Add to step 5: drive the two carriers side on into each other, then turn each away in turn. Add a box field: "two carriers side on: each got away alone (yes / no), the sideways step: …".
+
+#### R4-N1 (Note): the step apart moves a carrier sideways while its helm asks only to turn
+
+From R3-B2's poses, a turn without throttle for 30 s moved Västra 103–127 e and Östra 72–109 e. The speed peaked at 8.5–8.7 e/s. The distance builds in steps: the carrier turns until it touches, draws apart, and turns again. This is as `0117` describes. Whether it reads as the ship being pushed or as the helm doing it, I cannot judge. For the playtest (R4-B2).
+
+#### R4-N2 (Note): a helm pressing at the other carrier shivers, too little to see in its position
+
+Probe E: one helm pointed at the other carrier's centre for 60 s, the other idle.
+
+- Its motion along the line between them reversed 1135 times (Västra pressing) and 1496 times (Östra pressing).
+- After 40 s the gap stayed within 0–0.0006 e.
+- Its heading reversed 59 and 612 times. One step's turn is at most 8°/s ÷ 120, that is 0.067°, or about 0.2 e at the bow. That is from the code; I did not measure the amplitude.
+
+I cannot tell whether that shows on screen.
+
+#### R4-N3 (Note): a helm in contact can step sideways at once
+
+A carrier touching the other one can move away without turning first, at up to the 8.7 e/s seen. A turn of 180° otherwise takes 22.5 s. Bots never touch a carrier (`DuelBot`'s new check), so this is no escape from them. It is a small escape from the other crew's point-blank turrets. I did not measure how much it helps.
+
+#### R4-N4 (Note): two mother ships placed overlapping are accepted, and freeze at the helm
+
+At R3-B2's poses as I rounded them, the carriers overlap by 0.009 e. `Simulations.create` accepted the match, and all 14 controls moved each carrier 0.0 e for 30 s. A mother ship placed inside the planet is refused ("inside the body 'mitten'"), but two overlapping mother ships are not. No shipped level does this, and I did not run the editor's validator on such a level. For a level built by a player.
+
+### Round 3's notes
+
+- **R3-N1:** stands, not measured again.
+- **R3-N2:** narrowed, stands (above).
+- **R3-N3:** closed.
+- **R2-N1:** unchanged.
+- Round 1's **N1, N3, N4, N5:** unchanged.
+
+### What I could not verify, round 4
+
+- **Feel.** How the step apart, the shiver of a pressing helm and the pins feel and look at the helm. That is the W9b playtest (R4-B2).
+- **R4-B1, further.** How often it happens with people at the helm. Whether shooting off a part frees the carrier. Whether it happens in the older code.
+- **Lock shapes I did not search.** A part between three others, or a carrier wedged between the other carrier and a corner of the field.
+- **The bots' change.** R3-N1's times with the bots now avoiding every crewed carrier. `0117` reports 51 → 1 contacts. I did not repeat that.
+- **Larger runs.** `check`, the slow tests, the soak and the balance series. For those I rely on `0117`'s "Third round".

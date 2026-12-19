@@ -711,6 +711,30 @@ final class Walls {
   }
 
   /**
+   * Adds to a sum, for each wall edge nearer a point than a distance, the direction, of length one,
+   * from the edge's nearest point to the point (levels review of the W9b gate, R4-B1).
+   */
+  void addAway(double px, double py, double within, double[] sum) {
+    for (int i = 0; i < edgeCount; i++) {
+      if (off[i]) {
+        continue;
+      }
+      double ex = bx[i] - ax[i];
+      double ey = by[i] - ay[i];
+      double lengthSquared = ex * ex + ey * ey;
+      double u = lengthSquared == 0 ? 0 : ((px - ax[i]) * ex + (py - ay[i]) * ey) / lengthSquared;
+      u = StrictMath.max(0, StrictMath.min(1, u));
+      double dx = px - (ax[i] + ex * u);
+      double dy = py - (ay[i] + ey * u);
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance > 0 && distance < within) {
+        sum[0] += dx / distance;
+        sum[1] += dy / distance;
+      }
+    }
+  }
+
+  /**
    * Sets how far a door is out of its frame: its far end that share of the way from its frame end
    * to where it reaches closed. Out not at all, it has no edges.
    *

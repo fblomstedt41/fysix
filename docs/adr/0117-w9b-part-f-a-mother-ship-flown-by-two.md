@@ -199,6 +199,21 @@ This is how the code already was. It is now held by a test (question 10).
   - Every step, no standing part of either lies in one of the other's or outside the field, and neither carrier's speed grows by more than its class's acceleration allows in a step (8/120 e/s for the game's carrier) or passes its top speed. That bound was added in the gate's fourth round (flight lab R4-N3); planted, drawing apart without it fails at "Västra's speed grew by 24.999999999999996 e/s at tick 0". The edge test below checks the same bound.
   - Against the code before this round it fails at "Västra turning right with throttle went 0.025 e". Planted, each reverted: the rule switched off fails the same way; the rule tried after getting away fails the same way.
 - `CrewedMotherShipTest.aCarrierPressedAgainstTheEdgeByTheOtherStaysInTheFieldWhateverItsHelmDoes` (`sim`, third round; named `…DrawsApartNoFartherThanTheEdge` until the fourth round, requirements R4-N2), tagged FX_R03.13. Västra is pinned against the north edge by Östra, as above. Turning right with throttle, turning left without throttle, or pointing west with throttle, for 30 s each, it stays in the field and out of Östra's parts. It passed before the rule too, so it guards only the rule's check whether the step fits. Planted, drawing apart without that check fails at "Västra left the field at tick 6".
+- `CrewedMotherShipTest.aCarrierWedgedAgainstThePlanetGetsAwayByItsHelmAlone` (`sim`, fourth round, R4-B1), tagged FX_R03.13. Östra is placed where the levels review found it wedged: heading 197.3°, its hangar and fore starboard turret each 0.01 e from Moderskeppen's planet, its centre 300.23 e from the planet's centre. Västra stands idle at its start. Each of the review's seven controls of Östra's helm, for 30 s, takes it over 50 e and turns it over 60°. The two-carrier check (`apart`) now also checks, every step, that no standing part of either carrier lies in the planet. Against the code before this round it fails at "PlayerInput[turn=0.0, thrust=1.0, buttons=0, aimAngle=1.8804153] moved it 0.056111111111413335 e and turned it 0.0 deg" (pointing at the middle).
+- `CrewedMotherShipTest.aCarrierPressedAgainstThePlanetByTheOtherGetsAwayByItsHelmAloneOnceTheOtherIsIdle` (`sim`, fourth round, R4-B1), tagged FX_R03.13. Östra starts 420 e east of the planet, heading south, its starboard side toward it. Västra starts 260 e farther east and points at Östra's centre at full throttle, while Östra's helm steers 45° in from along the planet. After 40 s Östra stands 357.7 e from the planet's centre, against it, with Västra against its other side. Then Västra's helm goes idle, and each of four turns of Östra's helm (right or left, with throttle or without) takes it over 40 e and turns it over 45° in 30 s. No part lies in the planet or in the other carrier at any step, the press included. Against the code before this round it fails at "PlayerInput[turn=1.0, thrust=1.0, buttons=0, aimAngle=NaN] moved it 0.0 e and turned it 0.0 deg from 357.67233778774795 e from the planet's centre".
+- `CrewedMotherShipTest.aCarrierWedgedInACornerOrAgainstAPathOrAnAnchoredObjectGetsAwayByItsHelmAlone` (`sim`, fourth round, R4-B1), tagged FX_R03.13. The game's carrier is wedged by two parts, each 0.01 e from what holds it, in four places:
+  - across the north-east corner of a field with a soft edge, heading 135°: its foremost starboard hull section on the north edge and its aftmost on the east edge. A field whose edge is a wall has walls round it, so only a soft or wrapping edge leaves the field's bounds alone to hold it;
+  - across the same corner made by two walls;
+  - against the path of a moon circling a still point, at R4-B1's pose;
+  - against an anchored object of the planet's size, at R4-B1's pose.
+
+  Each of four turns of its helm, for 30 s, takes it over 40 e and turns it over 120°. Every step, no standing part lies in what holds it, and its speed grows by no more than its acceleration allows in a step and stays within its top speed. Against the code before this round it fails at "a soft field's corner, PlayerInput[turn=1.0, thrust=1.0, buttons=0, aimAngle=NaN] moved it 0.013888888888998419 e and turned it 0.0 deg".
+- Planted in the fourth round, one for each kind of thing the step apart now steps away from, each reverted:
+  - without the field's edge: "a soft field's corner, … moved it 0.013888888888998419 e and turned it 0.0 deg";
+  - without the walls: "two walls, … moved it 0.013888888888998419 e and turned it 0.0 deg";
+  - without the bodies that do not circle a still centre: the wedge test at "… aimAngle=1.8804153] moved it 0.056111111111413335 e and turned it 0.0 deg", and the press test at "… moved it 0.0 e and turned it 0.0 deg from 357.67233778774795 e from the planet's centre";
+  - without the path of a body circling a still centre: "a moon's path, … moved it 0.056111111111413335 e and turned it 0.0 deg";
+  - with the other mother ships' parts only, as in the third round, among the anchored objects: "an anchored object, … moved it 0.056111111111413335 e and turned it 0.0 deg".
 - `CrewedMotherShipTest.atTheHelmTheShipSlidesAlongAWallOrTheEdgeItLeansToward` (`sim`, second round), tagged FX_R03.13. The test's carrier is driven against a wall's face, and against the field's west edge. It is then steered for 30 s along a heading that leans toward the face by 10°, 30° or 60° from along it: 80°, 60° or 30° from straight at it. Each time it slides along the face, at least half as far as its top speed along the face would take it. Its centre keeps its reach from the face.
 - `CrewedMotherShipBotsTest` (`ai`), untagged since the second round: it shows the bots' behaviour, which FX_R03.13's text does not cover (`krav-grind.md` R2-B1). Strid on Moderskeppen, four seats, teams 0, 1, 0 and 1. Team 0's people are at Västra's helm and guns, touching nothing; team 1's two seats are the game's medium bots, the first two named. The carriers' launched fighters hold still, and Östra's turrets do not reach Västra, so only the bots can hurt it. Seeds 1 and 2 are played until Västra breaks up, or for 60 s. Three tests:
   - within 30 s the bots fire at Västra and hurt it (first harm at 8.7 s);
@@ -337,6 +352,65 @@ Nothing else moved. Both changes act only where a mother ship is crewed, and the
 - the balance series' Moderskeppen row is still 167 / 205 / 28, team 0's share 45.3 %;
 - the lab is 103 of 103, with its sum `0x1e14f245d0ef8b0a`; the medium duel's reference sum (`MatchDeterminismTest`) and the uncrewed mother ship's `0x3f354362c124d271` hold.
 
+### Fourth round
+
+**A carrier wedged against the planet alone (levels review R4-B1).** The review found Östra at rest with its centre 300.22 e from the centre of Moderskeppen's planet, heading 197.3°. Its hangar and its fore starboard turret were against the planet, Västra was 104 e away and not touching, and no control of either helm moved it.
+
+Reproduced first, in `sim`. Östra was placed at that heading with the two parts each 0.01 e from the planet, its centre 300.23 e from the planet's centre, and Västra idle at its start. Each of the review's seven controls of Östra's helm moved it 0.056 e and turned it 0.0° in 60 s. It closed the two gaps and stopped. The cause is the review's:
+- inside the planet's room to turn, it keeps no room;
+- each move along its nose or tail, and each turn, drives one of the two parts into the convex planet;
+- no rule stepped it straight away from a body, a wall or the edge. The step apart looked only at other mother ships.
+
+The way in, reproduced by pressing (a probe, later removed). Östra started 420 e from the planet's centre, south, east, north or west of it, its port or starboard side toward it. Västra started 260 e farther out and pointed at Östra's centre at full throttle. Östra's helm steered round the planet, leaning 20°, 45° or 70° in, one way or the other. After 20, 40 or 60 s Västra's helm went idle, and each of Östra's four turns (right or left, with throttle or without) was tried for 30 s. Of these 144 presses, the code before this round left Östra held by all four turns (under 5 e and 5°) in 17. In each of these, Östra was against the planet with Västra against its other side, inside the planet's room, 328–384 e from its centre. That is the review's first two steps: Västra within Östra's room to turn takes away its room from the planet, and the two carriers pressed together take Östra in. In 504 other presses, where Västra drove off after the press, no carrier was left held; R4-B1's lone wedge against two parts, once Västra had gone, I did not reach by pressing.
+
+**The rule: the step apart from whatever holds it.** `MotherShips.drawsApart` is no longer only for other mother ships. A carrier at the helm whose move, slide and turn in place have all failed steps straight away from everything that touches its parts, as it did from another mother ship's. That is everything `clear` keeps its parts from:
+- the field's bounds;
+- the walls, from each edge's nearest point (a field whose edge is a wall has walls round it, and these count as walls);
+- a body, from where it will be after the step;
+- the path of a body circling a still centre: out from the centre beyond its circle, in toward it within;
+- every other anchored object, the parts of other mother ships among them.
+
+As before:
+- the way is the sum of the directions, one for each part and each thing that touches it;
+- a part touches when the gap is less than its farthest part moves in a step, 0.41 e for the game's carrier;
+- the velocity goes toward the top speed and changes by the acceleration at most;
+- the step is taken only where the carrier then fits, and keeps its room to turn when it has it;
+- it comes after the turn in place and before getting away along the nose or tail;
+- it acts only for a carrier at the helm, so a mother ship no one steers moves as before.
+
+Where only another mother ship touches, the code adds the same directions in the same order as the third round's, so the step is the same.
+
+Why this rule, and not the review's other choice: keeping the room from what stands still only, whatever the other carrier does.
+- That choice would not free a carrier already inside the room, whether a level put it there or something else took it in. This rule frees it however it got there.
+- It would change how two carriers keep room from each other. Today a carrier that has room keeps it from the other's parts as well, so every figure of the third round would move.
+- In the 144 presses, this rule alone left no carrier held by all four turns.
+
+So the carrier may still come inside the planet's room when pressed, as before, but it gets out again.
+
+Measured, the test's carriers, 30 s each, how far it got and how far it turned:
+
+| Wedged as R4-B1 (Västra idle at its start) | | Pressed against the planet, then Västra idle | |
+|---|---|---|---|
+| Point at the middle, throttle | 214 e, 89.6° | Full right, throttle | 259 e, 125° |
+| Full right, throttle | 131 e, 180° | Full left, throttle | 369 e, 180° |
+| Full left, throttle | 398 e, 180° | Full right, no throttle | 127 e, 89.6° |
+| Full right, no throttle | 100 e, 147° | Full left, no throttle | 45.5 e, 54.1° |
+| Full left, no throttle | 98.3 e, 146° | | |
+| Point home, throttle | 454 e, 175° | | |
+| Point at its own side, throttle | 483 e, 163° | | |
+
+Before this round, each of these moved it 0.0–0.06 e and turned it 0.0°. Against a moon's path or an anchored object at R4-B1's pose, the figures are the wedge's. Wedged across a corner of the field or of two walls, the four turns took it 51–365 e and turned it 144–180°, where before they moved it 0.014 e.
+
+With the rule, in the same 144 presses, none left Östra held by all four turns, but 28 left it held by some (24 by both turns one way, with throttle and without, 4 by one). In each, Östra lay between the planet and the idle Västra, within 0.34 e of both. I traced one: east of the planet, leaning 20° in, pressed for 40 s. Its fore starboard turret lay against the planet and its aft port turret against Västra. Turning right drives both turrets in, and along its nose and its tail it meets one or the other. Västra's two nearest parts were 0.19 e and 0.26 e off, and the sum of the three contacts then points into the planet, so the step does not fit. Turning the other way frees it: turning right moved it 1.0 e, and turning left with throttle 418 e and 180°. So does Västra's helm moving off. That is R3-N2's pin by the other carrier, not a lock, and it is left for the playtest.
+
+**Two mother ships placed overlapping (levels review R4-N4).** Not mended. Two placed overlapping still both freeze: a part of one lies in a part of the other, and the step apart, like every step, is taken only where the ship then fits, and no step of one tick clears the overlap. The rule above does not change that. Checked with it: at R3-B2's poses as the review rounded them, where the carriers overlap by 0.0088 e, turning right with throttle for 30 s moved either carrier 0.0 e and turned it 0.0°. The way to mend it is for the match's check to refuse such a level, as it refuses a mother ship inside a body. That is a change to the check, left open.
+
+Nothing else moved:
+- a mother ship no one steers never reaches the rule, so a match without crews keeps its sum: `0x3f354362c124d271` holds (`CrewedMotherShipTest.aMatchWithoutCrewsSumsAsBeforeThem`), and so do the medium duel's reference sum (`MatchDeterminismTest`) and the lab, 103 of 103 and 6 of 6, with its sum `0x1e14f245d0ef8b0a`;
+- `./gradlew spotlessApply quick labb` passes; `CrewedMotherShipBotsTest`'s four tests pass;
+- every earlier test that crews a mother ship still passes, the third round's two-carrier tests among them;
+- the soak, the balance series and the ladder crew no one, so by the code they cannot reach the rule. I started `:ai:soakTest --rerun` to show it, but the machine was too loaded (load average over 100) for it to finish, and I stopped it. So that part is shown by reading the code, not by a run.
+
 ### Not checked
 
 - How the bots' coming feels to a crew, and whether the bots now come too soon or too readily. That is the W9b human check.
@@ -348,6 +422,13 @@ Nothing else moved. Both changes act only where a mother ship is crewed, and the
   - The two-helm lock was reproduced by placing the carriers at the review's resting poses, not by driving them into it. A drive like the review's left Västra held while Östra was free, in 8 of 12 drive times. That is the case of R3-N2, which the rule also frees. None left both held.
   - Other lock shapes, such as a part held between three others, were not searched for. Planted, a step away from the nearest touching part alone, in place of the sum, passes the test too. So the test does not show that the sum is needed.
   - How the step apart feels at the helm: the carrier moves sideways, up to its top speed, while the helm asks for a turn. That is for the W9b human check.
+- Fourth round:
+  - R4-B1's lone wedge, two parts against the planet with the other carrier gone, was reproduced by placing the carrier, not by driving it there. The way in that I reproduced by driving is a carrier pressed against the planet by the other, which then stands idle against it.
+  - Between the planet and the idle other carrier, a carrier at the helm can still be held when it turns one way (28 of 144 presses), until it turns the other way or the other helm moves off. Whether a person at the helm finds the other way, and how it feels, is for the W9b human check.
+  - How it feels when a carrier at the helm without its room steps sideways off a planet, a wall or the edge while the helm asks for a turn. That is for the W9b human check.
+  - Not tried: a carrier wedged inside the ring of a moon's path, against a door, or against a wall that wears, and lock shapes with three or more contacts against things that stand still.
+  - R4-N4 is not mended: two mother ships placed overlapping still freeze.
+  - The soak and the slow bot runs were not run this round (above).
 
 ### How to try it
 

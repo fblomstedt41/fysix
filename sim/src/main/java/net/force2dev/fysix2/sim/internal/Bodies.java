@@ -190,6 +190,31 @@ final class Bodies {
     return StrictMath.abs(fromCentre - orbit.radius()) < defs[body].radius() + radius;
   }
 
+  /**
+   * Adds to a sum the direction, of length one, straight away from the path of a body that circles
+   * a centre that stands still, from a point nearer the body's circle than a distance and the
+   * body's radius: out from the centre beyond the circle, in toward it within (levels review of the
+   * W9b gate, R4-B1). Adds nothing for any other body.
+   */
+  void addAwayFromPath(int body, double px, double py, double within, double[] sum) {
+    if (!circlesStillCentre(body)) {
+      return;
+    }
+    OrbitDef orbit = defs[body].orbit();
+    double centreX = parent[body] < 0 ? orbit.centerX() : defs[parent[body]].x();
+    double centreY = parent[body] < 0 ? orbit.centerY() : defs[parent[body]].y();
+    double dx = px - centreX;
+    double dy = py - centreY;
+    double fromCentre = StrictMath.sqrt(dx * dx + dy * dy);
+    if (fromCentre == 0
+        || StrictMath.abs(fromCentre - orbit.radius()) >= defs[body].radius() + within) {
+      return;
+    }
+    double way = fromCentre >= orbit.radius() ? 1 : -1;
+    sum[0] += way * dx / fromCentre;
+    sum[1] += way * dy / fromCentre;
+  }
+
   /** Tells whether a body is a star, whose surface destroys a ship (FX_R07.03.02). */
   boolean star(int body) {
     return defs[body].star() != null;
