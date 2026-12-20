@@ -58,7 +58,7 @@ New texts, in both languages: `hud.kitReady`, `hud.kitSeconds`, `hud.box.goal`, 
 ### The look
 
 **The panel** is 206 px wide at the standard size, not 280:
-- the header: the name; the lives after it as small ships, nose to the right; the speed at the right;
+- the header: the name; the lives after it as small ships, nose to the right; the speed at the right. The name's room is laid out for a speed of three figures, so that the name and the lives keep their size and place as the speed changes (the image review's B4);
 - the two dials with their names, as in `0126`;
 - under them, as text, the lines that are the player's own.
 
@@ -74,12 +74,12 @@ On the right the strip ends at the panel's right edge. It goes no further than t
 
 **The goal box** stands once for the pane. Lines that several displays share stand once. It has:
 - the heading "MÅL";
-- the headlines in capitals in the headings' face;
+- the headlines in the headings' face, as written: in capitals a time's "s" read as a 5 (the image review's B3, `docs/waves/W9/bilder-runda-8.md`), and their wider gaps kept;
 - a mission's text and goals in the body's face, broken at words;
 - before each goal a drawn mark: a box, a ring for a goal that may be left, a ticked box, a crossed box in red.
 
 It stands at the first of these places that is clear of every panel, chip and the radar:
-1. at the top, in the middle of the room between the panels there;
+1. at the top, in the middle of the screen, or else of the room between the panels there;
 2. under the panels and strips at the top;
 3. under or over any of them, in the middle or beside one.
 
@@ -108,6 +108,8 @@ On Månkarusellen, whose crystals ring the whole level, a crystal can still lie 
   | `thePanelIsNarrowAndItsStripStandsUnderItInChipsInThePane` (FX_R16.16) | 206 px, four chips each, under the panel, on the right ending at its edge, at the bottom over it |
   | `theMassAndTheAccelerationStandInTheStripAfterTheirMarks` (FX_R03.05) | both numbers in the load's chip, each after a mark |
   | `theLivesAreShipsAfterTheNameAndTheGoalStandsOnceInABoxAtTheTop` (FX_R16.16, FX_R16.01) | three ships after each name, the goal once, the box between the panels at the top, eight lives as one ship and "8" |
+| `theNameKeepsItsSizeAsTheSpeedGainsFigures` (FX_R16.16) | the name's size at a speed of 0 and 250 (B4) |
+| `aHeadlineKeepsItsCaseAndItsGaps` (FX_R16.16) | "Tid kvar 90 s" as written; "Våg 1 av 6   Fiender kvar 3" with its three spaces (B3) |
   | `aMissionsGoalsStandInTheBoxWithAMarkEachToldByItsShape` (FX_R10.08, FX_R16.10) | the goals without "[ ]", each mark a shape of its own |
   | `noPartOfADisplayLiesOverAnotherAndAllStandInThePane` (FX_R16.16) | one to four displays, four panes, three text sizes: no panel, chip or box over another, all in the pane |
 
@@ -116,7 +118,7 @@ On Månkarusellen, whose crystals ring the whole level, a crystal can still lie 
 - **`GameViewTest.theDrawnDisplayReadsTheShipsHullShieldEnergyFuelSpeedMassAndAcceleration`** reads the dials' numbers as the four highest, and the mass, the acceleration and "KANON" in the strip. It also reads the duel's goal once.
 - **`SharedFramingTest`**, by the customer's answer: a ground that belongs to the goal box and is faded is not counted as covering. The goal box is told by its frame, the one closed outline in the interface's colour. A ground is faded when it is under half the strongest ground's strength. Every other ground counts as before.
 - **`TextWalkTest`**:
-  - a line the goal box shows as a headline (the waves, the teams' score, the time) must be drawn in capitals;
+  - a line the goal box shows as a headline (the waves, the teams' score, the time) must be drawn as it is;
   - a line the lives and the goal box tell otherwise (the lives lines, a mission's lines) must not be drawn as it is, and the box's heading must be;
   - `hud.kitSeconds` joins `hud.jumpCharging` among the keys the walk does not reach, since it flies the fighter with its afterburner.
 

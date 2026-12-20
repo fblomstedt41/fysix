@@ -232,7 +232,7 @@ class HudLookTest {
     InterfaceDrawing drawing = duel(1280, 720, 1.0, 0, 1);
     List<String> texts = texts(drawing);
     assertFalse(texts.contains("Liv 3   Mål: sista skepp kvar"), "the line is told otherwise");
-    assertEquals(1, texts.stream().filter("SISTA SKEPP KVAR"::equals).count(), "once: " + texts);
+    assertEquals(1, texts.stream().filter("Sista skepp kvar"::equals).count(), "once: " + texts);
     assertTrue(texts.contains("MÅL"), "the box's heading");
     List<float[]> boxes = duelBoxes(1280, 720, 1.0, 0, 1);
     float[] left = boxes.get(0);
@@ -241,7 +241,7 @@ class HudLookTest {
     assertTrue(box[0] > left[2] && box[2] < right[0], "between the panels");
     assertEquals(1280 / 2f, (box[0] + box[2]) / 2, 1, "in the middle");
     assertEquals(720 - ScreenLayout.Hud.MARGIN, box[3], 0.5, "at the top");
-    InterfaceDrawing.Text goal = text(drawing, "SISTA SKEPP KVAR");
+    InterfaceDrawing.Text goal = text(drawing, "Sista skepp kvar");
     assertTrue(inside(goal.left() + goal.width() / 2, goal.top() - 4, box), "the goal in it");
     // Three ships after each name, in the header.
     List<DrawList.Polyline> ships = ships(drawing);
@@ -262,6 +262,46 @@ class HudLookTest {
             1.0);
     assertEquals(1, ships(eight).size());
     assertTrue(texts(eight).contains("8"), texts(eight).toString());
+  }
+
+  @Test
+  @Krav("FX_R16.16")
+  void theNameKeepsItsSizeAsTheSpeedGainsFigures() {
+    // The image review's B4 (docs/waves/W9/bilder-runda-8.md): the header jumped as the speed
+    // passed 10 and 100.
+    List<Float> sizes = new ArrayList<>();
+    for (double speed : new double[] {0, 61, 250}) {
+      InterfaceDrawing drawing =
+          HudLooks.draw(
+              List.of(block(0)),
+              Arrays.asList(HudLooks.moving(80, 40, List.of(), 70, 60, speed)),
+              List.of(DUEL),
+              1280,
+              720,
+              1.0);
+      sizes.add(text(drawing, "SPELARE 1").scale());
+      assertTrue(texts(drawing).contains("FART " + (int) speed), texts(drawing).toString());
+    }
+    assertEquals(sizes.get(0), sizes.get(1), "at 61");
+    assertEquals(sizes.get(0), sizes.get(2), "at 250");
+  }
+
+  @Test
+  @Krav("FX_R16.16")
+  void aHeadlineKeepsItsCaseAndItsGaps() {
+    // The image review's B3: in capitals a time's "s" read as a 5, and the wave's line lost the
+    // gap between its parts.
+    InterfaceDrawing drawing =
+        HudLooks.draw(
+            List.of(block(0)),
+            Arrays.asList(gauges()),
+            List.of(HudLooks.board(3, 6, 7, "Tid kvar 90 s", "Våg 1 av 6   Fiender kvar 3")),
+            1280,
+            720,
+            1.0);
+    List<String> texts = texts(drawing);
+    assertTrue(texts.contains("Tid kvar 90 s"), texts.toString());
+    assertTrue(texts.contains("Våg 1 av 6   Fiender kvar 3"), texts.toString());
   }
 
   @Test
@@ -300,7 +340,7 @@ class HudLookTest {
     List<String> texts = texts(drawing);
     for (String shown :
         List.of(
-            "TID KVAR 90 S",
+            "Tid kvar 90 s",
             "Flyg till basen",
             "Ta hem kristallerna (0/6)",
             "Flyg runt jätten",

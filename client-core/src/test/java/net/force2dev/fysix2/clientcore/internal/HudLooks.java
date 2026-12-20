@@ -31,6 +31,22 @@ public final class HudLooks {
    */
   public static Object gauges(
       double hull, double shield, List<Double> sectors, double energy, double fuel) {
+    return moving(hull, shield, sectors, energy, fuel, 42);
+  }
+
+  /**
+   * As {@link #gauges}, at a speed.
+   *
+   * @param hull hull points
+   * @param shield shield points
+   * @param sectors the parts of a shield in directions; empty for one whole
+   * @param energy energy points
+   * @param fuel fuel left
+   * @param speed the ship's speed
+   * @return the reading, as an object the tests pass back to {@link #draw}
+   */
+  public static Object moving(
+      double hull, double shield, List<Double> sectors, double energy, double fuel, double speed) {
     return new HudLook.Gauges(
         hull,
         100,
@@ -41,7 +57,7 @@ public final class HudLooks {
         100,
         fuel,
         100,
-        42,
+        speed,
         "Kanon",
         Ability.AFTERBURNER,
         "Redo",

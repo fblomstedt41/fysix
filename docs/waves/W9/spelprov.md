@@ -293,16 +293,19 @@ On 2026-12-20 you wrote that "alla menyer är inte genomtänkta, det är inte sn
    - In a team mode it shows no bases, ball or zones (N23). Should it?
    - The ship fills the picture as one thin line, whatever its size (N24). Larger, smaller, or right?
    - The small dots are the start points. Did you read them so (N25)?
-3. **The display in play** (5 min). A duel on `Tvillingarna` against `bot …, medel` for two minutes. Then the same with `SPELARE 3` and `SPELARE 4` as bots too, for four smaller panels.
+3. **The display in play** (6 min). A duel on `Tvillingarna` against `bot …, medel` for two minutes. Then the same with `SPELARE 3` and `SPELARE 4` as bots too, for four smaller panels. Since your answer "Ikonerna med den smalare panelen och listen under" (`docs/adr/0130`; the sketches are `docs/waves/W9/utseende-3/`), each panel holds the name, the lives as small ships, the speed and the two dials, and a strip of marks stands under it.
    - Can you read the dials in play without looking away for long: hull and shield, energy and fuel? Get hit until a ring runs red: did you notice which?
    - The numbers nearly touch the inner ring, more in the smaller panels (N9). Is a number ever misread?
-   - Some words have an uneven gap, as `EN ERGI` and `BRÄN SLE` (N10). Does it bother you?
-   - Lives stand under the dials, not at the top beside the name as in the sketch (N7). Fine?
-   - With four panels, are they still readable? Did the camera keep every ship in view (N6)?
-   - When a ship passes behind a panel, the panel fades (N5). Pleasant, or restless?
-   - *If you play a team mode:* the score `Röda … - Blå …` stands in every panel, not once at the top as in the sketch (N4). Fine?
-4. **A mission's panel** (2 min). `Övningen` (part 2 B), or Flykten after part 3. The step's text is typed out in your panel, and the panel widens as it types (N2).
-   - Is a panel that grows while you fly restless?
+   - The strip: a gun's mark and `KANON`; two chevrons and `REDO` for the afterburner; a bomb's mark and a dot per bomb; a weight's mark with the mass and an arrow's mark with the acceleration. Did you understand each mark without being told? Which not?
+   - The mass and the acceleration stand as numbers after a mark, with no words. Is that enough for you to see why the ship feels heavier (FX_R03.05)? Yes or no.
+   - The lives as small ships after the name. Fine?
+   - The goal, `SISTA SKEPP KVAR`, stands once in a box headed `MÅL` at the top in the middle. Fine?
+   - With four panels, are they still readable? Did the camera keep every ship in view (N6)? With four players in one view, in a window of 1024 × 640 at 200 % text, the goal box lies over a panel (a limit, `0130`).
+   - When a ship, a shot or a crystal passes behind a panel, a chip or the goal box, its ground fades (N5; for the goal box, your answer "Tonas ned som radarn"). Pleasant, or restless?
+   - *If you play a team mode:* the score `RÖDA … - BLÅ …` and the time stand once in the goal box. Fine?
+4. **A mission's goal box** (2 min). `Övningen` (part 2 B), or Flykten after part 3. The step's text is typed out in the goal box at the top, and the box grows as it types. Each goal has a drawn mark: a box, a ring for one that may be left, a tick when done, a red cross when failed.
+   - Is a box that grows while you fly restless?
+   - Do the marks read at a glance?
 5. **The round radar** (2 min). In any match, watch the radar at the bottom.
    - Can you find your own ship at a glance? Player 1's mark is mint, the same colour as the sweep (N11).
    - A level now looks smaller on the radar (N12). Still readable?
@@ -469,7 +472,7 @@ Fewer flashes: still flashing: …
 - **R17 Håll zonen alone with bots** (8 E, `0110`). Does your side's lean among bots feel wrong? Samlarkamp's chasing teammate: help or desertion?
 - **R18 FX_R16.16, FX_R16.04 the menus** (6 B.1). Thought through and good, 1–5. Do they answer your three complaints? The chosen row, `STARTA`, `SKEPP` twice.
 - **R19 FX_R16.04 the setup's picture** (6 B.2). Does it help, 1–5? Where, what it shows, the ship's size.
-- **R20 FX_R16.16, FX_R16.01 the display** (6 B.3–4). The dials read in play, 1–5. A red ring noticed; the numbers by the ring; four panels; the mission panel widening.
+- **R20 FX_R16.16, FX_R16.01, FX_R03.05 the display** (6 B.3–4). The dials and the strip read in play, 1–5. A red ring noticed; the numbers by the ring; which marks were not understood; the mass and the acceleration as marks enough (yes / no); four panels; the goal box, and a mission's growing.
 - **R21 FX_R16.16, FX_R08.14 the radar** (6 B.5). 1–5. Own ship found; like the sketch; the sweep.
 - **R22 FX_R16.08 the map's legend** (6 B.6). Enough? Keep clear of the panel?
 - **R23 FX_R16.16, FX_R16.20 the tables** (6 B.7). 1–5. The heading; the wide panel.
@@ -496,7 +499,7 @@ The gate report is `docs/waves/W9/grindrapport.md`.
 | | FX_R16.15 text size | 6.5 | R8 |
 | The new look (`0123`–`0129`) | FX_R16.16, FX_R16.04 the menus | 6 B.1 | R18 |
 | | FX_R16.04 the setup's picture | 6 B.2 | R19 |
-| | FX_R16.16, FX_R16.01 the display; a mission's panel | 6 B.3, 6 B.4 | R20 |
+| | FX_R16.16, FX_R16.01, FX_R03.05 the display; a mission's goal box | 6 B.3, 6 B.4 | R20 |
 | | FX_R16.16, FX_R08.14 the round radar | 6 B.5 | R21 |
 | | FX_R16.08 the map's legend | 6 B.6 | R22 |
 | | FX_R16.16, FX_R16.20 the tables in columns | 6 B.7 | R23 |

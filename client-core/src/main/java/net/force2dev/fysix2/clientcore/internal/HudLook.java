@@ -188,7 +188,7 @@ final class HudLook {
 
   /** How a line of the goal box is shown. */
   enum Mark {
-    /** A headline in capitals: the goal of a duel or the waves, the score, the time. */
+    /** A headline in the headings' face: the goal of a duel or the waves, the score, the time. */
     HEAD,
     /** A mission's latest text, in the body's face. */
     STORY,
@@ -602,6 +602,12 @@ final class HudLook {
     float between = Math.min(freeRight - freeLeft - 2 * margin, BOX_SHARE * width);
     Box top = null;
     if (between - 2 * pad >= BOX_ROOM * s) {
+      // In the middle of the screen if it is clear there, else of the room between the panels.
+      Box centred =
+          goalBox(goals, title, between - 2 * pad, width / 2f, height - margin, width, u, s);
+      if (!over(centred, taken) && centred.bottom() >= margin) {
+        return centred;
+      }
       top =
           goalBox(
               goals,
@@ -678,7 +684,9 @@ final class HudLook {
     List<Row> rows = new ArrayList<>();
     for (Goal goal : goals) {
       if (goal.mark() == Mark.HEAD) {
-        for (String part : wrap(TextMetrics.Face.HEADING, caps(goal.text()), head, most)) {
+        // As written, not in capitals: a time's "s" in capitals reads as a 5 (the image review's
+        // B3, docs/waves/W9/bilder-runda-8.md).
+        for (String part : wrap(TextMetrics.Face.HEADING, goal.text().strip(), head, most)) {
           rows.add(new Row(Mark.HEAD, part, false));
         }
         continue;
@@ -722,19 +730,32 @@ final class HudLook {
 
   /** A text broken into lines no wider than the room, at its words. */
   private static List<String> wrap(TextMetrics.Face face, String text, float size, float room) {
+    // Each word with the spaces before it, so that a line keeps its wider gaps, as the three
+    // spaces between a line's parts (the image review's B3).
+    List<String> words = new ArrayList<>();
+    StringBuilder word = new StringBuilder();
+    for (char c : text.strip().toCharArray()) {
+      if (c != ' ' && !word.isEmpty() && word.charAt(word.length() - 1) == ' ') {
+        words.add(word.toString());
+        word = new StringBuilder();
+      }
+      word.append(c);
+    }
+    words.add(word.toString());
+    // The words, each after its spaces: "a   b c" is "a   ", "b ", "c".
     List<String> lines = new ArrayList<>();
-    StringBuilder line = new StringBuilder();
-    for (String word : text.strip().split(" +", -1)) {
-      String tried = line.isEmpty() ? word : line + " " + word;
-      if (!line.isEmpty() && width(face, tried, size) > room) {
-        lines.add(line.toString());
-        line = new StringBuilder(word);
+    String line = "";
+    for (String next : words) {
+      String tried = line + next;
+      if (!line.isEmpty() && width(face, tried.strip(), size) > room) {
+        lines.add(line.strip());
+        line = next;
       } else {
-        line = new StringBuilder(tried);
+        line = tried;
       }
     }
-    if (!line.isEmpty()) {
-      lines.add(line.toString());
+    if (!line.isBlank()) {
+      lines.add(line.strip());
     }
     return lines;
   }
@@ -791,7 +812,13 @@ final class HudLook {
           0.75f);
     }
     String name = caps(block.lines().isEmpty() ? "" : block.lines().get(0));
-    float room = right - in - (speedWidth > 0 ? speedWidth + 10 * s : 0);
+    // The name keeps its size as the speed gains figures: room is left for three (the image
+    // review's B4).
+    float reserved =
+        gauges == null
+            ? 0
+            : Math.max(speedWidth, speedWidth(names.speed() + " 000", s, sheet.textScale));
+    float room = right - in - (reserved > 0 ? reserved + 10 * s : 0);
     int lives = display.board().lives();
     float livesWidth = lives >= 0 ? livesWidth(s, sheet.textScale, lives) + 8 * s : 0;
     float nameSize =
@@ -1118,7 +1145,7 @@ final class HudLook {
         label,
         TextMetrics.Face.HEADING,
         Palette.SOLID,
-        0.8f);
+        1f);
     y -= TextMetrics.LINE_HEIGHT * label + 4 * u;
     for (Row row : box.rows()) {
       if (row.mark() == Mark.HEAD) {

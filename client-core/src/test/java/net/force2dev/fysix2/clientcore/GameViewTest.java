@@ -618,7 +618,7 @@ class GameViewTest {
     assertEquals(
         1,
         duel.panes().get(0).display().texts().stream()
-            .filter(t -> t.text().equals("SISTA SKEPP KVAR"))
+            .filter(t -> t.text().equals("Sista skepp kvar"))
             .count(),
         "the duel's goal");
   }

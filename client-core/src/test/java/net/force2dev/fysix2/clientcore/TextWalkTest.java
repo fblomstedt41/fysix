@@ -75,8 +75,8 @@ class TextWalkTest {
           "hud.kitOnly");
 
   /**
-   * The lines of a display that the goal box shows in capitals, as they are (docs/adr/0130): the
-   * waves, the score of the teams and the time.
+   * The lines of a display that the goal box shows as they are (docs/adr/0130): the waves, the
+   * score of the teams and the time.
    */
   private static final List<String> HEADLINE_KEYS =
       List.of(
@@ -191,8 +191,8 @@ class TextWalkTest {
           }
         }
         // Each line of a display is drawn as it is, the name in capitals, unless the dials say it,
-        // and then it is not written out as well (docs/adr/0126); the goal box's headlines in
-        // capitals, and what the lives' ships and the goal box tell not as it is, but under the
+        // and then it is not written out as well (docs/adr/0126); the goal box's headlines as
+        // they are, and what the lives' ships and the goal box tell not as it is, but under the
         // box's heading (docs/adr/0130).
         List<String> drawnTexts =
             pane.display().texts().stream().map(InterfaceDrawing.Text::text).toList();
@@ -203,7 +203,7 @@ class TextWalkTest {
               assertFalse(drawnTexts.contains(line), "said by a dial, and written: " + line);
             } else if (HEADLINE_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
               assertTrue(
-                  drawnTexts.contains(line.strip().toUpperCase(Locale.ROOT)),
+                  drawnTexts.contains(line.strip()),
                   "a headline of the goal box not drawn: " + line);
             } else if (TOLD_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
               assertFalse(drawnTexts.contains(line), "told by the goal box, and written: " + line);
