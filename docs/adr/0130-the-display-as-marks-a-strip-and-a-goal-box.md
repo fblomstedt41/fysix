@@ -108,8 +108,8 @@ On Månkarusellen, whose crystals ring the whole level, a crystal can still lie 
   | `thePanelIsNarrowAndItsStripStandsUnderItInChipsInThePane` (FX_R16.16) | 206 px, four chips each, under the panel, on the right ending at its edge, at the bottom over it |
   | `theMassAndTheAccelerationStandInTheStripAfterTheirMarks` (FX_R03.05) | both numbers in the load's chip, each after a mark |
   | `theLivesAreShipsAfterTheNameAndTheGoalStandsOnceInABoxAtTheTop` (FX_R16.16, FX_R16.01) | three ships after each name, the goal once, the box between the panels at the top, eight lives as one ship and "8" |
-| `theNameKeepsItsSizeAsTheSpeedGainsFigures` (FX_R16.16) | the name's size at a speed of 0 and 250 (B4) |
-| `aHeadlineKeepsItsCaseAndItsGaps` (FX_R16.16) | "Tid kvar 90 s" as written; "Våg 1 av 6   Fiender kvar 3" with its three spaces (B3) |
+  | `theNameKeepsItsSizeAsTheSpeedGainsFigures` (FX_R16.16) | the name's size at a speed of 0 and 250 (B4) |
+  | `aHeadlineKeepsItsCaseAndItsGaps` (FX_R16.16) | "Tid kvar 90 s" as written; "Våg 1 av 6   Fiender kvar 3" with its three spaces (B3) |
   | `aMissionsGoalsStandInTheBoxWithAMarkEachToldByItsShape` (FX_R10.08, FX_R16.10) | the goals without "[ ]", each mark a shape of its own |
   | `noPartOfADisplayLiesOverAnotherAndAllStandInThePane` (FX_R16.16) | one to four displays, four panes, three text sizes: no panel, chip or box over another, all in the pane |
 

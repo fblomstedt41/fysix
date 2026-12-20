@@ -292,3 +292,170 @@ Written in English, as rounds 4 to 7 are, at the customer's request (`docs/how-w
 - **Rejected:** 8 of them for B3: `game-ball`, `game-battle`, `game-collect`, `game-crew`, `game-flag`, `game-hold`, `game-mission-together` and `game-waves`. They come back once B3 is fixed and they are rendered again.
 - **B4 should be fixed in the wave.** Its fix will likely change most of the approved headers, and what changes comes back.
 - **No Hinder.**
+
+## Re-review, 2026-12-20: commit `96dc32dd` (B3, B4, N32, N34)
+
+`96dc32dd` ("fix(client): the goal box's headlines as written, the header steady") answers B3 and B4, and changes what N32 and N34 describe. The reasons are in `docs/adr/0130`, as amended by that commit. The commit also holds this report as round 8 wrote it, unchanged.
+
+- **B3:** a headline is drawn as written, not in capitals (`HudLook.java`, the goal box's rows). `wrap` keeps each word with the spaces before it, so a line keeps its wider gaps.
+- **B4:** the name's room in the header is laid out for a three-figure speed, whatever the speed is.
+- **N32:** the heading "MÅL" is drawn at full strength (1 in place of 0.8).
+- **N34:** the box stands in the middle of the screen when that place is clear of every panel, chip and the radar. Otherwise it stands in the middle of the room between the panels, as before.
+
+### What was done
+
+- **Rendered myself:** `./gradlew :client-gdx:renderProbe --rerun-tasks` in the clean worktree `scratchpad/wt-hud4`, detached at `96dc32dd` with `git status` empty. Exit code 0, 29 tasks run, files freshly written (23:30; the run started 23:29).
+  - My render is byte for byte the same as the lead's `scratchpad/render-c/` in all 90 PNG files. Only the two `timing*.properties` differ.
+- **Compared with the references** (unchanged since round 8): the same 29 images differ, and the other 27 are identical.
+- **Compared with round 8's render** (`render-a`):
+  - **27 of the 29 differ.** `game-race.png` and `game-team-results.png` are byte for byte the same as in round 8. So the lead's "all 29 differ from render-a" does not hold for those two. Their SHA-256 values are the ones approved in round 8.
+  - In `game-battle`, `game-ball`, `game-flag`, `game-hold` and `game-crew`, every changed pixel lies round the goal box, inside x 492–787, y 0–107.
+  - In `game-collect`, outside x 490–790, y 0–110, 3 pixels change, by 1 per channel.
+  - **The shared camera frames the team modes as in round 8.** B3's fix did not change the framing, and `game-team-results`, whose world is `game-battle`'s, is unchanged.
+  - In the duels and missions the changes lie in the top 96 to 135 rows: the header and the box. In `game-classes`, `game-shield` and `game-shield-parts` they also lie in the bottom panels' headers.
+- **Measured:**
+  - **the goal box's frame** on row 40 of each image, to find where it stands;
+  - **the gaps** in "155 s kvar", "178 s kvar, först till 3" (crowded) and "Våg 1 av 6   Fiender kvar 3";
+  - **the name's columns** in 14 headers;
+  - **contrast**, as before.
+- **Looked:**
+  - at each of the 29 whole, or at its changed rows stacked;
+  - enlarged, 4× to 8×, at the boxes of `game-battle`, `game-crew`, `game-classes`, `game-waves` and `game-mission-together`;
+  - at `game-split` player 1's header.
+- **Read:** the diff of `96dc32dd` in `HudLook.java` and `docs/adr/0130`.
+
+### B3 against the pictures
+
+**(a) The time's unit.**
+
+- "155 s kvar, först till 3" (`game-battle`) is now in the headings' face as written.
+- The "s" is a small letter, about half a digit's height. It no longer looks like a 5.
+- On rows 50–62 the glyphs run "1" 568–570, "5" 576–583, "5" 587–594, "s" 601–606. The gap before the "s" is 7 px, against 3 px between the fives. The "s" is also a different shape and height. So "155" and "s" read apart.
+- The same is true in `game-ball` (160), `game-collect` (168), `game-flag` (155), `game-hold` (160) and `game-mission-together` ("Tid kvar 148 s").
+- **In the crowded size** (`game-crew`), "178 s kvar, först till 3" is whole. Its words stand 4–5 px apart, against 1–2 px between letters. The three strokes of "ill" in "till" are 1 px each, with a blank column between them (N36).
+
+**(b) The wave's two parts.**
+
+- In `game-waves`, "Våg 1 av 6   Fiender kvar 3" has a 15 px gap before "Fiender" (x 620 → 635), against 7–9 px between the other words. "Våg 1 av 6 är här!   Fiender 3" has the same gap.
+- The two parts read apart, as in the old reference's body face.
+
+**Contrast:** the headlines are 15.9 : 1 (`game-battle`) and 16.1 : 1 (`game-crew`).
+
+**B3 is closed in the pictures.**
+
+### B4 against the pictures
+
+With lives in the header, the name "SPELARE 1" now stands at x 23–90 and the lives begin at x 102, at every speed:
+
+| Image | Speed | "SPELARE 1" | The lives begin at |
+|---|---|---|---|
+| `game-split`, `game-tether`, `game-door` | "FART 0" | x 23–90 | x 102 |
+| `game-atmosphere` | "FART 11" | x 23–90 | x 102 |
+| `game-shared` | "FART 61" | x 23–90 | x 102 |
+| `game-mother-combat` | "FART 80" | x 23–90 | x 102 |
+| `game-wormhole` | "FART 251" | x 23–90 | x 102 |
+
+- In `game-tether`, player 2 at "FART 116" has "SPELARE 2" at x 1056–1125, and its lives begin at x 1135. That is the same size as player 1's at "FART 0".
+- **Without lives** (`game-battle` "FART 0", `game-flag` "FART 169") the name is the same, at x 23–109.
+- **In the crowded size:**
+  - Cleo's name is the same at "FART 0" (`game-classes`) and at "FART 104" (`game-shield-parts`), at x 21–131.
+  - Player 1's name at the top is the same in both.
+- **Size:** with lives, the name is now always at its least size, 68 px wide with capitals 8 px high, where round 8's "FART 0" showed it at 87 px. It is whole and readable at 8× (`game-split`).
+
+**B4 is closed in the pictures.** That the header stays steady while the speed changes is motion, and a person should see it once in play.
+
+### N32 and N34 against the pictures
+
+- **N32:** "MÅL" now stands at 6.4 : 1, in both the standard (`game-split`) and the crowded size (`game-classes`). Round 8 measured 4.6 and 4.5 : 1. It is no longer the faintest text of the display. **N32 is closed.**
+- **N34:** the box now stands where it is clear, at the screen's middle (x 639.5) or a half's middle:
+
+  | Images | The box | Its middle |
+  |---|---|---|
+  | `game-door`, `game-door-map`, `editor-testplay` | x 537–742 | x 639.5 |
+  | `game-map` | x 380–899 | x 639.5 |
+  | `game-tutorial` | x 278–1001 | x 639.5 |
+  | the duels | x 571–708 | x 639.5 |
+  | the crowded duels | x 578–701 | x 639.5 |
+  | the team modes | x 549–730 | x 639.5 |
+  | `game-split`, player 1's half | x 251–388 | x 319.5 |
+  | `game-split`, player 2's half | x 891–1028 | x 959.5 |
+
+  - In `game-mission-together` the box keeps its place between the panels (x 258–615 and 898–1255). Each half's middle is taken by the long text.
+  - In no image does the box touch a panel, a chip or the radar. The nearest is `game-split`: 18 px from player 1's panel (x 233 to 251), and 18 px from player 2's (x 873 to 891).
+  - **N34 is closed**, as the customer's "Överst i mitten" is now met where it is free.
+
+### Still open from round 8
+
+- **N29** stands:
+  - In `game-ball` the ball and its carrier lie under the faded radar.
+  - In `game-collect` the arrow to the red bot (x 541–550, y 16–27) still lies on the box's top left corner. The box now begins at x 544.
+- **N30** stands. In `game-objects` the box is at the same place as in round 8 and still covers the top of the sun's red ring.
+- **N28, N31, N33 and N35** stand. The marks, the strips, the panels' widths and the cases not seen are unchanged.
+
+### New findings
+
+#### N36. The goal box's headlines are now in the headings' face in small letters. **Notering**
+
+- **What:**
+  - The box's headlines ("Sista skepp kvar", "Röda 0 - Blå 1", "155 s kvar, först till 3", "Överlev vågorna") are now Audiowide in small letters.
+  - `0126` once left Audiowide's small letters out of the display because they run together at small sizes (round 4's B1).
+  - Enlarged 8×, every letter here is whole and apart, the crowded size included (`game-crew`, `game-classes`). The narrowest spot is "till" in the crowded box: three 1 px strokes each with a blank column between them.
+  - Audiowide's "v" is a sharp check mark ("kvar", "Överlev vågorna").
+- **Why it matters:** it passes the review's rule. At 150 % and 200 % text, and in English, no picture shows it (N35).
+
+#### N37. Two rows of `0130`'s test table are not indented. **Notering**
+
+- **What:**
+  - In `docs/adr/0130` at `96dc32dd`, the table of `HudLookTest` stands under a list item, its rows indented two spaces.
+  - The two new rows have no indent:
+    - `theNameKeepsItsSizeAsTheSpeedGainsFigures`, line 111;
+    - `aHeadlineKeepsItsCaseAndItsGaps`, line 112.
+- **Why it matters:** in a Markdown viewer the table likely breaks at those rows (*antaget*, not looked at in a viewer). It is a document's form, not an image.
+
+### Verdicts
+
+| Image | Verdict | Why | SHA-256 of the render |
+|---|---|---|---|
+| `editor-testplay.png` | approved | The box in the screen's middle, clear of the panel and of "PROVSPEL"; the name steady. | `9c6a064c639325484a12cd9b8130c918d8551f64ad51ba6937c4ca5dbf4277b2` |
+| `game-atmosphere.png` | approved | "Sista skepp kvar" as written, "MÅL" at full strength; the names steady. | `a6530561c88aae6e23a3305fcb063924e8460db2d445d9b9b7f5d26a3e71643b` |
+| `game-ball.png` | approved | "160 s kvar, först till 3" reads apart (B3 closed). The framing is as in round 8 (N29). | `ae6b7d2dc2b60e3d1fe1ce6c26101446f509194d762fead8b85ad952a5f6edce` |
+| `game-battle.png` | approved | "155 s kvar": the "s" is a small letter 7 px after the number. The framing is as in round 8. | `b4f7cbbf908a1444555e2796097eb484328403867e9b6fbd33694e5ed7b3438e` |
+| `game-classes.png` | approved | Four crowded displays; the names steady; the box in the middle, "MÅL" 6.4 : 1. | `a03ffff1153b6b9964f67f0e11bd2fab3e62fbe2b6ac2e6457ae93529f808366` |
+| `game-collect.png` | approved | "168 s kvar, först till 20" (B3). The arrow on the box's corner stands (N29). | `75beeb75d0eba6c0819c83226fd8aeea1eaf06f761b1445b41eabbba1e64f968` |
+| `game-crew.png` | approved | "178 s kvar, först till 3" whole in the crowded size (N36). | `4f3e5430045347ca3f5dc30e4ad01d533f45c62e9f7a896ebaaa662c1f5660e5` |
+| `game-door-map.png` | approved | The box in the screen's middle over the map; the map's frame under its ground. | `4c9ca4b038f95c4a0404a6f6b7d5fccb0b9fd5d39de5ab4c53380ed3080ce0c1` |
+| `game-door.png` | approved | The box in the screen's middle (N34). | `c6b25c5e583095d6a777aee0379f572e7aeaa91f80cf85e165c8234d9e153ed7` |
+| `game-enemies.png` | approved | As the other duels. | `da9a878433dbed799b74e06716f22e7c19f4b343e8ad3436e666c7b89ec9e65e` |
+| `game-flag.png` | approved | "155 s kvar" (B3); the name the same at "FART 169" as at "FART 0" without lives. | `e8671b7cfe36cf4d0ade7a32d82a95e3701da76f5033697d143a575246be2d33` |
+| `game-hold.png` | approved | "160 s kvar, först till 60" (B3). | `8176330800cd7e25f635cd7f91c78034d9cd124ddfb865c34c29af2c95b19057` |
+| `game-map.png` | approved | The box in the screen's middle; the typed text as before; "▷99" with the name at its least size. | `fa6abe2d0dda6dbe3c69eb95f479eead508f8e70068fe9710e088bf36fe5bfd9` |
+| `game-marks.png` | approved | As the other duels. | `d060d73ffc81cf13a7ab384d4c0a5cc4c324ab2670b45f5b558598efaf76306b` |
+| `game-mission-together.png` | approved | "Tid kvar 148 s" (B3); each box keeps its place between the panels. | `a9cf87be771d1470bcb4e1173f816e658a1fe648065cc59d82ce4f9643a1e19e` |
+| `game-mother-combat.png` | approved | The name steady at "FART 80" and "FART 7". | `fff54cf9e5ee4875858dedb1b474e5712f8173ef5a362a6867fbbdc01b3f06b4` |
+| `game-mother.png` | approved | As above. | `746e915bc8455fed2865d88a0486795c3aca13b3b7be93da1ead774772345dfe` |
+| `game-objects.png` | approved | As in round 8; N30 stands. | `d1c1555702234738381fb7729222040a41ad48d9568bb44bc4a5695e0d330772` |
+| `game-race.png` | approved | Unchanged from round 8 (byte for byte), approved there. | `d421dbc65fa6ee1f989a75e7b79d64baca96e83aed347471c0daa1ad0474b8ed` |
+| `game-shared.png` | approved | The name steady at "FART 61". | `997108da0abc8ce35df906d53fd8fe5c53a00fdd317c79df7d1595f428d27d9e` |
+| `game-shield-parts.png` | approved | Cleo's name the same at "FART 104" as in `game-classes` at "FART 0". | `31e21b96b9cc075b7abd509bc6d2c26894517316327e526f47d86add851b54e7` |
+| `game-shield.png` | approved | As `game-classes`. | `fd991277cf042f89ffd085a063f5061134d14cfd093d04f440e5f917d5022406` |
+| `game-split.png` | approved | A box in the middle of each half, 18 px clear of the panels. | `26037dfc91661f896ca0889a02bf53a05373b2d0b5f79cb8e9e2e0e043998efd` |
+| `game-team-results.png` | approved | Unchanged from round 8 (byte for byte). B3's fix did not change the battle's framing, so round 8's approval stands. | `902e594a15fe75bb4c8e08b0d83debba37611c86d62f3824789175a3e6b9eaf7` |
+| `game-tether.png` | approved | Both names the same size, at "FART 0" and "FART 116" (B4). | `38abb454632093da37fa60514877698cdb82d78197c8129b422fdd863060027d` |
+| `game-tutorial.png` | approved | The box in the screen's middle, the whole step text whole. | `1bc6b962b3f3fa1ffb1b9dde8892420f31d56c35003c55832d565462baf0cbbb` |
+| `game-waves.png` | approved | "Våg 1 av 6   Fiender kvar 3" with its 15 px gap (B3). | `4a155610a70897779e1cc69857029ca9d0fc0ef5e8f2b70ec3980a6c2c1c5abf` |
+| `game-wormhole.png` | approved | The names the same at "FART 251" as at "FART 0". | `285805c351127bd4e9d43962f224ae764836f46ad26d07f834d1e34bd8d27416` |
+| `game-worn.png` | approved | As the other duels. | `f3f63bc7b1cd74b3dcb2c0938e8cc3f583229f088699a695545775e78c9733bd` |
+
+### Verdict
+
+- **Approved:** all 29 renders from `96dc32dd`, with the SHA-256 values above. They supersede round 8's values, except for `game-race` and `game-team-results`, which are the same files. They can be installed in a `golden` commit.
+- **Closed:** B3, B4, N32 and N34, in the pictures.
+- **Still open:** N28 to N31, N33 and N35, all Notering.
+- **New:** N36 and N37, both Notering.
+- **No Hinder and no Brist remain** from this round.
+- **For a person in play:**
+  - the header staying steady as the speed changes;
+  - the marks;
+  - FX_R03.05;
+  - the team modes' framing;
+  - the goal box fading.
