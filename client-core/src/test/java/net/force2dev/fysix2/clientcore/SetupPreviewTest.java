@@ -55,7 +55,7 @@ class SetupPreviewTest {
   }
 
   @Test
-  @Krav({"FX_R16.16", "FX_R16.04"})
+  @Krav("FX_R16.16")
   void theSetupShowsThePictureOfTheLevelChosenWithItsBodies() {
     GameSessionTest.Game game = setup();
     String level = game.value("Bana");
@@ -77,7 +77,7 @@ class SetupPreviewTest {
   }
 
   @Test
-  @Krav({"FX_R16.16", "FX_R16.04"})
+  @Krav("FX_R16.16")
   void whileAPlayersShipRowIsChosenThePictureIsThatShipsClassInThePlayersColour() {
     GameSessionTest.Game game = setup();
     game.select("skepp");

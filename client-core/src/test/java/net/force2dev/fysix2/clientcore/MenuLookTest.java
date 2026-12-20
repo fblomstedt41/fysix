@@ -172,7 +172,7 @@ class MenuLookTest {
     }
     assertTrue(players.get(1).left() > players.get(0).left() + 200, "player 2 beside player 1");
     assertTrue(players.get(2).top() < players.get(0).top(), "player 3 under player 1");
-    // A player's card shows the player's lives, ship and bombs; an empty place shows none.
+    // A player's card shows the player's lives; an empty place shows none.
     long lives = setup.texts().stream().filter(t -> t.text().equals("LIV")).count();
     long seated =
         game.menu().rows().stream()

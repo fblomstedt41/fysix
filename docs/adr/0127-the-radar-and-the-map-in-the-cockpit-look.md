@@ -55,9 +55,9 @@ The arrows at the edge of the pane keep their form, narrow triangles in the colo
 
   | Test | Shows |
   |---|---|
-  | `theRadarIsARoundScreenWithItsRimRingsOfRangeAndASweepThatTurns` (FX_R16.16, FX_R08.14) | the plate, the rim, the two rings, the sweep from the middle to the rim, a quarter turn in a second |
+  | `theRadarIsARoundScreenWithItsRimRingsOfRangeAndASweepThatTurns` (FX_R16.16) | the plate, the rim, the two rings, the sweep from the middle to the rim, a quarter turn in a second |
   | `theWholeLevelStandsInsideTheRoundScreen` (FX_R16.16, FX_R08.14) | every corner of the field inside the rim |
-  | `theMapIsFramedWithItsNameAndWhatItsMarksMeanUnderIt` (FX_R16.16, FX_R16.08) | the legend's words under the field, and the rounded frame round it |
+  | `theMapIsFramedWithItsNameAndWhatItsMarksMeanUnderIt` (FX_R16.16) | the legend's words under the field, and the rounded frame round it |
 
 - **The tests that read the radar's plate** read the filled disc now: `GameViewTest`'s fading radar, and `SharedFramingTest`'s square under the radar.
 - **`GameViewTest`'s large planet** takes the first filled disc in `SOLID`, since the rim is a circle in `SOLID` too.

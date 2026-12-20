@@ -35,7 +35,7 @@ The menu's rows and their keys are unchanged. The picture follows the choice: it
 
 ## Tests
 
-- `SetupPreviewTest` (FX_R16.16, FX_R16.04):
+- `SetupPreviewTest` (FX_R16.16, and FX_R16.18 for the menu that still fits):
   - the duel's setup shows a picture named by the level chosen, with its three bodies, and another picture when the level changes;
   - while player 1's ship row is chosen, the picture is named by the class and holds an outline in the player's colour, and with the choice back on the level, the level's picture again;
   - at 1024 × 640 there is no picture, and the menu fits.

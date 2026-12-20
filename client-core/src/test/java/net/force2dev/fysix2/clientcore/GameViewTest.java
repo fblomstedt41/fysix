@@ -531,6 +531,92 @@ class GameViewTest {
     assertTrue(all.contains("Liv 2"), all);
   }
 
+  @Test
+  @Krav({"FX_R16.01", "FX_R03.05"})
+  void theDrawnDisplayReadsTheShipsHullShieldEnergyFuelSpeedMassAndAcceleration() {
+    // The requirements auditor's round 4, B1: since the dials (docs/adr/0126) the player reads
+    // the drawn display, not the lines. Player 1 burns fuel in its afterburner toward player 2,
+    // which then shoots until player 1's hull is hurt. Each drawn number is then the ship's own.
+    LevelDef open =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "open",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 10_000, 180),
+                new net.force2dev.fysix2.format.api.SpawnDef(8_500, 10_000, 0)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(open, "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, Float.NaN));
+    duel.frames(60);
+    // Both fire, so that player 1 spends energy too.
+    duel.controls.set(0, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    for (int f = 0; f < 60 * 30 && duel.sim.view().status(0).hull() >= 100; f++) {
+      duel.frames(1);
+    }
+    net.force2dev.fysix2.sim.api.ShipStatus status = duel.sim.view().status(0);
+    assertTrue(
+        !status.destroyed()
+            && status.hull() < 100
+            && status.energy() < 99
+            && status.fuel() < 99
+            && status.mass() > 0,
+        status.toString());
+    List<net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text> drawn = new ArrayList<>();
+    for (var text : duel.panes().get(0).display().texts()) {
+      if (text.left() < 600) {
+        drawn.add(text);
+      }
+    }
+    // The dials' numbers, dial by dial from the left, the dial's own above its inner ring's.
+    List<net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text> numbers =
+        new ArrayList<>(
+            drawn.stream()
+                .filter(
+                    t -> t.face() == net.force2dev.fysix2.clientcore.api.TextMetrics.Face.HEADING)
+                .filter(t -> t.text().matches("\\d+"))
+                .toList());
+    numbers.sort(
+        java.util.Comparator.comparingInt(
+                (net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text t) ->
+                    Math.round(t.left() + t.width() / 2))
+            .thenComparingDouble(t -> -t.top()));
+    assertEquals(
+        List.of(
+            whole(status.hull()),
+            whole(status.shield()),
+            whole(status.energy()),
+            whole(status.fuel())),
+        numbers.stream()
+            .map(net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text::text)
+            .toList(),
+        "hull, shield, energy and fuel, as the ship has them: " + status);
+    List<String> words =
+        drawn.stream()
+            .map(net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text::text)
+            .toList();
+    double speed = duel.sim.view().ship(0).speed();
+    assertTrue(speed >= 1, "player 1 still moves: " + speed);
+    assertTrue(words.contains("FART " + whole(speed)), "the speed: " + words);
+    assertTrue(
+        words.contains(String.format(Locale.ROOT, "Massa %.1f", status.mass())),
+        "the mass: " + words);
+    assertTrue(
+        words.contains(String.format(Locale.ROOT, "Acceleration %.0f", status.acceleration())),
+        "the acceleration: " + words);
+    assertTrue(words.contains("Kanon (energi)"), "the weapon, from its file: " + words);
+  }
+
+  private static String whole(double value) {
+    return String.format(Locale.ROOT, "%.0f", value);
+  }
+
   /** The span of the first player's ship as drawn in its own pane, in pixels. */
   private static double shipSpan(DrawList scene) {
     for (DrawList.Shape shape : scene.shapes()) {
@@ -2259,6 +2345,60 @@ class GameViewTest {
             0L));
   }
 
+  /**
+   * The lit arcs (the display's thick lines) round player 1's hull dial in a pane's drawn display,
+   * other than the hull's own: each as its middle point less the dial's middle. The hull's arc is
+   * the first lit line of player 1's panel, at the screen's top left; an arc is round the dial when
+   * the circle through its first, middle and last points has the dial's middle.
+   */
+  private static List<float[]> partsRoundTheHull(GamePane pane) {
+    List<DrawList.Polyline> lit = new ArrayList<>();
+    for (DrawList list : pane.display().shapes()) {
+      if (list.lineWidth() > 2) {
+        for (DrawList.Shape shape : list.shapes()) {
+          if (shape instanceof DrawList.Polyline line && line.x(0) < 600 && line.y(0) > 450) {
+            lit.add(line);
+          }
+        }
+      }
+    }
+    assertFalse(lit.isEmpty(), "no dials in " + pane.display().shapes().size() + " lists");
+    double[] middle = circleMiddle(lit.get(0));
+    List<float[]> parts = new ArrayList<>();
+    for (DrawList.Polyline arc : lit.subList(1, lit.size())) {
+      double[] round = circleMiddle(arc);
+      if (Math.hypot(round[0] - middle[0], round[1] - middle[1]) < 1) {
+        parts.add(
+            new float[] {
+              (float) (arc.x(arc.size() / 2) - middle[0]),
+              (float) (arc.y(arc.size() / 2) - middle[1])
+            });
+      }
+    }
+    return parts;
+  }
+
+  /** The middle of the circle through a line's first, middle and last points. */
+  private static double[] circleMiddle(DrawList.Polyline line) {
+    double ax = line.x(0);
+    double ay = line.y(0);
+    double bx = line.x(line.size() / 2);
+    double by = line.y(line.size() / 2);
+    double cx = line.x(line.size() - 1);
+    double cy = line.y(line.size() - 1);
+    double d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    if (Math.abs(d) < 1e-6) {
+      return new double[] {Double.NaN, Double.NaN};
+    }
+    double a2 = ax * ax + ay * ay;
+    double b2 = bx * bx + by * by;
+    double c2 = cx * cx + cy * cy;
+    return new double[] {
+      (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d,
+      (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d
+    };
+  }
+
   /** The parts of a shield in directions drawn in a colour: open arcs of seven points. */
   private static List<DrawList.Polyline> shieldParts(DrawList scene, Palette colour) {
     List<DrawList.Polyline> found = new ArrayList<>();
@@ -2294,6 +2434,9 @@ class GameViewTest {
         hud.toString());
     DrawList scene = duel.panes().get(0).scene();
     assertEquals(4, shieldParts(scene, Palette.MINT).size(), "four parts, all with shield");
+    // The requirements auditor's round 4, N6: the drawn display shows the parts as four arcs
+    // round the hull's dial (docs/adr/0126), from the real ship, not as one ring.
+    assertEquals(4, partsRoundTheHull(duel.panes().get(0)).size(), "four arcs on the dial");
     // Slot 1 lasers slot 0's front, a shot each second, until the front is out.
     for (int shot = 0; shot < 6 && duel.sim.view().status(0).sectors().get(0) > 0; shot++) {
       duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
@@ -2308,6 +2451,13 @@ class GameViewTest {
     scene = duel.panes().get(0).scene();
     List<DrawList.Polyline> parts = shieldParts(scene, Palette.MINT);
     assertEquals(3, parts.size(), "the front part is not drawn");
+    List<float[]> arcs = partsRoundTheHull(duel.panes().get(0));
+    assertEquals(3, arcs.size(), "three arcs on the dial, the front's gone");
+    // Each arc's middle, from the dial's middle: the front is up, the left left, the right right.
+    assertTrue(arcs.stream().noneMatch(a -> a[1] > 5), "no arc above the dial's middle");
+    assertTrue(arcs.stream().anyMatch(a -> a[0] < -5), "the left");
+    assertTrue(arcs.stream().anyMatch(a -> a[0] > 5), "the right");
+    assertTrue(arcs.stream().anyMatch(a -> a[1] < -5), "the back");
     float shipX = middle(outline(scene, Palette.MINT))[0];
     // The front part's middle would lie a shield's radius, at least 9 pixels, ahead of the ship;
     // the side parts' lie beside it, the back part's behind.

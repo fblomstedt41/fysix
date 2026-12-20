@@ -100,7 +100,7 @@ The rounded frames and grounds, the lines and the arcs are in `clientcore.intern
 - Every reference image of a match changes. They are rendered again, reviewed by `bildgranskare` and committed as `golden`.
 - The lines shared by every display of the shared view, such as a team score, still stand in each display. They are not yet gathered in one place.
 - The radar and the map view are not changed here. They follow in the plan's step 5.
-- FX_R16.01 is unchanged: the display still shows all it names. Whether it reads well in play, and looks good, is the customer's to judge (`docs/waves/W9/grindrapport.md`).
+- FX_R16.01 is unchanged: the display still shows all it names. The lines it names are no longer drawn for a ship in play; the dials and the column are. So `GameViewTest.theDrawnDisplayReadsTheShipsHullShieldEnergyFuelSpeedMassAndAcceleration` reads the drawn display of a real duel, after fuel burnt, energy spent and the hull hit. It also covers FX_R03.05's mass and acceleration. `aShieldInDirectionsIsShownInFourPartsAndAPartKnockedOutIsNot` reads the dial's arcs of a shield in directions, four and then three (the requirements auditor's round 4, B1 and N6). Whether it reads well in play, and looks good, is the customer's to judge (`docs/waves/W9/grindrapport.md`).
 
 ## Addendum, 2026-12-20: the image review's B1
 

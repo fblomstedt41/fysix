@@ -65,7 +65,7 @@ class RadarAndMapLookTest {
   }
 
   @Test
-  @Krav({"FX_R16.16", "FX_R08.14"})
+  @Krav("FX_R16.16")
   void theRadarIsARoundScreenWithItsRimRingsOfRangeAndASweepThatTurns() {
     GameSessionTest.Game game = duel();
     GamePane pane = game.session.panes(WIDTH, HEIGHT).get(0);
@@ -122,7 +122,7 @@ class RadarAndMapLookTest {
   }
 
   @Test
-  @Krav({"FX_R16.16", "FX_R16.08"})
+  @Krav("FX_R16.16")
   void theMapIsFramedWithItsNameAndWhatItsMarksMeanUnderIt() {
     GameSessionTest.Game game = duel();
     game.session.input().keyDown("N");
@@ -165,7 +165,7 @@ class RadarAndMapLookTest {
   }
 
   @Test
-  @Krav({"FX_R16.08", "FX_R16.20"})
+  @Krav("FX_R16.20")
   void theMapsFrameLiesUnderTheDisplaysGroundsSoNoLineOfItCrossesTheirText() {
     GameSessionTest.Game game = duel();
     game.session.input().keyDown("N");
