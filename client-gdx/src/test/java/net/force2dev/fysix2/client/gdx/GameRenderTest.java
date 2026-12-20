@@ -88,10 +88,12 @@ class GameRenderTest {
     BufferedImage split = rendered("game-split.png");
     assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::divider) > 700, "the divider");
     // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
+    // Since the dials (docs/adr/0126) the numbers stand in the dials, the column beside them and
+    // the row under them, so the region is the whole panel, down to y 170.
     assertTrue(count(split, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
-    assertTrue(count(split, 0, 30, 300, 140, GameRenderTest::white) > 1000, "player 1's numbers");
+    assertTrue(count(split, 0, 30, 300, 170, GameRenderTest::white) > 1000, "player 1's numbers");
     assertTrue(count(split, 640, 0, 940, 30, GameRenderTest::yellow) > 80, "player 2's name");
-    assertTrue(count(split, 640, 30, 940, 140, GameRenderTest::white) > 1000, "player 2's numbers");
+    assertTrue(count(split, 640, 30, 940, 170, GameRenderTest::white) > 1000, "player 2's numbers");
     RenderChainTest.assertMatchesReference("game-split.png", MAX_DIFFERING_FRACTION);
   }
 
@@ -112,7 +114,8 @@ class GameRenderTest {
     // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
     assertTrue(count(shared, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
     assertTrue(count(shared, 980, 0, 1280, 30, GameRenderTest::yellow) > 80, "player 2's name");
-    assertTrue(count(shared, 0, 30, 300, 140, GameRenderTest::white) > 1000, "player 1's numbers");
+    // The whole panel, as in the split duel (docs/adr/0126).
+    assertTrue(count(shared, 0, 30, 300, 170, GameRenderTest::white) > 1000, "player 1's numbers");
     RenderChainTest.assertMatchesReference("game-shared.png", MAX_DIFFERING_FRACTION);
   }
 
