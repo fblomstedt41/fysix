@@ -99,7 +99,7 @@ class TournamentGameTest {
     // Bo, on player 1's keys, only thrusts, and crashes three times: Anna wins.
     MenuScreen results = playHolding(game, "Up");
     assertEquals("Anna vann", results.title(), "a profile is named in the results");
-    assertTrue(results.lines().get(1).startsWith("Bo "), results.lines().toString());
+    assertTrue(results.lines().get(1).startsWith("Bo\t"), results.lines().toString());
     // The file keeps the profiles in the order they first played a ranked match: by their seats.
     assertEquals(
         List.of(
@@ -117,9 +117,9 @@ class TournamentGameTest {
       g.press("Enter");
       MenuScreen page = g.menu();
       assertEquals("Ranglista", page.title());
-      assertTrue(page.lines().get(3).startsWith("1. Anna "), page.lines().toString());
-      assertTrue(page.lines().get(3).contains(" 1016 "), page.lines().toString());
-      assertTrue(page.lines().get(4).startsWith("2. Bo "), page.lines().toString());
+      assertTrue(page.lines().get(3).startsWith("1. Anna\t"), page.lines().toString());
+      assertTrue(page.lines().get(3).contains("\t1016\t"), page.lines().toString());
+      assertTrue(page.lines().get(4).startsWith("2. Bo\t"), page.lines().toString());
       g.press("Escape");
       g.select("Bo");
       g.press("Enter");
@@ -172,8 +172,8 @@ class TournamentGameTest {
     assertEquals(List.of("Till turneringen"), labels(game));
     game.press("Enter");
     table = game.menu();
-    assertTrue(table.lines().get(4).startsWith("1. Ada (bot) "), table.lines().toString());
-    assertTrue(table.lines().get(4).endsWith(" 3"), "3 points for a win: " + table.lines());
+    assertTrue(table.lines().get(4).startsWith("1. Ada (bot)\t"), table.lines().toString());
+    assertTrue(table.lines().get(4).endsWith("\t3"), "3 points for a win: " + table.lines());
     assertTrue(
         table.lines().contains("Match 2 av 3: Ada (bot) mot Anna"), table.lines().toString());
     // The game is closed between matches: the next start resumes the tournament at its table.
@@ -206,8 +206,8 @@ class TournamentGameTest {
     table = game.menu();
     assertTrue(
         table.lines().contains("Turneringen är slut. Ada (bot) vann."), table.lines().toString());
-    assertTrue(table.lines().get(4).endsWith(" 6"), table.lines().toString());
-    assertTrue(table.lines().get(5).startsWith("2. Bo "), table.lines().toString());
+    assertTrue(table.lines().get(4).endsWith("\t6"), table.lines().toString());
+    assertTrue(table.lines().get(5).startsWith("2. Bo\t"), table.lines().toString());
     assertEquals(List.of("Avsluta turneringen", "Till menyn, turneringen sparas"), labels(game));
     assertEquals(
         List.of(
@@ -249,7 +249,7 @@ class TournamentGameTest {
     assertEquals("Spelare 2 vann", playHolding(game, "Up").title());
     game.press("Enter");
     table = game.menu();
-    assertTrue(table.lines().get(4).startsWith("1. Gäst 8 "), table.lines().toString());
+    assertTrue(table.lines().get(4).startsWith("1. Gäst 8\t"), table.lines().toString());
     assertTrue(
         table.lines().contains("Match 2 av 28: Gäst 2 mot Gäst 7"), table.lines().toString());
     game.select("Avbryt turneringen");
@@ -356,8 +356,8 @@ class TournamentGameTest {
     game.playUntilResults(300);
     MenuScreen results = game.menu();
     assertEquals("Bruno (bot) vann", results.title());
-    assertTrue(results.lines().get(1).startsWith("Spelare 1 "), results.lines().toString());
-    assertTrue(results.lines().get(2).startsWith("Bruno (bot) "), results.lines().toString());
+    assertTrue(results.lines().get(1).startsWith("Spelare 1\t"), results.lines().toString());
+    assertTrue(results.lines().get(2).startsWith("Bruno (bot)\t"), results.lines().toString());
     assertNull(game.home.files.get("ranglista.json"), "no profile played: nothing ranked");
   }
 }

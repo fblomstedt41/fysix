@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.internal.MenuLooks;
 import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,11 @@ class ScreenWalkFitTest {
     final double size;
     final String language;
     final List<String> faults = new ArrayList<>();
+    final int[][] windows;
+
+    /** Every text drawn on the screens looked at and read through, without its padding. */
+    final java.util.Set<String> drawn = new java.util.LinkedHashSet<>();
+
     int screens;
     int readOn;
 
@@ -53,6 +60,12 @@ class ScreenWalkFitTest {
     }
 
     Walk(String language, double size, Map<String, byte[]> files, MemoryHome home) {
+      this(language, size, files, home, WINDOWS);
+    }
+
+    Walk(
+        String language, double size, Map<String, byte[]> files, MemoryHome home, int[][] windows) {
+      this.windows = windows;
       this.language = language;
       this.size = size;
       this.texts = ClientFixtures.texts(language);
@@ -68,10 +81,11 @@ class ScreenWalkFitTest {
     /** Measures the screen shown now in both windows. */
     void look(String where) {
       screens++;
-      for (int[] window : WINDOWS) {
+      for (int[] window : windows) {
         String at = language + " " + size + " " + window[0] + "x" + window[1] + " " + where + ": ";
         MenuScreen menu = game.session.menu(window[0], window[1]);
         if (menu != null) {
+          view(menu, window);
           ScreenFit.faults(menu, window[0], window[1], size).forEach(f -> faults.add(at + f));
           readThrough(at, window);
         }
@@ -98,6 +112,7 @@ class ScreenWalkFitTest {
       }
       readOn++;
       int presses = 0;
+      List<String> before = view(menu, window);
       // Down moves the choice to the last row before it reads on: at most a press a row.
       for (int limit = hidden + menu.rows().size() + 60; hidden > 0 && presses < limit; ) {
         game.press(on);
@@ -106,6 +121,12 @@ class ScreenWalkFitTest {
         hidden = back ? ScreenFit.above(menu) : ScreenFit.below(menu);
         ScreenFit.faults(menu, window[0], window[1], size)
             .forEach(f -> faults.add(at + "read on: " + f));
+        // Each press reads on a line or moves the choice: what is shown changes.
+        List<String> now = view(menu, window);
+        if (!now.isEmpty() && now.equals(before)) {
+          faults.add(at + "read on: a press showed nothing new: " + now);
+        }
+        before = now;
       }
       if (hidden > 0) {
         faults.add(at + hidden + " lines or rows not reached in " + presses + " presses");
@@ -114,6 +135,22 @@ class ScreenWalkFitTest {
         game.session.menu(window[0], window[1]);
         game.press(undo);
       }
+    }
+
+    /**
+     * What a menu shows in a window, but for the lines that tell what stands above and below: each
+     * text where it stands and in its colour, which shows the choice. Each text is kept in {@link
+     * #drawn}.
+     */
+    List<String> view(MenuScreen menu, int[] window) {
+      List<String> view = new ArrayList<>();
+      for (InterfaceDrawing.Text text : MenuLooks.draw(menu, window[0], window[1], size).texts()) {
+        drawn.add(text.text().strip());
+        if (!ScreenFit.marker(text.text())) {
+          view.add(text.text() + "@" + text.left() + "," + text.top() + " " + text.colour());
+        }
+      }
+      return view;
     }
 
     void select(String key) {
@@ -288,5 +325,27 @@ class ScreenWalkFitTest {
     // Text the window has no room for, at the larger sizes, is read on to with the keys.
     assertTrue(readOn > 0, "screens read on through: " + readOn);
     assertEquals(List.of(), faults, faults.size() + " faults");
+  }
+
+  @Test
+  @Krav("FX_R16.18")
+  void aTournamentsTableIsReadThroughRowByRowWhereTheWindowHasRoomForOneLine() {
+    // At the largest text size these windows have room for one line under the rows: each row of
+    // the table must come into view in its turn (docs/adr/0128).
+    Walk walk =
+        new Walk(
+            "sv",
+            2.0,
+            Map.of(),
+            TournamentGameTest.annaAndBo(),
+            new int[][] {{1024, 680}, {1280, 680}});
+    walkTheProfiles(walk);
+    assertTrue(walk.readOn > 0, "read on through: " + walk.readOn);
+    for (String name : List.of("Anna", "Bo")) {
+      assertTrue(
+          walk.drawn.stream().anyMatch(t -> t.matches("\\d+\\. " + name)),
+          name + "'s row of the table drawn: " + walk.drawn);
+    }
+    assertEquals(List.of(), walk.faults, walk.faults.size() + " faults");
   }
 }

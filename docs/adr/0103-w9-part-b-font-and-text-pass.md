@@ -280,6 +280,8 @@ Listed for the gate in `docs/waves/W9/grindrapport.md`: whether Titillium Web su
 
 ## Addendum 2026-12-11: nothing left out where the player cannot reach it (D2)
 
+(Since `0128` the tables of the results, the tournament and the ranking are drawn in columns. They are still split into parts that fit, now by `Table.parts`, and a table read on through or scrolled among the rows keeps its heading on top.)
+
 The requirements audit's D2 found that `ScreenFit` counted text the logic cut with "..." or left out behind "(n rader till får inte plats)" as fitting. What changed:
 
 - **The check.** `ScreenFit` now names every line, row and value that ends in "...". The walk (`ScreenWalkFitTest`) also names a display's line that is cut (`ScreenFit.cuts`). With the check alone, the walk found 26 faults on this branch: the five team modes' setups at the standard size in 1024 × 640 (one line of the level's description shown), the key tester's last line cut at 200 %, the credits at 200 % (3 and 8 lines left out, FreeType's acknowledgement among them), and a mission's results at 200 % (the statistics table cut, 4 and 6 lines left out). All in both languages.

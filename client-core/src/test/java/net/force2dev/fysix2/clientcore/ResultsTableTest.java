@@ -6,38 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.force2dev.fysix2.clientcore.api.TextMetrics;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
+import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.internal.MenuLooks;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
 /**
  * The table of the results (FX_R13.02): each number stands under the heading of its column, as the
- * interface's font draws them, in both languages. The font's letters are not all one width, so a
- * row spaced by a count of characters drifts from its headings; the probe image of a mission's
- * results showed the flight time under "krascher" and the fuel under "flygtid".
+ * game draws them, in both languages. The table is drawn in columns (docs/adr/0128); before, it was
+ * lined up with spaces, and a row spaced by a count of characters drifted from its headings.
  */
 class ResultsTableTest {
-
-  /** A space's width: a number is set to within one of its heading's right edge. */
-  private static final int SPACE = TextMetrics.width(" ");
-
-  /** Where each word of a line ends, in pixels from the line's start; words two spaces apart. */
-  private static List<Integer> ends(String line) {
-    List<Integer> ends = new ArrayList<>();
-    int at = 0;
-    while (at < line.length()) {
-      while (at < line.length() && line.charAt(at) == ' ') {
-        at++;
-      }
-      int end = line.indexOf("  ", at);
-      end = end < 0 ? line.length() : end;
-      if (end > at) {
-        ends.add(TextMetrics.width(line.substring(0, end)));
-      }
-      at = end;
-    }
-    return ends;
-  }
 
   private static void wonMission(GameSessionTest.Game game, String mode, String start) {
     game.press("Enter");
@@ -52,50 +32,58 @@ class ResultsTableTest {
   }
 
   /**
-   * Asserts that a player's row of the results has each of its nine numbers end within a space of
-   * where its column's heading ends.
+   * Asserts that a player's row of the results, as the game draws the menu (docs/adr/0128), has
+   * nine numbers, each with its right edge where its column's heading has its own, to within half a
+   * pixel: the table is drawn in columns, not lined up with spaces.
    *
-   * @param lines the results' lines
-   * @param first what the first player's row begins with: the header is the line before it
-   * @param player what the row to look at begins with
+   * @param menu the results
+   * @param player the name the row begins with
    */
-  static void assertColumns(List<String> lines, String first, String player) {
-    int header = -1;
-    int at = -1;
-    for (int l = 0; l + 1 < lines.size(); l++) {
-      if (header < 0 && lines.get(l + 1).startsWith(first)) {
-        header = l;
-      }
-      if (lines.get(l + 1).startsWith(player)) {
-        at = l + 1;
+  static void assertColumns(MenuScreen menu, String player) {
+    List<InterfaceDrawing.Text> texts = MenuLooks.draw(menu, 1280, 720, 1.0).texts();
+    InterfaceDrawing.Text name =
+        texts.stream()
+            .filter(t -> t.text().equals(player))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("no cell " + player + " in " + texts));
+    List<InterfaceDrawing.Text> cells = row(texts, name.top(), name.right());
+    assertEquals(9, cells.size(), "nine numbers beside " + player + ": " + cells);
+    // The heading: the nearest row above with as many texts, right of the names.
+    float top = Float.MAX_VALUE;
+    for (InterfaceDrawing.Text t : texts) {
+      if (t.top() > name.top() && t.top() < top && row(texts, t.top(), name.right()).size() == 9) {
+        top = t.top();
       }
     }
-    assertTrue(header >= 0 && at > header, "a row of " + player + " under the heading: " + lines);
-    List<Integer> headings = ends(lines.get(header));
-    assertEquals(9, headings.size(), "nine columns: " + lines.get(header));
-    // The row: the player, and then the nine numbers, the flight time with its unit.
-    String row = lines.get(at);
-    String numbers = row.substring(player.length());
-    List<Integer> cells = new ArrayList<>();
-    java.util.regex.Matcher cell = java.util.regex.Pattern.compile("\\d+( s)?").matcher(numbers);
-    while (cell.find()) {
-      cells.add(TextMetrics.width(row.substring(0, player.length() + cell.end())));
-    }
-    assertEquals(9, cells.size(), "nine numbers: " + row);
+    List<InterfaceDrawing.Text> headings = row(texts, top, name.right());
+    assertEquals(9, headings.size(), "nine headings over " + player + ": " + texts);
     for (int c = 0; c < 9; c++) {
       assertTrue(
-          Math.abs(cells.get(c) - headings.get(c)) <= SPACE,
+          Math.abs(cells.get(c).right() - headings.get(c).right()) <= 0.5f,
           "column "
               + (c + 1)
+              + ": "
+              + cells.get(c).text()
               + " ends at "
-              + cells.get(c)
-              + ", its heading at "
-              + headings.get(c)
-              + ":\n"
-              + lines.get(header)
-              + "\n"
-              + row);
+              + cells.get(c).right()
+              + ", its heading "
+              + headings.get(c).text()
+              + " at "
+              + headings.get(c).right());
     }
+  }
+
+  /** The texts on a line at a top, right of an x, left to right. */
+  private static List<InterfaceDrawing.Text> row(
+      List<InterfaceDrawing.Text> texts, float top, float right) {
+    List<InterfaceDrawing.Text> row = new ArrayList<>();
+    for (InterfaceDrawing.Text t : texts) {
+      if (Math.abs(t.top() - top) < 0.5f && t.left() >= right) {
+        row.add(t);
+      }
+    }
+    row.sort((a, b) -> Float.compare(a.left(), b.left()));
+    return row;
   }
 
   @Test
@@ -105,10 +93,10 @@ class ResultsTableTest {
     GameSessionTest.Game swedish =
         new GameSessionTest.Game(files, InputMapperTest.shipped(), System.getLogger("test"));
     wonMission(swedish, "Uppdrag", "Starta");
-    assertColumns(swedish.menu().lines(), "Spelare 1", "Spelare 1");
+    assertColumns(swedish.menu(), "Spelare 1");
     GameSessionTest.Game english =
         new GameSessionTest.Game(files, LanguageTest.speaking("en"), System.getLogger("test"));
     wonMission(english, "Mission", "Start");
-    assertColumns(english.menu().lines(), "Player 1", "Player 1");
+    assertColumns(english.menu(), "Player 1");
   }
 }

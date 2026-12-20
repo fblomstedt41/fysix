@@ -210,8 +210,8 @@ class GameSessionTest {
 
     assertTrue(results.lines().get(1).startsWith("Spelare 1"), results.lines().toString());
     assertTrue(results.lines().get(2).startsWith("Bruno (bot)"), results.lines().toString());
-    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Spelare 1");
-    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Bruno (bot)");
+    ResultsTableTest.assertColumns(results, "Spelare 1");
+    ResultsTableTest.assertColumns(results, "Bruno (bot)");
     assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
     game.press("Enter");
     assertEquals("Fysix 2", game.menu().title());
@@ -1760,7 +1760,7 @@ class GameSessionTest {
     assertTrue(lines.get(2).startsWith("Cleo (bot)"), "player 3's bot, not slot 2's: " + lines);
     // Player 1 was in flight from the start until it was destroyed: some seconds.
     String one = lines.get(1);
-    java.util.regex.Matcher seconds = java.util.regex.Pattern.compile(" (\\d+) s ").matcher(one);
+    java.util.regex.Matcher seconds = java.util.regex.Pattern.compile("\t(\\d+) s\t").matcher(one);
     assertTrue(seconds.find(), one);
     assertTrue(Integer.parseInt(seconds.group(1)) > 0, "flight time counted in the game: " + one);
   }

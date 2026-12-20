@@ -3,7 +3,6 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
-import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.RankingDef;
 import net.force2dev.fysix2.format.api.StandingsDef;
@@ -267,31 +266,32 @@ final class TournamentMenu {
    * @param texts the interface's texts
    * @param tournament the tournament
    * @param rules the points of a win and of a draw
+   * @param room the width a line may have, in pixels at the standard size
    * @return the lines
    */
-  static List<String> tableLines(Texts texts, TournamentDef tournament, StandingsDef rules) {
+  static List<String> tableLines(
+      Texts texts, TournamentDef tournament, StandingsDef rules, double room) {
     List<String> lines = new ArrayList<>();
     lines.add(texts.format("tournament.rules", rules.winPoints(), rules.drawPoints()));
     lines.add(texts.get("tournament.keys"));
     lines.add("");
-    String header = texts.get("tournament.header");
-    lines.add(header);
-    List<Integer> columns = GameFlow.columnEnds(header);
     List<Tournament.Standing> table = Tournament.table(tournament, rules);
     List<Integer> places = Tournament.places(table);
+    List<String> names = new ArrayList<>();
+    List<List<String>> numbers = new ArrayList<>();
     for (int i = 0; i < table.size(); i++) {
       Tournament.Standing s = table.get(i);
-      lines.add(
-          aligned(
-              places.get(i) + ". " + name(texts, tournament, s.entrant()),
-              List.of(
-                  Integer.toString(s.played()),
-                  Integer.toString(s.won()),
-                  Integer.toString(s.drawn()),
-                  Integer.toString(s.lost()),
-                  Integer.toString(s.points())),
-              columns));
+      names.add(places.get(i) + ". " + name(texts, tournament, s.entrant()));
+      numbers.add(
+          List.of(
+              Integer.toString(s.played()),
+              Integer.toString(s.won()),
+              Integer.toString(s.drawn()),
+              Integer.toString(s.lost()),
+              Integer.toString(s.points())));
     }
+    // In columns, split and its names cut to fit the window (docs/adr/0128).
+    lines.addAll(Table.parts(Table.headings(texts.get("tournament.header")), names, numbers, room));
     lines.add("");
     int[] next = Tournament.next(tournament);
     if (next != null) {
@@ -322,9 +322,10 @@ final class TournamentMenu {
    * @param texts the interface's texts
    * @param ranking the ranking list
    * @param rules the rating every profile starts at
+   * @param room the width a line may have, in pixels at the standard size
    * @return the lines
    */
-  static List<String> rankingLines(Texts texts, Ranking ranking, StandingsDef rules) {
+  static List<String> rankingLines(Texts texts, Ranking ranking, StandingsDef rules, double room) {
     List<String> lines = new ArrayList<>();
     lines.add(texts.format("ranking.rule", rules.startRating()));
     lines.add("");
@@ -333,36 +334,19 @@ final class TournamentMenu {
       lines.add(texts.get("ranking.empty"));
       return lines;
     }
-    String header = texts.get("ranking.header");
-    lines.add(header);
-    List<Integer> columns = GameFlow.columnEnds(header);
+    List<String> names = new ArrayList<>();
+    List<List<String>> numbers = new ArrayList<>();
     for (RankingDef.Entry e : table) {
-      lines.add(
-          aligned(
-              ranking.place(e.name()) + ". " + e.name(),
-              List.of(
-                  Integer.toString(e.rating()),
-                  Integer.toString(e.matches()),
-                  Integer.toString(e.wins()),
-                  Integer.toString(e.draws()),
-                  Integer.toString(e.losses())),
-              columns));
+      names.add(ranking.place(e.name()) + ". " + e.name());
+      numbers.add(
+          List.of(
+              Integer.toString(e.rating()),
+              Integer.toString(e.matches()),
+              Integer.toString(e.wins()),
+              Integer.toString(e.draws()),
+              Integer.toString(e.losses())));
     }
+    lines.addAll(Table.parts(Table.headings(texts.get("ranking.header")), names, numbers, room));
     return lines;
-  }
-
-  /**
-   * A row of a table: its name, then each number ending under the end of its column's heading, to
-   * within half a space, by the widths the interface's font gives the letters, as the results do.
-   */
-  private static String aligned(String name, List<String> numbers, List<Integer> columns) {
-    StringBuilder row = new StringBuilder(name);
-    for (int n = 0; n < numbers.size(); n++) {
-      int end = n < columns.size() ? columns.get(n) : 0;
-      int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(numbers.get(n));
-      int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
-      row.append(" ".repeat(spaces)).append(numbers.get(n));
-    }
-    return row.toString();
   }
 }

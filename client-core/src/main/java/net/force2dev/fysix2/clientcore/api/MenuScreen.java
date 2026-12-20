@@ -9,7 +9,10 @@ import java.util.List;
  * @param title the menu's title
  * @param rows the rows, top to bottom
  * @param selected the index of the selected row, or -1 when none can be chosen
- * @param lines text under the rows: results, a message, the keys held in the key tester
+ * @param lines text under the rows: results, a message, the keys held in the key tester. A line
+ *     whose cells are parted by a tab is a row of a table, and rows one after another are one
+ *     table, drawn in columns; a row whose first cell is empty is the table's heading
+ *     (docs/adr/0128)
  * @param help the keys that work here, as they are set (FX_R02.07)
  * @param side text beside the rows, in a column to the right of their values, its first line level
  *     with the first row: the campaign of the mission chosen in the setup (docs/adr/0070)

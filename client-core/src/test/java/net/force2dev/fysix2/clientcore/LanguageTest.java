@@ -183,14 +183,18 @@ class LanguageTest {
     assertEquals("Bruno (bot) wins", game.menu().title());
     assertEquals(List.of("Next match", "Main menu"), labels(game));
     List<String> lines = game.menu().lines();
-    assertTrue(lines.get(0).trim().startsWith("shots     hits"), lines.toString());
-    assertTrue(lines.get(1).startsWith("Player 1     "), lines.toString());
-    assertTrue(lines.get(2).startsWith("Bruno (bot) "), lines.toString());
+    // The heading: a blank cell over the names, then the columns' names (docs/adr/0128).
+    assertEquals(
+        List.of("", "shots", "hits"),
+        java.util.Arrays.stream(lines.get(0).split("\t")).map(String::strip).toList().subList(0, 3),
+        lines.toString());
+    assertTrue(lines.get(1).startsWith("Player 1\t"), lines.toString());
+    assertTrue(lines.get(2).startsWith("Bruno (bot)\t"), lines.toString());
     assertTrue(
         lines.get(4).startsWith("Series, first to 2:  player 1: 0  player 2: 1"), lines.get(4));
-    // The rows line up under the headings as the font draws them, not by a count of characters.
-    ResultsTableTest.assertColumns(lines, "Player 1", "Player 1");
-    ResultsTableTest.assertColumns(lines, "Player 1", "Bruno (bot)");
+    // The rows stand in columns under the headings as the game draws them (docs/adr/0128).
+    ResultsTableTest.assertColumns(game.menu(), "Player 1");
+    ResultsTableTest.assertColumns(game.menu(), "Bruno (bot)");
     game.press("Enter");
     game.playUntilResults(300);
     assertEquals("Bruno (bot) wins the series", game.menu().title());

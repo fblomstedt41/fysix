@@ -117,7 +117,8 @@ class TournamentTest {
                 new TournamentDef.Entrant(TournamentDef.GUEST, ""),
                 new TournamentDef.Entrant(TournamentDef.GUEST, "")),
             List.of(new TournamentDef.Result(0, 1, TournamentDef.Result.DRAW)));
-    List<String> lines = TournamentMenu.tableLines(RankingTest.SWEDISH, two, RankingTest.RULES);
+    List<String> lines =
+        TournamentMenu.tableLines(RankingTest.SWEDISH, two, RankingTest.RULES, 1000);
     assertTrue(
         lines.contains("Turneringen är slut. Delad första plats: Gäst 1, Gäst 2."),
         lines.toString());

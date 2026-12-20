@@ -1734,11 +1734,14 @@ public final class GameFlow {
   /** The fewest lines under the rows worth reading on through: one, and a line above and below. */
   private static final int LEAST_READ = 3;
 
-  /** The lines, each no wider than a width: a wider one wrapped at its words. */
+  /**
+   * The lines, each no wider than a width: a wider one wrapped at its words. A row of a table is
+   * kept whole: its table is made to fit when it is composed (docs/adr/0128).
+   */
   private static List<String> whole(List<String> lines, double room) {
     List<String> whole = new ArrayList<>();
     for (String line : lines) {
-      if (TextMetrics.width(line) <= room) {
+      if (Table.isRow(line) || TextMetrics.width(line) <= room) {
         whole.add(line);
       } else {
         whole.addAll(TextFit.wrap(line, room));
@@ -1762,7 +1765,8 @@ public final class GameFlow {
     int below = Math.max(0, text.size() - first - shown);
     List<String> visible = new ArrayList<>();
     visible.add(first > 0 ? texts.format("menu.above", first) : "");
-    visible.addAll(text.subList(first, Math.min(text.size(), first + shown)));
+    // Read on inside a table, its heading stays on top (docs/adr/0128).
+    visible.addAll(Table.inView(text, first, Math.min(text.size(), first + shown)));
     visible.add(below > 0 ? texts.format("menu.below", below) : "");
     if (keep) {
       visible.add(lines.get(lines.size() - 1));
@@ -1867,7 +1871,13 @@ public final class GameFlow {
     visible.add(
         new MenuRow(first > 0 ? texts.format("menu.rowsAbove", first) : "", "", false)
             .as(MenuRow.Kind.TEXT));
-    visible.addAll(all.subList(first, end));
+    // Scrolled inside a table, its heading takes the first place in view (docs/adr/0128).
+    List<String> labels = new ArrayList<>();
+    for (MenuRow row : all) {
+      labels.add(row.kind() == MenuRow.Kind.TEXT ? row.label() : "");
+    }
+    List<MenuRow> shownRows = Table.inView(all, labels, first, end);
+    visible.addAll(shownRows);
     int below = all.size() - end;
     visible.add(
         new MenuRow(below > 0 ? texts.format("menu.rowsBelow", below) : "", "", false)
@@ -1977,7 +1987,7 @@ public final class GameFlow {
               resultTitle(texts),
               rows,
               selected,
-              resultLines(texts, layout.lineRoom()),
+              resultLines(texts, layout.rowTextRoom()),
               help(texts, "help.choose", "help.choose.pad"));
       case SETTINGS ->
           new MenuScreen(
@@ -2059,7 +2069,7 @@ public final class GameFlow {
               texts.get("ranking.title"),
               rows,
               selected,
-              TournamentMenu.rankingLines(texts, ranking, data.standings),
+              TournamentMenu.rankingLines(texts, ranking, data.standings, layout.rowTextRoom()),
               help(texts, "help.choose", "help.choose.pad"));
       case TOURNAMENT_SETUP ->
           new MenuScreen(
@@ -2070,7 +2080,9 @@ public final class GameFlow {
               help(texts, "help.change", "help.change.pad"));
       case TOURNAMENT -> {
         List<String> lines =
-            new ArrayList<>(TournamentMenu.tableLines(texts, tournament.current(), data.standings));
+            new ArrayList<>(
+                TournamentMenu.tableLines(
+                    texts, tournament.current(), data.standings, layout.rowTextRoom()));
         lines.add(message);
         yield new MenuScreen(
             texts.get("tournament.title"),
@@ -2441,86 +2453,6 @@ public final class GameFlow {
     return match.bots.get(slot) ? texts.format("bot.named", name) : name;
   }
 
-  /**
-   * The results' header in parts that each fit a width with the room for a name before it: the
-   * first part as it is, the others after as many spaces as the header's name column. The whole
-   * header when it fits.
-   */
-  static List<String> headerParts(String header, double room) {
-    if (TextMetrics.width(header) <= room) {
-      return List.of(header);
-    }
-    int start = 0;
-    while (start < header.length() && header.charAt(start) == ' ') {
-      start++;
-    }
-    String names = header.substring(0, start);
-    List<String> parts = new ArrayList<>();
-    int from = start;
-    while (from < header.length()) {
-      int end = from;
-      int cut = -1;
-      while (end < header.length()) {
-        int next = header.indexOf(GAP, end + 1);
-        next = next < 0 ? header.length() : next;
-        if (cut >= 0 && TextMetrics.width(names + header.substring(from, next)) > room) {
-          break;
-        }
-        cut = next;
-        end = next;
-        while (end < header.length() && header.charAt(end) == ' ') {
-          end++;
-        }
-      }
-      parts.add(names + header.substring(from, cut));
-      from = end;
-    }
-    return parts;
-  }
-
-  /** A table of the results: its header, then each player's name and numbers under it. */
-  private static List<String> table(
-      String header, List<String> names, List<List<String>> numbers, int from) {
-    List<String> lines = new ArrayList<>();
-    lines.add(header);
-    List<Integer> columns = columnEnds(header);
-    for (int p = 0; p < names.size(); p++) {
-      StringBuilder row = new StringBuilder(names.get(p));
-      int count = from == 0 && columns.isEmpty() ? numbers.get(p).size() : columns.size();
-      for (int c = 0; c < count && from + c < numbers.get(p).size(); c++) {
-        String number = numbers.get(p).get(from + c);
-        // Under its heading; with a header that does not name the columns, a gap apart.
-        int end = c < columns.size() ? columns.get(c) : 0;
-        int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(number);
-        int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
-        row.append(" ".repeat(spaces)).append(number);
-      }
-      lines.add(row.toString());
-    }
-    return lines;
-  }
-
-  /**
-   * Where each heading of the results' header ends, in pixels from the line's start: its words are
-   * two spaces or more apart, so that a heading of two words is one.
-   */
-  static List<Integer> columnEnds(String header) {
-    List<Integer> ends = new ArrayList<>();
-    int at = 0;
-    while (at < header.length()) {
-      while (at < header.length() && header.charAt(at) == ' ') {
-        at++;
-      }
-      int end = header.indexOf(GAP, at);
-      end = end < 0 ? header.length() : end;
-      if (end > at) {
-        ends.add(TextMetrics.width(header.substring(0, end)));
-      }
-      at = end;
-    }
-    return ends;
-  }
-
   /** How many of the computer's ships the players shot down, together, in the match. */
   private long enemiesDown() {
     List<PlayerStats> stats = match.stats.players();
@@ -2597,13 +2529,11 @@ public final class GameFlow {
   }
 
   /**
-   * The results table: a header of the columns, then a row per player. Each number ends under the
-   * end of its column's heading, set there by the widths the interface's font gives the letters
-   * ({@link TextMetrics}), to within half a space: the font's letters are not one width, so a count
-   * of characters does not line a row up with its headings. Each language's header names the nine
-   * columns two spaces or more apart, after room for a player's name. A table wider than the window
-   * is split into tables of the columns that fit, one under the other, each with the players' names
-   * (FX_R16.18, docs/adr/0103, addendum 2026-12-11).
+   * The results table: a heading of the columns, then a row per player, as a table of cells that
+   * the menu's look draws in columns (docs/adr/0128). Each language's header names the nine columns
+   * two spaces or more apart. A table wider than the window is split into tables of the columns
+   * that fit, one under the other, each with the players' names (FX_R16.18, docs/adr/0103, addendum
+   * 2026-12-11).
    *
    * @param room the width a line may have, in pixels at the standard size
    */
@@ -2641,14 +2571,8 @@ public final class GameFlow {
               String.format(Locale.ROOT, "%.0f", s.topSpeed()),
               Long.toString(s.slings())));
     }
-    List<String> parts = headerParts(header, room);
-    for (int p = 0; p < parts.size(); p++) {
-      if (p > 0) {
-        lines.add("");
-      }
-      int from = columnEnds(String.join("", parts.subList(0, p))).size();
-      lines.addAll(table(parts.get(p), names, numbers, from));
-    }
+    // The language's header names the columns two spaces or more apart.
+    lines.addAll(Table.parts(Table.headings(header), names, numbers, room));
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {
       lines.add("");

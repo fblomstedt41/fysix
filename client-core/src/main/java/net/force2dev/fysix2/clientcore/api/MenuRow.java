@@ -22,7 +22,11 @@ public record MenuRow(String label, String value, boolean enabled, Kind kind, in
     ITEM,
     /** A setting, whose value left and right change. */
     SETTING,
-    /** A line of text in the list, which cannot be chosen: read in the body's face. */
+    /**
+     * A line of text in the list, which cannot be chosen: read in the body's face. A label whose
+     * cells are parted by a tab is a row of a table, as {@link MenuScreen#lines()} has them, and
+     * rows one after another are drawn as one table in columns (docs/adr/0128).
+     */
     TEXT
   }
 

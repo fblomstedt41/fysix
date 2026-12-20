@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntToDoubleFunction;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.MenuGroup;
@@ -317,14 +318,23 @@ final class MenuLook {
     List<MenuRow> rows = menu.rows();
     boolean values = !menu.side().isEmpty();
     float right = at.left() + 300 * s;
+    List<String> measured = new ArrayList<>();
     for (MenuRow row : rows) {
       values |= !row.value().isEmpty();
+      if (row.kind() == MenuRow.Kind.TEXT && Table.isRow(row.label())) {
+        // A table among the rows is as wide as it is drawn, in columns (docs/adr/0128).
+        measured.add(row.label());
+        continue;
+      }
+      right = Math.max(right, at.left() + tableWidth(measured, s));
+      measured.clear();
       float text =
           row.kind() == MenuRow.Kind.TEXT
               ? width(TextMetrics.Face.BODY, row.label(), s) + 24 * s
               : width(TextMetrics.Face.HEADING, caps(row.label()), s) + 72 * s;
       right = Math.max(right, at.left() + text);
     }
+    right = Math.max(right, at.left() + tableWidth(measured, s));
     if (values) {
       right = Math.max(right, at.panelRight());
     }
@@ -336,11 +346,23 @@ final class MenuLook {
       panel(sheet, at.panelLeft(), bottom, right - at.panelLeft(), top - bottom, Palette.SOLID);
     }
     int band = 0;
+    // A table among the rows, as a menu too long for the window shows its lines (GameFlow), is
+    // drawn in columns: its rows' tops gathered, and the table drawn at the end of each run.
+    List<String> table = new ArrayList<>();
+    List<Float> tops = new ArrayList<>();
+    float tableLeft = at.panelLeft() + 20 * s;
     for (int r = 0; r < rows.size(); r++) {
       MenuRow row = rows.get(r);
       if (hidden(rows, menu.groups(), r)) {
         continue;
       }
+      if (row.kind() == MenuRow.Kind.TEXT && Table.isRow(row.label())) {
+        table.add(row.label());
+        tops.add(at.rowTop(band) - (at.rowHeight() - 11 * s) / 2);
+        band++;
+        continue;
+      }
+      inRows(sheet, table, tops, tableLeft);
       boolean inner =
           row.group() >= 0
               && row.group() < menu.groups().size()
@@ -358,23 +380,31 @@ final class MenuLook {
           at.labelLeft() + (inner ? 18 * s : 0));
       band++;
     }
+    inRows(sheet, table, tops, tableLeft);
     float sideTop = at.panelTop();
     for (String line : menu.side()) {
       sheet.text(line, at.sideLeft(), sideTop, s, TextMetrics.Face.BODY, Palette.WHITE, 0.85f);
       sideTop -= at.lineHeight();
     }
-    for (int l = 0; l < menu.lines().size(); l++) {
-      sheet.text(
-          menu.lines().get(l),
-          at.left(),
-          at.lineTop(shown, l),
-          s,
-          TextMetrics.Face.BODY,
-          Palette.WHITE,
-          0.85f);
-    }
+    int rowsShown = shown;
+    lines(sheet, menu.lines(), at.left(), l -> at.lineTop(rowsShown, l), 0.85f);
     help(sheet, menu.help(), at);
     return sheet.done();
+  }
+
+  /** How wide a table among the rows is drawn, with its room in the panel; 0 for none. */
+  private static float tableWidth(List<String> table, float s) {
+    return table.isEmpty() ? 0 : (float) Table.width(table) * s + 24 * s;
+  }
+
+  /** The table gathered among the rows, drawn at the rows' tops, and the gathering emptied. */
+  private static void inRows(Sheet sheet, List<String> table, List<Float> tops, float left) {
+    if (!table.isEmpty()) {
+      List<Float> at = List.copyOf(tops);
+      table(sheet, List.copyOf(table), 0, left, l -> at.get(l), 0.8f);
+      table.clear();
+      tops.clear();
+    }
   }
 
   /** Whether a row is the first of a group that its first row names. */
@@ -719,7 +749,7 @@ final class MenuLook {
     double room = (columnWidth - 2 * LINE_IN * s) / s;
     List<String> wrapped = new ArrayList<>();
     for (String line : lines) {
-      if (line.isEmpty()) {
+      if (line.isEmpty() || Table.isRow(line)) {
         wrapped.add(line);
         continue;
       }
@@ -734,6 +764,11 @@ final class MenuLook {
     while (!wrapped.isEmpty() && wrapped.get(wrapped.size() - 1).isEmpty()) {
       wrapped.remove(wrapped.size() - 1);
     }
+    for (List<String> table : tables(wrapped)) {
+      if (Table.width(table) > room) {
+        return null;
+      }
+    }
     float height = wrapped.size() * TextMetrics.LINE_HEIGHT * s;
     return new Block() {
       @Override
@@ -743,13 +778,108 @@ final class MenuLook {
 
       @Override
       public void lay(Sheet sheet, float x, float top) {
-        float y = top;
-        for (String line : wrapped) {
-          sheet.text(line, x + LINE_IN * s, y, s, TextMetrics.Face.BODY, Palette.WHITE, 0.8f);
-          y -= TextMetrics.LINE_HEIGHT * s;
-        }
+        lines(sheet, wrapped, x + LINE_IN * s, l -> top - l * TextMetrics.LINE_HEIGHT * s, 0.8f);
       }
     };
+  }
+
+  /** The tables among lines: each run of rows one after another. */
+  private static List<List<String>> tables(List<String> lines) {
+    List<List<String>> tables = new ArrayList<>();
+    int l = 0;
+    while (l < lines.size()) {
+      int end = l;
+      while (end < lines.size() && Table.isRow(lines.get(end))) {
+        end++;
+      }
+      if (end > l) {
+        tables.add(lines.subList(l, end));
+      }
+      l = Math.max(end, l + 1);
+    }
+    return tables;
+  }
+
+  /**
+   * Lines of text in the body's face, each at its top; a table among them in columns
+   * (docs/adr/0128).
+   *
+   * @param top the top of each line by its index
+   */
+  private static void lines(
+      Sheet sheet, List<String> lines, float left, IntToDoubleFunction top, float strength) {
+    int l = 0;
+    while (l < lines.size()) {
+      String line = lines.get(l);
+      if (!Table.isRow(line)) {
+        sheet.text(
+            line,
+            left,
+            (float) top.applyAsDouble(l),
+            sheet.scale,
+            TextMetrics.Face.BODY,
+            Palette.WHITE,
+            strength);
+        l++;
+        continue;
+      }
+      int end = l;
+      while (end < lines.size() && Table.isRow(lines.get(end))) {
+        end++;
+      }
+      table(sheet, lines.subList(l, end), l, left, top, strength);
+      l = end;
+    }
+  }
+
+  /**
+   * A table in columns: its heading in the frame's colour over a rule, its names from the left, and
+   * each other cell against its column's right edge. Its heading sets the columns (Table.parts).
+   *
+   * @param first the index of its first row among the lines
+   */
+  private static void table(
+      Sheet sheet,
+      List<String> rows,
+      int first,
+      float left,
+      IntToDoubleFunction top,
+      float strength) {
+    float s = sheet.scale;
+    float[] widths = Table.columns(rows);
+    float[] ends = new float[widths.length];
+    float x = left;
+    for (int c = 0; c < widths.length; c++) {
+      x += (c > 0 ? Table.GAP * s : 0) + widths[c] * s;
+      ends[c] = x;
+    }
+    float wide = x - left;
+    float line = TextMetrics.LINE_HEIGHT * s;
+    for (int r = 0; r < rows.size(); r++) {
+      String row = rows.get(r);
+      float y = (float) top.applyAsDouble(first + r);
+      boolean heading = Table.heading(row);
+      if (heading) {
+        Strokes.line(
+            sheet.thin, left, y - line + 2 * s, left + wide, y - line + 2 * s, Palette.SOLID, 0.5f);
+      }
+      List<String> cells = Table.cells(row);
+      for (int c = 0; c < cells.size(); c++) {
+        String cell = cells.get(c);
+        if (cell.isBlank()) {
+          continue;
+        }
+        float at = c == 0 ? left : ends[c] - width(TextMetrics.Face.BODY, cell, s);
+        sheet.text(
+            cell,
+            at,
+            y,
+            s,
+            TextMetrics.Face.BODY,
+            heading ? Palette.SOLID : Palette.WHITE,
+            heading ? 0.95f : strength);
+      }
+    }
   }
 
   /** A row in no group as a button; its value, if any, in a line under it. */

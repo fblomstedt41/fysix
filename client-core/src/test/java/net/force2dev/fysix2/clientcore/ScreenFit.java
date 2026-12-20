@@ -81,6 +81,7 @@ final class ScreenFit {
         faults.add(what + " reaches the key help");
       }
       addShortened(faults, what, text.text());
+      addMissing(faults, what, text);
     }
     for (int i = 0; i < texts.size(); i++) {
       for (int j = i + 1; j < texts.size(); j++) {
@@ -180,6 +181,20 @@ final class ScreenFit {
     return patterns;
   }
 
+  /**
+   * Names a text with a letter its face's font lacks, which the painters draw as the mark for a
+   * missing letter: a tab of a table drawn as text (docs/adr/0128) shows so, and fits the window.
+   */
+  private static void addMissing(List<String> faults, String what, InterfaceDrawing.Text text) {
+    String letters = TextMetrics.letters(text.face());
+    for (char letter : text.text().toCharArray()) {
+      if (letter == '\0' || letters.indexOf(letter) < 0) {
+        faults.add(what + " has a letter its font lacks: U+" + String.format("%04X", (int) letter));
+        return;
+      }
+    }
+  }
+
   private static void addShortened(List<String> faults, String what, String text) {
     String fault = shortened(what, text);
     if (fault != null) {
@@ -239,6 +254,7 @@ final class ScreenFit {
             || text.top() > pane.height()) {
           faults.add("a display's text passes the pane's edge at " + textScale + ": " + text);
         }
+        addMissing(faults, "a display's text \"" + text.text() + "\"", text);
         for (int b = a + 1; b < texts.size(); b++) {
           if (overlap(text, texts.get(b))) {
             faults.add(
