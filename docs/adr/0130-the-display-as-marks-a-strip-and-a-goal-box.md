@@ -115,7 +115,16 @@ On Månkarusellen, whose crystals ring the whole level, a crystal can still lie 
 
   The other four tests are `0126`'s, read against the new look.
 - **One limit is written into the test.** With four displays in the window of 1024 × 640 at 200 % text, the goal box finds no place clear of the panels and strips, and lies over one. The test leaves out only the goal box in that one case. Every panel and chip there is still held clear of the others.
-- **`GameViewTest.theDrawnDisplayReadsTheShipsHullShieldEnergyFuelSpeedMassAndAcceleration`** reads the dials' numbers as the four highest, and the mass, the acceleration and "KANON" in the strip. It also reads the duel's goal once.
+- **`GameViewTest.theDrawnDisplayReadsTheShipsHullShieldEnergyFuelSpeedMassAndAcceleration`** reads the dials' numbers as the four highest, and the mass, the acceleration and "KANON" among the texts under the dials, that is in the strip. It also reads the duel's goal once.
+- **The drawn display is held against the game** (the requirements auditor's round 5, B1). A test helper, `DrawnDisplay`, reads a pane's drawing as the player reads it: the small ships after a name, and the goal box's rows, each goal with the mark before it told by its shape and colour.
+  - `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost` (FX_R16.01): three ships after "SPELARE 1" at the start, two after the ship is shot down.
+  - `GoalKindsTest` (FX_R10.08): at every step of both missions, the box's goals are the mission's shown goals, each its whole text, its count while pending, and its mark for its state.
+  - `MissionGameTest` (FX_R10.08): the lives as three ships, the time left once as a headline, and the first goals with their marks; the hidden goal is not in the box.
+  - `TeamGameTest` (FX_R16.01): each second of a flag match, the teams' points as the match has them and the time, once each in the box.
+  - Each was seen to fail with a planted fault in `GameView`: the duel's lives always 3; every goal's mark open; the teams' points left out of the box; every goal's text "?".
+
+  These carry what `TextWalkTest` no longer asks of the lines the box and the ships tell (below).
+- **`GameRenderTest`**, the split and the shared duel: the players' numbers are counted in two regions, the dials (from under the name to the panel's foot, 240 px wide) and the strip (30 px under the panel, 380 px wide), each against its own threshold, 160 and 180 white pixels. The one region and threshold of `0126` (more than 1000 in the whole panel) no panel of this look reaches: the narrow panel without its column of words holds 525 in the split duel. In the references of this look the dials hold 236 to 358 and the strip 279 to 311. A region of the same size where no display is holds 0 to 10, and about 125 where a white object lies. Each part of the display is now told from its absence on its own, where before the one count could not tell a missing strip.
 - **`SharedFramingTest`**, by the customer's answer: a ground that belongs to the goal box and is faded is not counted as covering. The goal box is told by its frame, the one closed outline in the interface's colour. A ground is faded when it is under half the strongest ground's strength. Every other ground counts as before.
 - **`TextWalkTest`**:
   - a line the goal box shows as a headline (the waves, the teams' score, the time) must be drawn as it is;

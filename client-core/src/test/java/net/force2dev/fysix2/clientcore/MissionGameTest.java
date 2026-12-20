@@ -91,6 +91,24 @@ class MissionGameTest {
     assertTrue(
         shown.stream().anyMatch(line -> line.startsWith("Liv 3   Tid kvar ")), shown.toString());
     GamePane pane = game.session.panes(1280, 720).get(0);
+    // What the player reads (docs/adr/0130): the lives as ships after the name, the time left as
+    // a headline of the goal box, and the goals each after its mark.
+    String name = pane.hud().get(0).lines().get(0).strip().toUpperCase(java.util.Locale.ROOT);
+    assertEquals(3, game.session.view().status(0).lives());
+    assertEquals(3, DrawnDisplay.lives(pane, name), "the lives drawn");
+    List<String> box = DrawnDisplay.box(pane);
+    assertEquals(
+        1, box.stream().filter(r -> r.matches("Tid kvar \\d+ s")).count(), "the time: " + box);
+    List<String> goals = DrawnDisplay.goals(pane);
+    assertEquals(
+        List.of(
+            "[ ] Landa med tre kristaller på hemmaplattan (0/3)",
+            "( ) Skjut inte på bränslelagret"),
+        goals.subList(0, 2),
+        "the first goals in the box: " + goals);
+    assertFalse(
+        goals.stream().anyMatch(goal -> goal.contains("stenblocket")),
+        "the hidden goal is not in the box: " + goals);
     // The camera is at the middle of the field for three seconds: the planet in the middle of the
     // picture, and the goals ringed in the world and dotted on the radar.
     List<DrawList.Disc> rings = new ArrayList<>();

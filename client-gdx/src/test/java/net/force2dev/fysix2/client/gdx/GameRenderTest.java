@@ -67,6 +67,22 @@ class GameRenderTest {
     return r > 180 && g > 180 && b > 180;
   }
 
+  /**
+   * A display's numbers in a pane whose left edge is at {@code left}: white in the dials, from
+   * under the name line to the panel's foot, and white in the strip of chips under the panel (the
+   * weapon, the mass and the acceleration). Each region holds 0 to 10 white pixels where no display
+   * is, and about 125 where a white object lies; the dials hold 236 to 358 and the strip 279 to 311
+   * in the references of docs/adr/0130, so each threshold tells a part drawn from one missing.
+   */
+  private static void assertNumbers(BufferedImage image, int left, String player) {
+    assertTrue(
+        count(image, left, 30, left + 240, 150, GameRenderTest::white) > 160,
+        player + "'s numbers in the dials");
+    assertTrue(
+        count(image, left, 150, left + 380, 180, GameRenderTest::white) > 180,
+        player + "'s numbers in the strip");
+  }
+
   /** The divider: a light grey, not the walls' blue. */
   private static boolean divider(int argb) {
     int r = (argb >> 16) & 0xFF;
@@ -88,12 +104,12 @@ class GameRenderTest {
     BufferedImage split = rendered("game-split.png");
     assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::divider) > 700, "the divider");
     // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
-    // Since the dials (docs/adr/0126) the numbers stand in the dials, the column beside them and
-    // the row under them, so the region is the whole panel, down to y 170.
+    // Since the marks (docs/adr/0130) the numbers stand in the dials and in the strip of chips
+    // under the panel, each counted on its own.
     assertTrue(count(split, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
-    assertTrue(count(split, 0, 30, 300, 170, GameRenderTest::white) > 1000, "player 1's numbers");
+    assertNumbers(split, 0, "player 1");
     assertTrue(count(split, 640, 0, 940, 30, GameRenderTest::yellow) > 80, "player 2's name");
-    assertTrue(count(split, 640, 30, 940, 170, GameRenderTest::white) > 1000, "player 2's numbers");
+    assertNumbers(split, 640, "player 2");
     RenderChainTest.assertMatchesReference("game-split.png", MAX_DIFFERING_FRACTION);
   }
 
@@ -114,8 +130,8 @@ class GameRenderTest {
     // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
     assertTrue(count(shared, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
     assertTrue(count(shared, 980, 0, 1280, 30, GameRenderTest::yellow) > 80, "player 2's name");
-    // The whole panel, as in the split duel (docs/adr/0126).
-    assertTrue(count(shared, 0, 30, 300, 170, GameRenderTest::white) > 1000, "player 1's numbers");
+    // The dials and the strip, as in the split duel (docs/adr/0130).
+    assertNumbers(shared, 0, "player 1");
     RenderChainTest.assertMatchesReference("game-shared.png", MAX_DIFFERING_FRACTION);
   }
 

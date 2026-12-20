@@ -394,6 +394,12 @@ class GoalKindsTest {
         GoalPicture.displayLines(mission, view.mission().goals()),
         GoalPicture.listed(pane),
         "the display's list " + when);
+    // The goal box the player reads: each goal's text and its mark, as the game has them.
+    List<String> boxed = DrawnDisplay.goals(pane);
+    assertEquals(
+        GoalPicture.fitted(GoalPicture.boxLines(mission, view.mission().goals()), boxed),
+        boxed,
+        "the goal box " + when);
     List<Place> marks = GoalPicture.marks(mission, level, view);
     GoalPicture.assertRingedInTheWorld(pane, view, marks, when);
     GoalPicture.assertDottedOnTheRadar(pane, view, marks, when);

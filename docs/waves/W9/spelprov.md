@@ -278,7 +278,7 @@ Swedish 1-5: …   English 1-5: …   English level names: …   help lines: …
 
 ## 6 B. The new look (20 min)
 
-Informs R18–R24. It decides nothing for the gate, as part 6, unless you say before you start that it should. Its answers count toward FX_R16.16, FX_R16.17, FX_R16.18 and FX_R16.20, which `docs/waves/W9/grindrapport.md` signs, and inform FX_R16.04, FX_R16.01, FX_R08.14 and FX_R16.08. FX_R16.04 has no `manuell:` line, so an answer does not move it by itself (as N4 in section 15). The notes in brackets (N1 …) are the image reviews' points left to a person, `docs/waves/W9/bilder-runda-3.md` to `-7.md`.
+Informs R18–R24. It decides nothing for the gate, as part 6, unless you say before you start that it should. Its answers count toward FX_R16.16, FX_R16.17, FX_R16.18 and FX_R16.20, which `docs/waves/W9/grindrapport.md` signs, and inform FX_R16.04, FX_R16.01, FX_R08.14 and FX_R16.08. FX_R16.04 has no `manuell:` line, so an answer does not move it by itself (as N4 in section 15). The notes in brackets (N1 …) are the image reviews' points left to a person, `docs/waves/W9/bilder-runda-3.md` to `-8.md`.
 
 On 2026-12-20 you wrote that "alla menyer är inte genomtänkta, det är inte snygga och Heads Up display (HUD), mini-map osv. är inte snygga", and answered "B Cockpit" (`docs/adr/0123`; the sketches are `docs/waves/W9/utseende-2/full/cockpit-*.png`). This part asks whether what was built answers that.
 

@@ -34,7 +34,7 @@ class TeamGameTest {
   }
 
   @Test
-  @Krav({"FX_R09.09", "FX_R09.01.06", "FX_R16.04"})
+  @Krav({"FX_R09.09", "FX_R09.01.06", "FX_R16.04", "FX_R16.01"})
   void aFlagMatchOfOnePersonFillsTheFreePlacesWithBotsShowsThePointsAndPlaysBack() {
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
@@ -62,6 +62,7 @@ class TeamGameTest {
     assertEquals(1, game.session.view().status(1).team());
     assertEquals(0, game.session.view().status(2).team());
     List<String> shown = new ArrayList<>();
+    int boxed = 0;
     // Each free place's ship is flown: it uses its engine, turns and fires.
     boolean[] thrust = new boolean[6];
     boolean[] turned = new boolean[6];
@@ -87,12 +88,26 @@ class TeamGameTest {
           for (HudBlock block : pane.hud()) {
             shown.addAll(block.lines());
           }
+          if (game.session.matchVisible()) {
+            // The teams' points and the time, once each in the goal box the player reads, as the
+            // match has them (docs/adr/0130; the requirements auditor's round 5, B1).
+            List<Integer> points = game.session.view().teams().scores();
+            List<String> box = DrawnDisplay.box(pane);
+            String score = "Röda " + points.get(0) + " - Blå " + points.get(1);
+            assertEquals(1, box.stream().filter(score::equals).count(), score + " in " + box);
+            assertEquals(
+                1,
+                box.stream().filter(r -> r.matches("\\d+ s kvar, först till 3")).count(),
+                "the time in " + box);
+            boxed++;
+          }
         }
       }
     }
     for (int slot = 1; slot < 6; slot++) {
       assertTrue(thrust[slot] && turned[slot] && fired[slot], "free place " + slot + " was flown");
     }
+    assertTrue(boxed > 60, "the goal box read through the match: " + boxed);
     assertTrue(shown.stream().anyMatch(l -> l.startsWith("Röda ")), "the points: " + shown);
     assertTrue(shown.stream().anyMatch(l -> l.contains(" s kvar, först till 3")), shown.toString());
     assertTrue(shown.contains("Er flagga står hemma"), shown.toString());

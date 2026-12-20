@@ -520,6 +520,9 @@ class GameViewTest {
     assertTrue(fuel < 99, "fuel burnt: " + fuel);
     String all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
     assertTrue(all.contains(String.format(java.util.Locale.ROOT, "Bränsle %.0f", fuel)), all);
+    // The lives the player reads: small ships after the name (docs/adr/0130).
+    assertEquals(3, duel.sim.view().status(0).lives());
+    assertEquals(3, DrawnDisplay.lives(duel.panes().get(0), "SPELARE 1"), "three ships drawn");
     duel.controls.set(0, PlayerInput.NONE);
     duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
     for (int f = 0; f < 60 * 30 && !duel.sim.view().status(0).destroyed(); f++) {
@@ -529,6 +532,7 @@ class GameViewTest {
     assertTrue(status.destroyed() && status.lives() == 2, status.toString());
     all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
     assertTrue(all.contains("Liv 2"), all);
+    assertEquals(2, DrawnDisplay.lives(duel.panes().get(0), "SPELARE 1"), "a ship fewer drawn");
   }
 
   @Test
@@ -607,14 +611,18 @@ class GameViewTest {
     double speed = duel.sim.view().ship(0).speed();
     assertTrue(speed >= 1, "player 1 still moves: " + speed);
     assertTrue(words.contains("FART " + whole(speed)), "the speed: " + words);
-    // In the strip, after their marks (docs/adr/0130).
+    // In the strip, under the dials (docs/adr/0130): the round 5's N2.
+    float dialsFoot = (float) numbers.stream().mapToDouble(t -> t.bottom()).min().orElseThrow();
+    List<String> strip =
+        drawn.stream().filter(t -> t.top() < dialsFoot).map(t -> t.text()).toList();
     assertTrue(
-        words.contains(String.format(Locale.ROOT, "%.1f", status.mass())), "the mass: " + words);
+        strip.contains(String.format(Locale.ROOT, "%.1f", status.mass())), "the mass: " + strip);
     assertTrue(
-        words.contains(String.format(Locale.ROOT, "%.0f", status.acceleration())),
-        "the acceleration: " + words);
-    assertTrue(words.contains("KANON"), "the weapon, from its file: " + words);
-    // The goal once, in the box at the top; the lives as ships after each name.
+        strip.contains(String.format(Locale.ROOT, "%.0f", status.acceleration())),
+        "the acceleration: " + strip);
+    assertTrue(strip.contains("KANON"), "the weapon, from its file: " + strip);
+    // The goal once, in the box at the top. The lives drawn as ships are read in
+    // theDisplayShowsTheFuelBurntAndTheLivesLost.
     assertEquals(
         1,
         duel.panes().get(0).display().texts().stream()

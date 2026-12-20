@@ -80,6 +80,33 @@ final class GoalPicture {
     return lines;
   }
 
+  /**
+   * The goals the goal box shows (docs/adr/0130), as {@link DrawnDisplay#goals} reads them: each
+   * goal shown, its mark for its state, its whole text, and its count while it is pending.
+   */
+  static List<String> boxLines(MissionDef mission, List<GoalStatus> status) {
+    List<String> lines = new ArrayList<>();
+    for (int g = 0; g < mission.goals().size(); g++) {
+      GoalStatus goal = status.get(g);
+      MissionDef.Goal def = mission.goals().get(g);
+      if (!goal.shown()) {
+        continue;
+      }
+      String counted =
+          goal.needed() > 0
+              ? String.format(
+                  Locale.ROOT, "%s (%.0f/%.0f)", def.text(), goal.amount(), goal.needed())
+              : def.text();
+      lines.add(
+          switch (goal.state()) {
+            case DONE -> "[x] " + def.text();
+            case FAILED -> "[!] " + def.text();
+            case PENDING -> (def.required() ? "[ ] " : "( ) ") + counted;
+          });
+    }
+    return lines;
+  }
+
   /** The lines the results list the goals with: each goal shown, reached, failed or neither. */
   static List<String> resultLines(MissionDef mission, List<GoalStatus> status) {
     List<String> lines = new ArrayList<>();
