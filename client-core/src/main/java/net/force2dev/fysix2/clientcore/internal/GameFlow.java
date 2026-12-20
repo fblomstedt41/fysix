@@ -1927,7 +1927,34 @@ public final class GameFlow {
    */
   public InterfaceDrawing menuDrawing(int width, int height) {
     MenuScreen menu = menu(width, height);
-    return menu == null ? null : MenuLook.draw(menu, width, height, settings().textScale());
+    return menu == null
+        ? null
+        : MenuLook.draw(menu, width, height, settings().textScale(), preview(menu));
+  }
+
+  /**
+   * The picture beside the setup's panels (docs/adr/0129): the class of the ship of the player
+   * whose ship row is chosen, or else the level chosen. None but in a match's setup.
+   */
+  private SetupPreview.Preview preview(MenuScreen menu) {
+    if (state != State.SETUP || setup.mission()) {
+      return null;
+    }
+    Texts texts = texts();
+    if (menu.selected() >= 0 && menu.selected() < menu.rows().size()) {
+      MenuRow row = menu.rows().get(menu.selected());
+      // The players' cards follow the match's, one a seat (DuelSetup.groups).
+      int player = row.group() - 1;
+      if (row.label().equals(texts.get("setup.ship")) && player >= 0) {
+        ShipDef ship = setup.shipOf(player);
+        if (ship != null) {
+          return SetupPreview.ship(
+              ship, PlayerLook.COLOURS.get(player), DuelSetup.className(ship.id(), texts));
+        }
+      }
+    }
+    return SetupPreview.level(
+        data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level)));
   }
 
   /**

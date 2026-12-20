@@ -63,8 +63,17 @@ final class ScreenFit {
    * @return a line for each fault; empty when everything fits
    */
   static List<String> faults(MenuScreen menu, int width, int height, double textScale) {
+    return faults(MenuLooks.draw(menu, width, height, textScale), width, height, textScale);
+  }
+
+  /**
+   * What of a menu's drawing does not fit a window, as {@link #faults(MenuScreen, int, int,
+   * double)} measures it: for the drawing the game shows, with the setup's picture (docs/adr/0129).
+   *
+   * @return a line for each fault; empty when everything fits
+   */
+  static List<String> faults(InterfaceDrawing drawing, int width, int height, double textScale) {
     ScreenLayout.Menu at = new ScreenLayout.Menu(width, height, textScale);
-    InterfaceDrawing drawing = MenuLooks.draw(menu, width, height, textScale);
     List<String> faults = new ArrayList<>();
     float floor = at.helpTop() + RISE * at.scale();
     List<InterfaceDrawing.Text> texts = drawing.texts();

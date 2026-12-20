@@ -86,7 +86,10 @@ class ScreenWalkFitTest {
         MenuScreen menu = game.session.menu(window[0], window[1]);
         if (menu != null) {
           view(menu, window);
-          ScreenFit.faults(menu, window[0], window[1], size).forEach(f -> faults.add(at + f));
+          // The drawing the game shows: the menu, and beside the setup's panels its picture.
+          ScreenFit.faults(
+                  game.session.menuDrawing(window[0], window[1]), window[0], window[1], size)
+              .forEach(f -> faults.add(at + f));
           readThrough(at, window);
         }
         ScreenFit.faults(game.session.panes(window[0], window[1]), size)

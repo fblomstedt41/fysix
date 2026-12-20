@@ -81,8 +81,24 @@ final class MenuLook {
    * @return the drawing
    */
   static InterfaceDrawing draw(MenuScreen menu, int width, int height, double textScale) {
+    return draw(menu, width, height, textScale, null);
+  }
+
+  /**
+   * A menu as it is drawn in a window, with a picture beside its panels where they leave room for
+   * it (docs/adr/0129): the setup's level or ship.
+   *
+   * @param menu the menu
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @param textScale the player's text size
+   * @param preview the picture, or null for none
+   * @return the drawing
+   */
+  static InterfaceDrawing draw(
+      MenuScreen menu, int width, int height, double textScale, SetupPreview.Preview preview) {
     ScreenLayout.Menu at = new ScreenLayout.Menu(width, height, textScale);
-    InterfaceDrawing cards = cards(menu, at, width);
+    InterfaceDrawing cards = cards(menu, at, width, preview);
     return cards != null ? cards : list(menu, at, width);
   }
 
@@ -97,7 +113,7 @@ final class MenuLook {
    * @return true when it is shown in panels
    */
   static boolean inCards(MenuScreen menu, int width, int height, double textScale) {
-    return cards(menu, new ScreenLayout.Menu(width, height, textScale), width) != null;
+    return cards(menu, new ScreenLayout.Menu(width, height, textScale), width, null) != null;
   }
 
   /**
@@ -463,7 +479,8 @@ final class MenuLook {
    * buttons at the foot of the first column. Null where the menu has no groups, has text beside its
    * rows or among them, or does not fit.
    */
-  private static InterfaceDrawing cards(MenuScreen menu, ScreenLayout.Menu at, int width) {
+  private static InterfaceDrawing cards(
+      MenuScreen menu, ScreenLayout.Menu at, int width, SetupPreview.Preview preview) {
     if (menu.groups().isEmpty() || !menu.side().isEmpty()) {
       return null;
     }
@@ -536,6 +553,20 @@ final class MenuLook {
     for (float h : heights) {
       if (top - h < at.floor()) {
         return null;
+      }
+    }
+    if (preview != null) {
+      // The picture in the shortest column it fits in; where none has room, it is left out.
+      Block picture = preview(preview, columnWidth, s);
+      int column = -1;
+      for (int c = 0; c < columns; c++) {
+        boolean fits = top - heights[c] - GUTTER * s - picture.height() >= at.floor();
+        if (fits && (column < 0 || heights[c] < heights[column])) {
+          column = c;
+        }
+      }
+      if (column >= 0) {
+        add(laid, heights, column, picture, s);
       }
     }
     title(sheet, menu, at, width);
@@ -879,6 +910,82 @@ final class MenuLook {
             heading ? Palette.SOLID : Palette.WHITE,
             heading ? 0.95f : strength);
       }
+    }
+  }
+
+  /** The most height of the picture's box, at the standard size. */
+  private static final float PICTURE_MOST = 190f;
+
+  /** The picture beside the setup's panels: a panel with its caption and its shapes fitted in. */
+  private static Block preview(SetupPreview.Preview preview, float columnWidth, float s) {
+    float boxWidth = columnWidth - 2 * CARD_PAD * s;
+    float boxHeight = Math.min(columnWidth * 0.6f, PICTURE_MOST * s);
+    float height = 2 * CARD_PAD * s + CAPTION * s + boxHeight;
+    float captionSize = 0.85f * s;
+    String caption =
+        TextMetrics.fit(
+            TextMetrics.Face.HEADING,
+            caps(preview.caption()),
+            (columnWidth - 28 * s) / captionSize);
+    return new Block() {
+      @Override
+      public float height() {
+        return height;
+      }
+
+      @Override
+      public void lay(Sheet sheet, float x, float top) {
+        panel(sheet, x, top - height, columnWidth, height, Palette.SOLID);
+        sheet.text(
+            caption,
+            x + 14 * s,
+            top - CARD_PAD * s - 4 * s,
+            captionSize,
+            TextMetrics.Face.HEADING,
+            Palette.SOLID,
+            1f);
+        float boxTop = top - CARD_PAD * s - CAPTION * s;
+        float k =
+            (float) (Math.min(boxWidth / preview.width(), boxHeight / preview.height()) * 0.92);
+        float left = x + CARD_PAD * s + (boxWidth - (float) preview.width() * k) / 2;
+        float bottom = boxTop - boxHeight + (boxHeight - (float) preview.height() * k) / 2;
+        for (DrawList.Shape shape : preview.shapes().shapes()) {
+          fitted(sheet.thin, shape, left, bottom, k, s);
+        }
+      }
+    };
+  }
+
+  /** A shape of a picture in the window: placed and sized by a scale, but a dot's size kept. */
+  private static void fitted(
+      DrawList list, DrawList.Shape shape, float left, float bottom, float k, float s) {
+    switch (shape) {
+      case DrawList.Polyline line -> {
+        float[] xy = new float[line.size() * 2];
+        for (int i = 0; i < line.size(); i++) {
+          xy[i * 2] = left + line.x(i) * k;
+          xy[i * 2 + 1] = bottom + line.y(i) * k;
+        }
+        list.add(new DrawList.Polyline(xy, line.closed(), line.colour(), line.strength()));
+      }
+      case DrawList.Disc disc ->
+          list.add(
+              new DrawList.Disc(
+                  left + disc.x() * k,
+                  bottom + disc.y() * k,
+                  Math.max(1.5f * s, disc.radius() * k),
+                  disc.filled(),
+                  disc.colour(),
+                  disc.strength()));
+      case DrawList.Dot dot ->
+          list.add(
+              new DrawList.Dot(
+                  left + dot.x() * k,
+                  bottom + dot.y() * k,
+                  dot.size() * s,
+                  dot.colour(),
+                  dot.strength()));
+      case DrawList.Panel panel -> list.add(panel);
     }
   }
 
