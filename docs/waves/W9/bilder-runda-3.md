@@ -97,3 +97,35 @@ The approved files are the ones the lead rendered to `scratchpad/render-0125/` a
 ## Verdict
 
 12 of the 13 new renders are approved for installation with the SHA-256 values above. The change is the intended one: the cockpit look of `0125`, with text whole, inside the picture and not overlapping. `game-tournament-setup.png` is rejected until B1 is fixed and the image is rendered and reviewed again. No Hinder.
+
+## Re-review, 2026-12-20: commit `233c9a52` (B1 and N2)
+
+`233c9a52` ("arrows on every row left and right change, as the review") answers B1 and N2. The reasons are in the addendum of `docs/adr/0125`. Four images change with it. The lead rendered them at `233c9a52`, twice and byte-identical, to `scratchpad/render-233c/`. I did not render them again myself.
+
+### What was done
+
+- **Compared** each of the four with my round-3 copy (`render-0125/`) and with its current reference. All four differ from both, as expected. The other nine images in `render-233c/` are byte-identical to the ones approved above (`cmp`).
+- **Measured where they differ from round 3:**
+  - In `game-setup`, `game-setup-bomber` and `game-team-setup`, every changed pixel lies in the two empty players' cards (x 434–1033, y 202–335). The match panel, players 1 and 2, the start button and the key help are unchanged.
+  - In `game-tournament-setup`, every changed pixel lies round the lit row (x 335–528, y 219–317).
+- **Looked** at all four new images whole, and at the tournament's lit row enlarged.
+- **Measured contrast** of the empty places' names against the background, with the brightest pixel of each text.
+
+### Verdicts
+
+| Image | Verdict | Why | SHA-256 of the render |
+|---|---|---|---|
+| `game-setup.png` | approved | "SPELARE 3" and "SPELARE 4" are now dimmed white, (142, 145, 159), at 6.5 : 1 (was 3.1 and 2.4 : 1). The cards keep their dimmed red and indigo frames, so the places are still told apart by colour as well as number. Nothing else changed. | `1cdb7ca3b5b32da486e1f018741e73192840f95b1130989ec1f00063c9981d6d` |
+| `game-setup-bomber.png` | approved | The same change. The lit "SKEPP ◂ bombare, efterbrännare ▸" is unchanged. | `69f3f3bf719cd92f753a0337ca25fff83592bf9fda52ac69d1b8986f91307dcc` |
+| `game-team-setup.png` | approved | The same change, at 6.5 : 1. "SKEPP ◂ 16 ▸" is unchanged. | `849cc60b82ff0daf567af05a06c4811db0919bf71b3c77b6d7a12386aa277588` |
+| `game-tournament-setup.png` | approved | B1 is answered: the lit "DELTAGARE 3" now has "◂ Bruno (bot) ▸", as the duel setup has. The value and its arrows fit in the band, well clear of the label, and are whole. The other rows are unchanged. | `499a15b873dc52d7194426c503af54af0f1c31b4f12f9dcd3bc18bcb0c9045ff` |
+
+### Still open
+
+- **B1 is closed in the pictures. N2 is closed:** the weakest text in the 13 images is now the key help's words and "ingen", at about 5.9 : 1.
+- **A profile's colour, keys and looks, and the controls' device and steering**, are now `SETTING` too. No reference image shows those screens, so I have not seen their arrows. This adds to N5.
+- **The other notes stand:** N1, N3, N4, N6 and N7.
+
+### Verdict
+
+All four renders above are approved for installation with these SHA-256 values. With the nine approved in round 3, all 13 changed references from `dadfb739` and `233c9a52` are now approved. Those nine keep their SHA-256 from the table above. Install the four from this section, not their round-3 renders. No Hinder and no Brist remain from this round.
