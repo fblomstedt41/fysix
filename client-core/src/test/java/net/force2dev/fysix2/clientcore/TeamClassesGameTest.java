@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
  */
 class TeamClassesGameTest {
 
-  private static final String CLASS_ROW = "   skepp och utrustning";
+  private static final String CLASS_ROW = "skepp";
 
   private static double radius(String ship) throws IOException {
     Path path = Path.of("..", "assets", "data", "ships", ship + ".json");
@@ -334,7 +334,7 @@ class TeamClassesGameTest {
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     for (int player = 1; player <= 2; player++) {
-      game.selectNth("   liv", player);
+      game.selectNth("liv", player);
       game.press("Left");
       game.press("Left");
     }

@@ -48,38 +48,65 @@ public final class ScreenLayout {
   }
 
   /**
-   * The places of a menu's parts in a window: the title at the top, the rows under it with their
-   * values in a column, text beside the rows in a column further right, lines of text under the
-   * rows, and the key help at the bottom. Heights are counted from the window's bottom edge and
-   * name the top of a line of text.
+   * The places of a menu's parts in a window, as the cockpit look lays them out (docs/adr/0125):
+   * the title at the top with a rule under it, the rows in a panel under it, each in a band of its
+   * own with its value at the band's right, text beside the panel in a column further right, lines
+   * of text under the panel, and the key help at the bottom. Heights are counted from the window's
+   * bottom edge and name the top of a line of text or the top of a band. Where a menu's rows stand
+   * in groups and the window has room, they are drawn in panels side by side instead, which the
+   * logic asks of the composer; this is the list every menu falls back to.
    */
   public static final class Menu {
 
-    /** What marks the selected row, before its label; the other rows' labels stand level. */
-    public static final String MARKER = "> ";
-
+    /** The room round the screen's content, in pixels at the standard size. */
     private static final float MARGIN = 48f;
+
+    /** How much larger the title is than the rows. */
     private static final float TITLE_SCALE = 1.6f;
-    private static final float GAP = 12f;
-    private static final float VALUE_COLUMN = 260f;
+
+    /** How far under the title's top the rule under it stands. */
+    private static final float RULE_DROP = 36f;
+
+    /** How far under the rule the panel of rows begins. */
+    private static final float PANEL_DROP = 18f;
+
+    /** The room inside the panel above the first row and below the last. */
+    private static final float PANEL_PAD = 10f;
+
+    /** How far the panel reaches out to the left of the content's edge. */
+    private static final float PANEL_OUT = 14f;
+
+    /** The height of a row's band. */
+    private static final float ROW = 28f;
+
+    /** How far in from the content's edge a row's label begins: room for the selected row's dot. */
+    private static final float LABEL_IN = 26f;
+
+    /** Where the text beside the panel begins, from the content's edge. */
     private static final float SIDE_COLUMN = 480f;
 
-    /** The room kept between a row's value and the text beside the rows. */
+    /** The room between the panel's right edge and the text beside it. */
     private static final float COLUMN_GAP = 20f;
 
-    /** How far the lowest line's letters stay above the top of the key help. */
-    private static final float HELP_CLEARANCE = 6f;
+    /** The widest value a row may have, in the headings' face. */
+    private static final float VALUE_ROOM = 220f;
+
+    /** The room between the panel and the lines under it. */
+    private static final float GAP = 16f;
+
+    /** The room kept between the content and the top of the key help's frames. */
+    private static final float HELP_CLEARANCE = 16f;
 
     private final int width;
     private final int height;
     private final float scale;
 
     /**
-     * The layout of a menu in a window.
+     * The places in a window, at a text size.
      *
      * @param width the window's width in pixels
      * @param height the window's height in pixels
-     * @param textScale the player's text size, 1 for the standard size
+     * @param textScale the player's text size, 1 for the standard size (FX_R16.15)
      */
     public Menu(int width, int height, double textScale) {
       this.width = width;
@@ -88,7 +115,7 @@ public final class ScreenLayout {
     }
 
     /**
-     * The size the menu's text is drawn at.
+     * The size the rows, lines and help are drawn at.
      *
      * @return the size, 1 for the standard size
      */
@@ -97,16 +124,16 @@ public final class ScreenLayout {
     }
 
     /**
-     * The size the title is drawn at.
+     * The size the title is drawn at, unless it is too wide for the window.
      *
-     * @return the size, 1 for the standard size
+     * @return the size
      */
     public float titleScale() {
       return scale * TITLE_SCALE;
     }
 
     /**
-     * The height of one line of the menu's text.
+     * The height of a line of text under or beside the rows.
      *
      * @return the height in pixels
      */
@@ -115,7 +142,16 @@ public final class ScreenLayout {
     }
 
     /**
-     * The left edge of the title, the rows' labels, the lines and the key help.
+     * The height of a row's band.
+     *
+     * @return the height in pixels
+     */
+    public float rowHeight() {
+      return ROW * scale;
+    }
+
+    /**
+     * The content's left edge: of the title, the lines under the rows and the key help.
      *
      * @return x in pixels
      */
@@ -124,26 +160,43 @@ public final class ScreenLayout {
     }
 
     /**
-     * The left edge of the rows' labels, after the room of the {@link #MARKER}, which stands at
-     * {@link #left()}.
+     * The content's right edge.
+     *
+     * @return x in pixels
+     */
+    public float right() {
+      return width - left();
+    }
+
+    /**
+     * The left edge of the panel of rows, which reaches out past the content's edge.
+     *
+     * @return x in pixels
+     */
+    public float panelLeft() {
+      return left() - PANEL_OUT * scale;
+    }
+
+    /**
+     * Where a row's label begins in the list, after the selected row's dot.
      *
      * @return x in pixels
      */
     public float labelLeft() {
-      return left() + TextMetrics.width(MARKER) * scale;
+      return left() + LABEL_IN * scale;
     }
 
     /**
-     * The left edge of the rows' values.
+     * The right edge of the panel of rows where they have values or text beside them.
      *
      * @return x in pixels
      */
-    public float valueLeft() {
-      return left() + VALUE_COLUMN * scale;
+    public float panelRight() {
+      return sideLeft() - COLUMN_GAP * scale;
     }
 
     /**
-     * The left edge of the text beside the rows.
+     * Where the text beside the rows begins.
      *
      * @return x in pixels
      */
@@ -152,92 +205,125 @@ public final class ScreenLayout {
     }
 
     /**
-     * The top of the title.
+     * The top of the title's capitals.
      *
-     * @return y in pixels from the window's bottom
+     * @return y in pixels
      */
     public float titleTop() {
       return height - left();
     }
 
     /**
-     * The top of a row; the text beside the rows has its lines at the same heights.
+     * The height of the rule under the title.
      *
-     * @param row the row, 0 for the first
-     * @return y in pixels from the window's bottom
+     * @return y in pixels
+     */
+    public float ruleY() {
+      return titleTop() - RULE_DROP * scale;
+    }
+
+    /**
+     * The top of the panel of rows, and of the text beside it.
+     *
+     * @return y in pixels
+     */
+    public float panelTop() {
+      return ruleY() - PANEL_DROP * scale;
+    }
+
+    /**
+     * The top of a row's band.
+     *
+     * @param row the row's index, 0 for the first
+     * @return y in pixels
      */
     public float rowTop(int row) {
-      float first = titleTop() - TextMetrics.LINE_HEIGHT * titleScale() - GAP * scale;
-      return first - row * lineHeight();
+      return panelTop() - PANEL_PAD * scale - row * rowHeight();
     }
 
     /**
-     * The top of a line under the rows.
+     * The bottom of the panel of a number of rows.
      *
      * @param rows how many rows the menu has
-     * @param line the line, 0 for the first
-     * @return y in pixels from the window's bottom
+     * @return y in pixels
      */
-    public float lineTop(int rows, int line) {
-      return rowTop(rows) - GAP * scale - line * lineHeight();
+    public float panelBottom(int rows) {
+      return rowTop(rows) - PANEL_PAD * scale;
     }
 
     /**
-     * The top of the key help.
+     * The top of a line of text under the rows.
      *
-     * @return y in pixels from the window's bottom
+     * @param rows how many rows the menu has
+     * @param line the line's index, 0 for the first
+     * @return y in pixels
+     */
+    public float lineTop(int rows, int line) {
+      return panelBottom(rows) - GAP * scale - line * lineHeight();
+    }
+
+    /**
+     * The top of the key help's text.
+     *
+     * @return y in pixels
      */
     public float helpTop() {
       return left();
     }
 
     /**
-     * How many lines there is room for under the rows, clear of the key help.
+     * The lowest the content above the key help may reach: the top of the help's frames and a room
+     * above them.
+     *
+     * @return y in pixels
+     */
+    public float floor() {
+      return helpTop() + HELP_CLEARANCE * scale;
+    }
+
+    /**
+     * How many lines of text fit under the rows, above the key help.
      *
      * @param rows how many rows the menu has
-     * @return the number of lines; 0 when there is room for none
+     * @return the count, 0 when none fits
      */
     public int linesUnder(int rows) {
-      float room = lineTop(rows, 0) - helpTop() - HELP_CLEARANCE * scale;
+      float room = lineTop(rows, 0) - floor();
       return Math.max(0, (int) Math.floor(room / lineHeight()));
     }
 
     /**
-     * How many rows there is room for, clear of the key help: as many as stand above it with the
-     * room the letters need.
+     * How many rows fit in the panel above the key help.
      *
-     * @return the number of rows; at least 1
+     * @return the count, at least 1
      */
     public int rowsRoom() {
-      float room = rowTop(0) - helpTop() - HELP_CLEARANCE * scale;
-      return Math.max(1, (int) Math.floor(room / lineHeight()));
+      float room = rowTop(0) - PANEL_PAD * scale - floor();
+      return Math.max(1, (int) Math.floor(room / rowHeight()));
     }
 
     /**
-     * How many lines there is room for beside the rows: one beside each row, as far as the rows
-     * stand clear of the key help. The text beside the rows does not go on below them, where the
-     * lines under the rows may reach it.
+     * How many lines of text fit beside the rows, from the panel's top down to the key help. The
+     * lines under the rows then keep to the panel's width ({@link #lineRoomBeside()}), so that the
+     * two columns stand apart.
      *
-     * @param rows how many rows the menu has
-     * @return the number of lines; 0 when there is room for none
+     * @return the count, 0 when none fits
      */
-    public int linesBeside(int rows) {
-      float room = rowTop(0) - helpTop() - HELP_CLEARANCE * scale;
-      return Math.max(0, Math.min(rows, (int) Math.floor(room / lineHeight())));
+    public int linesBeside() {
+      return Math.max(0, (int) Math.floor((panelTop() - floor()) / lineHeight()));
     }
 
     /**
-     * How wide a row's value may be without reaching the text beside the rows.
+     * The widest a row's value may be, in the headings' face, at the standard size.
      *
-     * @return the width in pixels at the standard size, as {@link TextMetrics#width} counts
+     * @return the width in pixels at the standard size
      */
     public static double valueRoom() {
-      return SIDE_COLUMN - VALUE_COLUMN - COLUMN_GAP;
+      return VALUE_ROOM;
     }
 
     /**
-     * How wide a line beside the rows may be without passing the window's right edge, less the
-     * margin.
+     * The width the text beside the rows may take, at the standard size.
      *
      * @return the width in pixels at the standard size; 0 when there is no room
      */
@@ -246,13 +332,32 @@ public final class ScreenLayout {
     }
 
     /**
-     * How wide a line under the rows, the title at its own size left aside, or the key help may be
-     * without passing the window's right edge, less the margin.
+     * The width a line under the rows may take, at the standard size.
      *
      * @return the width in pixels at the standard size; 0 when there is no room
      */
     public double lineRoom() {
       return Math.max(0, width / (double) scale - 2 * MARGIN);
+    }
+
+    /**
+     * The width a line under the rows may take where there is text beside them: the panel's, so
+     * that it keeps clear of the column beside it.
+     *
+     * @return the width in pixels at the standard size
+     */
+    public double lineRoomBeside() {
+      return Math.min(lineRoom(), SIDE_COLUMN - COLUMN_GAP);
+    }
+
+    /**
+     * The width a line of text in the list of rows may take, as a menu too long for the window
+     * shows its text among its rows, at the standard size.
+     *
+     * @return the width in pixels at the standard size; 0 when there is no room
+     */
+    public double rowTextRoom() {
+      return Math.max(0, lineRoom() - LABEL_IN - PANEL_PAD);
     }
   }
 

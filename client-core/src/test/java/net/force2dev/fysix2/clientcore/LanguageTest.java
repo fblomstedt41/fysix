@@ -136,7 +136,7 @@ class LanguageTest {
     game.press("Enter");
     assertEquals("Duel", game.menu().title());
     assertEquals(
-        List.of("Mode", "Level", "Rules", "Series", "Player 1", "   lives", "   ship and loadout"),
+        List.of("Mode", "Level", "Rules", "Series", "Player 1", "lives", "ship and loadout"),
         labels(game).subList(0, 7));
     assertEquals("Duel", game.value("Mode"));
     assertEquals("one match", game.value("Series"));
@@ -148,7 +148,7 @@ class LanguageTest {
     game.selectNth("Player 2", 1);
     game.press("Right");
     assertEquals("bot Bruno, easy", game.value("Player 2"));
-    game.selectNth("   lives", 1);
+    game.selectNth("lives", 1);
     game.press("Left");
     game.press("Left");
     game.select("Series");

@@ -131,6 +131,20 @@ public final class GameSession {
   }
 
   /**
+   * The menu shown now as it is to be drawn, in the cockpit look (docs/adr/0125): its title, its
+   * rows in panels with the selected one lit, the text under and beside them and the key help, each
+   * text placed in its face; where the rows stand in groups and the window has room, a panel for
+   * each group side by side. The painters draw it as it is.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the drawing, or null while a match is being played
+   */
+  public InterfaceDrawing menuDrawing(int width, int height) {
+    return flow.menuDrawing(width, height);
+  }
+
+  /**
    * The frame the interface is drawn in over the whole window: the menus, their art and backdrops,
    * drawn through the glow as the world is (FX_R16.16, docs/adr/0103), in the colours for the
    * player's colour vision; no fronts and no light, which fall on the world only.

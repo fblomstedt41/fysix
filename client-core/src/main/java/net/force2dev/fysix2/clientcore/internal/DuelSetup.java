@@ -2,7 +2,9 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.MenuGroup;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -844,8 +846,8 @@ public final class DuelSetup {
     return players().size() >= (mode == 0 || teamMode() ? 2 : 1);
   }
 
-  /** How far the rows of a player's lives and ship stand in under the player's row. */
-  private static final String INDENT = "   ";
+  /** The rows of a player: the player's own, the lives, the ship and the rounds. */
+  private static final int SEAT_ROWS = 4;
 
   /**
    * The rows of the menu, in the language in force; the last starts the duel.
@@ -957,9 +959,9 @@ public final class DuelSetup {
                     ? (profileOf(i) >= 0 ? profileNames.get(profileOf(i)) : texts.get(seats[i].key))
                     : open && missionPlayers() > 1 ? texts.get(seats[i].key) : "",
                 open));
-        rows.add(new MenuRow(INDENT + texts.get("setup.lives"), "", false));
-        rows.add(new MenuRow(INDENT + texts.get("setup.ship"), "", false));
-        rows.add(new MenuRow(INDENT + texts.get("setup.bombs"), "", false));
+        rows.add(new MenuRow(texts.get("setup.lives"), "", false));
+        rows.add(new MenuRow(texts.get("setup.ship"), "", false));
+        rows.add(new MenuRow(texts.get("setup.bombs"), "", false));
         continue;
       }
       rows.add(
@@ -976,9 +978,7 @@ public final class DuelSetup {
       boolean counted = plays && !teamMode();
       rows.add(
           new MenuRow(
-              INDENT + texts.get("setup.lives"),
-              counted ? Integer.toString(lives[i]) : "",
-              counted));
+              texts.get("setup.lives"), counted ? Integer.toString(lives[i]) : "", counted));
       // The class and the piece of equipment, as "jagare, efterbrännare" (docs/adr/0080); in every
       // mode with players' choices, the team modes too (FX_R13.10, docs/adr/0083).
       String ship =
@@ -993,17 +993,40 @@ public final class DuelSetup {
                     case SHIELD_PULSE -> "setup.shieldPulse";
                     case NONE -> "setup.noEquipment";
                   }));
-      rows.add(new MenuRow(INDENT + texts.get("setup.ship"), plays ? ship : "", plays));
+      rows.add(new MenuRow(texts.get("setup.ship"), plays ? ship : "", plays));
       // The row of the rounds is named by the class's second weapon: bombs, mines or missiles.
       String second = secondWeapon(i);
       boolean armed = plays && !second.isEmpty();
       rows.add(
-          new MenuRow(
-              INDENT + roundsName(second, texts), armed ? Integer.toString(bombs[i]) : "", armed));
+          new MenuRow(roundsName(second, texts), armed ? Integer.toString(bombs[i]) : "", armed));
     }
     String missing = mode == 0 ? texts.get("setup.needTwo") : texts.get("setup.needOne");
     rows.add(new MenuRow(texts.get("setup.start"), ready() ? "" : missing, ready()));
-    return rows;
+    // The match's rows stand in its group, each player's in the player's own, and every row but
+    // the start is changed with left and right (docs/adr/0125).
+    int first = rows.size() - 1 - SEATS * SEAT_ROWS;
+    List<MenuRow> grouped = new ArrayList<>();
+    for (int r = 0; r < rows.size() - 1; r++) {
+      MenuRow row = rows.get(r).as(MenuRow.Kind.SETTING);
+      grouped.add(r < first ? row.in(0) : row.in(1 + (r - first) / SEAT_ROWS));
+    }
+    grouped.add(rows.get(rows.size() - 1));
+    return grouped;
+  }
+
+  /**
+   * The groups of the rows: the match's, and each player's in the player's colour (FX_R14.19).
+   *
+   * @param texts the interface's texts
+   * @return the groups, the match's first
+   */
+  public List<MenuGroup> groups(Texts texts) {
+    List<MenuGroup> groups = new ArrayList<>();
+    groups.add(new MenuGroup(texts.get("setup.match"), Palette.SOLID));
+    for (int i = 0; i < SEATS; i++) {
+      groups.add(new MenuGroup("", PlayerLook.COLOURS.get(i)));
+    }
+    return groups;
   }
 
   /**

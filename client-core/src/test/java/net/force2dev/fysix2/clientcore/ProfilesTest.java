@@ -114,7 +114,7 @@ class ProfilesTest {
     game.selectNth("Spelare 1", 1);
     game.press("Right");
     assertEquals("Bertil", game.value("Spelare 1"), "after the guest, the profiles");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
     game.selectNth("Spelare 2", 1);

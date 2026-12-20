@@ -376,7 +376,7 @@ class EditorShipTest {
   private static void flyPil(GameSessionTest.Game game) {
     game.select("Spela");
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     // Four classes of the game's, each with its four pieces of equipment and none.
     for (int press = 0; press < 20; press++) {
       game.press("Right");
@@ -481,7 +481,7 @@ class EditorShipTest {
     assertTrue(home.files.containsKey("skepp/a-trasig.json"), "the player's file is left alone");
     // The whole one is offered after the game's, and no other.
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     for (int press = 0; press < 20; press++) {
       game.press("Right");
     }
@@ -598,10 +598,10 @@ class EditorShipTest {
     game.press("Enter");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     for (int press = 0; press < 20; press++) {
       game.press("Right");
     }
@@ -714,7 +714,7 @@ class EditorShipTest {
     // Player 1 chooses the second own class.
     game.select("Spela");
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     for (int press = 0;
         press < 60
             && !game.menu().rows().get(game.menu().selected()).value().startsWith("zeta (egen)");
@@ -741,7 +741,7 @@ class EditorShipTest {
     // The seat still flies Zeta, now one place further down the list.
     game.select("Spela");
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     assertEquals(zeta, game.menu().rows().get(game.menu().selected()).value());
     game.press("Escape");
 
@@ -758,7 +758,7 @@ class EditorShipTest {
     game.session.frame(GameSessionTest.FRAME);
     game.select("Spela");
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     String fallback = game.menu().rows().get(game.menu().selected()).value();
     assertFalse(fallback.startsWith("zeta"), fallback);
     assertFalse(fallback.contains("(egen)"), fallback);

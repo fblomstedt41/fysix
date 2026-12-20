@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
-import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
@@ -42,33 +42,40 @@ final class Backdrops {
   }
 
   /**
-   * The backdrop under a menu shown over a match: one panel round all of its text.
+   * The backdrop under a menu shown over a match: one panel round all that the menu draws, its
+   * panels and its texts (docs/adr/0125).
    *
-   * @param menu the menu
-   * @param at where its parts stand
+   * @param drawing the menu as it is drawn
+   * @param scale the size its text is drawn at
    * @param strength how much of the ground the panel lays over the world: the tuning's {@code
    *     backdrop.strength}
    * @return the panel
    */
-  static DrawList.Panel menu(MenuScreen menu, ScreenLayout.Menu at, float strength) {
-    float scale = at.scale();
-    float right = at.left() + TextMetrics.width(menu.title()) * at.titleScale();
-    for (int r = 0; r < menu.rows().size(); r++) {
-      right =
-          Math.max(right, at.labelLeft() + TextMetrics.width(menu.rows().get(r).label()) * scale);
-      right =
-          Math.max(right, at.valueLeft() + TextMetrics.width(menu.rows().get(r).value()) * scale);
+  static DrawList.Panel menu(InterfaceDrawing drawing, float scale, float strength) {
+    float left = Float.MAX_VALUE;
+    float bottom = Float.MAX_VALUE;
+    float right = -Float.MAX_VALUE;
+    float top = -Float.MAX_VALUE;
+    for (InterfaceDrawing.Text text : drawing.texts()) {
+      left = Math.min(left, text.left());
+      right = Math.max(right, text.right());
+      bottom = Math.min(bottom, text.bottom());
+      top = Math.max(top, text.top() + TextMetrics.rise(text.face()) * text.scale());
     }
-    for (String line : menu.lines()) {
-      right = Math.max(right, at.left() + TextMetrics.width(line) * scale);
+    for (DrawList list : drawing.shapes()) {
+      for (DrawList.Shape shape : list.shapes()) {
+        if (shape instanceof DrawList.Panel panel) {
+          left = Math.min(left, panel.x());
+          right = Math.max(right, panel.x() + panel.width());
+          bottom = Math.min(bottom, panel.y());
+          top = Math.max(top, panel.y() + panel.height());
+        }
+      }
     }
-    for (String line : menu.side()) {
-      right = Math.max(right, at.sideLeft() + TextMetrics.width(line) * scale);
+    if (left > right) {
+      return panel(0, 0, 0, 0, 0, 0f);
     }
-    right = Math.max(right, at.left() + TextMetrics.width(menu.help()) * scale);
-    float top = at.titleTop() + RISE * at.titleScale();
-    float bottom = at.helpTop() - at.lineHeight();
-    return panel(at.left(), bottom, right, top, PAD * scale, strength);
+    return panel(left, bottom, right, top, PAD * scale, strength);
   }
 
   /**

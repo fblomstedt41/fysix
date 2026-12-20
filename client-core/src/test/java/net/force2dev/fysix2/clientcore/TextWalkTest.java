@@ -18,6 +18,7 @@ import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.clientcore.api.MenuGroup;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.format.api.Formats;
@@ -98,8 +99,18 @@ class TextWalkTest {
     void menu(MenuScreen menu) {
       words(menu.title(), "a title");
       for (MenuRow row : menu.rows()) {
-        words(row.label(), "a row");
+        if (row.kind() == MenuRow.Kind.TEXT) {
+          // A line of the menu's text among its rows, as a list too long for the window shows it.
+          text(row.label());
+        } else {
+          words(row.label(), "a row");
+        }
         text(row.value());
+      }
+      for (MenuGroup group : menu.groups()) {
+        if (!group.caption().isEmpty()) {
+          words(group.caption(), "a group's caption");
+        }
       }
       menu.lines().forEach(this::text);
       menu.side().forEach(this::text);
@@ -207,7 +218,11 @@ class TextWalkTest {
     assertEquals(2, menus.menu().lines().size(), "a notice of each broken file");
     menus.select(seen.mark("main.settings"));
     menus.press("Enter");
-    seen.menu(menus.menu());
+    // Every row, as a list too long for the window shows them in turn.
+    for (int row = 0; row < menus.menu().rows().size() + 30; row++) {
+      seen.menu(menus.menu());
+      menus.press("Down");
+    }
     menus.select(seen.mark("settings.fullscreen"));
     menus.press("Right");
     seen.menu(menus.menu());
@@ -258,7 +273,7 @@ class TextWalkTest {
     menus.select(seen.mark("setup.series"));
     menus.press("Right");
     seen.menu(menus.menu());
-    menus.selectNth("   " + seen.mark("setup.ship"), 1);
+    menus.selectNth(seen.mark("setup.ship"), 1);
     menus.press("Right");
     seen.menu(menus.menu());
     // On through the jump and the shield pulse to no equipment, through the scout, the bomber and
@@ -292,7 +307,7 @@ class TextWalkTest {
     duel.press("Enter");
     duel.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
     duel.press("Right");
-    duel.selectNth("   " + seen.mark("setup.lives"), 1);
+    duel.selectNth(seen.mark("setup.lives"), 1);
     duel.press("Left");
     duel.select(seen.mark("setup.series"));
     duel.press("Right");
@@ -345,7 +360,7 @@ class TextWalkTest {
     }
     waves.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
     waves.press("Left");
-    waves.selectNth("   " + seen.mark("setup.lives"), 1);
+    waves.selectNth(seen.mark("setup.lives"), 1);
     waves.press("Left");
     waves.press("Left");
     waves.select(seen.mark("setup.start"));
@@ -1074,10 +1089,6 @@ class TextWalkTest {
               "help.keyTest",
               // Thrust or the ability toggled (docs/adr/0103): HoldOrToggleTest, in Swedish.
               "value.toggle",
-              // Rows scrolled at a large text size (docs/adr/0103): ScreenWalkFitTest and
-              // TextSizeTest, with the shipped texts; the walk keeps the standard size.
-              "menu.rowsAbove",
-              "menu.rowsBelow",
               // The credits' screen (docs/adr/0103): CreditsTest, in both languages; the walk sees
               // its row in the main menu.
               "credits.title",

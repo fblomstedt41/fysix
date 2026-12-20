@@ -155,11 +155,11 @@ class HoldOrToggleTest {
             System.getLogger("test"));
     game.press("Enter");
     if (equipment != null) {
-      game.selectNth("   skepp och utrustning", 1);
-      for (int i = 0; i < 24 && !game.value("   skepp och utrustning").contains(equipment); i++) {
+      game.selectNth("skepp", 1);
+      for (int i = 0; i < 24 && !game.value("skepp").contains(equipment); i++) {
         game.press("Right");
       }
-      assertTrue(game.value("   skepp och utrustning").contains(equipment), equipment);
+      assertTrue(game.value("skepp").contains(equipment), equipment);
     }
     game.select("Starta");
     game.press("Enter");

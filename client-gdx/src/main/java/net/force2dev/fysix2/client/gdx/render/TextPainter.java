@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.ColourVision;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 
@@ -95,6 +96,18 @@ public final class TextPainter implements Disposable {
       y -= TextMetrics.LINE_HEIGHT * scale;
     }
     return y;
+  }
+
+  /**
+   * Draws a placed text at its own size, between {@link #begin} and {@link #end}. The size stays
+   * the painter's until the next text or {@link #begin}.
+   *
+   * @param text the text, its place, size, face, colour and strength
+   */
+  public void text(InterfaceDrawing.Text text) {
+    scale = text.scale();
+    lines(
+        List.of(text.text()), text.left(), text.top(), text.colour(), text.strength(), text.face());
   }
 
   /** Finishes drawing text. */

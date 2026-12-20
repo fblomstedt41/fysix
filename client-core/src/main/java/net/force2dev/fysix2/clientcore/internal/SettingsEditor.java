@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.MenuGroup;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.PadControl;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.SettingsDef;
 
@@ -99,7 +101,48 @@ public final class SettingsEditor {
     rows.add(new MenuRow(texts.get("keyTest.title"), "", true));
     rows.add(new MenuRow(texts.get("settings.language"), texts.get("language.name"), true));
     rows.add(new MenuRow(texts.get("menu.back"), "", true));
-    return rows;
+    // Each row in its group, and those that left and right change marked so (docs/adr/0125); the
+    // rows of the players' controls open their pages, and the last goes back.
+    List<MenuRow> grouped = new ArrayList<>();
+    for (int r = 0; r < rows.size() - 1; r++) {
+      MenuRow row = rows.get(r).in(GROUP_OF[r]);
+      boolean opens = r >= CONTROLS_FIRST && r < LANGUAGE;
+      grouped.add(opens ? row : row.as(MenuRow.Kind.SETTING));
+    }
+    grouped.add(rows.get(rows.size() - 1));
+    return grouped;
+  }
+
+  /**
+   * The group of each row of the settings but the last: the sound, the picture, the camera, what
+   * makes the game easier to read with the language, the play, and the controls.
+   */
+  private static final int[] GROUP_OF = {
+    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 3
+  };
+
+  /** The keys of the groups' captions, in the order of {@link #GROUP_OF}. */
+  private static final List<String> GROUP_KEYS =
+      List.of(
+          "settings.sound",
+          "settings.picture",
+          "settings.camera",
+          "settings.reading",
+          "settings.play",
+          "settings.controls");
+
+  /**
+   * The groups of the settings' rows (docs/adr/0125).
+   *
+   * @param texts the interface's texts
+   * @return the groups
+   */
+  static List<MenuGroup> groups(Texts texts) {
+    List<MenuGroup> groups = new ArrayList<>();
+    for (String key : GROUP_KEYS) {
+      groups.add(new MenuGroup(texts.get(key), Palette.SOLID));
+    }
+    return groups;
   }
 
   /** The key of the name of a choice of colours for colour vision (FX_R16.10). */

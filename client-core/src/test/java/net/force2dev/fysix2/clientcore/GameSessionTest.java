@@ -170,7 +170,7 @@ class GameSessionTest {
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     assertEquals("bot Bruno, lätt", game.value("Spelare 2"));
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
     assertEquals("1", game.menu().rows().get(game.menu().selected()).value());
@@ -421,19 +421,19 @@ class GameSessionTest {
   void theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded() {
     Game game = new Game();
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     game.press("Right");
     assertEquals("jagare, broms", game.menu().rows().get(game.menu().selected()).value());
-    game.selectNth("   bomber", 1);
+    game.selectNth("bomber", 1);
     assertEquals("4", game.menu().rows().get(game.menu().selected()).value(), "a full magazine");
     game.press("Left");
     game.press("Left");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    game.selectNth("   skepp och utrustning", 2);
+    game.selectNth("skepp", 2);
     // Through the brake, the jump and the shield pulse to none, still in the fighter (0080).
     for (int press = 0; press < 4; press++) {
       game.press("Right");
@@ -675,7 +675,7 @@ class GameSessionTest {
     game.press("Left");
     assertEquals("bot Cleo, svår", game.value("Spelare 3"));
     for (int player = 1; player <= 3; player++) {
-      game.selectNth("   liv", player);
+      game.selectNth("liv", player);
       game.press("Left");
       game.press("Left");
     }
@@ -1659,7 +1659,7 @@ class GameSessionTest {
     game.selectNth("Spelare 3", 1);
     game.press("Left");
     assertEquals("bot Cleo, svår", game.value("Spelare 3"));
-    game.selectNth("   liv", 3);
+    game.selectNth("liv", 3);
     game.press("Right");
     game.press("Right");
     assertEquals("5", game.menu().rows().get(game.menu().selected()).value());
@@ -1688,12 +1688,12 @@ class GameSessionTest {
     }
     Game game = new Game(files, InputMapperTest.shipped(), System.getLogger("t"));
     game.press("Enter");
-    assertEquals("4", game.value("   liv"), "the standard rule set's lives from the start");
+    assertEquals("4", game.value("liv"), "the standard rule set's lives from the start");
     game.select("Regler");
     while (!game.value("Regler").equals("Klassisk")) {
       game.press("Right");
     }
-    assertEquals("5", game.value("   liv"));
+    assertEquals("5", game.value("liv"));
     game.select("Starta");
     game.press("Enter");
     game.session.frame(FRAME);
@@ -1750,7 +1750,7 @@ class GameSessionTest {
     game.press("Left");
     game.selectNth("Spelare 3", 1);
     game.press("Left");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
     game.select("Starta");

@@ -10,7 +10,7 @@ import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
-import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
@@ -55,8 +55,8 @@ public final class ScreenPainter implements Disposable {
     if (game.matchVisible()) {
       paintMatch(game.panes(width, height), textScale, width, height, target);
     }
-    MenuScreen menu = game.menu(width, height);
-    if (menu != null) {
+    InterfaceDrawing drawing = game.menuDrawing(width, height);
+    if (drawing != null) {
       if (menuLayer == null || !menuLayer.fits(width, height)) {
         if (menuLayer != null) {
           menuLayer.dispose();
@@ -69,11 +69,26 @@ public final class ScreenPainter implements Disposable {
           game.menuFrame(width, height),
           (w, h) -> {
             overlay.paint(art, w, h, colours);
-            MenuPainter.paint(text, w, h, menu, textScale);
+            paint(drawing, w, h, colours);
           });
       target.run();
       menuLayer.present(0, 0, width, height);
     }
+  }
+
+  /**
+   * Draws a part of the interface as the logic composed it: its shapes in order, then its texts
+   * (docs/adr/0125).
+   */
+  private void paint(InterfaceDrawing drawing, int width, int height, ColourVision colours) {
+    for (DrawList shapes : drawing.shapes()) {
+      overlay.paint(shapes, width, height, colours);
+    }
+    text.begin(width, height, 1f);
+    for (InterfaceDrawing.Text line : drawing.texts()) {
+      text.text(line);
+    }
+    text.end();
   }
 
   /**

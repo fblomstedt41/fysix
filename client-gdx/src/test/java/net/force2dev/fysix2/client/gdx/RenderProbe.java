@@ -1969,7 +1969,7 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     int[] rights = {15, 5, 10, 0};
     for (int player = 0; player < 4; player++) {
-      selectNth(classes, "   skepp och utrustning", player + 1);
+      selectNth(classes, "skepp", player + 1);
       for (int press = 0; press < rights[player]; press++) {
         press(classes, "Right");
       }
@@ -2168,7 +2168,7 @@ public final class RenderProbe extends ApplicationAdapter {
     // and the scout's five to the bomber.
     GameSession bomber = openGame();
     press(bomber, "Enter");
-    selectNth(bomber, "   skepp och utrustning", 1);
+    selectNth(bomber, "skepp", 1);
     for (int i = 0; i < 10; i++) {
       press(bomber, "Right");
     }

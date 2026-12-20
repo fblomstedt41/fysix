@@ -71,10 +71,10 @@ The log goes to `flygningar/spelprov-w9b.log`. Every match is saved in `flygning
 | On screen | Means |
 |---|---|
 | `Spela`, `Turnering`, `Flyglabb`, `Editor`, `Inställningar`, `Profiler`, `Eftertexter`, `Avsluta` | the main menu's eight rows |
-| `Läge`, `Bana`, `Regler`, `Serie`, then per player `Spelare 1` … `Spelare 4`, `liv`, `skepp och utrustning`, `bomber` (or `missiler`) | a duel's setup rows. `Starta` is the last |
+| `Läge`, `Bana`, `Regler`, `Serie`, then per player `Spelare 1` … `Spelare 4`, `liv`, `skepp`, `bomber` (or `missiler`) | a duel's setup rows. `Starta` is the last |
 | `Regler`: `Modern`, `Klassisk`, `Bara laser`, `Riktad sköld` | the rule sets, in that order; the list wraps. **The row is shared by every mode:** a rule set chosen in a duel stays chosen in Strid |
 | `människa`, `bot Bruno, lätt`, `bot Bruno, medel`, `bot Bruno, svår`, `ingen` | `Spelare 2`'s choices, Right from `människa`, in that order (with no profiles; each profile adds a step after `människa`). Seat 3's bot is Cleo |
-| `jagare`, `spanare`, `bombare`, `försvarare`, then `pil (egen)` | the classes on `skepp och utrustning`, each with each piece of equipment: `efterbrännare`, `broms`, `hopp`, `sköldstöt`, `ingen utrustning`. Five steps per class |
+| `jagare`, `spanare`, `bombare`, `försvarare`, then `pil (egen)` | the classes on `skepp`, each with each piece of equipment: `efterbrännare`, `broms`, `hopp`, `sköldstöt`, `ingen utrustning`. Five steps per class |
 | `Sidomotor vänster`, `Sidomotor höger` | the side thrusters' keys, in `Inställningar`, `Styrning, spelare N` |
 | `Skrov 80   Sköld F 50 V 50 B 50 H 50` | the HUD under `Riktad sköld`: front, left (vänster), back (bak), right (höger) |
 | `Rorsman på Västra, fart …`, `Skytt på Västra` | the crew's display in part 6 |
@@ -144,7 +144,7 @@ Bounds met: (no / yes, at …)   too tight / right / too loose: …
 
 ### C. Fly it in a duel (3 min)
 
-`Spela`. `Läge` `Duell`, `Bana` `Tvillingarna`. On `Spelare 1`'s row `skepp och utrustning` (from `jagare, efterbrännare`), press Left once: `pil (egen), ingen utrustning`. Left again steps through its equipment. On `Spelare 2` press Right twice: `bot Bruno, medel`. `Starta`. Fly two or three minutes.
+`Spela`. `Läge` `Duell`, `Bana` `Tvillingarna`. On `Spelare 1`'s row `skepp` (from `jagare, efterbrännare`), press Left once: `pil (egen), ingen utrustning`. Left again steps through its equipment. On `Spelare 2` press Right twice: `bot Bruno, medel`. `Starta`. Fly two or three minutes.
 
 Watch the medium bot as well: it often falls round a planet and earns the sling by chance. That is the comparison for part 3.
 
@@ -158,7 +158,7 @@ Own class in a duel: 1-5 …   told apart from the game's ships: …
 
 ### A. Tvillingarna: the sling (5 min)
 
-On `Spelare 1`'s `skepp och utrustning`, Right until `jagare, efterbrännare`. On `Spelare 2` press Right once: `bot Bruno, svår`. `Bana` `Tvillingarna`, `Regler` `Modern`. `Starta`.
+On `Spelare 1`'s `skepp`, Right until `jagare, efterbrännare`. On `Spelare 2` press Right once: `bot Bruno, svår`. `Bana` `Tvillingarna`, `Regler` `Modern`. `Starta`.
 
 The bot starts in the far corner. The line to you passes both planets. **Watch the first 20 seconds:** it should swing round the nearer planet on purpose, closer than a medium bot does (about 460 e from the planet's centre, against 580–790 e), and come out with its speed raised. Then play the duel out.
 
@@ -180,7 +180,7 @@ As an opponent 1-5: …   harder than medel: …   fair: …   crashed into a pl
 
 - `Bana`: Right until `Grottan (egen)`. Your own levels come after the five shipped ones.
 - `Regler`: Left once from `Modern`: `Riktad sköld`.
-- `Spelare 1` (you), `skepp och utrustning`: Right five times from `jagare, efterbrännare`: `spanare, efterbrännare`. **Only the scout has side thrusters.** Its second weapon is `missiler`.
+- `Spelare 1` (you), `skepp`: Right five times from `jagare, efterbrännare`: `spanare, efterbrännare`. **Only the scout has side thrusters.** Its second weapon is `missiler`.
 - `Spelare 2` (the second person): Right until `människa`. They keep `jagare, efterbrännare`, with bombs on R.
 - Without a second person: `bot Bruno, medel`. It ignores the mouths and the holes.
 

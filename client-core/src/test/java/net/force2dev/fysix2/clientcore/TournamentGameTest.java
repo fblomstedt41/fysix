@@ -348,7 +348,7 @@ class TournamentGameTest {
     choose(game, "Spelare 3", "bot Cleo, svår");
     choose(game, "Spelare 3", "ingen");
     choose(game, "Spelare 2", "bot Bruno, lätt");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
     game.select("Starta");

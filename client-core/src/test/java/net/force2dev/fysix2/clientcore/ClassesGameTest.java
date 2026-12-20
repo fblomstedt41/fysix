@@ -49,7 +49,7 @@ class ClassesGameTest {
     // A game with no profile and no progress: what the setup offers is open to anyone.
     GameSessionTest.Game game = new GameSessionTest.Game();
     game.press("Enter");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     assertEquals("jagare, efterbrännare", game.menu().rows().get(game.menu().selected()).value());
     Set<String> offered = new LinkedHashSet<>();
     Set<String> rounds = new LinkedHashSet<>();
@@ -87,7 +87,7 @@ class ClassesGameTest {
     game.select("Läge");
     game.press("Right");
     assertEquals("Lopp", game.value("Läge"));
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     for (int press = 0; press < 5; press++) {
       game.press("Right");
     }
@@ -103,7 +103,7 @@ class ClassesGameTest {
     for (int c = 0; c < 4; c++) {
       GameSessionTest.Game game = new GameSessionTest.Game();
       game.press("Enter");
-      game.selectNth("   skepp och utrustning", 1);
+      game.selectNth("skepp", 1);
       for (int press = 0; press < 5 * c; press++) {
         game.press("Right");
       }
@@ -127,10 +127,10 @@ class ClassesGameTest {
     game.press("Enter");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    game.selectNth("   liv", 1);
+    game.selectNth("liv", 1);
     game.press("Left");
     game.press("Left");
-    game.selectNth("   skepp och utrustning", 1);
+    game.selectNth("skepp", 1);
     for (int press = 0; press < 10; press++) {
       game.press("Right");
     }

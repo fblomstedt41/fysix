@@ -11,7 +11,7 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
-import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
@@ -21,8 +21,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Text drawn over the world stands on a backdrop that keeps it readable whatever is drawn under it
  * (FX_R16.20, docs/adr/0103): the pause and the results over a match, the players' displays and the
- * panel of a test play. Each line is measured where the painters place it ({@link ScreenLayout},
- * {@link TextMetrics}), and the backdrop must cover it and be drawn before it.
+ * panel of a test play. Each line is measured where it is drawn: a menu's as the game composes it
+ * (docs/adr/0125), a display's where the painters place it ({@link ScreenLayout}, {@link
+ * TextMetrics}); the backdrop must cover it and be drawn before it.
  */
 class TextBackdropTest {
 
@@ -39,34 +40,13 @@ class TextBackdropTest {
     };
   }
 
-  private static List<float[]> menuBoxes(MenuScreen menu, ScreenLayout.Menu at) {
+  /** The boxes of a menu's texts, where the game draws them (docs/adr/0125). */
+  private static List<float[]> menuBoxes(InterfaceDrawing drawing) {
     List<float[]> boxes = new ArrayList<>();
-    float titleHeight = TextMetrics.LINE_HEIGHT * at.titleScale();
-    boxes.add(box(at.left(), at.titleTop(), menu.title(), at.titleScale(), titleHeight));
-    for (int r = 0; r < menu.rows().size(); r++) {
+    for (InterfaceDrawing.Text text : drawing.texts()) {
       boxes.add(
-          box(
-              at.left(),
-              at.rowTop(r),
-              "> " + menu.rows().get(r).label(),
-              at.scale(),
-              at.lineHeight()));
-      boxes.add(
-          box(
-              at.valueLeft(),
-              at.rowTop(r),
-              menu.rows().get(r).value(),
-              at.scale(),
-              at.lineHeight()));
+          new float[] {text.left(), text.bottom(), text.right(), text.top() + RISE * text.scale()});
     }
-    for (int l = 0; l < menu.lines().size(); l++) {
-      float top = at.lineTop(menu.rows().size(), l);
-      boxes.add(box(at.left(), top, menu.lines().get(l), at.scale(), at.lineHeight()));
-    }
-    for (int s = 0; s < menu.side().size(); s++) {
-      boxes.add(box(at.sideLeft(), at.rowTop(s), menu.side().get(s), at.scale(), at.lineHeight()));
-    }
-    boxes.add(box(at.left(), at.helpTop(), menu.help(), at.scale(), at.lineHeight()));
     return boxes;
   }
 
@@ -188,14 +168,13 @@ class TextBackdropTest {
       }
       assertTrue(game.session.matchVisible(), screen + " is shown over the match");
       for (int[] window : ScreenFit.WINDOWS) {
-        MenuScreen menu = game.session.menu(window[0], window[1]);
-        ScreenLayout.Menu at = new ScreenLayout.Menu(window[0], window[1], size);
+        InterfaceDrawing drawing = game.session.menuDrawing(window[0], window[1]);
         DrawList art = game.session.menuArt(window[0], window[1]);
         List<DrawList.Panel> panels = panels(art);
         assertFalse(panels.isEmpty(), screen + " has a backdrop");
         assertEquals(
             List.of(),
-            uncovered(panels, menuBoxes(menu, at)),
+            uncovered(panels, menuBoxes(drawing)),
             screen + " at " + size + ": text off the backdrop");
         panels.forEach(TextBackdropTest::readableOverWhite);
       }

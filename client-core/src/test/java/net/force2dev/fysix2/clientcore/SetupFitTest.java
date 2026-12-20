@@ -279,23 +279,29 @@ class SetupFitTest {
     }
     List<String> whole = game.session.menu().lines();
     assertTrue(whole.size() >= 4, whole.toString());
-    List<String> board = game.session.menu(1280, 230).lines();
+    // The lowest window with room for a board of three lines (since the cockpit look's taller
+    // title and rows, docs/adr/0125, a little higher than 230).
+    int boardHeight = 200;
+    while (boardHeight < 400 && game.session.menu(1280, boardHeight).lines().size() != 3) {
+      boardHeight += 2;
+    }
+    List<String> board = game.session.menu(1280, boardHeight).lines();
     assertEquals(
         List.of("(" + (whole.size() - 1) + " rader ovanför)", whole.get(whole.size() - 1), ""),
         board,
         "a board of three lines");
     for (int p = 0; p < whole.size() - 1; p++) {
-      game.session.menu(1280, 230);
+      game.session.menu(1280, boardHeight);
       game.press("Up");
     }
     assertEquals(
         List.of("", whole.get(0), "(" + (whole.size() - 1) + " rader nedanför)"),
-        game.session.menu(1280, 230).lines(),
+        game.session.menu(1280, boardHeight).lines(),
         "read back to the first line");
     // In the smallest window the board holds the whole briefing: the setup may count lines it
     // leaves out, but before the mission starts the player has been shown every word.
     assertEquals(whole, game.session.menu(1024, 640).lines(), "the whole briefing on the board");
-    assertEquals(List.of(), listFaults(game.session.menu(1280, 230), 1280, 230));
+    assertEquals(List.of(), listFaults(game.session.menu(1280, boardHeight), 1280, boardHeight));
   }
 
   /** The file a tester copies into the game's folder to have every mission open. */

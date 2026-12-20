@@ -6,19 +6,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
+import net.force2dev.fysix2.clientcore.internal.MenuLooks;
 
 /**
  * Measures where the interface's text lands in a window (docs/adr/0070, addendum 2026-12-03): each
- * line of a menu or a display is placed where the painters place it ({@link ScreenLayout}) and
- * measured in the interface's font ({@link TextMetrics}), and what passes an edge, reaches the key
- * help or reaches the column beside it is named; so is what the logic cut with "..." (FX_R16.18,
- * docs/adr/0103 and its addendum of 2026-12-11). What the logic leaves for the player to read on to
- * is counted by {@link #above} and {@link #below}. It covers what the logic hands the painters as
- * lines of text. It does not cover the editor's window, whose widgets libGDX lays out, nor the
- * shapes drawn in the world.
+ * line of a menu is measured where the composer places it and in its face (docs/adr/0125), each
+ * line of a display where the painters place it ({@link ScreenLayout}, {@link TextMetrics}), and
+ * what passes an edge, reaches the key help or overlaps another text is named; so is what the logic
+ * cut with "..." (FX_R16.18, docs/adr/0103 and its addendum of 2026-12-11). What the logic leaves
+ * for the player to read on to is counted by {@link #above} and {@link #below}. It covers what the
+ * logic hands the painters as lines of text. It does not cover the editor's window, whose widgets
+ * libGDX lays out, nor the shapes drawn in the world.
  */
 final class ScreenFit {
 
@@ -52,68 +54,49 @@ final class ScreenFit {
   }
 
   /**
-   * What of a menu does not fit a window, at a text size.
+   * What of a menu does not fit a window, at a text size: the menu is composed as the game draws it
+   * (docs/adr/0125), and each of its texts is measured in its face where it is placed. A text that
+   * passes an edge of the window, one other than the key help's that reaches down to the key help,
+   * two texts that overlap, and a text the logic cut are named.
    *
    * @return a line for each fault; empty when everything fits
    */
   static List<String> faults(MenuScreen menu, int width, int height, double textScale) {
     ScreenLayout.Menu at = new ScreenLayout.Menu(width, height, textScale);
+    InterfaceDrawing drawing = MenuLooks.draw(menu, width, height, textScale);
     List<String> faults = new ArrayList<>();
     float floor = at.helpTop() + RISE * at.scale();
-    float titleRight = at.left() + TextMetrics.width(menu.title()) * at.titleScale();
-    if (titleRight > width) {
-      faults.add("the title passes the right edge: " + menu.title());
+    List<InterfaceDrawing.Text> texts = drawing.texts();
+    for (InterfaceDrawing.Text text : texts) {
+      String what = "\"" + text.text() + "\"";
+      if (text.left() < 0 || text.right() > width) {
+        faults.add(what + " passes the window's side: " + text.left() + " to " + text.right());
+      }
+      if (text.top() + RISE * text.scale() > height || text.bottom() < 0) {
+        faults.add(what + " passes the window's top or bottom");
+      }
+      boolean help = text.top() <= at.helpTop() + 0.5f;
+      if (!help && text.bottom() < floor) {
+        faults.add(what + " reaches the key help");
+      }
+      addShortened(faults, what, text.text());
     }
-    boolean beside = !menu.side().isEmpty();
-    for (int r = 0; r < menu.rows().size(); r++) {
-      String label = "> " + menu.rows().get(r).label();
-      String value = menu.rows().get(r).value();
-      if (at.rowTop(r) - at.lineHeight() < floor) {
-        faults.add("row " + r + " reaches the key help: " + label);
+    for (int i = 0; i < texts.size(); i++) {
+      for (int j = i + 1; j < texts.size(); j++) {
+        if (overlap(texts.get(i), texts.get(j))) {
+          faults.add("\"" + texts.get(i).text() + "\" and \"" + texts.get(j).text() + "\" overlap");
+        }
       }
-      if (!value.isEmpty() && right(at.left(), label, at) > at.valueLeft()) {
-        faults.add("row " + r + "'s label reaches its value: " + label);
-      }
-      addShortened(faults, "row " + r + "'s label", menu.rows().get(r).label());
-      addShortened(faults, "row " + r + "'s value", value);
-      if (right(at.labelLeft(), menu.rows().get(r).label(), at) > width) {
-        faults.add("row " + r + "'s label passes the right edge: " + label);
-      }
-      float edge = beside ? at.sideLeft() : width;
-      if (right(at.valueLeft(), value, at) > edge) {
-        faults.add("row " + r + "'s value passes " + (beside ? "into the side text" : "the edge"));
-      }
-    }
-    if (menu.side().size() > menu.rows().size() && !menu.lines().isEmpty()) {
-      faults.add("the text beside the rows goes on beside the text under them");
-    }
-    for (int s = 0; s < menu.side().size(); s++) {
-      String line = menu.side().get(s);
-      addShortened(faults, "side line " + s, line);
-      if (at.rowTop(s) - at.lineHeight() < floor) {
-        faults.add("side line " + s + " reaches the key help: " + line);
-      }
-      if (right(at.sideLeft(), line, at) > width) {
-        faults.add("side line " + s + " passes the right edge: " + line);
-      }
-    }
-    for (int l = 0; l < menu.lines().size(); l++) {
-      String line = menu.lines().get(l);
-      if (line.isEmpty()) {
-        continue;
-      }
-      addShortened(faults, "line " + l, line);
-      if (at.lineTop(menu.rows().size(), l) - at.lineHeight() < floor) {
-        faults.add("line " + l + " reaches the key help: " + line);
-      }
-      if (right(at.left(), line, at) > width) {
-        faults.add("line " + l + " passes the right edge: " + line);
-      }
-    }
-    if (right(at.left(), menu.help(), at) > width) {
-      faults.add("the key help passes the right edge: " + menu.help());
     }
     return faults;
+  }
+
+  /** Whether two texts' lines overlap: each from its top down a line's height, as wide as drawn. */
+  private static boolean overlap(InterfaceDrawing.Text a, InterfaceDrawing.Text b) {
+    return a.left() < b.right()
+        && b.left() < a.right()
+        && a.bottom() < b.top()
+        && b.bottom() < a.top();
   }
 
   /**
@@ -201,10 +184,6 @@ final class ScreenFit {
     if (fault != null) {
       faults.add(fault);
     }
-  }
-
-  private static float right(float left, String text, ScreenLayout.Menu at) {
-    return left + TextMetrics.width(text) * at.scale();
   }
 
   /**
