@@ -42,7 +42,8 @@ public final class HudLooks {
         "Bomber",
         3,
         4,
-        "Massa 13.5   Acceleration 163",
+        13.5,
+        163,
         5);
   }
 
@@ -61,7 +62,7 @@ public final class HudLooks {
     return HudLook.draw(
         blocks,
         read(gauges),
-        new HudLook.Names("Skrov", "Sköld", "Energi", "Bränsle", "Fart"),
+        new HudLook.Names("Skrov", "Sköld", "Energi", "Bränsle", "Fart", "Massa", "Acceleration"),
         width,
         height,
         textScale,

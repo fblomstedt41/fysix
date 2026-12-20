@@ -70,6 +70,7 @@ class TextWalkTest {
           "hud.hullSectors",
           "hud.energyFuel",
           "hud.speedWeapon",
+          "hud.load",
           "hud.kit",
           "hud.kitOnly");
 

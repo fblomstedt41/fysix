@@ -276,6 +276,8 @@
     "hud.gauge.energy" : "Energi",
     "hud.gauge.fuel" : "Bränsle",
     "hud.gauge.speed" : "Fart",
+    "hud.gauge.mass" : "Massa",
+    "hud.gauge.acceleration" : "Acceleration",
     "hud.finished" : "I mål på {0} s",
     "hud.gate" : "Port {0} av {1}   Tid {2} s",
     "hud.lives" : "Liv {0}   Mål: sista skepp kvar",

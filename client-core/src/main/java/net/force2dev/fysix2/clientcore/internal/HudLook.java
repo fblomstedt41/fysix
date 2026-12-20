@@ -36,8 +36,12 @@ final class HudLook {
   /** The header's height. */
   private static final float HEADER = 24f;
 
-  /** The height of the dials' part, with their names and the load under them. */
-  private static final float DIALS = 102f;
+  /**
+   * The least size of any text of a display, as a share of the text's size: about 10.8 px at the
+   * standard size, under which the faces' small letters run into each other (the image review's B1,
+   * docs/waves/W9/bilder-runda-4.md).
+   */
+  private static final float LEAST = 0.72f;
 
   /** A display's width when it has dials. */
   private static final float CARD = 280f;
@@ -74,20 +78,22 @@ final class HudLook {
    * How many lines more than its text a display's panel takes, rounded up: what a mission's lines
    * leave room for.
    */
-  static final int FRAME_LINES = 2;
+  static final int FRAME_LINES = 3;
 
   private HudLook() {}
 
   /**
-   * How wide a line of a display may be to fit in its panel: the layout's room, less the panel's
-   * room inside.
+   * How wide a line of a display may be to fit in its panel: on the right the layout's room, the
+   * panel as wide and its inside; on the left the layout's room less the panel's inside.
    *
    * @param layout the displays' layout in the pane
    * @param corner the display's corner
    * @return the width at the standard size, as {@link TextMetrics#width} counts
    */
   static double room(ScreenLayout.Hud layout, int corner) {
-    return Math.max(0, layout.room(corner) - 2 * PAD);
+    // On the right a panel is as wide as the layout's room and its inside; on the left, the room
+    // reaches across the pane, and the panel's inside comes off it.
+    return corner % 2 == 1 ? layout.room(corner) : Math.max(0, layout.room(corner) - 2 * PAD);
   }
 
   /**
@@ -110,7 +116,8 @@ final class HudLook {
    * @param rounds the name of the second weapon's rounds; empty when it has none
    * @param roundsLeft rounds left
    * @param roundsMost the magazine
-   * @param load the line with the mass and the acceleration
+   * @param mass what the ship weighs now
+   * @param acceleration what the engine makes of it
    * @param covers how many of the display's lines after the name the dials stand for
    */
   record Gauges(
@@ -129,7 +136,8 @@ final class HudLook {
       String rounds,
       int roundsLeft,
       int roundsMost,
-      String load,
+      double mass,
+      double acceleration,
       int covers) {
 
     /** Copies the list. */
@@ -146,8 +154,17 @@ final class HudLook {
    * @param energy the energy
    * @param fuel the fuel
    * @param speed the speed
+   * @param mass the mass
+   * @param acceleration the acceleration
    */
-  record Names(String hull, String shield, String energy, String fuel, String speed) {}
+  record Names(
+      String hull,
+      String shield,
+      String energy,
+      String fuel,
+      String speed,
+      String mass,
+      String acceleration) {}
 
   /**
    * The displays of a pane.
@@ -217,11 +234,11 @@ final class HudLook {
    */
   private static float[] frame(
       HudBlock block, Gauges gauges, int width, int height, float u, float s) {
-    float wide = (gauges != null ? CARD : ScreenLayout.Hud.BLOCK_WIDTH) * u;
+    float wide = gauges != null ? CARD * u : ScreenLayout.Hud.BLOCK_WIDTH * s + 2 * PAD * u;
     for (String line : rest(block, gauges)) {
       wide = Math.max(wide, TextMetrics.width(line) * s + 2 * PAD * u);
     }
-    float high = (2 * PAD + HEADER + (gauges != null ? DIALS : 0)) * u;
+    float high = (2 * PAD + HEADER) * u + (gauges != null ? Dials.of(u, s).height() : 0);
     high += rest(block, gauges).size() * TextMetrics.LINE_HEIGHT * s;
     float margin = ScreenLayout.Hud.MARGIN * s;
     float left = block.corner() % 2 == 1 ? width - margin - wide : margin;
@@ -270,7 +287,7 @@ final class HudLook {
     float speedWidth = 0;
     if (gauges != null) {
       String speed = caps(names.speed() + " " + Texts.number(gauges.speed(), 0));
-      float size = 0.68f * s;
+      float size = Math.max(LEAST * sheet.textScale, 0.68f * s);
       speedWidth = width(TextMetrics.Face.HEADING, speed, size);
       sheet.text(
           speed,
@@ -287,7 +304,7 @@ final class HudLook {
         name,
         in,
         y,
-        fit(TextMetrics.Face.HEADING, name, 0.92f * s, room, 0.6f * s),
+        fit(TextMetrics.Face.HEADING, name, 0.92f * s, room, LEAST * sheet.textScale),
         TextMetrics.Face.HEADING,
         block.lineColour(0),
         1f);
@@ -295,7 +312,7 @@ final class HudLook {
     Strokes.line(sheet.thin, in, y + 3 * s, right, y + 3 * s, block.colour(), 0.3f);
     if (gauges != null) {
       dials(sheet, block, gauges, names, left, y, right);
-      y -= DIALS * s;
+      y -= Dials.of(s, sheet.textScale).height();
     }
     List<String> rest = rest(block, gauges);
     for (int i = 0; i < rest.size(); i++) {
@@ -311,93 +328,107 @@ final class HudLook {
     }
   }
 
-  /** The two dials, what stands beside them, and the load under them. */
-  private static void dials(
-      Sheet sheet, HudBlock block, Gauges g, Names names, float left, float top, float right) {
-    float s = sheet.scale;
-    float r = RADIUS * s;
-    float cy = top - 8 * s - r;
-    float first = left + (PAD + 8) * s + r;
-    float second = first + 2 * r + 22 * s;
-    dial(
-        sheet,
-        first,
-        cy,
-        share(g.hull(), g.hullMost()),
-        block.colour(),
-        g.hull(),
-        caps(names.hull()),
-        caps(names.shield()));
-    if (g.sectors().isEmpty()) {
-      ring(sheet, first, cy, share(g.shield(), g.shieldMost()), g.shield());
-    } else {
-      sectors(sheet, first, cy, g);
+  /**
+   * The sizes of the dials' part: its texts never under {@link #LEAST} of the text's size, so that
+   * their letters stand whole and apart, and its rows placed by those sizes.
+   */
+  private record Dials(
+      float r, float number, float small, float label, float column, float height) {
+
+    static Dials of(float u, float s) {
+      float least = LEAST * s;
+      float r = RADIUS * u;
+      float number = Math.max(least, 1.0f * u);
+      float small = Math.max(least, 0.6f * u);
+      float label = Math.max(least, 0.55f * u);
+      float column = Math.max(least, 0.8f * u);
+      float line = TextMetrics.LINE_HEIGHT;
+      // As high as the dials with their names, or the five lines beside them if those are higher.
+      float height =
+          Math.max(8 * u + 2 * r + 2 * u + 2 * line * label + 3 * u, 6 * u + 5 * line * column);
+      return new Dials(r, number, small, label, column, height);
     }
-    dial(
-        sheet,
-        second,
-        cy,
-        share(g.energy(), g.energyMost()),
-        block.colour(),
-        g.energy(),
-        caps(names.energy()),
-        caps(names.fuel()));
-    ring(sheet, second, cy, share(g.fuel(), g.fuelMost()), g.fuel());
-    // Beside the dials: the weapon, the equipment, the rounds.
-    float x = left + BESIDE * s;
-    float room = right - x;
-    String weapon = caps(g.weapon());
-    sheet.text(
-        weapon,
-        x,
-        top - 6 * s,
-        fit(TextMetrics.Face.HEADING, weapon, 0.62f * s, room, 0.4f * s),
-        TextMetrics.Face.HEADING,
-        Palette.WHITE,
-        0.9f);
-    String kit = caps(g.kit());
-    sheet.text(
-        kit,
-        x,
-        top - 25 * s,
-        fit(TextMetrics.Face.HEADING, kit, 0.56f * s, room, 0.4f * s),
-        TextMetrics.Face.HEADING,
-        Palette.WHITE,
-        0.7f);
-    if (!g.rounds().isEmpty()) {
-      rounds(sheet, block, g, x, top - 44 * s, room);
+
+    /** The middle of the dials, under the part's top. */
+    float middle(float top, float u) {
+      return top - 8 * u - r;
     }
-    // Under the dials, small: what the ship weighs and what the engine makes of it (FX_R03.05).
-    float in = left + PAD * s;
-    sheet.text(
-        g.load(),
-        in,
-        top - 88 * s,
-        fit(TextMetrics.Face.BODY, g.load(), 0.7f * s, right - in, 0.4f * s),
-        TextMetrics.Face.BODY,
-        Palette.WHITE,
-        0.6f);
+
+    /** The top of the dials' first name. */
+    float labelTop(float top, float u) {
+      return middle(top, u) - r - 2 * u;
+    }
   }
 
-  /** A dial: its track, its share lit, its marks, its number and its name. */
+  /** The two dials and what stands beside them. */
+  private static void dials(
+      Sheet sheet, HudBlock block, Gauges g, Names names, float left, float top, float right) {
+    float u = sheet.scale;
+    Dials d = Dials.of(u, sheet.textScale);
+    float cy = d.middle(top, u);
+    float first = left + (PAD + 8) * u + d.r();
+    float second = first + 2 * d.r() + 22 * u;
+    float labelTop = d.labelTop(top, u);
+    dial(sheet, d, first, cy, share(g.hull(), g.hullMost()), block.colour(), g.hull());
+    labels(sheet, d, first, labelTop, caps(names.hull()), caps(names.shield()));
+    if (g.sectors().isEmpty()) {
+      ring(sheet, d, first, cy, share(g.shield(), g.shieldMost()), g.shield());
+    } else {
+      sectors(sheet, d, first, cy, g);
+    }
+    dial(sheet, d, second, cy, share(g.energy(), g.energyMost()), block.colour(), g.energy());
+    labels(sheet, d, second, labelTop, caps(names.energy()), caps(names.fuel()));
+    ring(sheet, d, second, cy, share(g.fuel(), g.fuelMost()), g.fuel());
+    // Beside the dials, in the body's face, which keeps small letters apart: the weapon, the
+    // equipment, the rounds, and what the ship weighs and what the engine makes of it (FX_R03.05).
+    float x = left + BESIDE * u;
+    float room = right - x;
+    float line = TextMetrics.LINE_HEIGHT * d.column();
+    float y = top - 4 * u;
+    column(sheet, g.weapon(), x, y, d.column(), room, 0.95f);
+    y -= line;
+    column(sheet, g.kit(), x, y, d.column(), room, 0.8f);
+    y -= line;
+    if (!g.rounds().isEmpty()) {
+      rounds(sheet, block, g, d, x, y, room);
+      y -= line;
+    }
+    column(sheet, names.mass() + " " + Texts.number(g.mass(), 1), x, y, d.column(), room, 0.65f);
+    y -= line;
+    column(
+        sheet,
+        names.acceleration() + " " + Texts.number(g.acceleration(), 0),
+        x,
+        y,
+        d.column(),
+        room,
+        0.65f);
+  }
+
+  private static void column(
+      Sheet sheet, String text, float x, float top, float size, float room, float strength) {
+    sheet.text(
+        text,
+        x,
+        top,
+        fit(TextMetrics.Face.BODY, text, size, room, LEAST * sheet.textScale),
+        TextMetrics.Face.BODY,
+        Palette.WHITE,
+        strength);
+  }
+
+  /** A dial: its track, its share lit, its marks and its number. */
   private static void dial(
-      Sheet sheet,
-      float cx,
-      float cy,
-      double share,
-      Palette colour,
-      double value,
-      String outer,
-      String inner) {
-    float s = sheet.scale;
-    float r = RADIUS * s;
+      Sheet sheet, Dials d, float cx, float cy, double share, Palette colour, double value) {
+    float u = sheet.scale;
+    float r = d.r();
     Strokes.arc(sheet.thin, cx, cy, r, 225, -45, Palette.WHITE, 0.15f);
     Strokes.arc(
         sheet.thick, cx, cy, r, 225, 225 - 270 * share, share < LOW ? Palette.RED : colour, 0.95f);
     for (int t = 0; t <= 10; t++) {
       double a = Math.toRadians(225 - 27 * t);
-      float from = r + 3 * s;
-      float to = r + (t % 5 == 0 ? 7 : 5) * s;
+      float from = r + 3 * u;
+      float to = r + (t % 5 == 0 ? 7 : 5) * u;
       Strokes.line(
           sheet.thin,
           (float) (cx + from * Math.cos(a)),
@@ -409,24 +440,39 @@ final class HudLook {
     }
     String number = Texts.number(value, 0);
     float size =
-        fit(TextMetrics.Face.HEADING, number, 1.0f * s, 2 * (r - RING * s) - 2 * s, 0.5f * s);
+        fit(
+            TextMetrics.Face.HEADING,
+            number,
+            d.number(),
+            2 * (r - RING * u) - 2 * u,
+            LEAST * sheet.textScale);
     sheet.text(
         number,
         cx - width(TextMetrics.Face.HEADING, number, size) / 2,
-        cy + 11 * s,
+        numberTop(d, cy),
         size,
         TextMetrics.Face.HEADING,
         Palette.WHITE,
         1f);
-    // Under the dial its names, the outer ring's over the inner's, each as its ring is drawn.
-    label(sheet, outer, cx, cy - r - 3 * s, r, Palette.WHITE, 0.7f);
-    label(sheet, inner, cx, cy - r - 13 * s, r, Palette.SOLID, 0.95f);
+  }
+
+  /** The top of a dial's number: its letters about the dial's middle. */
+  private static float numberTop(Dials d, float cy) {
+    return cy + 0.6f * TextMetrics.LINE_HEIGHT * d.number();
+  }
+
+  /** Under a dial its names, the outer ring's over the inner's, each as its ring is drawn. */
+  private static void labels(
+      Sheet sheet, Dials d, float cx, float top, String outer, String inner) {
+    label(sheet, d, outer, cx, top, Palette.WHITE, 0.75f);
+    label(sheet, d, inner, cx, top - TextMetrics.LINE_HEIGHT * d.label(), Palette.SOLID, 0.95f);
   }
 
   private static void label(
-      Sheet sheet, String name, float cx, float top, float r, Palette colour, float strength) {
-    float s = sheet.scale;
-    float size = fit(TextMetrics.Face.HEADING, name, 0.55f * s, 2 * r + 16 * s, 0.4f * s);
+      Sheet sheet, Dials d, String name, float cx, float top, Palette colour, float strength) {
+    float u = sheet.scale;
+    float size =
+        fit(TextMetrics.Face.HEADING, name, d.label(), 2 * d.r() + 20 * u, LEAST * sheet.textScale);
     sheet.text(
         name,
         cx - width(TextMetrics.Face.HEADING, name, size) / 2,
@@ -438,9 +484,8 @@ final class HudLook {
   }
 
   /** A dial's inner ring with its share lit, and its number small under the dial's. */
-  private static void ring(Sheet sheet, float cx, float cy, double share, double value) {
-    float s = sheet.scale;
-    float r = (RADIUS - RING) * s;
+  private static void ring(Sheet sheet, Dials d, float cx, float cy, double share, double value) {
+    float r = d.r() - RING * sheet.scale;
     Strokes.arc(sheet.thin, cx, cy, r, 225, -45, Palette.WHITE, 0.12f);
     Strokes.arc(
         sheet.thick,
@@ -451,16 +496,15 @@ final class HudLook {
         225 - 270 * share,
         share < LOW ? Palette.RED : Palette.SOLID,
         0.9f);
-    inner(sheet, cx, cy, value);
+    inner(sheet, d, cx, cy, value);
   }
 
   /**
    * A shield in directions round a dial's middle: four arcs, the front up, the left to the left,
    * each lit from its middle out as far as its part is full (FX_R06.11, docs/adr/0114).
    */
-  private static void sectors(Sheet sheet, float cx, float cy, Gauges g) {
-    float s = sheet.scale;
-    float r = (RADIUS - RING) * s;
+  private static void sectors(Sheet sheet, Dials d, float cx, float cy, Gauges g) {
+    float r = d.r() - RING * sheet.scale;
     double total = 0;
     for (int part = 0; part < g.sectors().size(); part++) {
       double middle = 90 + 90 * part;
@@ -477,17 +521,17 @@ final class HudLook {
           0.9f);
       total += g.sectors().get(part);
     }
-    inner(sheet, cx, cy, total / Math.max(1, g.sectors().size()));
+    inner(sheet, d, cx, cy, total / Math.max(1, g.sectors().size()));
   }
 
-  private static void inner(Sheet sheet, float cx, float cy, double value) {
-    float s = sheet.scale;
+  /** The inner ring's number, just under the dial's. */
+  private static void inner(Sheet sheet, Dials d, float cx, float cy, double value) {
     String number = Texts.number(value, 0);
-    float size = 0.6f * s;
+    float size = d.small();
     sheet.text(
         number,
         cx - width(TextMetrics.Face.HEADING, number, size) / 2,
-        cy - 8 * s,
+        numberTop(d, cy) - TextMetrics.LINE_HEIGHT * d.number(),
         size,
         TextMetrics.Face.HEADING,
         Palette.SOLID,
@@ -496,34 +540,26 @@ final class HudLook {
 
   /** The second weapon's rounds: their name and a mark for each, hollow for those spent. */
   private static void rounds(
-      Sheet sheet, HudBlock block, Gauges g, float x, float top, float room) {
-    float s = sheet.scale;
-    String name = caps(g.rounds());
-    float size = 0.5f * s;
-    float nameWidth = width(TextMetrics.Face.HEADING, name, size);
-    float step = 10 * s;
+      Sheet sheet, HudBlock block, Gauges g, Dials d, float x, float top, float room) {
+    float u = sheet.scale;
+    String name = g.rounds();
+    float size = d.column();
+    float nameWidth = width(TextMetrics.Face.BODY, name, size);
+    float step = 10 * u;
     float marks = Math.min(g.roundsMost(), MOST_MARKS);
-    if (g.roundsMost() > MOST_MARKS || nameWidth + 6 * s + marks * step > room) {
-      String told = name + " " + g.roundsLeft();
-      sheet.text(
-          told,
-          x,
-          top,
-          fit(TextMetrics.Face.HEADING, told, size, room, 0.35f * s),
-          TextMetrics.Face.HEADING,
-          Palette.WHITE,
-          0.7f);
+    if (g.roundsMost() > MOST_MARKS || nameWidth + 10 * u + marks * step > room) {
+      column(sheet, name + " " + g.roundsLeft(), x, top, size, room, 0.8f);
       return;
     }
-    sheet.text(name, x, top, size, TextMetrics.Face.HEADING, Palette.WHITE, 0.6f);
-    float mx = x + nameWidth + 6 * s + 4 * s;
-    float my = top - 5 * s;
+    sheet.text(name, x, top, size, TextMetrics.Face.BODY, Palette.WHITE, 0.8f);
+    float mx = x + nameWidth + 10 * u;
+    float my = top - 0.32f * TextMetrics.LINE_HEIGHT * size;
     for (int i = 0; i < g.roundsMost(); i++) {
       sheet.thin.add(
           new DrawList.Disc(
               mx + i * step,
               my,
-              3.5f * s,
+              3.5f * u,
               i < g.roundsLeft(),
               block.colour(),
               i < g.roundsLeft() ? 0.95f : 0.4f));

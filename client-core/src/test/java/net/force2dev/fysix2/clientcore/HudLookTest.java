@@ -74,15 +74,16 @@ class HudLookTest {
             "SKÖLD",
             "ENERGI",
             "BRÄNSLE",
-            "KANON (ENERGI)",
-            "EFTERBRÄNNARE",
-            "BOMBER",
-            "Massa 13.5   Acceleration 163",
+            "Kanon (energi)",
+            "Efterbrännare",
+            "Bomber",
+            "Massa 13.5",
+            "Acceleration 163",
             "Liv 3   Mål: sista skepp kvar")) {
       assertTrue(texts.contains(shown), shown + " in " + texts);
     }
     // The lines the dials say are not written out as well.
-    for (String said : LINES.subList(1, 4)) {
+    for (String said : LINES.subList(1, 6)) {
       assertFalse(texts.contains(said), said + " written beside its dial");
     }
     assertEquals(4, lit(drawing).size(), "the hull, the shield, the energy and the fuel lit");

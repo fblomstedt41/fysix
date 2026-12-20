@@ -101,3 +101,27 @@ The rounded frames and grounds, the lines and the arcs are in `clientcore.intern
 - The lines shared by every display of the shared view, such as a team score, still stand in each display. They are not yet gathered in one place.
 - The radar and the map view are not changed here. They follow in the plan's step 5.
 - FX_R16.01 is unchanged: the display still shows all it names. Whether it reads well in play, and looks good, is the customer's to judge (`docs/waves/W9/grindrapport.md`).
+
+## Addendum, 2026-12-20: the image review's B1
+
+The image review of this change (`docs/waves/W9/bilder-runda-4.md`) rejected 28 of the 29 changed images, all for one finding, B1. The display's smallest texts stood at 6 to 9 px, where letters and digits ran into each other. "ENERGI" read "ENERG", and at the crowded size a fuel of 180 read "190". The review approved `game-team-results`, which has no display.
+
+What changes:
+
+- **No text of a display is smaller than 0.72 of the text's size** (`HudLook.LEAST`), about 10.8 px at the standard size, at the crowded size too. Texts too wide for their place at that size are made no smaller.
+- **The texts beside the dials are in the body's face**, which keeps small letters apart, and as written, not in capitals:
+  - the weapon;
+  - the equipment;
+  - the rounds with their marks;
+  - the mass;
+  - the acceleration.
+
+  The dials' names and numbers stay in the headings' face, at 0.72 of the text's size or more.
+- **The mass and the acceleration stand on lines of their own beside the dials**, not as one line under them. So a crowded panel is no higher than before. The line `hud.load` is said by the dials' part now, as the other five are, and is not written out. New texts, in both languages: `hud.gauge.mass` and `hud.gauge.acceleration`.
+- **The dials' part is laid out from its texts' sizes** (`HudLook.Dials`). Its height is whichever is higher: the dials with their two names, or the five lines beside them.
+  - At the standard size it is about 93 px.
+  - At the crowded size it is about 80 px.
+- **A mission's lines leave three lines for the frame** (`FRAME_LINES`), not two.
+- **On the right, a line may be as wide as the layout's room**, 230 px, and a panel without dials is that wide plus its inside. So the test play's panel cuts no more than before. The review's N1 had found an event name cut in it.
+
+`HudLookTest` reads the column's texts as they are now written. `TextWalkTest` counts `hud.load` among the lines the dials say.

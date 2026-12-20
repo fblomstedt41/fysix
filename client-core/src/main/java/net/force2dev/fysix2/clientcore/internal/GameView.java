@@ -1538,8 +1538,8 @@ public final class GameView {
         rounds ? roundsName(secondId, texts) : "",
         rounds ? status.rounds().get(second) : 0,
         rounds ? flies.magazine(secondId) : 0,
-        texts.format(
-            "hud.load", Texts.number(status.mass(), 1), Texts.number(status.acceleration(), 0)),
+        status.mass(),
+        status.acceleration(),
         HUD_GAUGE_LINES);
   }
 
@@ -1550,7 +1550,9 @@ public final class GameView {
         texts.get("hud.gauge.shield"),
         texts.get("hud.gauge.energy"),
         texts.get("hud.gauge.fuel"),
-        texts.get("hud.gauge.speed"));
+        texts.get("hud.gauge.speed"),
+        texts.get("hud.gauge.mass"),
+        texts.get("hud.gauge.acceleration"));
   }
 
   /**

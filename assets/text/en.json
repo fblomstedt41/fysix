@@ -276,6 +276,8 @@
     "hud.gauge.energy" : "Energy",
     "hud.gauge.fuel" : "Fuel",
     "hud.gauge.speed" : "Speed",
+    "hud.gauge.mass" : "Mass",
+    "hud.gauge.acceleration" : "Acceleration",
     "hud.finished" : "Finished in {0} s",
     "hud.gate" : "Gate {0} of {1}   Time {2} s",
     "hud.lives" : "Lives {0}   Last ship wins",
