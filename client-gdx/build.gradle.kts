@@ -29,6 +29,19 @@ tasks.test {
 
 // Renders the probe scenes through the real pipeline in a hidden window and writes PNG files.
 // It runs outside the test worker because GLFW must own the first thread on macOS.
+// Writes the advance tables of TextMetrics for a font file, as FreeType reads it (docs/adr/0124):
+// ./gradlew :client-gdx:fontTable -Pfont=fonts/Audiowide-Regular.ttf -Pdigits
+tasks.register<JavaExec>("fontTable") {
+  description = "Writes TextMetrics' advance tables for a font: -Pfont=<file under assets> [-Pdigits]."
+  group = "help"
+  classpath = sourceSets.test.get().runtimeClasspath
+  mainClass = "net.force2dev.fysix2.client.gdx.FontTable"
+  args(assetsDir.asFile.absolutePath, (findProperty("font") ?: "fonts/TitilliumWeb-SemiBold.ttf").toString())
+  if (findProperty("digits") != null) {
+    args("digits")
+  }
+}
+
 val renderProbe =
     tasks.register<JavaExec>("renderProbe") {
       description = "Renders the probe scenes to build/render for the render tests."

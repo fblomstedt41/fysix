@@ -25,7 +25,7 @@ final class Backdrops {
   private static final float PAD = 8f;
 
   /** How far above its top a line's letters may rise: the rings and dots of Å and Ö. */
-  private static final float RISE = 4f;
+  private static final float RISE = TextMetrics.rise(TextMetrics.Face.BODY);
 
   private Backdrops() {}
 

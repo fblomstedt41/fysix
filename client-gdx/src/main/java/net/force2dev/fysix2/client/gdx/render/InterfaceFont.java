@@ -12,17 +12,17 @@ import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 
 /**
- * The interface's font (FX_R16.17, docs/adr/0103), made by FreeType from its file at each size it
- * is drawn at, so that it is sharp at every size, and placed letter by letter by the advances of
- * {@link TextMetrics}, so that what the logic fits is what is drawn.
+ * One of the interface's two fonts (FX_R16.17, docs/adr/0103, docs/adr/0124), made by FreeType from
+ * its file at each size it is drawn at, so that it is sharp at every size, and placed letter by
+ * letter by the advances of {@link TextMetrics}, so that what the logic fits is what is drawn.
  */
 public final class InterfaceFont implements Disposable {
 
   /** How many sizes are kept made; the one used longest ago is freed first. */
   private static final int SIZES_KEPT = 8;
 
-  private final FreeTypeFontGenerator generator =
-      new FreeTypeFontGenerator(Gdx.files.internal(TextMetrics.FONT));
+  private final TextMetrics.Face face;
+  private final FreeTypeFontGenerator generator;
 
   private final Map<Integer, BitmapFont> sizes =
       new LinkedHashMap<>(16, 0.75f, true) {
@@ -36,8 +36,20 @@ public final class InterfaceFont implements Disposable {
         }
       };
 
-  /** Opens the font file. */
-  public InterfaceFont() {}
+  /** Opens the body's font file. */
+  public InterfaceFont() {
+    this(TextMetrics.Face.BODY);
+  }
+
+  /**
+   * Opens a face's font file.
+   *
+   * @param face the face
+   */
+  public InterfaceFont(TextMetrics.Face face) {
+    this.face = face;
+    this.generator = new FreeTypeFontGenerator(Gdx.files.internal(TextMetrics.font(face)));
+  }
 
   /**
    * The font made for a size of the interface's text.
@@ -54,7 +66,7 @@ public final class InterfaceFont implements Disposable {
     FreeTypeFontGenerator.FreeTypeFontParameter parameter =
         new FreeTypeFontGenerator.FreeTypeFontParameter();
     parameter.size = pixels;
-    parameter.characters = TextMetrics.LETTERS;
+    parameter.characters = TextMetrics.letters(face);
     // The letters are placed by the advances of TextMetrics, not by pairs.
     parameter.kerning = false;
     BitmapFont font = generator.generateFont(parameter);
@@ -71,15 +83,38 @@ public final class InterfaceFont implements Disposable {
    * @param scale the size, 1 for the standard size
    */
   public static void place(GlyphLayout layout, float scale) {
+    place(layout, scale, TextMetrics.Face.BODY);
+  }
+
+  /**
+   * Places a line's letters by a face's advances, as {@link #place(GlyphLayout, float)} does by the
+   * body's. In the headings' face, where every digit has the widest digit's advance, a narrower
+   * digit stands in the middle of its room.
+   *
+   * @param layout a layout of one line of text in the face's font
+   * @param scale the size, 1 for the standard size
+   * @param face the face
+   */
+  public static void place(GlyphLayout layout, float scale, TextMetrics.Face face) {
     for (GlyphLayout.GlyphRun run : layout.runs) {
       Array<BitmapFont.Glyph> glyphs = run.glyphs;
       FloatArray advances = run.xAdvances;
       if (glyphs.size == 0) {
         continue;
       }
-      advances.set(0, 0f);
-      for (int i = 1; i < glyphs.size; i++) {
-        advances.set(i, TextMetrics.advance((char) glyphs.get(i - 1).id) * scale);
+      // xAdvances[i] is how far letter i stands right of the one before it.
+      float carried = 0f;
+      for (int i = 0; i < glyphs.size; i++) {
+        BitmapFont.Glyph glyph = glyphs.get(i);
+        char letter = (char) glyph.id;
+        float extra = 0f;
+        if (face == TextMetrics.Face.HEADING && letter >= '0' && letter <= '9') {
+          float room = TextMetrics.advance(face, letter) * scale;
+          extra = Math.max(0f, room - glyph.xadvance) / 2f;
+        }
+        float before = i == 0 ? 0f : TextMetrics.advance(face, (char) glyphs.get(i - 1).id) * scale;
+        advances.set(i, before - carried + extra);
+        carried = extra;
       }
     }
   }
@@ -93,6 +128,7 @@ public final class InterfaceFont implements Disposable {
   public static BitmapFont standard() {
     FreeTypeFontGenerator generator =
         new FreeTypeFontGenerator(Gdx.files.internal(TextMetrics.FONT));
+    // The editor's panel keeps the body's font.
     try {
       FreeTypeFontGenerator.FreeTypeFontParameter parameter =
           new FreeTypeFontGenerator.FreeTypeFontParameter();

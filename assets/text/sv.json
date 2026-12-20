@@ -31,7 +31,7 @@
     "main.credits" : "Eftertexter",
     "credits.title" : "Eftertexter",
     "credits.game" : "Fysix 2: ett rymdspel där gravitationen är både hinder och verktyg, byggt efter Fysix.",
-    "credits.font" : "Typsnittet är Titillium Web av Accademia di Belle Arti di Urbino, under SIL Open Font License 1.1. Licensen följer med spelet i fonts/TitilliumWeb-OFL.txt.",
+    "credits.font" : "Typsnitten är Audiowide av Astigmatic, i rubrikerna, och Titillium Web av Accademia di Belle Arti di Urbino, i texten, båda under SIL Open Font License 1.1. Licenserna följer med spelet i fonts/Audiowide-OFL.txt och fonts/TitilliumWeb-OFL.txt.",
     "credits.libraries" : "Byggt med libGDX, gdx-freetype, gdx-controllers och VisUI (Apache License 2.0), LWJGL (BSD-licens) och Jackson (Apache License 2.0).",
     "credits.sound" : "Ljud och musik görs med kod i spelet.",
     "credits.freetype" : "Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.",

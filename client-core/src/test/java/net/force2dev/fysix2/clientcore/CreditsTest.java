@@ -40,8 +40,10 @@ class CreditsTest {
       for (String named :
           List.of(
               "Fysix 2",
+              "Audiowide",
               "Titillium Web",
               "SIL Open Font License 1.1",
+              "fonts/Audiowide-OFL.txt",
               "fonts/TitilliumWeb-OFL.txt",
               "libGDX",
               "LWJGL",
@@ -75,8 +77,9 @@ class CreditsTest {
           MenuScreen credits = game.session.menu(window[0], window[1]);
           for (int press = 0; press < 80; press++) {
             assertEquals(List.of(), ScreenFit.faults(credits, window[0], window[1], size), where);
+            // The text's lines in the order they are read; the one row, the way back, is not
+            // part of it, however far down it stands.
             credits.lines().forEach(seen::add);
-            credits.rows().forEach(row -> seen.add(row.label()));
             seen.removeIf(ScreenFit::marker);
             if (ScreenFit.below(credits) == 0) {
               break;

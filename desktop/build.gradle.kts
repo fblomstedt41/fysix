@@ -217,12 +217,14 @@ val packageInput by
       into(packageDir.map { it.dir("input") })
     }
 
-// The font's licence travels beside the program, where a player can open it, as the credits say
-// (FX_R16.17, docs/adr/0103, addendum): in the package's own files, in a folder named "fonts".
+// The fonts' licences travel beside the program, where a player can open them, as the credits say
+// (FX_R16.17, docs/adr/0103, addendum; docs/adr/0124): in the package's own files, in a folder
+// named "fonts".
 val packageContent by
     tasks.registering(Sync::class) {
       description = "Gathers the files that travel beside the program in the package."
       from(rootProject.layout.projectDirectory.file("assets/fonts/TitilliumWeb-OFL.txt"))
+      from(rootProject.layout.projectDirectory.file("assets/fonts/Audiowide-OFL.txt"))
       into(packageDir.map { it.dir("content/fonts") })
     }
 
@@ -308,13 +310,16 @@ tasks.register("packageCheck") {
               os.isWindows -> "$appName/$appName.exe"
               else -> "$appName/bin/$appName"
             })
-    // The font's licence beside the program, where the credits say it is (docs/adr/0103).
-    val licence =
-        image.get().asFile.walkTopDown().any {
-          it.name == "TitilliumWeb-OFL.txt" && it.parentFile.name == "fonts"
-        }
-    if (!licence) {
-      throw GradleException("The package lacks fonts/TitilliumWeb-OFL.txt beside the program")
+    // The fonts' licences beside the program, where the credits say they are (docs/adr/0103,
+    // docs/adr/0124).
+    for (licenceName in listOf("TitilliumWeb-OFL.txt", "Audiowide-OFL.txt")) {
+      val licence =
+          image.get().asFile.walkTopDown().any {
+            it.name == licenceName && it.parentFile.name == "fonts"
+          }
+      if (!licence) {
+        throw GradleException("The package lacks fonts/$licenceName beside the program")
+      }
     }
     // Only this system's native code in the package's jars (docs/adr/0102, addendum 2026-12-11).
     // The rule is first shown to name planted libraries of every other system and architecture, in
