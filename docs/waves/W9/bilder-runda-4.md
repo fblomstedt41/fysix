@@ -176,3 +176,97 @@ The approved file is the one the lead rendered to `scratchpad/render-hud1/`, whi
 ## Verdict
 
 1 of the 29 new renders is approved for installation: `game-team-results.png`, with the SHA-256 above. The other 28 show the intended change: the cockpit look of `0126`, as sketch B, with the panels inside the picture, no text overlapping, and the world kept clear. They are rejected until B1 is fixed, because "ENERGI" lacks its I in every one of them and, in the crowded size, letters and a digit are lost ("MSSLER", "190" for 180). Render them again after the fix and have them reviewed. No Hinder.
+
+## Re-review, 2026-12-20: commits `673c9734` and `20fecb5e` (B1)
+
+`673c9734` ("the display's small texts whole and apart, as the review") and `20fecb5e` ("a shield in directions has its number in white") answer B1, and also N1. The reasons are in the addendum of `docs/adr/0126`.
+
+The lead rendered from commit `20fecb5e` in a clean worktree, twice, byte-identical, to `scratchpad/render-hud3/`. I did not render them again myself. The working tree on `main` holds an uncommitted radar change, which is not part of this review.
+
+### What was done
+
+- **Compared** all 56 references with `render-hud3` (`cmp`). The same 29 differ as in round 4, and the other 27 are byte-identical. I also compared `render-hud3` with round 4's `render-hud1`: 50 PNG files are identical, and every image with a display differs.
+- **`game-team-results.png` is not byte-identical to the file approved above.**
+  - Its SHA-256 is now `2fa9fa44…`, where round 4 approved `e1a8e2a0…`. The panels' heights changed, so the shared camera behind the results frames the world a little differently again.
+  - Inside the menu's texts (the same three rectangles as in round 4) no pixel changes by more than 21 per channel against `render-hud1`. That is the dimmed world under the backdrop, so the texts did not move.
+  - I therefore judge it again below. Round 4's SHA-256 for it no longer applies.
+- **Measured where they differ from round 4:**
+  - In the single-camera images only the panels changed. Every changed pixel lies in the top 260 rows, and to y 463 in `editor-testplay`.
+  - The four-corner images changed at their bottom panels too.
+  - `game-flag` changed in the whole picture: its camera reframed slightly.
+- **Looked** at all 29 images whole, and at enlarged crops (4× to 20×):
+  - the full panel in `game-split`;
+  - the crowded panels in `game-classes` (P1, P2) and `game-crew` (Bruno);
+  - the shield in directions in `game-shield-parts` (P1, P2);
+  - the test play's panel in `editor-testplay`;
+  - the ship on the panel in `game-mission-together`.
+- **Measured contrast** of the new texts against their ground, with the brightest pixel of the text and the darkest of the ground:
+  - side texts in the body face: weapon 15.3 : 1, mass 6.5 : 1, acceleration 7.7 : 1 (standard); 7.2 and 7.4 : 1 (crowded);
+  - dial names: 9.6 : 1, inner names 5.6 : 1 (standard); 5.0 : 1 (crowded).
+
+### B1 against the pictures
+
+- **"ENERGI" is whole**, at both sizes. Each of its six letters stands with a blank column between it and the next (`game-split.png` at about (110–165, 110–118), enlarged 10×).
+- **The texts beside the dials are now in the body face, as written:** "Kanon (energi)", "Efterbrännare" or "Ingen utrustning" or "Broms", "Bomber ●●●●", "Massa 13.5", "Acceleration 163". "Missiler 5" is whole (`game-classes.png`, `game-shield.png`, `game-shield-parts.png`). The load line under the dials is gone, as the addendum says.
+- **The defender's fuel reads "180"**: the 8 has both lower strokes (`game-classes.png` at about (95–125, 72–82), enlarged 20×). The same holds in `game-shield.png` and `game-shield-parts.png`.
+- **The S of "SKROV", "SKÖLD" and "BRÄNSLE" is an S** at the crowded size, no longer a 9.
+- **The shield in directions' number is white:** "61" and "25" in `game-shield-parts.png` read clearly over the back's arc that runs under them.
+- **N1 is answered:** the test play's panel shows "3.6 s aldrig-av-sig-själv (för hand)" whole, and no line in it is cut.
+
+### Verdicts
+
+| Image | Verdict | Why | SHA-256 of the render |
+|---|---|---|---|
+| `editor-testplay.png` | approved | Player 1's panel with the side column, "Ingen utrustning", "Massa 13.0", "Acceleration 169". The test play's panel is 246 px wide and has every line whole (N1 closed). | `8ec4ce9b4dd7499964131866ba8861e54c73e5bbcbe9175e5122a418ae8d1697` |
+| `game-atmosphere.png` | approved | Two panels, all text whole. The world is unchanged. | `ba515f60c3f68dcd4e306f0dd31217cc42a5cf5069eb851318fba2f5971d25d6` |
+| `game-ball.png` | approved | Two panels with the score and time as text. The frame is clear of them. | `42616103101d79e9b6672f875f01948684caa0507e6afcc6924fbcebc3032287` |
+| `game-battle.png` | approved | As round 4, with the new column. Player 2's ship at (965, 203) is clear of its panel, which now ends at y ≈ 183. | `4bdaf3333770e76417e6512a34724d14ac6549b3eca36bfff3d3672d4528de56` |
+| `game-classes.png` | approved | Four crowded panels. "Missiler 5" and "Minor ●○" are whole, the fuel reads "180", and player 2's shield 10 runs red. See N9 and N10. | `0af4cd2452a73fb5fc48287e514afda814ccf4af753f6e903c7e292c7708757b` |
+| `game-collect.png` | approved | Two panels. Player 2's ship is about 4 px clear, as before. N6 stands. | `c6111310f138a680cd15de1d9e990841dba4a6ae564a5c2b89ad306fd29a9c3e` |
+| `game-crew.png` | approved | Three displays, so crowded. Players 1 and 3 have no dials; their panels are 244 px wide, header and lines. Bruno's panel has dials and the column, all whole. | `896b832239e4438f69949440da2e4844b93afe726e803a88a687eb56ef51a71e` |
+| `game-door-map.png` | approved | Panel over the map, "Ingen utrustning", the mission's lines whole. | `90ecb26c41628afbad7129c531b477b8cc4ad1e55c3f645ed81f2d6a417835a0` |
+| `game-door.png` | approved | The same panel over the level. Doors unchanged. | `5e0e46dd4221ab0a909795b1f6287d0f50df8c8a5df3095cf3edbb42bbc87a9e` |
+| `game-enemies.png` | approved | Two panels, enemies unchanged. | `ebdaba5e5aee4a5251b6a18f165653227b491edc1913b96d5bd335e470e7c67f` |
+| `game-flag.png` | approved | Player 2's hull 9 runs red and its "9" is whole. Both flag lines are whole. Player 1's ship at (318, 185) is clear of its panel. | `cc6706c64bf1bc8cce8ecdb1c7eecf17f630db0392a0fb1a9fd6ec7cbdc66e0a` |
+| `game-hold.png` | approved | Two panels, the planet unchanged. | `45174dd150e94272c3fb96f52965c6d37d7210cef8f9ea4b9ee6225f02621a29` |
+| `game-map.png` | approved | The line part way typed out, as before (N2). "Bomber ○○○○" hollow. | `f1e7ce146b28836bd50ac7e4efba9b4583efd81f1e1e1b4450123053b316b147` |
+| `game-marks.png` | approved | Two panels. All marks are clear of them. | `2c85acfb4c7ddac7bba651b9d10dc02b64a5b4a89925de585cd0190c6bfbabf8` |
+| `game-mission-together.png` | approved | Two wide panels, all lines whole. Player 2's ship stands on player 1's faded ground just above "Dimjätten", not on a letter. | `e2364fcd7f1e9287b78c4372a57ac914fec36ea7c93fee09e67b09f8ed5c1dc1` |
+| `game-mother-combat.png` | approved | Hull 24 runs red, and shield 0 has no arc. The mother ship's four lines are whole. | `9fdeaba3d280ce22b097fbe620b9f96e93e08480d1f95ba45cbc6ba76175fb18` |
+| `game-mother.png` | approved | The same panels at full strength. | `e5dc550c512c94ef762cd1e6dcfd025082857e45c73097d0423fedeaac1633a2` |
+| `game-objects.png` | approved | Two panels. No object is under them. | `cc8c786968afcf2bc11d05002dc29a778dc6f89b6e123490943f147f3e866b1a` |
+| `game-race.png` | approved | One panel, "Port 1 av 9 Tid 1.5 s". | `8b1f9911338c3378bdfd3062c744cbb5da021b6715fd0ffc41112a23b989db1f` |
+| `game-shared.png` | approved | Two panels, the level unchanged. | `2ac6e7b9b9871f5337a55ad5a3c75bad5ff778d0a00bf1e3dd15cc15845629d3` |
+| `game-shield-parts.png` | approved | Four arcs. Player 1's front is nearly gone (short red arc) and its right is shorter. Its mean "61" is in white and reads over the back's arc. Player 2's "25" the same. | `2d87036da16f714d9caa029630b9082d005e76027885beecea1c57eb58b269d4` |
+| `game-shield.png` | approved | Every ship's shield in four full arcs, and the numbers in white. | `a33ab998044a2fc37945c94b92ad614c6f76d6d91fd99613842000be99c934db` |
+| `game-split.png` | approved | As sketch B, apart from the radar and the lives (N7). "ENERGI" is whole. | `b8dcaf23f5082cd6873dd14e91a8813403d46fc1dfbc69b58c676cbb5d90b3d1` |
+| `game-team-results.png` | approved | No display. The world behind is framed anew and the menu's texts are unchanged (see above). Install this one, not round 4's file. | `2fa9fa443623bbc2e25e096c7f593a2f61049a9656bad4481f3852a0f73565c1` |
+| `game-tether.png` | approved | Two panels, the tethers unchanged. | `12855623c31691e9c19f53cf5e9488a73ff3a810790cad879e5cb3291d96ffb7` |
+| `game-tutorial.png` | approved | The panel is 722 px wide for the step's line (N2). All text whole. | `0e7738d5a8d2145eb7eb3d4a1cc38e1c379bc6785ee0ed990bfe3d03a4557522` |
+| `game-waves.png` | approved | Two panels, three lines of the mode, all whole. | `2a5946df97dd887fa29977aea8db9421cc84808b46935c7b5e95f4c5065cbb84` |
+| `game-wormhole.png` | approved | Two panels. The trails pass beside them. | `5123f7b5f0c589e4e25079bf17ccda7cb0a9f98221162b3c849d17082591debb` |
+| `game-worn.png` | approved | Two panels, the wall unchanged. | `92a3ca281a7c5a6a7f1869567fca5a263d38964c050e3ebaf1576550d4e9f2d7` |
+
+### New notes
+
+#### N9. The dials' numbers touch the inner ring. **Notering**
+
+- **What:** the numbers are now at least 10.8 px, so they nearly fill the dial.
+  - At the standard size, the outer number's last digit touches the inner ring's right side, and the inner number has one pixel or so to the ring's ends (`game-split.png` at (101–165, 44–100), enlarged 16×).
+  - At the crowded size, the outer number runs onto the inner ring on both sides. The inner number's first and last digits stand on the ring's ends (`game-classes.png` P1 "152 / 180", `game-crew.png` Bruno "100 / 50"). The inner number is in the ring's own blue, except in a shield in directions.
+- **Why it matters:** every digit is whole and reads right, enlarged and at 1:1, so B1 is answered. But a ring's end beside a "1" could be read as part of the number at a glance. A slightly smaller ring gap, or a slightly larger dial in the crowded size, would give the digits room. Whether it matters on a real screen is for a person.
+
+#### N10. The heading face's letter spacing is uneven at 10.8 px. **Notering**
+
+- **What:** "EN ERGI" and "BRÄN SLE" have a wider gap after the N than between the other letters, at both sizes. In the crowded size the speed in the header ("FART 22") is drawn about as large as the player's name.
+- **Why it matters:** no letter is lost or touches another, so this is not B1. It is the same placement by advances that B1 suspected, now at a size where it shows only as spacing.
+
+### Still open
+
+- **B1 is closed in the pictures. N1 is closed.**
+- **N2, N3, N5, N6, N7 and N8 stand.** N8 is met for this round: the files are rendered from commit `20fecb5e`.
+- **N4** is unchanged, a step `0126` names as not yet taken.
+
+### Verdict
+
+All 29 renders in `render-hud3` are approved for installation with the SHA-256 values in the table above. That includes `game-team-results.png` with its new value `2fa9fa44…`; round 4's `e1a8e2a0…` is superseded. The change is the intended one: the cockpit look of `0126` and its addendum. Every letter and digit of the display is whole, no text passes a frame or overlaps another, and the world is kept clear. No Hinder and no Brist remain from this round.
