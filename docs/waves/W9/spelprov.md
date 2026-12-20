@@ -1,12 +1,14 @@
 # Playtest W9: sound, feel, the package and Flykten
 
-You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silicon and no Java installed. Part 8 D needs **a second person** for five minutes. The first half of part 9 needs **a person with impaired colour vision**. The core takes about an hour and a half and is all the gate needs. Everything takes a little over two and a half hours. It splits into two sittings (see "On one page").
+You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silicon and no Java installed. Part 8 D needs **a second person** for five minutes. The first half of part 9 needs **a person with impaired colour vision**. The core takes about an hour and a half and is all the gate needs. Everything takes a little under three hours. It splits into two sittings (see "On one page").
 
 **All of it is optional.** The build goes on either way (`docs/adr/0037`). Anything you do not answer stays unconfirmed until you do. Answer in the chat whenever you like, for example "1: 4, 2: yes 3, 3: 4/3/4, 6: yes yes yes yes no pad". Or write in `docs/waves/W9/spelprov-anteckningar.md`. A form to copy is in section 16, and the signature line is in section 17.
 
 **The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-11 in the files and code of commit `f37d628`, and checked again on 2026-12-16 against commit `226b2d88`, the tip of branch `w9`. The commits between them change no file under `assets/`, no screen text, no menu row and no key. What a player sees changed in three ways: the teams' marks (4.5, 8 E), the team bots' tasks (8 E), and heaps at rest (4.6). I did not start the game, build the package or run Gradle. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers.
 
 **Checked again on 2026-12-19, after the merge.** On your word "slå ihop allt" everything built now lies in the one folder `fysix2`, on the branch `main` (`docs/adr/0122`). That is where you play, and the build is `main` at `76fffde8`, which also holds wave W9b. I read this protocol against it, by reading and `git` only: every menu route and count, every word on screen, every key and every level fact below still holds, but for one count (the team levels that play `pursuit` are now six). W9b adds rows, choices and tools beside the ones named here; the notes marked *W9b* say where you meet them. The last section lists what was read and changed.
+
+**Checked again on 2026-12-20 against `54062671`, after the new look (`0123`–`0129`).** Routes, keys and counts hold. What is drawn changed; see the paragraph under "The screen text is in Swedish" and part 6 B. This was done by reading (`docs/waves/W9/spelprov-utseende.md`), but for the settings in the small window, which the builder looked at in a probe on `main` at `54062671`: they stand in panels only at 1280 × 720 and 100 % (part 6.5).
 
 **W9b is in this build too. None of it is asked here** (it has its own protocol, `docs/waves/W9b/spelprov.md`, signed after this one, `0120`). What you may meet while you judge W9:
 - **The row `Regler`** in the match setup has four choices, not two: `Modern`, `Klassisk`, `Bara laser`, `Riktad sköld`. No part below changes it. Leave it at what it shows (`Modern` in a duel). Under the two new ones the game plays differently: one laser hit destroys a ship, or the shield lies in four parts.
@@ -16,7 +18,7 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
 - **The editor** has two more tools: `.` (`maskhål`) and `,` (`skepp`). `,` shows a ship class in place of the level; V brings the level back. A wall's panel has one more row, `Seghet`.
 - **Your own ship classes,** if you have saved any in the editor, come last on a player's ship row as `… (egen)`.
 
-**Already settled, so not asked again** (`docs/adr/0107`, your answers of 2026-12-11): the five menu and text requirements are yours; Titillium Web stays; the ghost is kept per profile; the slowdown happens with one person at the screen and never with fewer flashes; Flykten was made a little easier; Belägringen got a body. This protocol asks only what those answers left open: how each thing sounds, looks and feels.
+**Already settled, so not asked again** (`docs/adr/0107`, your answers of 2026-12-11): the five menu and text requirements are yours; **the headings are in Audiowide and the long texts in Titillium Web (`0123`, replacing `0107`'s answer 2: Audiowide is your "typsnitt 5" of 2026-12-20; keeping Titillium Web for long texts is the builder's choice)**; the ghost is kept per profile; the slowdown happens with one person at the screen and never with fewer flashes; Flykten was made a little easier; Belägringen got a body. This protocol asks only what those answers left open: how each thing sounds, looks and feels.
 
 ## On one page
 
@@ -28,12 +30,13 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
 | 4 **The picture in motion** | 15 min | you | **decides the gate** |
 | 5 **The package on another Mac** | 20 min | you, a second Mac | **decides the gate** |
 | 6 Menus and text | 15 min | you | requirements |
+| 6 B The new look | 20 min | you | requirements |
 | 7 Belägringen's moon | 12 min | you | optional |
 | 8 Decor, looks, the ghost, panes joining, Håll zonen with bots | 35 min | you; a second person for D | optional |
 | 9 Colour vision and fewer flashes | 10 min | a person with impaired colour vision, for A | optional |
 | 10 Questions | 10 min | you | |
 
-**Sitting 1 (about 80 min, at the builder's computer):** parts 1, 2, 3, 4, 6 and the questions for them.
+**Sitting 1 (about 100 min, at the builder's computer):** parts 1, 2, 3, 4, 6, 6 B and the questions for them.
 **Sitting 2 (about 80 min):** part 5 on the second Mac, then parts 7, 8 and 9 on either computer.
 
 **The core (about 85 min):** parts 1–5 and questions 1–8.
@@ -57,7 +60,7 @@ You can do most of it **alone**. Part 5 needs **a second Mac** with Apple silico
   - **The package did not start or play:** it becomes a fix, and part 5 is repeated with the new package.
   - **Flykten not won in ten minutes, or rated 1–2:** its timing or texts are changed (one number or one line in `assets/missions/flykten.json`), and part 3 is played again, if possible by someone who has not seen it.
   - **A fault:** it becomes a fix, with a test that shows it.
-- **The rest decides nothing** for the gate. Questions R1–R17 and the decisions in section 12 become fixes, values to try, or proposed changes to requirements. They also move statuses: a requirement whose `manuell:` points to `docs/waves/W9/grindrapport.md` becomes `klar` only when you have answered its question and signed. **FX_R13.12 stays `pågår` whatever you answer.** It lacks a test (gate report, part E).
+- **The rest decides nothing** for the gate. Questions R1–R24 and the decisions in section 12 become fixes, values to try, or proposed changes to requirements. They also move statuses: a requirement whose `manuell:` points to `docs/waves/W9/grindrapport.md` becomes `klar` only when you have answered its question and signed. **FX_R13.12 stays `pågår` whatever you answer.** It lacks a test (gate report, part E).
 - **No answer stops the build.** The W9 gate is passed only when you have answered questions 1–7 and signed section 17.
 
 ## What to note while you play
@@ -70,17 +73,27 @@ The log goes to `flygningar/spelprov-w9.log`. Every match is saved in `flygninga
 
 **The screen text is in Swedish.** Below, what you see on screen is written `like this`. Distances are in the game's unit e. A fighter is 12 e across.
 
+**Since 2026-12-20 the menus, the display, the radar and the map look new** (the cockpit look, `docs/adr/0123`). Keys and routes are as before. What differs on screen:
+- **Titles and row names are in CAPITALS** in the font Audiowide. `Spela` reads `SPELA`, `Spelare 2` reads `SPELARE 2`. A row's value is written as before: `människa`, `bot Bruno, medel`, `jagare, efterbrännare`. Long texts are in Titillium Web, as before.
+- **The chosen row is a yellow band** with a dot. A value you can change with Left and Right stands between two small yellow arrows.
+- **The help at the bottom is drawn as keys**: `UPP/NED` in a frame, then `välj rad`, and so on.
+- **The setup** has a panel `MATCH` (`LÄGE`, `BANA`, `REGLER` …) and a card for each player (`SPELARE 1` with `LIV`, `SKEPP`, `BOMBER`). A seat set to `ingen` is a card of one line. **`STARTA` is a button at the bottom left.** Down still goes row by row as before; past the last card it reaches `STARTA`. Up once from `LÄGE` also reaches it. A picture of the level, or of the ship while a `SKEPP` row is chosen, stands under the cards.
+- **The settings**, in the 1280 × 720 window at 100 % text, are in six panels: `LJUD`, `BILD`, `KAMERA`, `LÄSBARHET OCH SPRÅK`, `SPEL`, `STYRNING`. All 28 rows show at once. `TILLBAKA` is a button at the bottom left. Down still goes in the old order, so it jumps between panels. **At 150 % and 200 %, and in 1024 × 640 at any size, the settings are one scrolled list**, as before. So is the setup in 1024 × 640. In a list, `STARTA` and `TILLBAKA` are the last rows, not buttons.
+- **The display** in a match is a panel per player: the name and `FART` at the top, two dials (hull and shield, energy and fuel), the weapon and the equipment beside them, then the other lines as text.
+- **The radar** is a round screen with a turning sweep. **The map** (hold N, or Tab for player 2) has a frame and a legend at the bottom.
+- **The results, the tournament and the ranking** are tables in columns.
+
 | On screen | Means |
 |---|---|
 | `Spela`, `Turnering`, `Flyglabb`, `Editor`, `Inställningar`, `Profiler`, `Eftertexter`, `Avsluta` | the main menu's eight rows. `Eftertexter` (credits) is new, seventh |
 | `Läge`: `Duell`, `Lopp`, `Lopp, först i mål`, `Vågor`, `Uppdrag`, `Strid` … | the modes. From `Duell`, Right once is `Lopp`, four times `Uppdrag` |
 | `Uppdrag` (the row under `Läge`) | which mission: starts at `Övningen` |
 | `Spelare 2`: `människa`, `bot …, medel` | who flies the seat |
-| `Ljud: allt`, `Ljud: effekter`, `Ljud: musik`, `Ljud: gränssnitt` | the four volumes, the first rows of `Inställningar` |
-| `Textstorlek`, `Färgseende`, `Färre blixtar`, `Gas`, `Förmåga`, `Skugga i lopp`, `Bakgrundsnät` | settings rows 15–21, in that order. `Färgseende` is `normalt`, `rött-grönt` or `blått-gult`; `Gas` and `Förmåga` are `håll` or `växla`; the rest `på` or `av` |
-| `Språk`: `svenska` | the language, near the bottom, just above `Tillbaka` |
-| `Upp/ned: välj rad  ·  Enter: välj` | the new form of the help line at the bottom |
-| `(3 rader nedanför)`, `(2 rader ovanför)` | more lines below or above; Down or Up reads on |
+| `Ljud: allt`, `Ljud: effekter`, `Ljud: musik`, `Ljud: gränssnitt` | the four volumes, in the panel `LJUD` at the top left of `Inställningar` |
+| `Textstorlek`, `Färgseende`, `Färre blixtar`, `Gas`, `Förmåga`, `Skugga i lopp`, `Bakgrundsnät` | settings rows 15–21 by Down. On screen the first three are in the panel `LÄSBARHET OCH SPRÅK`, the last four in `SPEL`. `Färgseende` is `normalt`, `rött-grönt` or `blått-gult`; `Gas` and `Förmåga` are `håll` or `växla`; the rest `på` or `av` |
+| `Språk`: `svenska` | the language, last in the panel `LÄSBARHET OCH SPRÅK`. Up once from `TILLBAKA` (the button at the bottom left; in a list, the last row) reaches it |
+| `Upp/ned: välj rad  ·  Enter: välj` | the help at the bottom, drawn as keys in frames: `UPP/NED` välj rad, `ENTER` välj |
+| `(3 rader nedanför)`, `(2 rader ovanför)` | in the small window or at a larger text size, more lines below or above; Down or Up reads on |
 | `Paus`: `Fortsätt`, `Börja om uppdraget`, `Avbryt matchen` | pause in a mission |
 | `Tom tank, tillbaka till start` | a ship brought back after running dry, in a team match (new since W8) |
 
@@ -95,7 +108,7 @@ The log goes to `flygningar/spelprov-w9.log`. Every match is saved in `flygninga
 
 3. The window opens at 1280 × 720. It can be made larger, and no smaller than 1024 × 640.
 4. In the menus, Up and Down choose a row, Enter picks it, and Esc goes back. Left and Right change a row's value.
-5. **Check the settings once** (`Inställningar`, Down four times from `Spela`). As shipped, `Ljud: allt` is 80 % and `Ljud: musik` 60 %. `Färgseende` should say `normalt`, `Färre blixtar` `av`, and `Bakgrundsnät` `på`. If they do not, someone has played before: note what they say, and set them so for parts 2–4.
+5. **Check the settings once** (`Inställningar`, Down four times from `Spela`). As shipped, `Ljud: allt` is 80 % and `Ljud: musik` 60 %. `Färgseende` should say `normalt`, `Färre blixtar` `av`, and `Bakgrundsnät` `på` (`LJUD` top left; `Färgseende` and `Färre blixtar` in `LÄSBARHET OCH SPRÅK`; `Bakgrundsnät` in `SPEL`). If they do not, someone has played before: note what they say, and set them so for parts 2–4.
 6. **Open every mission** (needed for parts 3 and 7). Leave the game (`Avsluta`). In a terminal, in the folder `fysix2`:
 
    ```
@@ -130,7 +143,7 @@ The log goes to `flygningar/spelprov-w9.log`. Every match is saved in `flygninga
 
 ### A. A duel against a bot: Orbit, the gravity tone, the thump (10 min)
 
-`Spela` (Enter). `Läge` stays `Duell`, `Bana` `Tvillingarna` (the first). On `Spelare 2` press Right until it reads `bot …, medel`. `Starta`.
+`Spela` (Enter). `Läge` stays `Duell`, `Bana` `Tvillingarna` (the first). On `SPELARE 2` (the top row of the second card) press Right until it reads `bot …, medel`. Then `STARTA`, the button at the bottom left: Down past the last card, or Up once from `LÄGE`.
 
 *W9b:* stop at `medel`. One more step is `svår`, which in this build slings round the planets and bends its shots (`0119`). It is W9b's to judge, not this part's.
 
@@ -244,14 +257,14 @@ e gamepad: (yes / no / no pad)   which pad: …
 
 ## 6. Menus and text (15 min)
 
-Informs R4–R9. Sample sheets of the font are `docs/waves/W9/font-samples/fonts-plain.png` and `fonts-glow.png`.
+Informs R4–R9. Sample sheets of Titillium Web are `docs/waves/W9/font-samples/fonts-plain.png` and `fonts-glow.png`. Audiowide's sample is number 5 in `docs/waves/W9/utseende-2/typsnitt.png`.
 
-1. **The font and the glow** (FX_R16.17, FX_R16.16). Walk the main menu, `Spela`'s setup, `Inställningar`, `Profiler` and `Eftertexter`. Then a duel's display and its pause (Esc). Does Titillium Web read well at this size? Is it sharp at every size you see? Does the halo round the text tire the eye?
-2. **Backdrops** (FX_R16.20). In a duel near a sun-bright explosion, and in the pause and the results over the world: does the text stay readable over bright things? Is the panel's edge welcome, or too hard? A display's backdrop fades while a ship is under it. Did that bother you?
-3. **The editor's panel** (FX_R16.16). Main menu, `Editor` (Down three times). Its panel is in B's colours but keeps VisUI's grey shapes, and is not drawn through the glow. Does it belong with the rest? Leave with Esc.
-4. **Swedish and English** (FX_R16.18). Read the help lines at the bottom (`Upp/ned: välj rad  ·  Enter: välj`). Then in `Inställningar` set `Språk` to English and walk the same screens. The levels have English names (Tvillingarna is "The Twins", Novan "The Nova", rules `Modern` and "Classic"). The missions' names and briefings stay Swedish in both languages. Do the texts read well and consistently in both? Set the language back.
-5. **A small window at 200 %** (FX_R16.15, FX_R16.18). Drag the window to its smallest, 1024 × 640. In `Inställningar` set `Textstorlek` to 200 % (Right four times from 100 %). Open `Spela` and step `Läge` to `Strid`. The rows scroll, with `(… rader nedanför)`. Down on the last row reads on a line at a time to the level's description. Read a mission's results the same way: the results' table is split into two or three tables. Is reading on that way usable? Set `Textstorlek` back to 100 %. At 100 % in the small window, the team modes' setup shows the level's description **beside** the rows. Does it read well? The settings have 28 rows. In this window they scroll by one even at 100 %: acceptable?
-6. **The credits** (FX_R16.13). `Eftertexter` names libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, the font's OFL and FreeType's acknowledgement. Read them (Down reads on). Decision 12.8 asks whether they are complete.
+1. **The glow** (FX_R16.16). Walk the main menu, `Spela`'s setup, `Inställningar`, `Profiler` and `Eftertexter`. Then a duel's display and its pause (Esc). The two fonts are asked in part 6 B, step 8. Does the halo round the text tire the eye?
+2. **Backdrops** (FX_R16.20). In a duel near a sun-bright explosion, and in the pause and the results over the world: does the text stay readable over bright things? Is the panel's edge welcome, or too hard? A display's panel fades while a ship is under it. Did that bother you?
+3. **The editor's panel** (FX_R16.16). Main menu, `Editor` (Down three times). Its panel is in B's colours but keeps VisUI's grey shapes, and is not drawn through the glow. The menus now have rounded panels and capitals in Audiowide; the editor has neither. Does it belong with the rest? Leave with Esc.
+4. **Swedish and English** (FX_R16.18). Read the help at the bottom, drawn as keys (`UPP/NED` välj rad, `ENTER` välj). Then in `Inställningar` set `Språk` to English and walk the same screens. The levels have English names (Tvillingarna is "The Twins", Novan "The Nova", rules `Modern` and "Classic"). The missions' names and briefings stay Swedish in both languages. Do the texts read well and consistently in both? In English the settings' group `PLAY` has the same name as the main menu's `PLAY`: clear enough? Set the language back.
+5. **A small window at 200 %** (FX_R16.15, FX_R16.18). Drag the window to its smallest, 1024 × 640. In `Inställningar` set `Textstorlek` to 200 % (Right four times from 100 %). Open `Spela` and step `Läge` to `Strid`. The rows scroll, with `(… rader nedanför)`. Down on the last row reads on a line at a time to the level's description. Read a mission's results the same way: the results' table is split into two or three tables. Each part has its heading in blue over a line. While you read on with Down, the heading stays at the top. Is reading on that way usable? Set `Textstorlek` back to 100 %. At 100 % in the small window, the team modes' setup shows the level's description **beside** the rows. Does it read well? The settings have 28 rows. In this window they scroll by one even at 100 %: acceptable? (The settings stand in six panels only in the large window, 1280 × 720, at 100 %.)
+6. **The credits** (FX_R16.13). `Eftertexter` names libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, both fonts (Audiowide and Titillium Web) and their OFL, and FreeType's acknowledgement. Read them (Down reads on). Decision 12.8 asks whether they are complete.
 
 ```
 Font reads well (standard / largest): … / …   sharp: …   halo tires: …
@@ -259,6 +272,65 @@ Backdrops: readable over bright: …   edge (welcome / too hard)   fading under 
 Editor's panel belongs: …
 Swedish 1-5: …   English 1-5: …   English level names: …   help lines: …
 200 % in 1024 × 640 usable: …   description beside the rows: …   settings scrolling by one: …
+```
+
+*In part 6.4 and 6.5 (English, small window, 200 %), look at the new look too:* the menus as one list in the small window, the map's legend in English (`MAP Body Wall Goal You`), and a results table read on with Down, its heading staying at the top. No picture shows these (round 3 N5, round 4 N3, round 5 N15, round 6 N21, round 7 N27).
+
+## 6 B. The new look (20 min)
+
+Informs R18–R24. It decides nothing for the gate, as part 6, unless you say before you start that it should. Its answers count toward FX_R16.16, FX_R16.17, FX_R16.18 and FX_R16.20, which `docs/waves/W9/grindrapport.md` signs, and inform FX_R16.04, FX_R16.01, FX_R08.14 and FX_R16.08. FX_R16.04 has no `manuell:` line, so an answer does not move it by itself (as N4 in section 15). The notes in brackets (N1 …) are the image reviews' points left to a person, `docs/waves/W9/bilder-runda-3.md` to `-7.md`.
+
+On 2026-12-20 you wrote that "alla menyer är inte genomtänkta, det är inte snygga och Heads Up display (HUD), mini-map osv. är inte snygga", and answered "B Cockpit" (`docs/adr/0123`; the sketches are `docs/waves/W9/utseende-2/full/cockpit-*.png`). This part asks whether what was built answers that.
+
+1. **The menus** (3 min). Go through the main menu, `SPELA`, `INSTÄLLNINGAR`, `PROFILER`, `EFTERTEXTER` and a pause (Esc in a match).
+   - Do the menus look thought through and good? Do they answer "Bara en textlista", "För mycket på en skärm" and "Svårt att se vad som är valt"?
+   - Is the chosen row easy to see as you move up and down? Watch it in `SPELARE 2`'s card, which is yellow too, and with the `STARTA` button, which has a yellow frame (round 3, N1).
+   - Did you find `STARTA` at the bottom left, and get to it naturally (round 3, N3)?
+   - In a team mode's setup, `SKEPP` means the number of ships in `MATCH` and the ship on each card. Clear (round 3, N4)?
+2. **The picture in the setup** (3 min). In `SPELA`, step `BANA` through a few levels. Go down to `SKEPP` on a card and step through the classes. Set `SPELARE 2` to `människa` and choose its `SKEPP`. Then `LÄGE` to `Strid`.
+   - Does the picture help you choose a level? A ship?
+   - It stands in the middle, under player 1's and 3's cards. Better there, or at the right (N22)?
+   - In a team mode it shows no bases, ball or zones (N23). Should it?
+   - The ship fills the picture as one thin line, whatever its size (N24). Larger, smaller, or right?
+   - The small dots are the start points. Did you read them so (N25)?
+3. **The display in play** (5 min). A duel on `Tvillingarna` against `bot …, medel` for two minutes. Then the same with `SPELARE 3` and `SPELARE 4` as bots too, for four smaller panels.
+   - Can you read the dials in play without looking away for long: hull and shield, energy and fuel? Get hit until a ring runs red: did you notice which?
+   - The numbers nearly touch the inner ring, more in the smaller panels (N9). Is a number ever misread?
+   - Some words have an uneven gap, as `EN ERGI` and `BRÄN SLE` (N10). Does it bother you?
+   - Lives stand under the dials, not at the top beside the name as in the sketch (N7). Fine?
+   - With four panels, are they still readable? Did the camera keep every ship in view (N6)?
+   - When a ship passes behind a panel, the panel fades (N5). Pleasant, or restless?
+   - *If you play a team mode:* the score `Röda … - Blå …` stands in every panel, not once at the top as in the sketch (N4). Fine?
+4. **A mission's panel** (2 min). `Övningen` (part 2 B), or Flykten after part 3. The step's text is typed out in your panel, and the panel widens as it types (N2).
+   - Is a panel that grows while you fly restless?
+5. **The round radar** (2 min). In any match, watch the radar at the bottom.
+   - Can you find your own ship at a glance? Player 1's mark is mint, the same colour as the sweep (N11).
+   - A level now looks smaller on the radar (N12). Still readable?
+   - It differs from the sketch: a thin rim, the marks inside it, no `RADAR` label, a fan of lines for the trail (N13). Fine, or more like the sketch?
+   - The sweep turns once in four seconds. Calm, or restless?
+   - The arrows at the edge of the picture are as before. Do they need anything in the new look (`0127`)?
+6. **The map** (2 min). In `Övningen`, hold **N** (player 2: Tab).
+   - The legend says `KARTA`, `Kropp`, `Vägg`, `Mål`, `Du`. It does not explain the other ships (small dots), orbits (faint rings), doors (drawn as walls) or start points (N14, N25). Is it enough?
+   - The map's top left corner lies under your panel, dimmed (N16). Should the map keep clear of the panel?
+   - The legend's words sit a little higher than `KARTA` (N14). Notice it?
+7. **The tables** (2 min). After a duel and after a mission, read the results. `PROFILER`, `RANGLISTA`. If you played a tournament, its table.
+   - Do the columns make the results easier to read than before?
+   - Is the blue heading easy to read, also over a bright part of the level behind it (N19)?
+   - The results' dark panel is now wider, and can cut through a planet behind it (N17). The title's line and the table's line have different widths (N18). Does either bother you?
+8. **The two fonts** (1 min, in place of 6.1's font question). Audiowide is in the titles, the rows and the display's names and numbers. Titillium Web is in the long texts and the help's words. Audiowide's sample is number 5 in `docs/waves/W9/utseende-2/typsnitt.png`.
+   - Does Audiowide read well at the standard size? Is it sharp at every size you see, the small dial names included?
+   - Do the two fonts sit well together?
+
+```
+Menus look thought through and good 1-5: …   chosen row easy to see: …   STARTA found: …   SKEPP twice clear: …
+Setup picture helps 1-5: …   middle / right: …   bases in team modes: …   ship size: …   start dots read: …
+Dials read in play 1-5: …   red ring noticed: …   numbers misread: …   word gaps bother: …   four panels readable: …
+Panel fades under a ship: …   score in every panel: …   mission panel widening: …
+Radar 1-5: …   own ship found: …   smaller level readable: …   like the sketch: …   sweep calm: …   edge arrows: …
+Map legend enough: …   keep clear of the panel: …
+Tables 1-5: …   heading readable: …   wide panel / lines bother: …
+Audiowide reads well (standard / small): … / …   two fonts together: …
+Must change before the game is handed over: …
 ```
 
 ## 7. Belägringen's moon (12 min, optional)
@@ -350,9 +422,11 @@ Samlarkamp teammate chasing: (help / desertion / not tried)
 
 **A. Colour vision** (FX_R16.10). Only a person with impaired colour vision can answer this. If none is at hand, answer "not tested". FX_R16.10 then stays `pågår`. In `Inställningar`, set `Färgseende` to `rött-grönt` (for red-green weakness) or `blått-gult` (for blue-yellow). Play a Strid of four ships against bots on `Dubbelstjärnan` for two minutes, and look at the radar too.
 - Can the player tell the four players and the computer's red apart, in play and on the radar? And the two teams, now also by shape: a circle for red, a square for blue (4.5)?
+- On the round radar, can you find each player? In the display, can you see when a dial runs red, and which one?
 
 **B. Fewer flashes** (FX_R16.10). Set `Färre blixtar` to `på`. Then the picture does not shake, the flash of an explosion and its light are 0.3 as bright, a protected ship does not blink, the grid's ripple is calmer, and there is no slowdown. Play a duel with many explosions, and fly Flykten once.
 - Does anything in play still flash in a way that would trouble a player sensitive to it?
+- The radar's sweep still turns. Should it stop under `Färre blixtar`?
 
 Set both back afterwards.
 
@@ -379,8 +453,8 @@ Fewer flashes: still flashing: …
 - **R1 FX_R14.10 the grid** (4.2). Makes gravity seen? Busy, right or faint?
 - **R2 FX_R14.19 told apart** (4.5, 8 A, 8 B, 8 E). Players and teams by colour and shape at play zoom, the teams by a red circle and a blue square; a planet from a wall by shape; decor never taken for something solid.
 - **R3 FX_R16.10** (9). Colour vision told apart; fewer flashes enough.
-- **R4 FX_R16.16** (6.1, 6.3). Menus, displays, results and radar read well through the glow? The editor's panel belongs?
-- **R5 FX_R16.17** (6.1). The font reads well at the standard size and at the largest, and is sharp at every size on your screen?
+- **R4 FX_R16.16** (6.1, 6.3). Menus, displays, results and radar read well through the glow? The editor's panel belongs? (The new look: see part 6 B and R18–R24.)
+- **R5 FX_R16.17** (6.5, 6 B.8). Both fonts: Audiowide in titles, rows and the display; Titillium Web in long texts. Do they read well at the largest size, and are they sharp at every size on your screen? The standard size and the two together are R24.
 - **R6 FX_R16.18** (6.4, 6.5). Swedish and English read well and consistently; English level names; reading on with Down usable; the description beside the rows.
 - **R7 FX_R16.20** (6.2). Text over the world readable; the panel's edge.
 - **R8 FX_R16.15** (6.5). 200 % usable in a small window.
@@ -393,6 +467,13 @@ Fewer flashes: still flashing: …
 - **R15 FX_R13.12 looks** (8 B). Worth unlocking; told apart; thresholds. Stays `pågår`.
 - **R16 The ghost and the panes** (8 C, 8 D). Ghost never taken for a ship; the join/split cut.
 - **R17 Håll zonen alone with bots** (8 E, `0110`). Does your side's lean among bots feel wrong? Samlarkamp's chasing teammate: help or desertion?
+- **R18 FX_R16.16, FX_R16.04 the menus** (6 B.1). Thought through and good, 1–5. Do they answer your three complaints? The chosen row, `STARTA`, `SKEPP` twice.
+- **R19 FX_R16.04 the setup's picture** (6 B.2). Does it help, 1–5? Where, what it shows, the ship's size.
+- **R20 FX_R16.16, FX_R16.01 the display** (6 B.3–4). The dials read in play, 1–5. A red ring noticed; the numbers by the ring; four panels; the mission panel widening.
+- **R21 FX_R16.16, FX_R08.14 the radar** (6 B.5). 1–5. Own ship found; like the sketch; the sweep.
+- **R22 FX_R16.08 the map's legend** (6 B.6). Enough? Keep clear of the panel?
+- **R23 FX_R16.16, FX_R16.20 the tables** (6 B.7). 1–5. The heading; the wide panel.
+- **R24 FX_R16.17 the two fonts** (6 B.8). Audiowide reads well and is sharp, standard size and small; the two together. *This replaces R5's "the font".*
 
 ## 11. Where each question of the gate report is met
 
@@ -407,12 +488,19 @@ The gate report is `docs/waves/W9/grindrapport.md`.
 | Paketet | FX_R19.08 | 5 | 6 |
 | Colour vision and fewer flashes | FX_R16.10 colour vision, fewer flashes | 9 | R3 |
 | | FX_R14.19 players and teams (circle and square); planet and wall | 4.5, 8 E | R2 |
-| The menu and text pass | FX_R16.17 the font | 6.1 | R5 |
+| The menu and text pass | FX_R16.17 the two fonts | 6 B.8, 6.5 | R24, R5 |
 | | FX_R16.16 one look through the glow; the editor's panel | 6.1, 6.3 | R4 |
 | | FX_R16.20 backdrops | 6.2 | R7 |
 | | FX_R16.18 wording; what does not fit | 6.4, 6.5 | R6 |
 | | FX_R16.13 the credits' licences | 6.6 | decision 12.8 |
 | | FX_R16.15 text size | 6.5 | R8 |
+| The new look (`0123`–`0129`) | FX_R16.16, FX_R16.04 the menus | 6 B.1 | R18 |
+| | FX_R16.04 the setup's picture | 6 B.2 | R19 |
+| | FX_R16.16, FX_R16.01 the display; a mission's panel | 6 B.3, 6 B.4 | R20 |
+| | FX_R16.16, FX_R08.14 the round radar | 6 B.5 | R21 |
+| | FX_R16.08 the map's legend | 6 B.6 | R22 |
+| | FX_R16.16, FX_R16.20 the tables in columns | 6 B.7 | R23 |
+| | FX_R16.17 the two fonts | 6 B.8 | R24 |
 | Part C2 | FX_R14.10 the grid | 4.2 | R1 |
 | | dust, speed lines, particles | 4.1, 4.4 | 5 |
 | | FX_R14.11 bent starlight | 4.3 | R11 |
@@ -456,7 +544,7 @@ These are questions the decision notes leave to you, the customer, rather than t
 
 ## 13. Earlier waves' checks this sitting could cover
 
-No gate from W2 to W8 is signed. These could be done in the same sitting, each with **its own protocol and its own signature**. Nothing here answers them. Each was written for an older build: W9 added the `Eftertexter` row, moved the settings rows and changed the help lines. So ask the builder to check a protocol against the build before you use it.
+No gate from W2 to W8 is signed. These could be done in the same sitting, each with **its own protocol and its own signature**. Nothing here answers them. Each was written for an older build: W9 added the `Eftertexter` row, moved the settings rows and changed the help lines, and since 2026-12-20 the menus and the display look different (`0123`). So ask the builder to check a protocol against the build before you use it.
 
 - **W2** (`docs/waves/W2/spelprov-protokoll.md`, 5 min): the camera near a planet and in tight passages; whether a sling feels like a win. It fits after part 4. W9's speed lines and sling tone change how a sling feels, so this build is the right one to answer on.
 - **W4** (`docs/waves/W4/spelprov.md`, short version 15 min): whether a fight reads under explosions, and whether the game is as playable with every effect at zero. W9 added glow, light, dust and the grid, so the answer on this build is the one that counts. It fits after part 2 A.
@@ -473,6 +561,7 @@ Said once, plainly. I have not started the game. Nothing in this protocol was se
 - **How the picture feels in motion:** glow, light, dust, grid, bent stars, speed lines, the slowdown, the cut to the star.
 - **Whether a person understands Flykten in time,** and whether it is fair.
 - **Whether text reads well,** in either language and at any size, through the glow.
+- **Whether the new look is thought through and good:** the menus, the dials, the round radar, the map's legend, the tables and the setup's picture.
 - **Whether the teams' marks are told apart at play zoom, whether a heap looks at rest, and whether Håll zonen feels lopsided** when one person plays with bots.
 - **Whether people with impaired colour vision can tell the colours apart.** Only such people can say.
 - **Whether the package starts on a Mac that has never had Java,** and whether a gamepad works from it.
@@ -548,6 +637,7 @@ Reading of "känsla" (as in "Decided in advance", or changed to: …):
 R1:      R2:      R3:      R4:      R5:      R6:
 R7:      R8:      R10:     R11:     R12:     R13:
 R14:     R15:     R16:     R17:
+R18:     R19:     R20:     R21:     R22:     R23:     R24:
 Decisions (the number, then the answer; leave out what you do not want to answer):
   12.…
 Anything else:

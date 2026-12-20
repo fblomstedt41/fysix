@@ -15,7 +15,7 @@ The builder asked four questions with options, and the customer chose these:
 - **HUD style:** "Skisser av båda (Recommended)".
 - **Menus**, the three things that bother the customer: "Bara en textlista", "För mycket på en skärm", "Svårt att se vad som är valt".
 
-The builder's plan was approved. Its first step drew sketches with the game's own render probe (`docs/waves/W9/utseende-2/`, commit `a61727af`):
+The customer approved the builder's plan on 2026-12-20 at 00:30 Swedish time, through the chat's plan approval prompt. The approval carries no words of the customer's own; the tool answered "User has approved your plan." The plan, word for word, is in `docs/waves/W9/utseende-2/plan.md`. It approves the plan's steps, not the look. Its first step drew sketches with the game's own render probe (`docs/waves/W9/utseende-2/`, commit `a61727af`):
 
 - six free fonts;
 - two directions for the menus, the display and the radar: A, vector arcade, and B, cockpit.

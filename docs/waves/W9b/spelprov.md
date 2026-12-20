@@ -6,6 +6,8 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 **The build this was checked against.** Every key, row, word on screen and level fact below was read on 2026-12-18 in the code and files of commit `02a1e42a`, branch `w9b` with parts A–H merged, and read again, round 2, at commit `2bb08ee9`, branch `w9b-gate`: the gate's fixes `41fd894b` (code) and `7372a62a` (notes) on top, round 3 at `9b09345a`: the second fixes `65975c2f` and the new image of a crewed ship, and round 4 at `332fa502`: the helm's slide along slanted faces (`f692d493`), two helms drawing apart (`e0312b79`) and a carrier no longer wedged at the planet (`332fa502`). I did not start the game or run Gradle. The menu counts ("Right three times") are worked out from the code's lists, not pressed. If you play a later build, ask the builder first to check this protocol against it, and write that build's commit in your answers. Round 5, at `ee12fb25`, changed text only. What changed in rounds 2 to 5 is listed at the end ("Round 2", "Round 3", "Round 4", "Round 5").
 
+**Checked again on 2026-12-20 against `54062671`, after the new look (`0123`–`0129`).** Routes, keys and counts hold. What is drawn changed; see the paragraph under "The screen text is in Swedish". This was done by reading (`docs/waves/W9/spelprov-utseende.md`), not by play.
+
 **Already settled, so not asked again** (`docs/adr/0111`, your answer of 2026-12-17, "ja, bygg W9b"): W9b is built now, before W9's gate, on its own branch, as the plan's section proposes. You accepted that section without checking it yourself. You may still change its human check (question P1, section 9).
 
 ## On one page
@@ -55,7 +57,7 @@ Everything fits in **one sitting of about an hour and a half**. The first 40 min
 
 ## What you need
 
-- **The W9b build:** the folder `fysix2`, on branch `main`, at `b653bb1a` or later. Since 2026-12-19 everything built lies there (`0122`); the folder `fysix2-w9b` and the branch `w9b-gate` are gone. The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off; builds before `f692d493` lack the slide along a slanted face or the planet; in builds before `e0312b79` two carriers at the helm can hold each other, and before `332fa502` a carrier can be wedged against the planet for good. W9's playtest is played in the same folder (`0122`).
+- **The W9b build:** the folder `fysix2`, on branch `main`, at `b653bb1a` or later; the new look of 2026-12-20 is in `54062671` and later, and this protocol was checked against it. Since 2026-12-19 everything built lies there (`0122`); the folder `fysix2-w9b` and the branch `w9b-gate` are gone. The build of `w9b` before the fixes, `02a1e42a`, lacks the bots that come at a crewed mother ship (part 6); builds before `65975c2f` lack the helm's slide along an edge and the bots' stand-off; builds before `f692d493` lack the slide along a slanted face or the planet; in builds before `e0312b79` two carriers at the helm can hold each other, and before `332fa502` a carrier can be wedged against the planet for good. W9's playtest is played in the same folder (`0122`).
 - **A second person** for parts 4–6, about 40 minutes. Two players share one keyboard; a third control (keyboard keys or a gamepad) is needed in part 6.
 - **A gamepad** (optional), plugged in before the game starts. It is player 3 as shipped. It can also try the side thrusters on the d-pad (part 4, optional).
 
@@ -68,15 +70,25 @@ The log goes to `flygningar/spelprov-w9b.log`. Every match is saved in `flygning
 
 **The screen text is in Swedish.** Below, what you see on screen is written `like this`. Distances are in the game's unit e. A fighter is 12 e across.
 
+**Since 2026-12-20 the menus, the display, the radar and the map look new** (the cockpit look, `docs/adr/0123`). Keys and routes are as before. What differs on screen:
+- **Titles and row names are in CAPITALS** in the font Audiowide. `Spela` reads `SPELA`, `Spelare 2` reads `SPELARE 2`. A row's value is written as before: `människa`, `bot Bruno, medel`, `jagare, efterbrännare`. Long texts are in Titillium Web, as before.
+- **The chosen row is a yellow band** with a dot. A value you can change with Left and Right stands between two small yellow arrows.
+- **The help at the bottom is drawn as keys**: `UPP/NED` in a frame, then `välj rad`, and so on.
+- **The setup** has a panel `MATCH` (`LÄGE`, `BANA`, `REGLER` …) and a card for each player (`SPELARE 1` with `LIV`, `SKEPP`, `BOMBER`). A seat set to `ingen` is a card of one line. **`STARTA` is a button at the bottom left.** Down still goes row by row as before; past the last card it reaches `STARTA`. Up once from `LÄGE` also reaches it. A picture of the level, or of the ship while a `SKEPP` row is chosen, stands under the cards.
+- **The settings**, in the 1280 × 720 window at 100 % text, are in six panels: `LJUD`, `BILD`, `KAMERA`, `LÄSBARHET OCH SPRÅK`, `SPEL`, `STYRNING`. All 28 rows show at once. `TILLBAKA` is a button at the bottom left. Down still goes in the old order, so it jumps between panels. **At 150 % and 200 %, and in 1024 × 640 at any size, the settings are one scrolled list**, as before. So is the setup in 1024 × 640. In a list, `STARTA` and `TILLBAKA` are the last rows, not buttons.
+- **The display** in a match is a panel per player: the name and `FART` at the top, two dials (hull and shield, energy and fuel), the weapon and the equipment beside them, then the other lines as text.
+- **The radar** is a round screen with a turning sweep. **The map** (hold N, or Tab for player 2) has a frame and a legend at the bottom.
+- **The results, the tournament and the ranking** are tables in columns.
+
 | On screen | Means |
 |---|---|
 | `Spela`, `Turnering`, `Flyglabb`, `Editor`, `Inställningar`, `Profiler`, `Eftertexter`, `Avsluta` | the main menu's eight rows |
-| `Läge`, `Bana`, `Regler`, `Serie`, then per player `Spelare 1` … `Spelare 4`, `liv`, `skepp`, `bomber` (or `missiler`) | a duel's setup rows. `Starta` is the last |
+| `LÄGE`, `BANA`, `REGLER`, `SERIE` in the panel `MATCH`; each player's `LIV`, `SKEPP`, `BOMBER` (or `MISSILER`) on a card headed `SPELARE n` | a duel's setup rows. `STARTA` is the button at the bottom left: last by Down, or Up once from `LÄGE` |
 | `Regler`: `Modern`, `Klassisk`, `Bara laser`, `Riktad sköld` | the rule sets, in that order; the list wraps. **The row is shared by every mode:** a rule set chosen in a duel stays chosen in Strid |
 | `människa`, `bot Bruno, lätt`, `bot Bruno, medel`, `bot Bruno, svår`, `ingen` | `Spelare 2`'s choices, Right from `människa`, in that order (with no profiles; each profile adds a step after `människa`). Seat 3's bot is Cleo |
 | `jagare`, `spanare`, `bombare`, `försvarare`, then `pil (egen)` | the classes on `skepp`, each with each piece of equipment: `efterbrännare`, `broms`, `hopp`, `sköldstöt`, `ingen utrustning`. Five steps per class |
 | `Sidomotor vänster`, `Sidomotor höger` | the side thrusters' keys, in `Inställningar`, `Styrning, spelare N` |
-| `Skrov 80   Sköld F 50 V 50 B 50 H 50` | the HUD under `Riktad sköld`: front, left (vänster), back (bak), right (höger) |
+| the left dial of your display, under `Riktad sköld` | the outer ring and the top number are the hull; the inner ring is four arcs, front at the top, left at the left, back at the bottom, right at the right, each as long as its part is full. The small white number is the parts' mean |
 | `Rorsman på Västra, fart …`, `Skytt på Västra` | the crew's display in part 6 |
 | `Seghet` | a wall's toughness in the editor: what each 16 e piece takes before it breaks off; 0 for a wall that does not wear |
 | `Maskhål`, `Par`, `Radie` | the wormhole tool, a mouth's pair and its radius |
@@ -103,7 +115,7 @@ Player 3 is the first gamepad: the left stick points, RT gives gas, A or RB fire
    ```
 
 3. In the menus, Up and Down choose a row, Enter picks it, and Esc goes back. Left and Right change a row's value.
-4. **Check the new keys.** `Inställningar` (Down four times from `Spela`). Go Down to `Styrning, spelare 1` and press Enter. The rows `Sidomotor vänster` and `Sidomotor höger` should read `O` and `P`. A settings file from before W9b gets them only if no player already used those keys. If a row reads `–` or another key, press Enter on it and then the key you want. Esc. Do the same for `Styrning, spelare 2`: `Z` and `C`. Esc to the main menu.
+4. **Check the new keys.** `Inställningar` (Down four times from `Spela`). Go Down to `Styrning, spelare 1` (in the panel `STYRNING`) and press Enter. The rows `Sidomotor vänster` and `Sidomotor höger` should read `O` and `P`. A settings file from before W9b gets them only if no player already used those keys. If a row reads `–` or another key, press Enter on it and then the key you want. Esc. Do the same for `Styrning, spelare 2`: `Z` and `C`. Esc to the main menu.
 
 ## 2. In the editor (25 min, alone)
 
@@ -144,7 +156,7 @@ Bounds met: (no / yes, at …)   too tight / right / too loose: …
 
 ### C. Fly it in a duel (3 min)
 
-`Spela`. `Läge` `Duell`, `Bana` `Tvillingarna`. On `Spelare 1`'s row `skepp` (from `jagare, efterbrännare`), press Left once: `pil (egen), ingen utrustning`. Left again steps through its equipment. On `Spelare 2` press Right twice: `bot Bruno, medel`. `Starta`. Fly two or three minutes.
+`Spela`. `Läge` `Duell`, `Bana` `Tvillingarna`. On `Spelare 1`'s row `skepp` (from `jagare, efterbrännare`), press Left once: `pil (egen), ingen utrustning`. Left again steps through its equipment. While you are on `SKEPP`, the picture under the cards shows the class's outline. Does it look like what you built? On `Spelare 2` press Right twice: `bot Bruno, medel`. `Starta`. Fly two or three minutes.
 
 Watch the medium bot as well: it often falls round a planet and earns the sling by chance. That is the comparison for part 3.
 
@@ -178,7 +190,7 @@ As an opponent 1-5: …   harder than medel: …   fair: …   crashed into a pl
 
 `Spela`, `Läge` `Duell`. Set:
 
-- `Bana`: Right until `Grottan (egen)`. Your own levels come after the five shipped ones.
+- `Bana`: Right until `Grottan (egen)`. Your own levels come after the five shipped ones. The picture under the cards shows Grottan's walls and start points, but not the wormholes: they are not drawn there.
 - `Regler`: Left once from `Modern`: `Riktad sköld`.
 - `Spelare 1` (you), `skepp`: Right five times from `jagare, efterbrännare`: `spanare, efterbrännare`. **Only the scout has side thrusters.** Its second weapon is `missiler`.
 - `Spelare 2` (the second person): Right until `människa`. They keep `jagare, efterbrännare`, with bombs on R.
@@ -191,8 +203,8 @@ As an opponent 1-5: …   harder than medel: …   fair: …   crashed into a pl
 - *To notice:* tap the turn key the same way while the thrusters turn you. A small turn (about 16°/s) can linger, and build back up over a second. Does it bother you? (decision A3)
 - *Optional, with a gamepad:* seat 3 as `människa` in the scout, side thrusters on the d-pad's left and right.
 
-**b. The shield in four parts** (FX_R06.11). Four arcs round each ship, one per side, each as bright as its part is full. The HUD reads `Skrov 80   Sköld F 50 V 50 B 50 H 50`. Let the other ship hit one side until that part is gone: its arc disappears, and the next hit there goes into the hull. Turn the full side toward the fire. A part that has been knocked out is the first to recharge.
-- Can you tell a worn part from a full one at a glance, in play? At far zoom? Do the four full arcs look like a dashed ring? (left to this check by the image review, `0114`)
+**b. The shield in four parts** (FX_R06.11). Four arcs round each ship, one per side, each as bright as its part is full. In your display, the left dial's inner ring shows the four parts (see the table under "The screen text is in Swedish"). Let the other ship hit one side until that part is gone: its arc disappears round the ship **and** on the dial, and the next hit there goes into the hull. Turn the full side toward the fire. A part that has been knocked out is the first to recharge.
+- Can you tell a worn part from a full one at a glance, in play? At far zoom? Do the four full arcs look like a dashed ring? (left to this check by the image review, `0114`) And on the dial in your display?
 - Does the duel drag? Each part holds the class's whole shield, and among bots half the duels under `Riktad sköld` ran out the clock (the gate's telemetry review, N6; decisions C1, C2).
 
 **c. Wormholes** (FX_R07.03.15). Each mouth is three white rings. Fly into one: you flash at both mouths and come out of the other on its far side, moving the same way at the same speed. Go in from different angles, and fire a shot through. Let the second person go through while you watch.
@@ -233,14 +245,14 @@ Bara laser 1-5: …   charge suits it: …   against the bot (optional): …
 
 1. **The gunner's controls.**
    - *With a gamepad:* nothing to do. Player 3 is gamepad 1. The left stick points the aim; A or RB fires.
-   - *Without:* `Inställningar`, `Styrning, spelare 3`, Enter. On `Enhet` press Left once: `tangentbord`. Then Enter on `Sväng vänster` and press G, on `Sväng höger` press J, on `Skjut` press H. Those keys are free as shipped. Esc twice. The keyboard gunner turns the aim with G and J.
-2. **The setup.** `Spela`. `Läge`: Right five times from `Duell`: `Strid`. `Bana`: Right three times from `Dubbelstjärnan`: `Moderskeppen`. `Regler`: Right twice from `Bara laser`, which wraps to `Modern`. Keep `Mål` `först till 3 poäng`, or set `Tid` to `5 min` (Right once from `3 min`) for a longer match. Keep `Skepp` `4` and `Lag` `två lag`.
+   - *Without:* `Inställningar`, `Styrning, spelare 3` (in the panel `STYRNING`), Enter. On `Enhet` press Left once: `tangentbord`. Then Enter on `Sväng vänster` and press G, on `Sväng höger` press J, on `Skjut` press H. Those keys are free as shipped. Esc twice. The keyboard gunner turns the aim with G and J.
+2. **The setup.** `Spela`. `Läge`: Right five times from `Duell`: `Strid`. `Bana`: Right three times from `Dubbelstjärnan`: `Moderskeppen`. The picture does not draw the mother ships. `Regler`: Right twice from `Bara laser`, which wraps to `Modern`. Keep `Mål` `först till 3 poäng`, or set `Tid` to `5 min` (Right once from `3 min`) for a longer match. Keep `Skepp` `4` and `Lag` `två lag`.
    - `Spelare 1`: `människa` (you, the helm).
    - `Spelare 2`: Right until `bot Bruno, medel`.
    - `Spelare 3`: Right once from `ingen`: `människa` (the second person, the guns).
    - `Spelare 4`: `ingen` (the game's own bot takes its place).
    - *Why `Modern`:* under `Bara laser` the bots carry the laser alone and die by one hit, while Västra keeps its turrets' own guns and its parts are not destroyed by one hit (decision F10): a lopsided match.
-3. `Starta`. The display reads `Rorsman på Västra, fart …` and `Skytt på Västra`. The ship's outline is in the helm's colour, and the gunner's aim is a line from its centre past its edge.
+3. `Starta`. The display reads `Rorsman på Västra, fart …` and `Skytt på Västra` (your display has no dials while you are aboard). The ship's outline is in the helm's colour, and the gunner's aim is a line from its centre past its edge.
    - **The helm:** ← → turn the ship at its class's rate. ↑ is a throttle, not a push: held, the ship goes to its top speed; let go, it slows to a stop. If the engine part is shot off, the ship drifts.
    - **The helm and the edges (new since the gate's fixes).** Västra no longer sticks in a corner. It keeps the room to turn round where it stands (its centre about 180 e from an edge, and about 400 e from the planet's centre). Driven at an edge, a wall or the planet at a slant, it slides along it instead of stopping; head on, it stops with that room kept (pressed almost head on against a slanted wall or the planet it may shiver by far less than a pixel, which the flight lab measured but should not be seen: note it if you see it). Turned away, it turns where it stands and flies off. Try it once: full throttle into an edge at a slant, follow it into a corner, then turn and fly out.
    - **The step away (new in round 4).** Where the helm can neither move, slide nor turn, held by the other carrier, the planet, a wall or an edge, Västra steps straight away from what holds it, sideways if need be, though you only asked to turn (`0117`, third and fourth rounds). Does it read as the ship working itself free, or as being pushed? Pressed against the other carrier, a helm that keeps pressing may shiver very slightly.

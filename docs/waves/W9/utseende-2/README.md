@@ -17,7 +17,7 @@ The customer then answered four questions in the chat:
 - **The display and radar:** sketches of two directions.
 - **What is wrong with the menus:** they are only a list of text, there is too much on one screen, and it is hard to see what is selected.
 
-The plan is in the builder's plan for this work, step 1.
+The plan is in [`plan.md`](plan.md), step 1: a verbatim copy of the plan as the customer approved it.
 
 ## How they were made
 
