@@ -496,7 +496,7 @@ final class HudLook {
         225 - 270 * share,
         share < LOW ? Palette.RED : Palette.SOLID,
         0.9f);
-    inner(sheet, d, cx, cy, value);
+    inner(sheet, d, cx, cy, value, Palette.SOLID);
   }
 
   /**
@@ -521,11 +521,13 @@ final class HudLook {
           0.9f);
       total += g.sectors().get(part);
     }
-    inner(sheet, d, cx, cy, total / Math.max(1, g.sectors().size()));
+    // The back's arc runs under the number: the number in white, so that it reads over it.
+    inner(sheet, d, cx, cy, total / Math.max(1, g.sectors().size()), Palette.WHITE);
   }
 
   /** The inner ring's number, just under the dial's. */
-  private static void inner(Sheet sheet, Dials d, float cx, float cy, double value) {
+  private static void inner(
+      Sheet sheet, Dials d, float cx, float cy, double value, Palette colour) {
     String number = Texts.number(value, 0);
     float size = d.small();
     sheet.text(
@@ -534,7 +536,7 @@ final class HudLook {
         numberTop(d, cy) - TextMetrics.LINE_HEIGHT * d.number(),
         size,
         TextMetrics.Face.HEADING,
-        Palette.SOLID,
+        colour,
         1f);
   }
 

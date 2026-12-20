@@ -121,6 +121,7 @@ What changes:
 - **The dials' part is laid out from its texts' sizes** (`HudLook.Dials`). Its height is whichever is higher: the dials with their two names, or the five lines beside them.
   - At the standard size it is about 93 px.
   - At the crowded size it is about 80 px.
+- **In a shield in directions the number under the dial is in white**: the back's arc runs under it.
 - **A mission's lines leave three lines for the frame** (`FRAME_LINES`), not two.
 - **On the right, a line may be as wide as the layout's room**, 230 px, and a panel without dials is that wide plus its inside. So the test play's panel cuts no more than before. The review's N1 had found an event name cut in it.
 
