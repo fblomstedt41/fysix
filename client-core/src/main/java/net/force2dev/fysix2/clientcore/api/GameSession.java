@@ -221,7 +221,8 @@ public final class GameSession {
               pane.glow(),
               pane.colours(),
               new DrawList(),
-              List.of()));
+              List.of(),
+              new InterfaceDrawing(List.of(), List.of())));
     }
     return plain;
   }

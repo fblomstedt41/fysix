@@ -2,9 +2,9 @@ package net.force2dev.fysix2.clientcore.api;
 
 /**
  * Where the interface's text stands on the screen (docs/adr/0070, addendum 2026-12-03): the places
- * of a menu's title, rows, lines and key help, and of the displays in a pane's corners, in pixels.
- * The painters place the text by these numbers and the logic fits its lists to the window by the
- * same ones, so that what the logic takes to fit is what is drawn.
+ * of a menu's title, rows, lines and key help, and the size of the displays in a pane, in pixels.
+ * The logic composes the interface by these numbers (docs/adr/0125, docs/adr/0126) and fits its
+ * lists to the window by the same ones, so that what the logic takes to fit is what is drawn.
  *
  * <p>The interface is laid out for a window 720 pixels high. In a higher window all of it grows
  * with the height; in a lower one the text keeps its size and there is room for fewer lines. The
@@ -362,15 +362,20 @@ public final class ScreenLayout {
   }
 
   /**
-   * The places of the players' displays in a pane (FX_R16.01): a block of lines in each corner.
-   * Heights are counted from the pane's bottom edge and name the top of a line of text.
+   * The size of the players' displays in a pane (FX_R16.01), how many lines one has room for and
+   * how wide a line may be. The displays' panels are laid out by the logic's composer
+   * (docs/adr/0126).
    */
   public static final class Hud {
 
-    /** How wide a display may be, in pixels at the standard size: those on the right start. */
+    /**
+     * How wide a display without dials is, and a line of a display on the right may be, in pixels
+     * at the standard size.
+     */
     public static final float BLOCK_WIDTH = 230f;
 
-    private static final float MARGIN = 14f;
+    /** The room between a pane's edge and a display, in pixels at the standard size. */
+    public static final float MARGIN = 14f;
 
     private final int width;
     private final int height;
@@ -405,29 +410,6 @@ public final class ScreenLayout {
      */
     public float lineHeight() {
       return TextMetrics.LINE_HEIGHT * scale;
-    }
-
-    /**
-     * The left edge of a display.
-     *
-     * @param corner 0 upper left, 1 upper right, 2 lower left, 3 lower right
-     * @return x in pixels
-     */
-    public float left(int corner) {
-      float margin = MARGIN * scale;
-      return corner % 2 == 1 ? width - margin - BLOCK_WIDTH * scale : margin;
-    }
-
-    /**
-     * The top of a display's first line.
-     *
-     * @param corner 0 upper left, 1 upper right, 2 lower left, 3 lower right
-     * @param lines how many lines the display has
-     * @return y in pixels from the pane's bottom
-     */
-    public float top(int corner, int lines) {
-      float margin = MARGIN * scale;
-      return corner >= 2 ? margin + lines * lineHeight() : height - margin;
     }
 
     /**

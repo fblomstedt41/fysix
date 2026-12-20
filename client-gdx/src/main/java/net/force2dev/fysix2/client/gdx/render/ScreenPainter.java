@@ -44,7 +44,6 @@ public final class ScreenPainter implements Disposable {
    *     bound again after each layer, which is drawn on targets of its own
    */
   public void paint(GameSession game, int width, int height, Runnable target) {
-    double textScale = game.settings().textScale();
     // The colours for the player's colour vision, for everything drawn this frame (FX_R16.10).
     ColourVision colours = game.colours();
     text.colours(colours);
@@ -53,7 +52,7 @@ public final class ScreenPainter implements Disposable {
     Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     if (game.matchVisible()) {
-      paintMatch(game.panes(width, height), textScale, width, height, target);
+      paintMatch(game.panes(width, height), width, height, target);
     }
     InterfaceDrawing drawing = game.menuDrawing(width, height);
     if (drawing != null) {
@@ -96,13 +95,11 @@ public final class ScreenPainter implements Disposable {
    * them.
    *
    * @param panes the panes, laid out in the window
-   * @param textScale the player's text size
    * @param width the window's width in pixels
    * @param height the window's height in pixels
    * @param target binds the target the frame is drawn on
    */
-  public void paintMatch(
-      List<GamePane> panes, double textScale, int width, int height, Runnable target) {
+  public void paintMatch(List<GamePane> panes, int width, int height, Runnable target) {
     for (GamePane pane : panes) {
       RenderPipeline pipeline = pipeline(pane.width(), pane.height());
       painter.show(pane.scene());
@@ -112,8 +109,17 @@ public final class ScreenPainter implements Disposable {
       pipeline.render(
           pane.frame(),
           (w, h) -> {
+            // The displays' grounds and dials, then the radar and the arrows over them, then the
+            // displays' texts (docs/adr/0126).
+            for (DrawList shapes : pane.display().shapes()) {
+              overlay.paint(shapes, w, h, pane.colours());
+            }
             overlay.paint(pane.overlay(), w, h, pane.colours());
-            HudPainter.paint(text, w, h, pane.hud(), textScale);
+            text.begin(w, h, 1f);
+            for (InterfaceDrawing.Text line : pane.display().texts()) {
+              text.text(line);
+            }
+            text.end();
           });
       target.run();
       pipeline.present(pane.x(), pane.y(), pane.width(), pane.height());

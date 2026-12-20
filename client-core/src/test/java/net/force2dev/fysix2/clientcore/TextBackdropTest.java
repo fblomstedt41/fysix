@@ -10,7 +10,6 @@ import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
-import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
@@ -27,25 +26,23 @@ import org.junit.jupiter.api.Test;
  */
 class TextBackdropTest {
 
-  /** How far above its top a line's letters may rise: the rings and dots of Å and Ö. */
-  private static final float RISE = 4f;
-
   /** The contrast between text and what is under it that reads well (WCAG's 4.5 to 1). */
   private static final double READABLE = 4.5;
 
-  /** A line's box: left, bottom, right, top. */
-  private static float[] box(float left, float top, String text, float scale, float lineHeight) {
-    return new float[] {
-      left, top - lineHeight, left + TextMetrics.width(text) * scale, top + RISE * scale
-    };
-  }
-
-  /** The boxes of a menu's texts, where the game draws them (docs/adr/0125). */
-  private static List<float[]> menuBoxes(InterfaceDrawing drawing) {
+  /**
+   * The boxes of a drawing's texts, where the game draws them, with what the face's letters may
+   * rise above a line (docs/adr/0125).
+   */
+  private static List<float[]> textBoxes(InterfaceDrawing drawing) {
     List<float[]> boxes = new ArrayList<>();
     for (InterfaceDrawing.Text text : drawing.texts()) {
       boxes.add(
-          new float[] {text.left(), text.bottom(), text.right(), text.top() + RISE * text.scale()});
+          new float[] {
+            text.left(),
+            text.bottom(),
+            text.right(),
+            text.top() + TextMetrics.rise(text.face()) * text.scale()
+          });
     }
     return boxes;
   }
@@ -53,19 +50,9 @@ class TextBackdropTest {
   /** The text sizes measured: the standard, one between and the largest the settings offer. */
   private static final double[] SIZES = {1.0, 1.5, 2.0};
 
-  private static List<float[]> hudBoxes(GamePane pane, double size) {
-    ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), size);
-    List<float[]> boxes = new ArrayList<>();
-    for (HudBlock block : pane.hud()) {
-      float top = at.top(block.corner(), block.lines().size());
-      for (String line : block.lines()) {
-        if (!line.isEmpty()) {
-          boxes.add(box(at.left(block.corner()), top, line, at.scale(), at.lineHeight()));
-        }
-        top -= at.lineHeight();
-      }
-    }
-    return boxes;
+  /** The grounds of a pane's displays, in the list drawn first (docs/adr/0126). */
+  private static List<DrawList.Panel> grounds(GamePane pane) {
+    return panels(pane.display().shapes().get(0));
   }
 
   private static List<DrawList.Panel> panels(DrawList list) {
@@ -78,6 +65,24 @@ class TextBackdropTest {
     return panels;
   }
 
+  private static boolean coveredTogether(List<DrawList.Panel> panels, float[] box) {
+    float[][] points = {
+      {box[0], box[1]},
+      {box[2], box[1]},
+      {box[0], box[3]},
+      {box[2], box[3]},
+      {(box[0] + box[2]) / 2, (box[1] + box[3]) / 2}
+    };
+    for (float[] point : points) {
+      if (panels.stream()
+          .noneMatch(
+              panel -> covers(panel, new float[] {point[0], point[1], point[0], point[1]}))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   private static boolean covers(DrawList.Panel panel, float[] box) {
     return panel.x() <= box[0]
         && panel.y() <= box[1]
@@ -85,11 +90,16 @@ class TextBackdropTest {
         && panel.y() + panel.height() >= box[3];
   }
 
-  /** What of the boxes no panel covers. */
+  /**
+   * What of the boxes the panels do not cover: a box is covered by one panel, or by the strips of a
+   * rounded ground together, each of its corners and its middle in one of them.
+   */
   private static List<String> uncovered(List<DrawList.Panel> panels, List<float[]> boxes) {
     List<String> faults = new ArrayList<>();
     for (float[] box : boxes) {
-      if (box[2] > box[0] && panels.stream().noneMatch(panel -> covers(panel, box))) {
+      if (box[2] > box[0]
+          && panels.stream().noneMatch(panel -> covers(panel, box))
+          && !coveredTogether(panels, box)) {
         faults.add(java.util.Arrays.toString(box));
       }
     }
@@ -174,7 +184,7 @@ class TextBackdropTest {
         assertFalse(panels.isEmpty(), screen + " has a backdrop");
         assertEquals(
             List.of(),
-            uncovered(panels, menuBoxes(drawing)),
+            uncovered(panels, textBoxes(drawing)),
             screen + " at " + size + ": text off the backdrop");
         panels.forEach(TextBackdropTest::readableOverWhite);
       }
@@ -205,16 +215,19 @@ class TextBackdropTest {
     game.session.frame(GameSessionTest.FRAME);
     for (int[] window : ScreenFit.WINDOWS) {
       for (GamePane pane : game.session.panes(window[0], window[1])) {
-        List<DrawList.Panel> panels = panels(pane.overlay());
+        List<DrawList.Panel> panels = grounds(pane);
         assertFalse(panels.isEmpty(), "the display has a backdrop");
         assertEquals(
             List.of(),
-            uncovered(panels, hudBoxes(pane, size)),
+            uncovered(panels, textBoxes(pane.display())),
             "a line off its backdrop at " + size);
-        // The backdrops come first, so that the radar and the arrows are drawn over them.
-        for (int i = 0; i < panels.size(); i++) {
-          assertTrue(pane.overlay().shapes().get(i) instanceof DrawList.Panel, "drawn first");
-        }
+        // The grounds are the first list, all panels, and the painter draws the display's shapes
+        // before the overlay, so that the radar and the arrows are drawn over them.
+        assertEquals(
+            pane.display().shapes().get(0).shapes().size(), panels.size(), "the grounds first");
+        assertTrue(
+            pane.display().shapes().stream().skip(1).allMatch(list -> panels(list).isEmpty()),
+            "no ground after the first list");
         panels.forEach(TextBackdropTest::readableOverWhite);
       }
     }
@@ -238,6 +251,6 @@ class TextBackdropTest {
     assertTrue(game.session.matchVisible(), editor.status());
     GamePane pane = game.session.panes(1280, 720).get(0);
     assertTrue(pane.hud().stream().anyMatch(block -> block.corner() == 1), "the panel is shown");
-    assertEquals(List.of(), uncovered(panels(pane.overlay()), hudBoxes(pane, 1.0)));
+    assertEquals(List.of(), uncovered(grounds(pane), textBoxes(pane.display())));
   }
 }

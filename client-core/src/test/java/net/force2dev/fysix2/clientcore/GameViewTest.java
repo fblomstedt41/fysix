@@ -2000,7 +2000,7 @@ class GameViewTest {
             .map(DrawList.Polyline.class::cast)
             .findFirst()
             .orElseThrow();
-    List<DrawList.Panel> backdrops = backdrops(first.overlay());
+    List<DrawList.Panel> backdrops = backdrops(first);
     DrawList.Panel over =
         backdrops.stream()
             .filter(panel -> covers(panel, ship))
@@ -2020,13 +2020,15 @@ class GameViewTest {
         1 - over.strength() >= 0.5f,
         "the ship under the display is hidden: the backdrop lays " + over.strength());
     // Where nothing is under a display, its backdrop keeps its strength and the text reads.
-    for (DrawList.Panel panel : backdrops(duel.panes().get(1).overlay())) {
+    for (DrawList.Panel panel : backdrops(duel.panes().get(1))) {
       assertEquals(strength, panel.strength(), "player 2's display, with nothing under it");
     }
   }
 
-  private static List<DrawList.Panel> backdrops(DrawList overlay) {
-    return overlay.shapes().stream()
+  /** The grounds of a pane's displays (docs/adr/0126). */
+  private static List<DrawList.Panel> backdrops(GamePane pane) {
+    return pane.display().shapes().stream()
+        .flatMap(list -> list.shapes().stream())
         .filter(DrawList.Panel.class::isInstance)
         .map(DrawList.Panel.class::cast)
         .toList();

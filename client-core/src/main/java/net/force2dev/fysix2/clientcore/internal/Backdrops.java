@@ -3,10 +3,8 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
-import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
-import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShotState;
@@ -14,18 +12,15 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * The backdrops under text drawn over the world (FX_R16.20, docs/adr/0103): a panel of the ground's
- * colour under a menu shown over a match, and under each player's display, laid where the painters
- * place the text ({@link ScreenLayout}, {@link TextMetrics}), so that the text reads whatever the
- * world draws under it. A display's backdrop fades while a ship or a shot is under it, as the radar
- * does, so that the interface never hides what is in play (the W9 image review's D1).
+ * colour under a menu shown over a match, so that the text reads whatever the world draws under it;
+ * and what in play a display's ground must not hide, over which it fades as the radar does, so that
+ * the interface never hides what is in play (the W9 image review's D1). Each display's panel is its
+ * own ground (docs/adr/0126).
  */
 final class Backdrops {
 
   /** The room kept round the text, in pixels at the standard size. */
   private static final float PAD = 8f;
-
-  /** How far above its top a line's letters may rise: the rings and dots of Å and Ö. */
-  private static final float RISE = TextMetrics.rise(TextMetrics.Face.BODY);
 
   private Backdrops() {}
 
@@ -112,7 +107,7 @@ final class Backdrops {
   }
 
   /** The same panel, faded as the radar fades while a ship is under it. */
-  private static DrawList.Panel faded(DrawList.Panel panel) {
+  static DrawList.Panel faded(DrawList.Panel panel) {
     return new DrawList.Panel(
         panel.x(),
         panel.y(),
@@ -123,7 +118,7 @@ final class Backdrops {
   }
 
   /** Tells whether any of the circles reaches into a panel. */
-  private static boolean overAny(DrawList.Panel panel, List<float[]> circles) {
+  static boolean overAny(DrawList.Panel panel, List<float[]> circles) {
     for (float[] circle : circles) {
       float nearX = Math.clamp(circle[0], panel.x(), panel.x() + panel.width());
       float nearY = Math.clamp(circle[1], panel.y(), panel.y() + panel.height());
@@ -134,44 +129,5 @@ final class Backdrops {
       }
     }
     return false;
-  }
-
-  /**
-   * Lays a backdrop under each display of a pane, before the shapes given, so that those are drawn
-   * over it. A backdrop with a ship or a shot under it fades as the radar does ({@link
-   * Radar#FADED}), so that what is in play shows through it.
-   *
-   * @param hud the displays
-   * @param at where they stand in the pane
-   * @param over the shapes drawn over the backdrops: the radar and the arrows
-   * @param strength how much of the ground a panel lays over the world
-   * @param inPlay what in play the backdrops must not hide, from {@link #inPlay}
-   * @return the backdrops and then the shapes
-   */
-  static DrawList under(
-      List<HudBlock> hud,
-      ScreenLayout.Hud at,
-      DrawList over,
-      float strength,
-      List<float[]> inPlay) {
-    DrawList list = new DrawList(over.lineWidth());
-    float scale = at.scale();
-    for (HudBlock block : hud) {
-      float widest = 0;
-      for (String line : block.lines()) {
-        widest = Math.max(widest, TextMetrics.width(line) * scale);
-      }
-      if (widest == 0) {
-        continue;
-      }
-      float left = at.left(block.corner());
-      float top = at.top(block.corner(), block.lines().size());
-      float bottom = top - block.lines().size() * at.lineHeight();
-      DrawList.Panel panel =
-          panel(left, bottom, left + widest, top + RISE * scale, PAD / 2 * scale, strength);
-      list.add(overAny(panel, inPlay) ? faded(panel) : panel);
-    }
-    over.shapes().forEach(list::add);
-    return list;
   }
 }

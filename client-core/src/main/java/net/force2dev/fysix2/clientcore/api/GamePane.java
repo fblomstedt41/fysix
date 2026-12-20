@@ -18,7 +18,10 @@ import java.util.List;
  * @param colours the colours the pane is drawn in, for the player's colour vision (FX_R16.10)
  * @param overlay interface shapes drawn after the distortion, in the pane's own pixels: the radar
  *     and the arrows at the edge (FX_R08.14)
- * @param hud the heads-up display of the players shown in the pane
+ * @param hud the heads-up display of the players shown in the pane: what it says
+ * @param display the heads-up display as the logic composed it in the cockpit look, its panels,
+ *     dials and texts, in the pane's own pixels (docs/adr/0126): its shapes are drawn before the
+ *     overlay, so that the radar and the arrows stand over its grounds, and its texts after
  */
 public record GamePane(
     int x,
@@ -31,7 +34,8 @@ public record GamePane(
     Glow glow,
     ColourVision colours,
     DrawList overlay,
-    List<HudBlock> hud) {
+    List<HudBlock> hud,
+    InterfaceDrawing display) {
 
   /** Copies the lists. */
   public GamePane {

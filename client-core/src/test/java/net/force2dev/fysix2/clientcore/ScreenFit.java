@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
@@ -187,9 +188,8 @@ final class ScreenFit {
   }
 
   /**
-   * What of the displays of a screen's panes does not fit them, at the standard text size: a line
-   * that passes its pane's edge, and a display in an upper corner that reaches down past the pane's
-   * bottom margin.
+   * What of the displays of a screen's panes does not fit them, at the standard text size: a panel
+   * or a text that passes its pane's edge, and two texts over each other.
    *
    * @return a line for each fault; empty when everything fits
    */
@@ -205,22 +205,49 @@ final class ScreenFit {
   static List<String> faults(List<GamePane> panes, double textScale) {
     List<String> faults = new ArrayList<>();
     for (GamePane pane : panes) {
-      ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), textScale);
-      for (HudBlock block : pane.hud()) {
-        float top = at.top(block.corner(), block.lines().size());
-        float bottom = top - block.lines().size() * at.lineHeight();
-        if (bottom < 0 || top > pane.height()) {
-          faults.add(
-              "the display in corner "
-                  + block.corner()
-                  + " has "
-                  + block.lines().size()
-                  + " lines, more than the pane's height holds: "
-                  + block.lines());
+      // The displays as the composer drew them (docs/adr/0126): every ground and text in the pane,
+      // and no text over another.
+      InterfaceDrawing display = pane.display();
+      for (DrawList list : display.shapes()) {
+        for (DrawList.Shape shape : list.shapes()) {
+          if (shape instanceof DrawList.Panel panel
+              && (panel.x() < 0
+                  || panel.y() < 0
+                  || panel.x() + panel.width() > pane.width()
+                  || panel.y() + panel.height() > pane.height())) {
+            faults.add(
+                "a display's panel passes the pane's edge at "
+                    + textScale
+                    + ": "
+                    + panel
+                    + " in "
+                    + pane.width()
+                    + " x "
+                    + pane.height()
+                    + ", lines "
+                    + pane.hud());
+            break;
+          }
         }
-        for (String line : block.lines()) {
-          if (at.left(block.corner()) + TextMetrics.width(line) * at.scale() > pane.width()) {
-            faults.add("a display's line passes the pane's right edge: " + line);
+      }
+      List<InterfaceDrawing.Text> texts = display.texts();
+      for (int a = 0; a < texts.size(); a++) {
+        InterfaceDrawing.Text text = texts.get(a);
+        if (text.left() < 0
+            || text.right() > pane.width()
+            || text.bottom() < 0
+            || text.top() > pane.height()) {
+          faults.add("a display's text passes the pane's edge at " + textScale + ": " + text);
+        }
+        for (int b = a + 1; b < texts.size(); b++) {
+          if (overlap(text, texts.get(b))) {
+            faults.add(
+                "two texts of a display overlap at "
+                    + textScale
+                    + ": "
+                    + text.text()
+                    + " and "
+                    + texts.get(b).text());
           }
         }
       }

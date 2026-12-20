@@ -2,12 +2,14 @@ package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -17,6 +19,7 @@ import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuGroup;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
@@ -59,6 +62,35 @@ class TextWalkTest {
 
   private static final Map<String, byte[]> MARKED =
       Map.of("text/sv.json", marked("sv"), "text/en.json", marked("en"));
+
+  /** The lines of a display that its dials say (docs/adr/0126). */
+  private static final List<String> DIAL_KEYS =
+      List.of(
+          "hud.hullShield",
+          "hud.hullSectors",
+          "hud.energyFuel",
+          "hud.speedWeapon",
+          "hud.kit",
+          "hud.kitOnly");
+
+  /** A mark in any case, as a display draws it in capitals. */
+  private static final Pattern SHOUTED =
+      Pattern.compile("⟦([a-z]+):([^⟧ ]+)⟧", Pattern.CASE_INSENSITIVE);
+
+  /** Every key of the texts, by its small letters. */
+  private static final Map<String, String> KEYS = keys();
+
+  private static Map<String, String> keys() {
+    String path = "text/sv.json";
+    Map<String, String> keys = new LinkedHashMap<>();
+    for (String key :
+        Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path)
+            .texts()
+            .keySet()) {
+      keys.put(key.toLowerCase(Locale.ROOT), key);
+    }
+    return keys;
+  }
 
   /** The shipped files, but for the marked texts and those given. */
   private static Map<String, byte[]> files(Map<String, byte[]> others) {
@@ -124,6 +156,32 @@ class TextWalkTest {
         for (HudBlock block : pane.hud()) {
           for (String line : block.lines()) {
             words(line, "a line of the display");
+          }
+        }
+        // Each line of a display is drawn as it is, the name in capitals, unless the dials say it,
+        // and then it is not written out as well (docs/adr/0126).
+        List<String> drawnTexts =
+            pane.display().texts().stream().map(InterfaceDrawing.Text::text).toList();
+        for (HudBlock block : pane.hud()) {
+          for (int i = 0; i < block.lines().size(); i++) {
+            String line = block.lines().get(i);
+            if (DIAL_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
+              assertFalse(drawnTexts.contains(line), "said by a dial, and written: " + line);
+            } else if (!line.isEmpty()) {
+              String shown = i == 0 ? line.strip().toUpperCase(Locale.ROOT) : line;
+              assertTrue(drawnTexts.contains(shown), "a line of the display not drawn: " + line);
+            }
+          }
+        }
+        // The display as drawn, its names in capitals (docs/adr/0126): each mark read back to its
+        // key whatever its case.
+        for (InterfaceDrawing.Text drawn : pane.display().texts()) {
+          Matcher matcher = SHOUTED.matcher(drawn.text());
+          while (matcher.find()) {
+            assertEquals(language, matcher.group(1).toLowerCase(Locale.ROOT), "the other language");
+            String key = KEYS.get(matcher.group(2).toLowerCase(Locale.ROOT));
+            assertNotNull(key, "a mark of no text in: " + drawn.text());
+            keys.add(key);
           }
         }
       }

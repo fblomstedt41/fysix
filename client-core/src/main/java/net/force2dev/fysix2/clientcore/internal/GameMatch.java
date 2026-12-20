@@ -1,12 +1,15 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.ai.api.Rival;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -650,8 +653,8 @@ public final class GameMatch {
             match.tick() * SimConstants.TICK_SECONDS,
             stats.players().get(0),
             match.view().mission(),
-            layout.lines(),
-            layout.room(1));
+            layout.lines() - HudLook.FRAME_LINES,
+            HudLook.room(layout, 1));
     List<HudBlock> hud = new ArrayList<>(pane.hud());
     hud.add(block);
     List<GamePane> shown = new ArrayList<>(panes);
@@ -667,10 +670,42 @@ public final class GameMatch {
             pane.lights(),
             pane.glow(),
             pane.colours(),
-            // The panel stands on a backdrop too, under the radar (FX_R16.20).
-            Backdrops.under(
-                List.of(block), layout, pane.overlay(), picture.backdrop(), picture.inPlay(0)),
-            hud));
+            pane.overlay(),
+            hud,
+            // The panel stands on a ground of its own too, under the radar (FX_R16.20).
+            joined(
+                pane.display(),
+                HudLook.draw(
+                    List.of(block),
+                    Arrays.asList((HudLook.Gauges) null),
+                    null,
+                    pane.width(),
+                    pane.height(),
+                    textScale,
+                    picture.backdrop(),
+                    picture.inPlay(0)))));
     return shown;
+  }
+
+  /**
+   * Two drawings as one: each list of the second's shapes after the first's list in the same place,
+   * so that all the grounds come before all the lines, and the second's texts after the first's.
+   */
+  private static InterfaceDrawing joined(InterfaceDrawing first, InterfaceDrawing second) {
+    List<DrawList> shapes = new ArrayList<>();
+    for (int i = 0; i < Math.max(first.shapes().size(), second.shapes().size()); i++) {
+      DrawList one = i < first.shapes().size() ? first.shapes().get(i) : null;
+      DrawList two = i < second.shapes().size() ? second.shapes().get(i) : null;
+      DrawList both = new DrawList((one != null ? one : two).lineWidth());
+      for (DrawList list : Arrays.asList(one, two)) {
+        if (list != null) {
+          list.shapes().forEach(both::add);
+        }
+      }
+      shapes.add(both);
+    }
+    List<InterfaceDrawing.Text> texts = new ArrayList<>(first.texts());
+    texts.addAll(second.texts());
+    return new InterfaceDrawing(shapes, texts);
   }
 }

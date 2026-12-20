@@ -3,8 +3,6 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
-import net.force2dev.fysix2.clientcore.api.ScreenLayout;
-import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
@@ -51,33 +49,19 @@ final class SharedFrame {
   private SharedFrame() {}
 
   /**
-   * Where the interface covers a pane: each display's rectangle, as wide as a display's block or
-   * its widest line if that is wider, and as high as its lines; and the radar's square.
+   * Where the interface covers a pane: each display's panel, as the composer lays it
+   * (docs/adr/0126), and the radar's square.
    *
    * @param hud the pane's displays
+   * @param gauges each display's dials, in the same order; null for one without
    * @param width width of the pane in pixels
    * @param height height of the pane in pixels
    * @param textScale the player's text size (FX_R16.15)
    * @return each rectangle's left, bottom, right and top, in pixels from the bottom left corner
    */
-  static List<float[]> covered(List<HudBlock> hud, int width, int height, double textScale) {
-    ScreenLayout.Hud layout = new ScreenLayout.Hud(width, height, textScale);
-    List<float[]> covered = new ArrayList<>();
-    for (HudBlock block : hud) {
-      double widest = ScreenLayout.Hud.BLOCK_WIDTH;
-      for (String line : block.lines()) {
-        widest = Math.max(widest, TextMetrics.width(line));
-      }
-      float left = layout.left(block.corner());
-      float top = layout.top(block.corner(), block.lines().size());
-      covered.add(
-          new float[] {
-            left,
-            top - block.lines().size() * layout.lineHeight(),
-            (float) (left + widest * layout.scale()),
-            top
-          });
-    }
+  static List<float[]> covered(
+      List<HudBlock> hud, List<HudLook.Gauges> gauges, int width, int height, double textScale) {
+    List<float[]> covered = new ArrayList<>(HudLook.boxes(hud, gauges, width, height, textScale));
     double[] radar = Radar.square(width, height);
     covered.add(
         new float[] {(float) radar[0], (float) radar[1], (float) radar[2], (float) radar[3]});

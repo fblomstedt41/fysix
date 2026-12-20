@@ -8,11 +8,9 @@ import java.util.Map;
 import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
-import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
-import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.GameView;
@@ -244,7 +242,7 @@ class SharedFramingTest {
       List<String> faults) {
     GamePane pane = view.panes(world, 0, width, height).get(0);
     CameraState camera = view.sharedCamera(world, 0, width, height);
-    List<float[]> covered = covered(pane, width, height);
+    List<float[]> covered = covered(pane);
     double scale = height / (double) ScreenLayout.REFERENCE_HEIGHT;
     for (int slot = 0; slot < seats; slot++) {
       if (!world.status(slot).destroyed()) {
@@ -325,26 +323,21 @@ class SharedFramingTest {
 
   /**
    * The rectangles the interface covers, left, bottom, right and top in pixels from the bottom
-   * left: each display, as wide as its widest line and as high as its lines (ScreenLayout.Hud), and
-   * the radar's square, under its backdrop, unless the radar fades.
+   * left: each display's ground, and the radar's square, under its backdrop, unless the radar
+   * fades.
    */
-  private static List<float[]> covered(GamePane pane, int width, int height) {
+  private static List<float[]> covered(GamePane pane) {
     List<float[]> covered = new ArrayList<>();
-    ScreenLayout.Hud layout = new ScreenLayout.Hud(width, height, 1.0);
-    for (HudBlock block : pane.hud()) {
-      int widest = 0;
-      for (String line : block.lines()) {
-        widest = Math.max(widest, TextMetrics.width(line));
+    // Each display's ground, as the composer lays it (docs/adr/0126).
+    for (DrawList list : pane.display().shapes()) {
+      for (DrawList.Shape shape : list.shapes()) {
+        if (shape instanceof DrawList.Panel panel) {
+          covered.add(
+              new float[] {
+                panel.x(), panel.y(), panel.x() + panel.width(), panel.y() + panel.height()
+              });
+        }
       }
-      float left = layout.left(block.corner());
-      float top = layout.top(block.corner(), block.lines().size());
-      covered.add(
-          new float[] {
-            left,
-            top - block.lines().size() * layout.lineHeight(),
-            left + widest * layout.scale(),
-            top
-          });
     }
     int backdrops = 0;
     for (DrawList.Shape shape : pane.overlay().shapes()) {

@@ -181,7 +181,7 @@ final class MenuLook {
     sheet.text(title, at.left(), at.titleTop(), size, TextMetrics.Face.HEADING, Palette.WHITE, 1f);
     float y = at.ruleY();
     float end = Math.min(at.left() + wide * size + 60 * s, width - at.left());
-    line(sheet.thin, at.left(), y, end, y, Palette.SOLID, 0.8f);
+    Strokes.line(sheet.thin, at.left(), y, end, y, Palette.SOLID, 0.8f);
     sheet.thin.add(new DrawList.Disc(end + 8 * s, y, 3 * s, true, Palette.SOLID, 0.9f));
     sheet.thick.add(new DrawList.Panel(at.left(), y - 2 * s, 36 * s, 4 * s, Palette.YELLOW, 0.9f));
   }
@@ -221,7 +221,7 @@ final class MenuLook {
     for (String[] part : parts) {
       if (!part[0].isEmpty()) {
         float keyWidth = width(TextMetrics.Face.HEADING, part[0], keySize) + 14 * s;
-        outline(sheet.thin, x, top - 14 * s, keyWidth, 18 * s, 4 * s, Palette.WHITE, 0.45f);
+        Strokes.outline(sheet.thin, x, top - 14 * s, keyWidth, 18 * s, 4 * s, Palette.WHITE, 0.45f);
         sheet.text(
             part[0],
             x + 7 * s,
@@ -302,8 +302,8 @@ final class MenuLook {
   /** The lit band of the selected row, with its dot. */
   private static void lit(Sheet sheet, float x, float y, float w, float h) {
     float s = sheet.scale;
-    fill(sheet.thin, x, y, w, h, SMALL_CORNER * s, Palette.YELLOW, 0.13f);
-    outline(sheet.thin, x, y, w, h, SMALL_CORNER * s, Palette.YELLOW, 0.75f);
+    Strokes.fill(sheet.thin, x, y, w, h, SMALL_CORNER * s, Palette.YELLOW, 0.13f);
+    Strokes.outline(sheet.thin, x, y, w, h, SMALL_CORNER * s, Palette.YELLOW, 0.75f);
     sheet.thin.add(new DrawList.Disc(x + 12 * s, y + h / 2, 3.5f * s, true, Palette.YELLOW, 1f));
   }
 
@@ -591,8 +591,9 @@ final class MenuLook {
       @Override
       public void lay(Sheet sheet, float x, float top) {
         Palette colour = look.colour();
-        fill(sheet.thin, x, top - total, columnWidth, total, CORNER * s, Palette.BACKGROUND, 0.7f);
-        outline(
+        Strokes.fill(
+            sheet.thin, x, top - total, columnWidth, total, CORNER * s, Palette.BACKGROUND, 0.7f);
+        Strokes.outline(
             sheet.thin,
             x,
             top - total,
@@ -708,7 +709,8 @@ final class MenuLook {
         selected ? Palette.YELLOW : Palette.WHITE,
         strength);
     if (!empty) {
-      line(sheet.thin, left + 4 * s, top - HEAD * s, right - 4 * s, top - HEAD * s, colour, 0.25f);
+      Strokes.line(
+          sheet.thin, left + 4 * s, top - HEAD * s, right - 4 * s, top - HEAD * s, colour, 0.25f);
     }
   }
 
@@ -771,8 +773,9 @@ final class MenuLook {
       public void lay(Sheet sheet, float x, float top) {
         float y = top - BUTTON * s;
         Palette frame = row.enabled() ? Palette.YELLOW : Palette.WHITE;
-        fill(sheet.thin, x, y, wide, BUTTON * s, CORNER * s, frame, selected ? 0.3f : 0.06f);
-        outline(
+        Strokes.fill(
+            sheet.thin, x, y, wide, BUTTON * s, CORNER * s, frame, selected ? 0.3f : 0.06f);
+        Strokes.outline(
             sheet.thick,
             x,
             y,
@@ -801,51 +804,8 @@ final class MenuLook {
   /** A panel: its ground and its rounded frame. */
   private static void panel(Sheet sheet, float x, float y, float w, float h, Palette frame) {
     float c = CORNER * sheet.scale;
-    fill(sheet.thin, x, y, w, h, c, Palette.BACKGROUND, PANEL_GROUND);
-    outline(sheet.thin, x, y, w, h, c, frame, FRAME);
-  }
-
-  /** A rounded frame. */
-  private static void outline(
-      DrawList list, float x, float y, float w, float h, float c, Palette colour, float strength) {
-    List<Float> p = new ArrayList<>();
-    corner(p, x + w - c, y + h - c, c, 0, 90);
-    corner(p, x + c, y + h - c, c, 90, 180);
-    corner(p, x + c, y + c, c, 180, 270);
-    corner(p, x + w - c, y + c, c, 270, 360);
-    float[] points = new float[p.size()];
-    for (int i = 0; i < points.length; i++) {
-      points[i] = p.get(i);
-    }
-    list.add(new DrawList.Polyline(points, true, colour, strength));
-  }
-
-  private static void corner(List<Float> p, float cx, float cy, float r, float from, float to) {
-    for (int i = 0; i <= 6; i++) {
-      double a = Math.toRadians(from + (to - from) * i / 6.0);
-      p.add((float) (cx + r * Math.cos(a)));
-      p.add((float) (cy + r * Math.sin(a)));
-    }
-  }
-
-  /** A rounded fill, in strips at its corners so that it follows its frame. */
-  private static void fill(
-      DrawList list, float x, float y, float w, float h, float c, Palette colour, float strength) {
-    int n = Math.max(1, Math.min(8, Math.round(c / 2)));
-    float step = c / n;
-    for (int i = 0; i < n; i++) {
-      float d = (i + 0.5f) * step;
-      float in = (float) (c - Math.sqrt(Math.max(0, c * c - (c - d) * (c - d))));
-      list.add(new DrawList.Panel(x + in, y + i * step, w - 2 * in, step, colour, strength));
-      list.add(
-          new DrawList.Panel(x + in, y + h - (i + 1) * step, w - 2 * in, step, colour, strength));
-    }
-    list.add(new DrawList.Panel(x, y + c, w, h - 2 * c, colour, strength));
-  }
-
-  private static void line(
-      DrawList list, float x1, float y1, float x2, float y2, Palette colour, float strength) {
-    list.add(new DrawList.Polyline(new float[] {x1, y1, x2, y2}, false, colour, strength));
+    Strokes.fill(sheet.thin, x, y, w, h, c, Palette.BACKGROUND, PANEL_GROUND);
+    Strokes.outline(sheet.thin, x, y, w, h, c, frame, FRAME);
   }
 
   /** A small filled triangle pointing left (-1) or right (+1). */

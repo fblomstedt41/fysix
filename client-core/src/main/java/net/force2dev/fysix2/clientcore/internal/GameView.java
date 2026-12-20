@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
@@ -47,6 +48,9 @@ public final class GameView {
 
   /** How much room the shared camera leaves around the ships. */
   static final double MARGIN = 1.2;
+
+  /** How many lines after the name {@link #hud} writes of a ship in play: what its dials say. */
+  private static final int HUD_GAUGE_LINES = 5;
 
   private static final double ZOOM_DOUBLING_SECONDS = 0.6;
   private static final int MAX_PARTICLES = 20_000;
@@ -897,8 +901,10 @@ public final class GameView {
     }
     // The displays as the shared pane shows them now, one in the corner of each seat.
     List<HudBlock> hud = new ArrayList<>();
+    List<HudLook.Gauges> gauges = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
       hud.add(hud(view, slot, slot, sharedWidth, sharedHeight));
+      gauges.add(gauges(view, slot));
     }
     double[] centre = sharedCentre(view, 0);
     return SharedFrame.clear(
@@ -910,7 +916,7 @@ public final class GameView {
         tuning.cameraMaxView(),
         sharedWidth,
         sharedHeight,
-        SharedFrame.covered(hud, sharedWidth, sharedHeight, textScale));
+        SharedFrame.covered(hud, gauges, sharedWidth, sharedHeight, textScale));
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
@@ -976,8 +982,10 @@ public final class GameView {
       aspect = (double) width / height;
       CameraState camera = sharedCamera(view, alpha, width, height);
       List<HudBlock> hud = new ArrayList<>();
+      List<HudLook.Gauges> gauges = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
         hud.add(hud(view, slot, slot, width, height));
+        gauges.add(gauges(view, slot));
       }
       sharedWidth = width;
       sharedHeight = height;
@@ -988,7 +996,18 @@ public final class GameView {
         }
       }
       panes.add(
-          pane(view, alpha, shaken(camera, 0, height), camera, 0, 0, width, height, hud, people));
+          pane(
+              view,
+              alpha,
+              shaken(camera, 0, height),
+              camera,
+              0,
+              0,
+              width,
+              height,
+              hud,
+              gauges,
+              people));
       return panes;
     }
     boolean two = n == 2;
@@ -1012,6 +1031,7 @@ public final class GameView {
               paneWidth,
               paneHeight,
               List.of(hud(view, slot, 0, paneWidth, paneHeight)),
+              Arrays.asList(gauges(view, slot)),
               List.of(slot)));
     }
     return panes;
@@ -1084,6 +1104,7 @@ public final class GameView {
       int width,
       int height,
       List<HudBlock> hud,
+      List<HudLook.Gauges> gauges,
       List<Integer> owners) {
     for (int owner : owners) {
       if (map[owner]) {
@@ -1100,13 +1121,17 @@ public final class GameView {
             List.of(),
             Lights.glow(tuning),
             colours,
-            Backdrops.under(
+            new DrawList(),
+            hud,
+            HudLook.draw(
                 hud,
-                new ScreenLayout.Hud(width, height, textScale),
-                new DrawList(),
+                gauges,
+                gaugeNames(),
+                width,
+                height,
+                textScale,
                 backdrop(),
-                remember(List.of())),
-            hud);
+                remember(List.of())));
       }
     }
     List<PredictedPath> predicted = new ArrayList<>();
@@ -1184,22 +1209,26 @@ public final class GameView {
         lights,
         Lights.glow(tuning),
         colours,
-        Backdrops.under(
+        Radar.build(
+            view,
+            still,
+            width,
+            height,
+            looks,
+            owners,
+            gates,
+            goals,
+            LevelDef.EDGE_WRAP.equals(level.edge())),
+        hud,
+        HudLook.draw(
             hud,
-            new ScreenLayout.Hud(width, height, textScale),
-            Radar.build(
-                view,
-                still,
-                width,
-                height,
-                looks,
-                owners,
-                gates,
-                goals,
-                LevelDef.EDGE_WRAP.equals(level.edge())),
+            gauges,
+            gaugeNames(),
+            width,
+            height,
+            textScale,
             backdrop(),
-            remember(Backdrops.inPlay(view, camera, width, height))),
-        hud);
+            remember(Backdrops.inPlay(view, camera, width, height))));
   }
 
   /**
@@ -1398,18 +1427,7 @@ public final class GameView {
               "hud.load", Texts.number(status.mass(), 1), Texts.number(status.acceleration(), 0)));
       // The equipment, a jump's charge while it charges (FX_R06.04.11), and the rounds left of the
       // second weapon: the fighter's bombs, the bomber's mines or the scout's missiles.
-      String kit =
-          status.ability() == net.force2dev.fysix2.sim.api.Ability.JUMP
-                  && status.abilityCharge() > 0
-              ? texts.format("hud.jumpCharging", Texts.number(status.abilityCharge(), 0))
-              : texts.get(
-                  switch (status.ability()) {
-                    case AFTERBURNER -> "hud.afterburner";
-                    case BRAKE -> "hud.brake";
-                    case JUMP -> "hud.jump";
-                    case SHIELD_PULSE -> "hud.shieldPulse";
-                    case NONE -> "hud.noEquipment";
-                  });
+      String kit = kit(status);
       ShipDef flies = classOf(slot);
       int second = flies.weapons().size() > 1 ? 1 : -1;
       String secondId = second > 0 ? flies.weapons().get(second) : "";
@@ -1436,7 +1454,12 @@ public final class GameView {
       }
     } else if (mission != null) {
       // The lines that follow the mission's keep their room: at most four.
-      missionLines(view, status, lines, layout.lines() - lines.size() - 4, layout.room(corner));
+      missionLines(
+          view,
+          status,
+          lines,
+          layout.lines() - lines.size() - 4 - HudLook.FRAME_LINES,
+          HudLook.room(layout, corner));
     } else if (view.teams().on()) {
       // In a team mode: the points, the time, and what the ship carries (docs/adr/0081).
       teamLines(view, slot, lines);
@@ -1468,6 +1491,66 @@ public final class GameView {
     // The points of the player's aerobatics, and the stunt just flown (FX_R13.05).
     stunts.display(slot, texts, lines);
     return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
+  }
+
+  /** The equipment's name, or a jump's charge while it charges (FX_R06.04.11). */
+  private String kit(ShipStatus status) {
+    return status.ability() == net.force2dev.fysix2.sim.api.Ability.JUMP
+            && status.abilityCharge() > 0
+        ? texts.format("hud.jumpCharging", Texts.number(status.abilityCharge(), 0))
+        : texts.get(
+            switch (status.ability()) {
+              case AFTERBURNER -> "hud.afterburner";
+              case BRAKE -> "hud.brake";
+              case JUMP -> "hud.jump";
+              case SHIELD_PULSE -> "hud.shieldPulse";
+              case NONE -> "hud.noEquipment";
+            });
+  }
+
+  /**
+   * What one player's display reads off its dials (docs/adr/0126): the numbers of the five lines
+   * after the name that {@link #hud} writes of a ship in play; null for a ship destroyed or aboard
+   * a mother ship, whose display has no dials.
+   */
+  private HudLook.Gauges gauges(WorldView view, int slot) {
+    ShipStatus status = view.status(slot);
+    if (status.destroyed() || aboard(view, slot) != null) {
+      return null;
+    }
+    ShipDef flies = classOf(slot);
+    int second = flies.weapons().size() > 1 ? 1 : -1;
+    String secondId = second > 0 ? flies.weapons().get(second) : "";
+    boolean rounds = second > 0 && flies.magazine(secondId) > 0 && second < status.rounds().size();
+    return new HudLook.Gauges(
+        status.hull(),
+        flies.hull(),
+        status.shield(),
+        flies.shield(),
+        status.sectors(),
+        status.energy(),
+        flies.energy(),
+        status.fuel(),
+        flies.fuel(),
+        view.ship(slot).speed(),
+        slot < flown.size() ? weaponLine(flies, weapons, texts) : weaponLine,
+        kit(status),
+        rounds ? roundsName(secondId, texts) : "",
+        rounds ? status.rounds().get(second) : 0,
+        rounds ? flies.magazine(secondId) : 0,
+        texts.format(
+            "hud.load", Texts.number(status.mass(), 1), Texts.number(status.acceleration(), 0)),
+        HUD_GAUGE_LINES);
+  }
+
+  /** The dials' names, in the player's language. */
+  private HudLook.Names gaugeNames() {
+    return new HudLook.Names(
+        texts.get("hud.gauge.hull"),
+        texts.get("hud.gauge.shield"),
+        texts.get("hud.gauge.energy"),
+        texts.get("hud.gauge.fuel"),
+        texts.get("hud.gauge.speed"));
   }
 
   /**

@@ -178,10 +178,9 @@ final class Game extends ApplicationAdapter {
    * draws as the game does (docs/adr/0102).
    *
    * @param panes the panes, laid out in the window
-   * @param textScale the player's text size
    */
-  void drawMatch(List<GamePane> panes, double textScale) {
-    screen.paintMatch(panes, textScale, width, height, FrameBuffer::unbind);
+  void drawMatch(List<GamePane> panes) {
+    screen.paintMatch(panes, width, height, FrameBuffer::unbind);
   }
 
   /** The game, for the smoke test that drives the real window. */

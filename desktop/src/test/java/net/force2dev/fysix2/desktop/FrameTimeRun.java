@@ -149,7 +149,7 @@ public final class FrameTimeRun extends ApplicationAdapter {
     Gdx.gl.glViewport(0, 0, width, height);
     Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-    game.drawMatch(panes, 1.0);
+    game.drawMatch(panes);
     long drawn = System.nanoTime();
     if (previous != 0) {
       elapsed += delta;
