@@ -131,6 +131,28 @@ class MenuLookTest {
   }
 
   @Test
+  @Krav("FX_R16.16")
+  void everyRowThatLeftAndRightChangeHasItsArrowsInTheTournamentsSetupAsInTheDuels() {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.select("Turnering");
+    game.press("Enter");
+    MenuScreen menu = game.menu();
+    for (int r = 0; r < menu.rows().size() - 1; r++) {
+      InterfaceDrawing setup = drawing(game);
+      String value = game.menu().rows().get(game.menu().selected()).value();
+      // Of the texts like it, the one in the lit band: the chosen row's.
+      InterfaceDrawing.Text chosen =
+          setup.texts().stream()
+              .filter(t -> t.text().equals(value))
+              .filter(t -> litUnder(drawing(game), t) > 0)
+              .findFirst()
+              .orElseThrow();
+      assertEquals(2, arrowsBeside(setup, chosen), "row " + r + ": " + value);
+      game.press("Down");
+    }
+  }
+
+  @Test
   @Krav({"FX_R16.16", "FX_R16.04"})
   void theSetupShowsTheMatchAndEachPlayerOnACardOfTheirOwnAndTheStartAsAButton() {
     GameSessionTest.Game game = new GameSessionTest.Game();

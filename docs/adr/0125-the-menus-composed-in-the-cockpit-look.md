@@ -115,3 +115,16 @@ The setup's ship row is now "skepp", not "skepp och utrustning". At 150 % text i
 - Nearly every reference image with a menu changes. They are rendered again, reviewed by `bildgranskare` and committed as `golden`.
 - The table of the results and of the tournament is still text lined up with spaces. Pictures of a level or a ship beside the setup are not built yet. Both are in the plan's step 3. The editor and the lab keep their own panels.
 - FX_R16.04, FX_R16.16 and FX_R16.18 stay `pågår`. Whether the menus look thought through and good, and whether the chosen row is easy to see, is the customer's to judge (`docs/waves/W9/grindrapport.md`).
+
+## Addendum, 2026-12-20: the image review's findings
+
+The image review of this change (`docs/waves/W9/bilder-runda-3.md`) approved 12 of the 13 changed images. It rejected `game-tournament-setup`, finding B1: the tournament's setup has no arrows, though left and right change its rows. Each such row is now marked `SETTING`:
+- the tournament's setup, all rows but the start (`TournamentMenu.rows`);
+- a profile's colour, keys to take and looks;
+- the controls' device and steering.
+
+Its finding N2 is acted on too. An empty place's name, as "SPELARE 4 ingen", was in the player's colour, dimmed, about 2.4:1 against the ground. It is now in white, dimmed, as the old list had it.
+
+A new test shows B1: `MenuLookTest.everyRowThatLeftAndRightChangeHasItsArrowsInTheTournamentsSetupAsInTheDuels` (FX_R16.16). With the tournament's rows left as `ITEM`, it fails.
+
+The images that change with this are rendered again and reviewed again before they go in.

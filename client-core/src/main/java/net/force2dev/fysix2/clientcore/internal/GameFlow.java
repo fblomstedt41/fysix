@@ -1579,22 +1579,30 @@ public final class GameFlow {
       case TOURNAMENT -> TournamentMenu.tableRows(texts, tournament.current());
       case PROFILE -> {
         ProfilesDef.Profile p = profiles.get(profileIndex);
+        // The colour, the keys to take and the looks are changed with left and right
+        // (docs/adr/0125); the name opens its page and the last row deletes.
+        MenuRow.Kind setting = MenuRow.Kind.SETTING;
         yield List.of(
             new MenuRow(texts.get("profile.name"), p.name(), true),
-            new MenuRow(texts.get("profile.colour"), texts.get(colourKey(p.colour())), true),
-            new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true),
+            new MenuRow(texts.get("profile.colour"), texts.get(colourKey(p.colour())), true)
+                .as(setting),
+            new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true)
+                .as(setting),
             new MenuRow(
-                texts.get("profile.shape"),
-                lookWord(texts, LooksDef.SHAPE, p.look().shape()),
-                true),
+                    texts.get("profile.shape"),
+                    lookWord(texts, LooksDef.SHAPE, p.look().shape()),
+                    true)
+                .as(setting),
             new MenuRow(
-                texts.get("profile.flame"),
-                lookWord(texts, LooksDef.FLAME, p.look().flame()),
-                true),
+                    texts.get("profile.flame"),
+                    lookWord(texts, LooksDef.FLAME, p.look().flame()),
+                    true)
+                .as(setting),
             new MenuRow(
-                texts.get("profile.explosion"),
-                lookWord(texts, LooksDef.EXPLOSION, p.look().explosion()),
-                true),
+                    texts.get("profile.explosion"),
+                    lookWord(texts, LooksDef.EXPLOSION, p.look().explosion()),
+                    true)
+                .as(setting),
             new MenuRow(texts.get("profile.delete"), "", true));
       }
       case BRIEFING -> List.of(new MenuRow(texts.get("briefing.start"), "", true));

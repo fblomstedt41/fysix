@@ -99,6 +99,8 @@ final class TournamentMenu {
           };
       rows.add(new MenuRow(texts.format("tournament.entrant", e + 1), value, true));
     }
+    // Every row but the start is changed with left and right (docs/adr/0125).
+    rows.replaceAll(row -> row.as(MenuRow.Kind.SETTING));
     rows.add(
         new MenuRow(
             texts.get("tournament.start"),

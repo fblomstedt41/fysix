@@ -347,14 +347,19 @@ public final class SettingsEditor {
     SettingsDef.PlayerControlsDef controls = s.players().get(player);
     boolean keyboard = controls.device().equals("keyboard");
     List<MenuRow> rows = new ArrayList<>();
-    rows.add(new MenuRow(texts.get("controls.device"), device(controls, texts), true));
+    // The device and the steering are changed with left and right (docs/adr/0125); a key's row
+    // takes a new key.
+    rows.add(
+        new MenuRow(texts.get("controls.device"), device(controls, texts), true)
+            .as(MenuRow.Kind.SETTING));
     rows.add(
         new MenuRow(
-            texts.get("controls.steering"),
-            controls.steering().equals("point")
-                ? texts.get("controls.point")
-                : texts.get("controls.turn"),
-            !keyboard));
+                texts.get("controls.steering"),
+                controls.steering().equals("point")
+                    ? texts.get("controls.point")
+                    : texts.get("controls.turn"),
+                !keyboard)
+            .as(MenuRow.Kind.SETTING));
     for (Action action : Action.values()) {
       // A gamepad is shown by its controls for the action (FX_R02.07, docs/adr/0095).
       String key =

@@ -696,7 +696,7 @@ final class MenuLook {
         textTop,
         size,
         TextMetrics.Face.HEADING,
-        selected ? Palette.YELLOW : colour,
+        selected ? Palette.YELLOW : empty ? Palette.WHITE : colour,
         strength);
     value(
         sheet,
