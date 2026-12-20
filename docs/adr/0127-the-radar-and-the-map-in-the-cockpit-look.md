@@ -39,7 +39,7 @@ The radar keeps its place and size: the square at the bottom middle, its side 0.
   Where the pane is too narrow for one row, the items go on as many rows as needed.
 - **The field is fitted above the legend.** `MapView.build` takes the room to keep below (`MapLook.below`), and `MapView.field` says where the field stands.
 - **A rounded frame in `SOLID`** stands 8 px out from the field.
-- **Where it is drawn.** The frame and the legend are in the pane's display (`GamePane.display`, `0126`), joined to the displays' drawing (`HudLook.joined`). Their lines come after the displays' grounds, so the grounds stay first. The scene of the map is unchanged but for where the field stands.
+- **Where it is drawn.** The frame and the legend are in the pane's display (`GamePane.display`, `0126`), joined to the displays' drawing (`HudLook.joined`). The frame is drawn before the displays' grounds and lies under them, as the field does; the legend's marks come after the grounds (addendum 2026-12-20). The scene of the map is unchanged but for where the field stands.
 - New texts, in both languages: `map.name`, `map.body`, `map.wall`, `map.goal` and `map.you`.
 
 ### Not changed
@@ -68,3 +68,12 @@ The arrows at the edge of the pane keep their form, narrow triangles in the colo
 - Every reference image with a radar or a map changes. They are rendered again, reviewed by `bildgranskare` and committed as `golden`.
 - A square level is smaller on the radar than before.
 - Whether the radar and the map look good and read at a glance is for the customer to judge (`docs/waves/W9/grindrapport.md`).
+
+## Addendum 2026-12-20: the frame under the displays
+
+The image review's round 5 (`docs/waves/W9/bilder-runda-5.md`, B2) rejected the two map images. The frame was drawn after the displays' grounds, so its top and left lines ran across player 1's display at full strength: through "FART 0", the dials' rings and the mission's text. A line between a panel's ground and its text also goes against FX_R16.20.
+
+Now `MapLook.draw` puts the frame in the place of the grounds, and `GameView` joins the map's drawing before the displays' (`HudLook.joined(MapLook.draw(…), HudLook.draw(…))`). The frame is drawn first and the grounds over it, as the field in the scene lies under them. The legend's marks stay in the place of the lines; they stand at the pane's bottom, under the field.
+
+`RadarAndMapLookTest.theMapsFrameLiesUnderTheDisplaysGroundsSoNoLineOfItCrossesTheirText` holds the order: the frame comes before the first ground among the display's shapes. With the old order the test fails: "the frame, shape 11, drawn before the first ground, shape 0".
+

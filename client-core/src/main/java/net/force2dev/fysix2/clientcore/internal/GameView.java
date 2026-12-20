@@ -1134,6 +1134,14 @@ public final class GameView {
             new DrawList(),
             hud,
             HudLook.joined(
+                MapLook.draw(
+                    legend,
+                    view.width(),
+                    view.height(),
+                    PlayerLook.COLOURS.get(looks.get(owner)),
+                    width,
+                    height,
+                    textScale),
                 HudLook.draw(
                     hud,
                     gauges,
@@ -1142,15 +1150,7 @@ public final class GameView {
                     height,
                     textScale,
                     backdrop(),
-                    remember(List.of())),
-                MapLook.draw(
-                    legend,
-                    view.width(),
-                    view.height(),
-                    PlayerLook.COLOURS.get(looks.get(owner)),
-                    width,
-                    height,
-                    textScale)));
+                    remember(List.of()))));
       }
     }
     List<PredictedPath> predicted = new ArrayList<>();

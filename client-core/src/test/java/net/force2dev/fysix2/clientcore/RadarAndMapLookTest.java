@@ -163,4 +163,37 @@ class RadarAndMapLookTest {
       }
     }
   }
+
+  @Test
+  @Krav({"FX_R16.08", "FX_R16.20"})
+  void theMapsFrameLiesUnderTheDisplaysGroundsSoNoLineOfItCrossesTheirText() {
+    GameSessionTest.Game game = duel();
+    game.session.input().keyDown("N");
+    game.session.frame(GameSessionTest.FRAME);
+    GamePane map = game.session.panes(WIDTH, HEIGHT).get(0);
+    game.session.input().keyUp("N");
+    // The shapes in the order they are drawn: the frame, then each display's ground over it.
+    int at = 0;
+    int frame = -1;
+    int firstGround = -1;
+    for (DrawList list : map.display().shapes()) {
+      for (DrawList.Shape shape : list.shapes()) {
+        if (frame < 0
+            && shape instanceof DrawList.Polyline line
+            && line.closed()
+            && line.colour() == Palette.SOLID
+            && line.size() > 4) {
+          frame = at;
+        }
+        if (firstGround < 0 && shape instanceof DrawList.Panel) {
+          firstGround = at;
+        }
+        at++;
+      }
+    }
+    assertTrue(frame >= 0 && firstGround >= 0, "a frame and a display's ground");
+    assertTrue(
+        frame < firstGround,
+        "the frame, shape " + frame + ", drawn before the first ground, shape " + firstGround);
+  }
 }

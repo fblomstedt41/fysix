@@ -94,12 +94,13 @@ final class MapLook {
       double textScale) {
     float s = ScreenLayout.scale(height, textScale);
     Rows rows = rows(names, width, s);
+    DrawList under = new DrawList(1.5f * s);
     DrawList thin = new DrawList(1.5f * s);
     List<InterfaceDrawing.Text> texts = new ArrayList<>();
     double[] field = MapView.field(worldWidth, worldHeight, width, height, rows.height(s));
     float out = OUT * s;
     Strokes.outline(
-        thin,
+        under,
         (float) field[0] - out,
         (float) field[1] - out,
         (float) (worldWidth * field[2]) + 2 * out,
@@ -131,9 +132,10 @@ final class MapLook {
       }
       top -= rows.rowHeight();
     }
-    // In the place of the lines, after an empty list in the place of the grounds, so that joined
-    // to the displays' drawing the grounds come first (HudLook.joined).
-    return new InterfaceDrawing(List.of(new DrawList(1.5f * s), thin), texts);
+    // The frame in the place of the grounds and the legend's marks in the place of the lines, so
+    // that joined before the displays' drawing the frame lies under their grounds, as the field
+    // does, and no line of it runs through a display's text (HudLook.joined).
+    return new InterfaceDrawing(List.of(under, thin), texts);
   }
 
   /** A mark as the map draws it. */
