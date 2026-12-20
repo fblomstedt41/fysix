@@ -2430,12 +2430,15 @@ class GameViewTest {
     assertEquals(0.8f, radarPlate(high).strength(), 1e-6, "not over the other");
   }
 
-  /** The radar's dark plate: the largest dot of the overlay. */
-  private static DrawList.Dot radarPlate(GamePane pane) {
-    DrawList.Dot plate = null;
+  /** The radar's dark plate: the largest filled disc of the ground's colour in the overlay. */
+  private static DrawList.Disc radarPlate(GamePane pane) {
+    DrawList.Disc plate = null;
     for (DrawList.Shape shape : pane.overlay().shapes()) {
-      if (shape instanceof DrawList.Dot dot && (plate == null || dot.size() > plate.size())) {
-        plate = dot;
+      if (shape instanceof DrawList.Disc disc
+          && disc.filled()
+          && disc.colour() == Palette.BACKGROUND
+          && (plate == null || disc.radius() > plate.radius())) {
+        plate = disc;
       }
     }
     return plate;
@@ -2543,7 +2546,7 @@ class GameViewTest {
     List<DrawList.Shape> radar = duel.panes().get(0).overlay().shapes();
     DrawList.Disc planet =
         radar.stream()
-            .filter(s -> s.colour() == Palette.SOLID && s instanceof DrawList.Disc)
+            .filter(s -> s.colour() == Palette.SOLID && s instanceof DrawList.Disc d && d.filled())
             .map(DrawList.Disc.class::cast)
             .findFirst()
             .orElseThrow();

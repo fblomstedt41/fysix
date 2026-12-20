@@ -341,11 +341,15 @@ class SharedFramingTest {
     }
     int backdrops = 0;
     for (DrawList.Shape shape : pane.overlay().shapes()) {
-      if (shape instanceof DrawList.Dot dot && dot.colour() == Palette.BACKGROUND) {
+      // The radar's round plate (docs/adr/0127), by the square round it.
+      if (shape instanceof DrawList.Disc disc
+          && disc.filled()
+          && disc.colour() == Palette.BACKGROUND) {
         backdrops++;
-        float half = dot.size() / 2;
-        if (dot.strength() >= RADAR_BACKDROP) {
-          covered.add(new float[] {dot.x() - half, dot.y() - half, dot.x() + half, dot.y() + half});
+        float half = disc.radius();
+        if (disc.strength() >= RADAR_BACKDROP) {
+          covered.add(
+              new float[] {disc.x() - half, disc.y() - half, disc.x() + half, disc.y() + half});
         }
       }
     }

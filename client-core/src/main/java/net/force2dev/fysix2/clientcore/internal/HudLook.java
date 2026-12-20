@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import net.force2dev.fysix2.clientcore.api.DrawList;
@@ -566,6 +567,28 @@ final class HudLook {
               block.colour(),
               i < g.roundsLeft() ? 0.95f : 0.4f));
     }
+  }
+
+  /**
+   * Two drawings as one: each list of the second's shapes after the first's list in the same place,
+   * so that all the grounds come before all the lines, and the second's texts after the first's.
+   */
+  static InterfaceDrawing joined(InterfaceDrawing first, InterfaceDrawing second) {
+    List<DrawList> shapes = new ArrayList<>();
+    for (int i = 0; i < Math.max(first.shapes().size(), second.shapes().size()); i++) {
+      DrawList one = i < first.shapes().size() ? first.shapes().get(i) : null;
+      DrawList two = i < second.shapes().size() ? second.shapes().get(i) : null;
+      DrawList both = new DrawList((one != null ? one : two).lineWidth());
+      for (DrawList list : Arrays.asList(one, two)) {
+        if (list != null) {
+          list.shapes().forEach(both::add);
+        }
+      }
+      shapes.add(both);
+    }
+    List<InterfaceDrawing.Text> texts = new ArrayList<>(first.texts());
+    texts.addAll(second.texts());
+    return new InterfaceDrawing(shapes, texts);
   }
 
   // ------------------------------------------------------------------ helpers

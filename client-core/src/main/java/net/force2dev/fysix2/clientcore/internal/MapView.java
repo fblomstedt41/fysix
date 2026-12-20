@@ -35,6 +35,29 @@ final class MapView {
   private MapView() {}
 
   /**
+   * Where the field stands in the pane: fitted within the margins, above the room kept below.
+   *
+   * @param worldWidth the field's width in e
+   * @param worldHeight the field's height in e
+   * @param width the pane's width in pixels
+   * @param height the pane's height in pixels
+   * @param below the room kept at the pane's bottom, in pixels
+   * @return the field's left and bottom edges in pixels, and pixels to an e
+   */
+  static double[] field(
+      double worldWidth, double worldHeight, int width, int height, double below) {
+    double margin = Math.min(width, height) * MARGIN;
+    double scale =
+        Math.max(
+            0,
+            Math.min(
+                (width - 2 * margin) / worldWidth, (height - 2 * margin - below) / worldHeight));
+    double left = (width - worldWidth * scale) / 2;
+    double bottom = below + (height - below - worldHeight * scale) / 2;
+    return new double[] {left, bottom, scale};
+  }
+
+  /**
    * Draws the map.
    *
    * @param level the level
@@ -44,6 +67,7 @@ final class MapView {
    * @param looks the colour of each slot, 0 to 3
    * @param width the pane's width in pixels
    * @param height the pane's height in pixels
+   * @param below the room kept at the pane's bottom for the legend (docs/adr/0127), in pixels
    * @return what to draw, in the pane's pixels
    */
   static DrawList build(
@@ -53,12 +77,12 @@ final class MapView {
       List<Integer> owners,
       List<Integer> looks,
       int width,
-      int height) {
-    double margin = Math.min(width, height) * MARGIN;
-    double scale =
-        Math.min((width - 2 * margin) / view.width(), (height - 2 * margin) / view.height());
-    double left = (width - view.width() * scale) / 2;
-    double bottom = (height - view.height() * scale) / 2;
+      int height,
+      double below) {
+    double[] field = field(view.width(), view.height(), width, height, below);
+    double left = field[0];
+    double bottom = field[1];
+    double scale = field[2];
     DrawList out = new DrawList();
     out.add(
         new DrawList.Polyline(

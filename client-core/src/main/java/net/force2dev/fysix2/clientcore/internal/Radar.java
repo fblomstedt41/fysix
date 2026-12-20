@@ -12,6 +12,7 @@ import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.sim.api.ZoneStatus;
 
@@ -35,6 +36,15 @@ final class Radar {
 
   /** How wide an arrow is at its base, as a share of its length: narrow, so its tip is plain. */
   private static final double WIDTH = 0.5;
+
+  /** How much of the round screen's width the level's diagonal takes, inside the rim's marks. */
+  private static final double FILL = 0.9;
+
+  /** How long the sweep takes to turn once, in seconds of the match. */
+  private static final double TURN = 4;
+
+  /** How many lines the sweep and its trail are drawn with. */
+  private static final int TRAIL = 12;
 
   /** How strongly the radar is drawn while a ship is under it. */
   static final float FADED = 0.25f;
@@ -202,7 +212,8 @@ final class Radar {
     double left = square[0];
     double bottom = square[1];
     double side = SIDE * height;
-    double k = side / Math.max(view.width(), view.height());
+    // The round screen holds the whole level: its diagonal across the screen, inside its rim.
+    double k = side * FILL / Math.hypot(view.width(), view.height());
     double x0 = left + (side - view.width() * k) / 2;
     double y0 = bottom + (side - view.height() * k) / 2;
     // A ship under the radar is not hidden by it: the radar fades while one is there.
@@ -231,13 +242,7 @@ final class Radar {
         fade = FADED;
       }
     }
-    out.add(
-        new DrawList.Dot(
-            (float) (left + side / 2),
-            (float) (bottom + side / 2),
-            (float) side,
-            Palette.BACKGROUND,
-            0.8f * fade));
+    screen(view, left + side / 2, bottom + side / 2, side / 2, scale, fade, out);
     out.add(
         rectangle(
             x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.WHITE, 0.35f * fade));
@@ -368,6 +373,49 @@ final class Radar {
               (float) (4 * scale),
               colour(players, slot),
               fade));
+    }
+  }
+
+  /**
+   * The round screen the map is drawn on, in the cockpit look (docs/adr/0123, docs/adr/0127): its
+   * dark plate, two faint rings of range and a cross through its middle, the sweep with its fading
+   * trail, turning once in {@link #TURN} seconds of the match, the rim and the marks round it.
+   */
+  private static void screen(
+      WorldView view, double cx, double cy, double r, double scale, float fade, DrawList out) {
+    float x = (float) cx;
+    float y = (float) cy;
+    out.add(new DrawList.Disc(x, y, (float) r, true, Palette.BACKGROUND, 0.8f * fade));
+    for (int ring = 1; ring <= 2; ring++) {
+      out.add(new DrawList.Disc(x, y, (float) (r * ring / 3), false, Palette.WHITE, 0.08f * fade));
+    }
+    Strokes.line(out, (float) (cx - r), y, (float) (cx + r), y, Palette.WHITE, 0.06f * fade);
+    Strokes.line(out, x, (float) (cy - r), x, (float) (cy + r), Palette.WHITE, 0.06f * fade);
+    double turned = view.tick() * SimConstants.TICK_SECONDS / TURN * 360;
+    for (int i = 0; i < TRAIL; i++) {
+      // Clockwise, as a radar's sweep turns; the trail behind it fades.
+      double a = Math.toRadians(90 - turned + i * 2.5);
+      Strokes.line(
+          out,
+          x,
+          y,
+          (float) (cx + r * Math.cos(a)),
+          (float) (cy + r * Math.sin(a)),
+          Palette.MINT,
+          (i == 0 ? 0.55f : 0.18f * (1 - i / (float) TRAIL)) * fade);
+    }
+    out.add(new DrawList.Disc(x, y, (float) r, false, Palette.SOLID, 0.75f * fade));
+    for (int t = 0; t < 36; t++) {
+      double a = Math.toRadians(t * 10);
+      double in = r - (t % 3 == 0 ? 6 : 3) * scale;
+      Strokes.line(
+          out,
+          (float) (cx + in * Math.cos(a)),
+          (float) (cy + in * Math.sin(a)),
+          (float) (cx + r * Math.cos(a)),
+          (float) (cy + r * Math.sin(a)),
+          Palette.SOLID,
+          (t % 3 == 0 ? 0.7f : 0.35f) * fade);
     }
   }
 

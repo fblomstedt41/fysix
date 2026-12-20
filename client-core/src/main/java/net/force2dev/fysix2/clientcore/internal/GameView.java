@@ -1109,29 +1109,48 @@ public final class GameView {
     for (int owner : owners) {
       if (map[owner]) {
         // While a player of the pane holds the map key, the pane is the map of the whole level,
-        // without the radar or the bending of explosions (FX_R16.08).
+        // without the radar or the bending of explosions (FX_R16.08); framed, with its legend
+        // under it (docs/adr/0127).
+        MapLook.Names legend = mapNames();
+        float below = MapLook.below(legend, width, height, textScale);
         return new GamePane(
             x,
             y,
             width,
             height,
             MapView.build(
-                level, view, MissionMarks.of(mission, level, view), owners, looks, width, height),
+                level,
+                view,
+                MissionMarks.of(mission, level, view),
+                owners,
+                looks,
+                width,
+                height,
+                below),
             List.of(),
             List.of(),
             Lights.glow(tuning),
             colours,
             new DrawList(),
             hud,
-            HudLook.draw(
-                hud,
-                gauges,
-                gaugeNames(),
-                width,
-                height,
-                textScale,
-                backdrop(),
-                remember(List.of())));
+            HudLook.joined(
+                HudLook.draw(
+                    hud,
+                    gauges,
+                    gaugeNames(),
+                    width,
+                    height,
+                    textScale,
+                    backdrop(),
+                    remember(List.of())),
+                MapLook.draw(
+                    legend,
+                    view.width(),
+                    view.height(),
+                    PlayerLook.COLOURS.get(looks.get(owner)),
+                    width,
+                    height,
+                    textScale)));
       }
     }
     List<PredictedPath> predicted = new ArrayList<>();
@@ -1541,6 +1560,16 @@ public final class GameView {
         status.mass(),
         status.acceleration(),
         HUD_GAUGE_LINES);
+  }
+
+  /** The map's legend, in the player's language. */
+  private MapLook.Names mapNames() {
+    return new MapLook.Names(
+        texts.get("map.name"),
+        texts.get("map.body"),
+        texts.get("map.wall"),
+        texts.get("map.goal"),
+        texts.get("map.you"));
   }
 
   /** The dials' names, in the player's language. */

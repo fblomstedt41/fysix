@@ -250,6 +250,13 @@ class TextWalkTest {
       if (f % 15 == 0) {
         seen.display(game.session.panes(1280, 720));
       }
+      if (f == 30 && game.menu() == null) {
+        // The map held a frame, with its legend (docs/adr/0127).
+        game.session.input().keyDown("N");
+        game.session.frame(FRAME);
+        seen.display(game.session.panes(1280, 720));
+        game.session.input().keyUp("N");
+      }
     }
     assertTrue(game.menu() != null, "the match ended within " + seconds + " s");
     for (int f = 0; f < 100; f++) {
