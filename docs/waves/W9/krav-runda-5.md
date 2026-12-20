@@ -201,3 +201,30 @@ Medan rapporten skrevs kom två commits till på `main`: `0f10b170` (bildgranskn
 - **H1 står kvar vid `0ecb03cd`.** Jag räknade de nya referenserna med samma program som ovan: split P1 **525**, P2 **667**; gemensam P1 **437**. `GameRenderTest.java:94` och `:118` kräver fortfarande mer än 1000. Om renderingen stämmer med referensen fallerar alltså båda testen ändå. Det är räknat på referenserna; `renderTest` har jag inte kört vid `0ecb03cd`.
 - **N4** bör vara stängd av `0ecb03cd`, eftersom de 29 referenserna är installerade. Det har jag läst, inte kört.
 - **B1** berörs inte av någon av de två commitarna. Ingen av dem ändrar `GameView`, `TextWalkTest` eller `GameViewTest`.
+
+## Omkontroll, 2026-12-21: efter `00efd536`
+
+En egen arbetskopia på `00efd536`. `:client-core:test` utan fel: 782 tester, 0 fel. `kravCheck`: 414/273/369. Fel planterade i `GameView` i fem grupper, varje grupp genom hela `:client-core:test` och återställd efteråt.
+
+| Fel | Resultat |
+|---|---|
+| F1 duellens liv alltid 3 | Fångas: `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, "a ship fewer drawn ==> expected: <2> but was: <3>" |
+| F2b varje märke öppet | Fångas: `MissionGameTest.theGoalsAreShown…`, `GoalKindsTest` |
+| F3 lagens poäng borta ur rutan | Fångas: `TeamGameTest` |
+| F4 måltexten "?" | Fångas: `MissionGameTest`, `GoalKindsTest` |
+| F9 poängen i rutan alltid 0–0 | Fångas: `TeamGameTest`, "Röda 0 - Blå 1 in [Röda 0 - Blå 0, 58 s kvar, först till 3]" |
+| F14 vågens rad i rutan fel | Fångas: `TextWalkTest`, "a headline of the goal box not drawn" |
+| F10 lagspelets tid i rutan alltid 120 | **Fångas inte** |
+| F11 uppdragets tid i rutan alltid 90 | **Fångas inte** |
+| F12 uppdragets text saknas i rutan | **Fångas inte** |
+| F13 vågornas liv alltid 3 | **Fångas inte** |
+
+- **H1: stängd på läsning och räkning; `renderTest` inte körd av mig.** Referenserna har 236, 358 och 237 i mätarna (tröskel 160) och 279, 311 och 279 i listen (tröskel 180). Trösklarna ligger på 65–68 % av referensen, mot 89 % förut. Ett enda saknat tal fångas troligen bara av jämförelsen med referensen (antaget). ADR 0130:127, "told from its absence on its own", gäller en hel del som saknas (Notering).
+- **B1: stängd för FX_R16.01 och FX_R10.08.** Märket FX_R16.01 på `TeamGameTest` är förtjänat (F9). `DrawnDisplay` läser märkena på färgen; formen visas av `HudLookTest`. Tiden i rutan prövas bara med reguljära uttryck (F10, F11). Uppdragets liv prövas bara vid 3, och vågornas inte alls (F13). Notering.
+- **B2 (Brist, ny): FX_R10.07.** Uppdragets text i målrutan knyts inte till spelet. `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` (`MissionGameTest.java:211–244`) läser raden via `missionLine` (`:149–150`), och F12 går igenom alla 782 tester. Felet fanns redan vid `1788ee55`; jag planterade det inte i runda 5. Åtgärd: läs STORY-raden med `DrawnDisplay.box`, halvvägs och hel.
+- **N2: stängd** (`GameViewTest` läser talen under mätarna; ADR 0130:116 följer). F5 och F6 är inte körda om.
+- **N3: stängd** (`grindrapport.md:145` är en fråga till beställaren).
+
+Omdöme: H1, B1, N2 och N3 stängda; B2 öppen. Detta är ingen underskrift.
+
+*Byggarens not, inte revisorns: `./gradlew check --rerun-tasks` i en ren arbetskopia på `00efd536` gick igenom med 2 087 tester och 0 fel, `GameRenderTest` bland dem. B2 och noteringarna om tiden och liven (F10, F11, F13) rättas i releasens ström B (`docs/release/1.0/`).*
