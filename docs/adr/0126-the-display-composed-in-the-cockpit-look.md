@@ -1,6 +1,6 @@
 # 0126 The display composed in the cockpit look
 
-**Status:** in force. 2026-12-20, wave W9, before its gate. Written in English at the customer's request. It changes `clientcore.api`: `GamePane` gets a component, `display`, and `ScreenLayout.Hud` loses `left` and `top` and makes `MARGIN` public. It retires `client-gdx`'s `HudPainter`. It builds the display part of the customer's choice in `0123`, as `0125` built the menus. The radar follows in a note of its own.
+**Status:** in force. 2026-12-20, wave W9, before its gate. Written in English at the customer's request. It changes `clientcore.api`: `GamePane` gets a component, `display`, and `ScreenLayout.Hud` loses `left` and `top` and makes `MARGIN` public. It retires `client-gdx`'s `HudPainter`. It builds the display part of the customer's choice in `0123`, as `0125` built the menus. The radar follows in a note of its own. `0130` changes the display's layout: a narrow panel, a strip of marks under it and one goal box at the top.
 
 ## Context
 

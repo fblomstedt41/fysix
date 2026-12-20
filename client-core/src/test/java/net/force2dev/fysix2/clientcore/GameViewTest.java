@@ -574,13 +574,16 @@ class GameViewTest {
         drawn.add(text);
       }
     }
-    // The dials' numbers, dial by dial from the left, the dial's own above its inner ring's.
+    // The dials' numbers, the four highest whole numbers, dial by dial from the left, the dial's
+    // own above its inner ring's; the strip's numbers stand under the panel (docs/adr/0130).
     List<net.force2dev.fysix2.clientcore.api.InterfaceDrawing.Text> numbers =
         new ArrayList<>(
             drawn.stream()
                 .filter(
                     t -> t.face() == net.force2dev.fysix2.clientcore.api.TextMetrics.Face.HEADING)
                 .filter(t -> t.text().matches("\\d+"))
+                .sorted(java.util.Comparator.comparingDouble(t -> -t.top()))
+                .limit(4)
                 .toList());
     numbers.sort(
         java.util.Comparator.comparingInt(
@@ -604,13 +607,20 @@ class GameViewTest {
     double speed = duel.sim.view().ship(0).speed();
     assertTrue(speed >= 1, "player 1 still moves: " + speed);
     assertTrue(words.contains("FART " + whole(speed)), "the speed: " + words);
+    // In the strip, after their marks (docs/adr/0130).
     assertTrue(
-        words.contains(String.format(Locale.ROOT, "Massa %.1f", status.mass())),
-        "the mass: " + words);
+        words.contains(String.format(Locale.ROOT, "%.1f", status.mass())), "the mass: " + words);
     assertTrue(
-        words.contains(String.format(Locale.ROOT, "Acceleration %.0f", status.acceleration())),
+        words.contains(String.format(Locale.ROOT, "%.0f", status.acceleration())),
         "the acceleration: " + words);
-    assertTrue(words.contains("Kanon (energi)"), "the weapon, from its file: " + words);
+    assertTrue(words.contains("KANON"), "the weapon, from its file: " + words);
+    // The goal once, in the box at the top; the lives as ships after each name.
+    assertEquals(
+        1,
+        duel.panes().get(0).display().texts().stream()
+            .filter(t -> t.text().equals("SISTA SKEPP KVAR"))
+            .count(),
+        "the duel's goal");
   }
 
   private static String whole(double value) {

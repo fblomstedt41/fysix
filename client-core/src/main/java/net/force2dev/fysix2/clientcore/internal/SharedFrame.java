@@ -2,7 +2,6 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
@@ -49,19 +48,19 @@ final class SharedFrame {
   private SharedFrame() {}
 
   /**
-   * Where the interface covers a pane: each display's panel, as the composer lays it
-   * (docs/adr/0126), and the radar's square.
+   * Where the interface covers a pane: each display's panel and the chips of its strip, the goal
+   * box, as the composer lays them (docs/adr/0126, docs/adr/0130), and the radar's square.
    *
    * @param hud the pane's displays
-   * @param gauges each display's dials, in the same order; null for one without
+   * @param names the dials' names, by which a display's header is laid out
    * @param width width of the pane in pixels
    * @param height height of the pane in pixels
    * @param textScale the player's text size (FX_R16.15)
    * @return each rectangle's left, bottom, right and top, in pixels from the bottom left corner
    */
   static List<float[]> covered(
-      List<HudBlock> hud, List<HudLook.Gauges> gauges, int width, int height, double textScale) {
-    List<float[]> covered = new ArrayList<>(HudLook.boxes(hud, gauges, width, height, textScale));
+      List<HudLook.Display> hud, HudLook.Names names, int width, int height, double textScale) {
+    List<float[]> covered = new ArrayList<>(HudLook.boxes(hud, names, width, height, textScale));
     double[] radar = Radar.square(width, height);
     covered.add(
         new float[] {(float) radar[0], (float) radar[1], (float) radar[2], (float) radar[3]});
@@ -71,12 +70,14 @@ final class SharedFrame {
   /**
    * Where the shared camera looks: at a place, showing a given height of the world, with the
    * picture raised by the lift, and stopped at the world's edges, its bottom edge as high in the
-   * pane as the lift.
+   * pane as the lift; or, by a lift under 0, lowered, its top edge as far under the pane's top
+   * (docs/adr/0130).
    *
    * @param x where the camera would look
    * @param y where the camera would look
    * @param half the distance from the middle of the pane to its top, in e
-   * @param lift how far the picture is raised, as a share of the pane's height
+   * @param lift how far the picture is raised, as a share of the pane's height; under 0, how far it
+   *     is lowered
    * @param view the world, for its size
    * @param width width of the pane in pixels
    * @param height height of the pane in pixels
@@ -85,6 +86,16 @@ final class SharedFrame {
   static CameraState place(
       double x, double y, double half, double lift, WorldView view, int width, int height) {
     double zoom = height / 2.0 / half;
+    if (lift < 0) {
+      // The world as if it went on above its top edge as far as the drop: stopped at the edges of
+      // that, the top edge comes down under the goal box.
+      return Camera.withinWorld(
+          new CameraState(x, y, zoom),
+          width,
+          height,
+          view.width(),
+          view.height() - lift * height / zoom);
+    }
     // The world as if it went on below its bottom edge as far as the lift, and the camera that far
     // lower: stopped at the edges of that.
     double below = lift * height / zoom;
@@ -107,9 +118,10 @@ final class SharedFrame {
    * @param width width of the pane in pixels
    * @param height height of the pane in pixels
    * @param covered where the interface covers the pane, as {@link #covered} gives it
-   * @return of the views from {@code half} up to {@code most}, each unlifted and lifted, the one
-   *     that leaves the fewest seats' ships under the interface or out of the picture, then the
-   *     fewest of the mode's objects under it; of those the smallest, unlifted before lifted
+   * @return of the views from {@code half} up to {@code most}, each unlifted, lifted and lowered,
+   *     the one that leaves the fewest seats' ships under the interface or out of the picture, then
+   *     the fewest of the mode's objects under it; of those the smallest, unlifted before lifted
+   *     before lowered
    */
   static View clear(
       WorldView view,
@@ -125,7 +137,16 @@ final class SharedFrame {
     // Lifted, the bottom edge stands at the radar's top, with room for a small ship's ring on it.
     double ring = (SceneBuilder.RING_RADIUS + SceneBuilder.RING_ARROW) * Camera.screenScale(height);
     double full = (radar[3] + ring) / height;
-    double[] lifts = {0, full / 2, full};
+    // Lowered, the top edge stands under what the interface covers at the top: the goal box, and
+    // the panels and their strips in the corners (docs/adr/0130).
+    double deepest = 0;
+    for (float[] box : covered) {
+      if (box[3] >= 0.9 * height) {
+        deepest = Math.max(deepest, height - box[1]);
+      }
+    }
+    double drop = deepest > 0 ? (deepest + ring) / height : 0;
+    double[] lifts = {0, full / 2, full, -drop / 2, -drop};
     View best = new View(half, 0);
     long fewest = Long.MAX_VALUE;
     for (double tried = half; ; tried = Math.min(most, tried * STEP)) {
@@ -152,7 +173,8 @@ final class SharedFrame {
 
   /**
    * What lies under the interface in a view: each seat's ship under it or out of the picture
-   * counted as {@link #SHIP}, and each of a team mode's objects in the picture and under it as 1.
+   * counted as {@link #SHIP}, and each of a team mode's objects in the picture and under a display
+   * as 1; under the radar, which fades over it, as none.
    */
   private static long under(
       WorldView view, int seats, CameraState camera, int width, int height, List<float[]> covered) {
@@ -175,12 +197,25 @@ final class SharedFrame {
         under += SHIP;
       }
     }
+    // An object under the radar is not hidden by it: the radar fades while one is there. Under a
+    // display it would be; so a view that leaves it under the radar beats one that leaves it under
+    // the goal box (docs/adr/0130).
+    double[] radar = Radar.square(width, height);
+    List<float[]> displays = new ArrayList<>();
+    for (float[] box : covered) {
+      if (box[0] != (float) radar[0]
+          || box[1] != (float) radar[1]
+          || box[2] != (float) radar[2]
+          || box[3] != (float) radar[3]) {
+        displays.add(box);
+      }
+    }
     for (float[] object : objects(view, camera, width, height)) {
       if (object[0] + object[2] >= 0
           && object[0] - object[2] <= width
           && object[1] + object[2] >= 0
           && object[1] - object[2] <= height
-          && !clear(object[0], object[1], object[2], covered)) {
+          && !clear(object[0], object[1], object[2], displays)) {
         under++;
       }
     }

@@ -1,7 +1,6 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
@@ -210,6 +209,12 @@ public final class GameView {
   /** Whether any person held the fire key this frame (FX_R08.16). */
   private boolean anyoneFiring;
 
+  /**
+   * A test play's panel, laid out with the displays of the one pane so that the goal box keeps
+   * clear of it (docs/adr/0130); null for none.
+   */
+  private HudBlock beside;
+
   /** The mission played, whose goals the display lists and marks; null for any other match. */
   private MissionDef mission;
 
@@ -232,12 +237,6 @@ public final class GameView {
 
   /** Seconds the camera stays there; 0 when it follows the players. */
   private double cameraLeft;
-
-  /**
-   * What in play each pane of the last {@link #panes} showed, for a display laid over a pane
-   * afterwards ({@link Backdrops#inPlay}).
-   */
-  private final List<List<float[]>> inPlay = new ArrayList<>();
 
   /**
    * Starts the picture of a duel.
@@ -891,20 +890,20 @@ public final class GameView {
   /**
    * How much the shared camera must show for the seats' ships, and a team mode's objects in the
    * picture, to lie clear of the displays and the radar (docs/adr/0089, the builder's choice): at
-   * least what the ships ask, and at most the largest view. A view of one seat is that ship's own,
-   * in the middle and stopped at the world's edges as FX_R08.18 asks, and is left as it is.
+   * least what the ships ask, and at most the largest view; at the largest view still raised or
+   * lowered, so that what lies at the world's top edge comes out from under the goal box
+   * (docs/adr/0130). A view of one seat is that ship's own, in the middle and stopped at the
+   * world's edges as FX_R08.18 asks, and is left as it is.
    */
   private SharedFrame.View clearTarget(WorldView view) {
     double half = sharedTarget(view);
-    if (players.size() < 2 || half >= tuning.cameraMaxView()) {
+    if (players.size() < 2) {
       return new SharedFrame.View(half, 0);
     }
     // The displays as the shared pane shows them now, one in the corner of each seat.
-    List<HudBlock> hud = new ArrayList<>();
-    List<HudLook.Gauges> gauges = new ArrayList<>();
+    List<HudLook.Display> hud = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
-      hud.add(hud(view, slot, slot, sharedWidth, sharedHeight));
-      gauges.add(gauges(view, slot));
+      hud.add(display(view, slot, slot, sharedWidth, sharedHeight));
     }
     double[] centre = sharedCentre(view, 0);
     return SharedFrame.clear(
@@ -916,7 +915,7 @@ public final class GameView {
         tuning.cameraMaxView(),
         sharedWidth,
         sharedHeight,
-        SharedFrame.covered(hud, gauges, sharedWidth, sharedHeight, textScale));
+        SharedFrame.covered(hud, gaugeNames(), sharedWidth, sharedHeight, textScale));
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
@@ -976,16 +975,17 @@ public final class GameView {
    */
   public List<GamePane> panes(WorldView view, double alpha, int width, int height) {
     List<GamePane> panes = new ArrayList<>();
-    inPlay.clear();
     int n = players.size();
     if (!split) {
       aspect = (double) width / height;
       CameraState camera = sharedCamera(view, alpha, width, height);
-      List<HudBlock> hud = new ArrayList<>();
-      List<HudLook.Gauges> gauges = new ArrayList<>();
+      List<HudLook.Display> hud = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
-        hud.add(hud(view, slot, slot, width, height));
-        gauges.add(gauges(view, slot));
+        hud.add(display(view, slot, slot, width, height));
+      }
+      if (beside != null) {
+        // A test play's panel, in the upper right corner (FX_R11.16), laid out with the displays.
+        hud.add(new HudLook.Display(beside, null, HudLook.Board.NONE));
       }
       sharedWidth = width;
       sharedHeight = height;
@@ -996,18 +996,7 @@ public final class GameView {
         }
       }
       panes.add(
-          pane(
-              view,
-              alpha,
-              shaken(camera, 0, height),
-              camera,
-              0,
-              0,
-              width,
-              height,
-              hud,
-              gauges,
-              people));
+          pane(view, alpha, shaken(camera, 0, height), camera, 0, 0, width, height, hud, people));
       return panes;
     }
     boolean two = n == 2;
@@ -1030,8 +1019,7 @@ public final class GameView {
               y,
               paneWidth,
               paneHeight,
-              List.of(hud(view, slot, 0, paneWidth, paneHeight)),
-              Arrays.asList(gauges(view, slot)),
+              List.of(display(view, slot, 0, paneWidth, paneHeight)),
               List.of(slot)));
     }
     return panes;
@@ -1073,23 +1061,6 @@ public final class GameView {
     return !view.status(slot).destroyed() || aboard(view, slot) != null;
   }
 
-  /** Keeps what in play a pane shows, and gives it back. */
-  private List<float[]> remember(List<float[]> shown) {
-    inPlay.add(shown);
-    return shown;
-  }
-
-  /**
-   * What in play a pane of the last {@link #panes} showed, so that a display laid over it later
-   * fades its backdrop as the pane's own do.
-   *
-   * @param pane the pane's index
-   * @return each ship and shot as its centre and radius on the pane, in pixels
-   */
-  List<float[]> inPlay(int pane) {
-    return inPlay.get(pane);
-  }
-
   /**
    * One pane: the world through the shaken camera, and the radar and arrows of the still one, since
    * the interface does not shake.
@@ -1103,9 +1074,9 @@ public final class GameView {
       int y,
       int width,
       int height,
-      List<HudBlock> hud,
-      List<HudLook.Gauges> gauges,
+      List<HudLook.Display> displays,
       List<Integer> owners) {
+    List<HudBlock> hud = displays.stream().map(HudLook.Display::block).toList();
     for (int owner : owners) {
       if (map[owner]) {
         // While a player of the pane holds the map key, the pane is the map of the whole level,
@@ -1143,14 +1114,7 @@ public final class GameView {
                     height,
                     textScale),
                 HudLook.draw(
-                    hud,
-                    gauges,
-                    gaugeNames(),
-                    width,
-                    height,
-                    textScale,
-                    backdrop(),
-                    remember(List.of()))));
+                    displays, gaugeNames(), width, height, textScale, backdrop(), List.of())));
       }
     }
     List<PredictedPath> predicted = new ArrayList<>();
@@ -1240,14 +1204,24 @@ public final class GameView {
             LevelDef.EDGE_WRAP.equals(level.edge())),
         hud,
         HudLook.draw(
-            hud,
-            gauges,
+            displays,
             gaugeNames(),
             width,
             height,
             textScale,
             backdrop(),
-            remember(Backdrops.inPlay(view, camera, width, height))));
+            underDisplays(view, camera, width, height)));
+  }
+
+  /**
+   * What in play a display's ground fades over: the ships and the shots (the W9 image review's D1),
+   * and a team mode's objects, as the radar fades over them (docs/adr/0130).
+   */
+  private static List<float[]> underDisplays(
+      WorldView view, CameraState camera, int width, int height) {
+    List<float[]> under = new ArrayList<>(Backdrops.inPlay(view, camera, width, height));
+    under.addAll(SharedFrame.objects(view, camera, width, height));
+    return under;
   }
 
   /**
@@ -1389,6 +1363,16 @@ public final class GameView {
    * mission's lines are fitted to the pane the display stands in ({@link #missionLines}).
    */
   HudBlock hud(WorldView view, int slot, int corner, int paneWidth, int paneHeight) {
+    return display(view, slot, corner, paneWidth, paneHeight).block();
+  }
+
+  /**
+   * One player's display as the composer draws it (docs/adr/0130): its lines, what its dials and
+   * strip read, and which of its lines are its lives and the match's goal, for the ships after the
+   * name and the goal box.
+   */
+  HudLook.Display display(WorldView view, int slot, int corner, int paneWidth, int paneHeight) {
+    Told told = new Told();
     ScreenLayout.Hud layout = new ScreenLayout.Hud(paneWidth, paneHeight, textScale);
     ShipStatus status = view.status(slot);
     ShipState state = view.ship(slot);
@@ -1460,28 +1444,38 @@ public final class GameView {
     WavesStatus waves = view.waves();
     if (waves.waves() > 0) {
       // In the waves: the lives, and the wave under way or coming (FX_R09.01.04).
+      told.from = lines.size();
+      told.lives = status.lives();
       lines.add(texts.format("hud.livesTogether", status.lives()));
+      told.head(texts.get("hud.box.waves"));
       lines.add(
           waves.nextIn() > 0
               ? texts.format(
                   "hud.waveComing", waves.wave(), waves.waves(), Texts.number(waves.nextIn(), 0))
               : texts.format("hud.wave", waves.wave(), waves.waves(), waves.left()));
+      told.head(lines.getLast());
       if (waveBanner > 0 && waveBegan != null && waveBegan.wave() == waves.wave()) {
         // For a while after a wave comes in, a line more says so.
         lines.add(
             texts.format("hud.waveBegan", waveBegan.wave(), waves.waves(), waveBegan.ships()));
+        told.head(lines.getLast());
       }
+      told.to = lines.size();
     } else if (mission != null) {
       // The lines that follow the mission's keep their room: at most four.
+      told.from = lines.size();
+      told.lives = status.lives();
       missionLines(
           view,
           status,
           lines,
           layout.lines() - lines.size() - 4 - HudLook.FRAME_LINES,
-          HudLook.room(layout, corner));
+          HudLook.room(layout, corner),
+          told.goal);
+      told.to = lines.size();
     } else if (view.teams().on()) {
       // In a team mode: the points, the time, and what the ship carries (docs/adr/0081).
-      teamLines(view, slot, lines);
+      teamLines(view, slot, lines, told);
     } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
@@ -1490,7 +1484,11 @@ public final class GameView {
               : texts.format(
                   "hud.gate", race.nextGate(), race.gates(), Texts.number(race.seconds(), 1)));
     } else {
+      told.from = lines.size();
+      told.lives = status.lives();
       lines.add(texts.format("hud.lives", status.lives()));
+      told.head(texts.get("hud.box.lastShip"));
+      told.to = lines.size();
     }
     if (!status.destroyed() && outside(view, state)) {
       // Beyond a soft edge the pull brings the ship back; the player is told why (FX_R07.05).
@@ -1509,7 +1507,46 @@ public final class GameView {
     }
     // The points of the player's aerobatics, and the stunt just flown (FX_R13.05).
     stunts.display(slot, texts, lines);
-    return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
+    return new HudLook.Display(
+        new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner),
+        gauges(view, slot),
+        told.board(texts.get("hud.box.goal")));
+  }
+
+  /** What a display tells apart from its dials, gathered as its lines are written. */
+  private static final class Told {
+    /** The lives; -1 when the display tells none. */
+    int lives = -1;
+
+    /** The first of the lines that the lives and the goal box stand for. */
+    int from;
+
+    /** After the last of them. */
+    int to;
+
+    /** The goal box's lines. */
+    final List<HudLook.Goal> goal = new ArrayList<>();
+
+    void head(String text) {
+      goal.add(new HudLook.Goal(HudLook.Mark.HEAD, text));
+    }
+
+    HudLook.Board board(String title) {
+      return lives < 0 && goal.isEmpty()
+          ? HudLook.Board.NONE
+          : new HudLook.Board(lives, title, goal, from, to);
+    }
+  }
+
+  /** What the equipment's chip says: that it is ready, or a jump's charge (FX_R06.04.11). */
+  private String kitState(ShipStatus status) {
+    if (status.ability() == net.force2dev.fysix2.sim.api.Ability.NONE) {
+      return "";
+    }
+    return status.ability() == net.force2dev.fysix2.sim.api.Ability.JUMP
+            && status.abilityCharge() > 0
+        ? texts.format("hud.kitSeconds", Texts.number(status.abilityCharge(), 0))
+        : texts.get("hud.kitReady");
   }
 
   /** The equipment's name, or a jump's charge while it charges (FX_R06.04.11). */
@@ -1528,9 +1565,9 @@ public final class GameView {
   }
 
   /**
-   * What one player's display reads off its dials (docs/adr/0126): the numbers of the five lines
-   * after the name that {@link #hud} writes of a ship in play; null for a ship destroyed or aboard
-   * a mother ship, whose display has no dials.
+   * What one player's display reads off its dials and shows in its strip (docs/adr/0126,
+   * docs/adr/0130): the numbers of the five lines after the name that {@link #hud} writes of a ship
+   * in play; null for a ship destroyed or aboard a mother ship, whose display has no dials.
    */
   private HudLook.Gauges gauges(WorldView view, int slot) {
     ShipStatus status = view.status(slot);
@@ -1552,9 +1589,12 @@ public final class GameView {
         status.fuel(),
         flies.fuel(),
         view.ship(slot).speed(),
-        slot < flown.size() ? weaponLine(flies, weapons, texts) : weaponLine,
-        kit(status),
-        rounds ? roundsName(secondId, texts) : "",
+        flies.weapons().isEmpty()
+            ? texts.get("weapon.none")
+            : weaponName(flies.weapons().get(0), texts),
+        status.ability(),
+        kitState(status),
+        rounds ? secondId : "",
         rounds ? status.rounds().get(second) : 0,
         rounds ? flies.magazine(secondId) : 0,
         status.mass(),
@@ -1579,9 +1619,7 @@ public final class GameView {
         texts.get("hud.gauge.shield"),
         texts.get("hud.gauge.energy"),
         texts.get("hud.gauge.fuel"),
-        texts.get("hud.gauge.speed"),
-        texts.get("hud.gauge.mass"),
-        texts.get("hud.gauge.acceleration"));
+        texts.get("hud.gauge.speed"));
   }
 
   /**
@@ -1593,32 +1631,51 @@ public final class GameView {
    *
    * @param room how many lines the mission may take
    * @param width how wide a line may be, in pixels as {@code TextMetrics.width} counts
+   * @param box the goal box's lines, the same whole and with a mark each (docs/adr/0130)
    */
   private void missionLines(
-      WorldView view, ShipStatus status, List<String> lines, int room, double width) {
+      WorldView view,
+      ShipStatus status,
+      List<String> lines,
+      int room,
+      double width,
+      List<HudLook.Goal> box) {
     double left = view.match().secondsLeft();
     lines.add(
         left >= 0
             ? texts.format("hud.missionTime", status.lives(), Texts.number(left, 0))
             : texts.format("hud.missionLives", status.lives()));
+    if (left >= 0) {
+      box.add(
+          new HudLook.Goal(
+              HudLook.Mark.HEAD, texts.format("hud.box.timeLeft", Texts.number(left, 0))));
+    }
     if (!missionText.visible().isEmpty()) {
       lines.add(
           TextFit.named(
               missionText.visible(), width, typed -> texts.format("hud.missionText", typed)));
+      box.add(new HudLook.Goal(HudLook.Mark.STORY, missionText.visible()));
     }
     int forGoals = room - (missionText.visible().isEmpty() ? 1 : 2);
-    List<String> goals = goalLines(view, width);
+    List<HudLook.Goal> items = new ArrayList<>();
+    List<String> goals = goalLines(view, width, items);
     if (goals.size() <= Math.max(2, forGoals)) {
       lines.addAll(goals);
+      box.addAll(items);
     } else {
       int shown = Math.max(1, forGoals - 1);
       lines.addAll(goals.subList(0, shown));
+      box.addAll(items.subList(0, shown));
       lines.add(texts.format("hud.goalsMore", goals.size() - shown));
+      box.add(new HudLook.Goal(HudLook.Mark.MORE, lines.getLast()));
     }
   }
 
-  /** A line for each goal the player is shown, in the mission's order. */
-  private List<String> goalLines(WorldView view, double width) {
+  /**
+   * A line for each goal the player is shown, in the mission's order; and each as the goal box
+   * shows it, whole, its mark for its state.
+   */
+  private List<String> goalLines(WorldView view, double width, List<HudLook.Goal> items) {
     List<String> lines = new ArrayList<>();
     MissionStatus standing = view.mission();
     for (int g = 0; g < standing.goals().size() && g < mission.goals().size(); g++) {
@@ -1633,6 +1690,22 @@ public final class GameView {
             case FAILED -> "hud.goalFailed";
             case PENDING -> mission.goals().get(g).required() ? "hud.goal" : "hud.goalOptional";
           };
+      String whole = mission.goals().get(g).text();
+      items.add(
+          new HudLook.Goal(
+              switch (goal.state()) {
+                case DONE -> HudLook.Mark.DONE;
+                case FAILED -> HudLook.Mark.FAILED;
+                case PENDING ->
+                    mission.goals().get(g).required() ? HudLook.Mark.OPEN : HudLook.Mark.OPTIONAL;
+              },
+              counted
+                  ? texts.format(
+                      "hud.goalProgress",
+                      whole,
+                      Texts.number(goal.amount(), 0),
+                      Texts.number(goal.needed(), 0))
+                  : whole));
       lines.add(
           TextFit.named(
               mission.goals().get(g).text(),
@@ -1670,6 +1743,16 @@ public final class GameView {
     int count = typed;
     typed = 0;
     return count;
+  }
+
+  /**
+   * Gives the panel of a test play from the editor, to stand in the upper right corner of the one
+   * pane with the displays (FX_R11.16).
+   *
+   * @param panel the panel; null for none
+   */
+  void beside(HudBlock panel) {
+    this.beside = panel;
   }
 
   /**
@@ -1731,24 +1814,31 @@ public final class GameView {
    * The lines of a team mode: the teams' points and the limit, the time left, what the ship
    * carries, and in Erövra flaggan where the team's own flag is (docs/adr/0081).
    */
-  private void teamLines(WorldView view, int slot, List<String> lines) {
+  private void teamLines(WorldView view, int slot, List<String> lines, Told told) {
     TeamStatus teams = view.teams();
     int team = view.status(slot).team();
     List<Integer> scores = teams.scores();
+    // The score of the teams and the time are the same for everyone: the goal box's; a player's
+    // own score and what the ship carries are the player's own.
+    told.from = lines.size();
     if (teams.byTeam() && scores.size() == 2) {
       lines.add(texts.format("hud.teamScore", scores.get(0), scores.get(1)));
+      told.head(lines.getLast());
     } else {
       int best = 0;
       for (int s : scores) {
         best = Math.max(best, s);
       }
       lines.add(texts.format("hud.ownScore", team < scores.size() ? scores.get(team) : 0, best));
+      told.from = lines.size();
     }
     double left = view.match().secondsLeft();
     lines.add(
         teams.scoreLimit() > 0
             ? texts.format("hud.timeToPoints", Texts.number(left, 0), teams.scoreLimit())
             : texts.format("hud.timeLeft", Texts.number(left, 0)));
+    told.head(lines.getLast());
+    told.to = lines.size();
     for (FlagStatus flag : teams.flags()) {
       if (flag.carrier() == slot) {
         lines.add(texts.get("hud.carriesFlag"));

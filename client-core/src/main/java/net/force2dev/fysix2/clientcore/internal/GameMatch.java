@@ -1,12 +1,10 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.clientcore.api.GamePane;
-import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -639,49 +637,18 @@ public final class GameMatch {
    * @return one pane, or one per player when the screen is split
    */
   public List<GamePane> panes(int width, int height) {
-    List<GamePane> panes = picture.panes(match.view(), match.alpha(), width, height);
-    if (panel == null) {
-      return panes;
+    if (panel != null) {
+      // A test play's panel, in the upper right corner of its one pane, laid out with the
+      // displays; it stands on a ground of its own too, under the radar (FX_R16.20).
+      ScreenLayout.Hud layout = new ScreenLayout.Hud(width, height, textScale);
+      picture.beside(
+          panel.block(
+              match.tick() * SimConstants.TICK_SECONDS,
+              stats.players().get(0),
+              match.view().mission(),
+              layout.lines() - HudLook.FRAME_LINES,
+              HudLook.room(layout, 1)));
     }
-    // A test play's panel, in the upper right corner of its one pane.
-    GamePane pane = panes.get(0);
-    ScreenLayout.Hud layout = new ScreenLayout.Hud(pane.width(), pane.height(), textScale);
-    HudBlock block =
-        panel.block(
-            match.tick() * SimConstants.TICK_SECONDS,
-            stats.players().get(0),
-            match.view().mission(),
-            layout.lines() - HudLook.FRAME_LINES,
-            HudLook.room(layout, 1));
-    List<HudBlock> hud = new ArrayList<>(pane.hud());
-    hud.add(block);
-    List<GamePane> shown = new ArrayList<>(panes);
-    shown.set(
-        0,
-        new GamePane(
-            pane.x(),
-            pane.y(),
-            pane.width(),
-            pane.height(),
-            pane.scene(),
-            pane.rings(),
-            pane.lights(),
-            pane.glow(),
-            pane.colours(),
-            pane.overlay(),
-            hud,
-            // The panel stands on a ground of its own too, under the radar (FX_R16.20).
-            HudLook.joined(
-                pane.display(),
-                HudLook.draw(
-                    List.of(block),
-                    Arrays.asList((HudLook.Gauges) null),
-                    null,
-                    pane.width(),
-                    pane.height(),
-                    textScale,
-                    picture.backdrop(),
-                    picture.inPlay(0)))));
-    return shown;
+    return picture.panes(match.view(), match.alpha(), width, height);
   }
 }

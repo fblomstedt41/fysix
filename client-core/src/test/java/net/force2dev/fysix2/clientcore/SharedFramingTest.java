@@ -323,15 +323,45 @@ class SharedFramingTest {
 
   /**
    * The rectangles the interface covers, left, bottom, right and top in pixels from the bottom
-   * left: each display's ground, and the radar's square, under its backdrop, unless the radar
-   * fades.
+   * left: each display's ground, unless it is the goal box's and fades; and the radar's square,
+   * under its backdrop, unless the radar fades.
    */
   private static List<float[]> covered(GamePane pane) {
     List<float[]> covered = new ArrayList<>();
+    // The goal box fades as the radar does where something is under it: the customer's answer of
+    // 2026-12-20 (docs/adr/0130). Its frame is the one closed outline in the interface's colour.
+    float[] goalBox = null;
+    float strongest = 0;
+    for (DrawList list : pane.display().shapes()) {
+      for (DrawList.Shape shape : list.shapes()) {
+        if (shape instanceof DrawList.Polyline line
+            && line.closed()
+            && line.size() > 8
+            && line.colour() == Palette.SOLID) {
+          goalBox = new float[] {line.x(0), line.y(0), line.x(0), line.y(0)};
+          for (int i = 1; i < line.size(); i++) {
+            goalBox[0] = Math.min(goalBox[0], line.x(i));
+            goalBox[1] = Math.min(goalBox[1], line.y(i));
+            goalBox[2] = Math.max(goalBox[2], line.x(i));
+            goalBox[3] = Math.max(goalBox[3], line.y(i));
+          }
+        } else if (shape instanceof DrawList.Panel panel) {
+          strongest = Math.max(strongest, panel.strength());
+        }
+      }
+    }
     // Each display's ground, as the composer lays it (docs/adr/0126).
     for (DrawList list : pane.display().shapes()) {
       for (DrawList.Shape shape : list.shapes()) {
         if (shape instanceof DrawList.Panel panel) {
+          if (goalBox != null
+              && panel.strength() < strongest / 2
+              && panel.x() >= goalBox[0] - 1
+              && panel.y() >= goalBox[1] - 1
+              && panel.x() + panel.width() <= goalBox[2] + 1
+              && panel.y() + panel.height() <= goalBox[3] + 1) {
+            continue;
+          }
           covered.add(
               new float[] {
                 panel.x(), panel.y(), panel.x() + panel.width(), panel.y() + panel.height()

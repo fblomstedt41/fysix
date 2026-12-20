@@ -10,24 +10,30 @@ import net.force2dev.fysix2.clientcore.api.InterfaceDrawing;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
+import net.force2dev.fysix2.sim.api.Ability;
 
 /**
- * Composes the players' heads-up displays in the cockpit look the customer chose on 2026-12-20
- * (docs/adr/0123, docs/adr/0126). Each display is a rounded panel in its corner of the pane:
+ * Composes the players' heads-up displays in the cockpit look (docs/adr/0123, docs/adr/0126), as
+ * marks rather than text (docs/adr/0130). Each display is:
  *
  * <ul>
- *   <li>a header with the player's name in the player's colour and the speed at the right;
- *   <li>two dials, the hull outside the shield and the energy outside the fuel, each with its
- *       number in the middle and its name under it, a shield in directions as four arcs round the
- *       middle, its front up;
- *   <li>beside the dials, the weapon, the equipment and the second weapon's rounds as marks;
- *   <li>under them, small, the mass and the acceleration (FX_R03.05);
- *   <li>and under a rule, the rest of the display's lines as text: the mode's numbers, the goals.
+ *   <li>a narrow rounded panel in its corner of the pane: a header with the player's name in the
+ *       player's colour, the lives as small ships after it and the speed at the right; two dials,
+ *       the hull outside the shield and the energy outside the fuel, each with its number in the
+ *       middle and its names under it, a shield in directions as four arcs round the middle, its
+ *       front up; and under them, as text, the lines that are the player's own;
+ *   <li>under the panel, a strip of small chips, each a mark: the weapon with its name, the
+ *       equipment with "ready" or a jump's seconds, the second weapon's rounds as a dot each, and
+ *       the mass and the acceleration as a weight's and an arrow's mark with their numbers
+ *       (FX_R03.05).
  * </ul>
  *
- * A display without a ship to read, one destroyed or aboard a mother ship, is the header and its
- * lines. A dial runs red under a quarter, but is told by its shape and name, not its colour
- * (FX_R16.10).
+ * The match's goal and the mode's numbers stand once for the pane, in a box at the top in the
+ * middle of the room between the panels, a mission's goals with a drawn mark each.
+ *
+ * <p>A display without a ship to read, one destroyed or aboard a mother ship, is the header and its
+ * lines. A dial runs red under a quarter, but is told by its shape and name, not its colour; a mark
+ * by its shape (FX_R16.10).
  */
 final class HudLook {
 
@@ -45,7 +51,7 @@ final class HudLook {
   private static final float LEAST = 0.72f;
 
   /** A display's width when it has dials. */
-  private static final float CARD = 280f;
+  private static final float CARD = 206f;
 
   /** A dial's outer radius. */
   private static final float RADIUS = 27f;
@@ -53,11 +59,11 @@ final class HudLook {
   /** How far in a dial's inner ring stands. */
   private static final float RING = 8f;
 
-  /** Where the text beside the dials begins, from the panel's left. */
-  private static final float BESIDE = 166f;
-
   /** The rounding of a panel's corners. */
   private static final float CORNER = 10f;
+
+  /** The rounding of a chip's corners. */
+  private static final float CHIP_CORNER = 6f;
 
   /** Under this share a dial runs red. */
   private static final double LOW = 0.25;
@@ -74,6 +80,36 @@ final class HudLook {
 
   /** The most marks the rounds are shown as; more are told as a number. */
   private static final int MOST_MARKS = 10;
+
+  /** The most lives shown as a ship each; more are one ship and their number. */
+  private static final int MOST_LIVES = 5;
+
+  /** A life's step in the header. */
+  private static final float LIFE = 15f;
+
+  /** A chip's height. */
+  private static final float CHIP = 24f;
+
+  /** A mark's side in a chip. */
+  private static final float ICON = 13f;
+
+  /** The room between two chips, and between the panel and its strip. */
+  private static final float GAP = 5f;
+
+  /** The room inside the goal box at its sides. */
+  private static final float BOX_PAD = 14f;
+
+  /**
+   * The least room for the goal box's text between the panels at the top; with less, the box stands
+   * under them.
+   */
+  private static final float BOX_ROOM = 50f;
+
+  /** The most of the pane's width the goal box's text takes. */
+  private static final float BOX_SHARE = 0.62f;
+
+  /** A goal's mark's side. */
+  private static final float MARK = 12f;
 
   /**
    * How many lines more than its text a display's panel takes, rounded up: what a mission's lines
@@ -98,8 +134,8 @@ final class HudLook {
   }
 
   /**
-   * What a ship's display reads off its dials, in place of the lines after the name that say the
-   * same.
+   * What a ship's display reads off its dials and shows in its strip, in place of the lines after
+   * the name that say the same.
    *
    * @param hull hull points
    * @param hullMost the class's hull
@@ -112,14 +148,16 @@ final class HudLook {
    * @param fuel fuel left
    * @param fuelMost the class's fuel
    * @param speed the ship's speed
-   * @param weapon the weapon's line
+   * @param weapon the weapon's name
    * @param kit the equipment
-   * @param rounds the name of the second weapon's rounds; empty when it has none
+   * @param kitState what the equipment's chip says: that it is ready, or a jump's seconds left;
+   *     empty for none
+   * @param rounds the second weapon's rounds, "bomb", "mine" or "missile"; empty when it has none
    * @param roundsLeft rounds left
    * @param roundsMost the magazine
    * @param mass what the ship weighs now
    * @param acceleration what the engine makes of it
-   * @param covers how many of the display's lines after the name the dials stand for
+   * @param covers how many of the display's lines after the name the dials and the strip stand for
    */
   record Gauges(
       double hull,
@@ -133,7 +171,8 @@ final class HudLook {
       double fuelMost,
       double speed,
       String weapon,
-      String kit,
+      Ability kit,
+      String kitState,
       String rounds,
       int roundsLeft,
       int roundsMost,
@@ -147,6 +186,62 @@ final class HudLook {
     }
   }
 
+  /** How a line of the goal box is shown. */
+  enum Mark {
+    /** A headline in capitals: the goal of a duel or the waves, the score, the time. */
+    HEAD,
+    /** A mission's latest text, in the body's face. */
+    STORY,
+    /** A goal still to reach: an empty box. */
+    OPEN,
+    /** A goal that may be left: a ring. */
+    OPTIONAL,
+    /** A goal reached: a ticked box. */
+    DONE,
+    /** A goal failed: a crossed box. */
+    FAILED,
+    /** How many goals more there are than the pane shows. */
+    MORE
+  }
+
+  /**
+   * A line of the goal box.
+   *
+   * @param mark how it is shown
+   * @param text its text
+   */
+  record Goal(Mark mark, String text) {}
+
+  /**
+   * What a display tells that its dials do not: the lives, as small ships after the name, and the
+   * match's goal, for the box at the top of the pane.
+   *
+   * @param lives the lives; -1 when the display tells none
+   * @param title the goal box's heading
+   * @param goal the goal box's lines
+   * @param from the first of the block's lines that these stand for
+   * @param to after the last of them
+   */
+  record Board(int lives, String title, List<Goal> goal, int from, int to) {
+
+    /** A display that tells neither lives nor a goal. */
+    static final Board NONE = new Board(-1, "", List.of(), 0, 0);
+
+    /** Copies the list. */
+    Board {
+      goal = List.copyOf(goal);
+    }
+  }
+
+  /**
+   * One player's display: its lines, what its dials read, and what it tells apart from them.
+   *
+   * @param block the lines
+   * @param gauges what the dials read; null for a display without
+   * @param board the lives and the goal
+   */
+  record Display(HudBlock block, Gauges gauges, Board board) {}
+
   /**
    * The dials' names, in the player's language.
    *
@@ -155,23 +250,13 @@ final class HudLook {
    * @param energy the energy
    * @param fuel the fuel
    * @param speed the speed
-   * @param mass the mass
-   * @param acceleration the acceleration
    */
-  record Names(
-      String hull,
-      String shield,
-      String energy,
-      String fuel,
-      String speed,
-      String mass,
-      String acceleration) {}
+  record Names(String hull, String shield, String energy, String fuel, String speed) {}
 
   /**
    * The displays of a pane.
    *
-   * @param blocks the displays
-   * @param gauges each display's dials, in the same order; null for one without
+   * @param displays the displays
    * @param names the dials' names; null when no display has dials
    * @param width the pane's width in pixels
    * @param height the pane's height in pixels
@@ -182,8 +267,7 @@ final class HudLook {
    * @return the drawing
    */
   static InterfaceDrawing draw(
-      List<HudBlock> blocks,
-      List<Gauges> gauges,
+      List<Display> displays,
       Names names,
       int width,
       int height,
@@ -191,40 +275,99 @@ final class HudLook {
       float ground,
       List<float[]> inPlay) {
     float s = new ScreenLayout.Hud(width, height, textScale).scale();
-    Sheet sheet = new Sheet(unit(blocks.size(), height, s), s);
-    for (int b = 0; b < blocks.size(); b++) {
-      block(sheet, blocks.get(b), gauges.get(b), names, width, height, ground, inPlay);
+    Sheet sheet = new Sheet(unit(displays.size(), height, s), s);
+    Layout layout = layout(displays, names, width, height, sheet.scale, s);
+    for (int d = 0; d < displays.size(); d++) {
+      Display display = displays.get(d);
+      panel(sheet, display, layout.panels().get(d), names, ground, inPlay);
+      for (Chip chip : layout.strips().get(d)) {
+        chip(sheet, display, chip, ground, inPlay);
+      }
+    }
+    if (layout.box() != null) {
+      box(sheet, layout.box(), ground, inPlay);
     }
     return sheet.done();
   }
 
   /**
-   * Where the displays of a pane stand: each panel's rectangle.
+   * Where the displays of a pane stand: each panel's rectangle, then each chip's of their strips,
+   * then the goal box's.
    *
-   * @param blocks the displays
-   * @param gauges each display's dials, in the same order; null for one without
+   * @param displays the displays
+   * @param names the dials' names; null when no display has dials
    * @param width the pane's width in pixels
    * @param height the pane's height in pixels
    * @param textScale the player's text size (FX_R16.15)
    * @return each rectangle's left, bottom, right and top, in pixels from the bottom left corner
    */
   static List<float[]> boxes(
-      List<HudBlock> blocks, List<Gauges> gauges, int width, int height, double textScale) {
+      List<Display> displays, Names names, int width, int height, double textScale) {
     float s = new ScreenLayout.Hud(width, height, textScale).scale();
-    float u = unit(blocks.size(), height, s);
-    List<float[]> boxes = new ArrayList<>();
-    for (int b = 0; b < blocks.size(); b++) {
-      boxes.add(frame(blocks.get(b), gauges.get(b), width, height, u, s));
+    Layout layout = layout(displays, names, width, height, unit(displays.size(), height, s), s);
+    List<float[]> boxes = new ArrayList<>(layout.panels());
+    for (List<Chip> strip : layout.strips()) {
+      for (Chip chip : strip) {
+        boxes.add(new float[] {chip.x(), chip.y(), chip.x() + chip.w(), chip.y() + chip.h()});
+      }
+    }
+    Box box = layout.box();
+    if (box != null) {
+      boxes.add(
+          new float[] {box.left(), box.bottom(), box.left() + box.w(), box.bottom() + box.h()});
     }
     return boxes;
   }
 
   /**
    * The size a pane's panels and dials are drawn at: the text's, or smaller in a crowded pane. The
-   * lines of text under the dials keep the text's size.
+   * lines of text keep the text's size.
    */
-  private static float unit(int blocks, int height, float s) {
-    return blocks >= 3 || height / s < LOW_PANE ? s * CROWDED : s;
+  private static float unit(int displays, int height, float s) {
+    return displays >= 3 || height / s < LOW_PANE ? s * CROWDED : s;
+  }
+
+  // ------------------------------------------------------------------ layout
+
+  /** What a chip of the strip shows. */
+  private enum Part {
+    WEAPON,
+    KIT,
+    ROUNDS,
+    LOAD
+  }
+
+  /**
+   * A chip of the strip: what it shows, its left, bottom, width and height, and whether it is its
+   * mark alone, without its word.
+   */
+  private record Chip(Part part, float x, float y, float w, float h, boolean bare) {}
+
+  /** A line of the goal box as laid out: a goal's text goes on from the line before. */
+  private record Row(Mark mark, String text, boolean more) {}
+
+  /** The goal box: its left, bottom, width and height, its heading and its rows. */
+  private record Box(float left, float bottom, float w, float h, String title, List<Row> rows) {}
+
+  /** Where everything of a pane's displays stands. */
+  private record Layout(List<float[]> panels, List<List<Chip>> strips, Box box) {}
+
+  private static Layout layout(
+      List<Display> displays, Names names, int width, int height, float u, float s) {
+    List<float[]> panels = new ArrayList<>();
+    List<List<Chip>> strips = new ArrayList<>();
+    for (Display display : displays) {
+      float[] panel = frame(display, names, width, height, u, s);
+      panels.add(panel);
+      // A strip goes no further than the middle when another display stands at the same edge.
+      boolean shared = false;
+      for (Display other : displays) {
+        int corner = display.block().corner();
+        shared |= other.block().corner() != corner && other.block().corner() / 2 == corner / 2;
+      }
+      strips.add(display.gauges() == null ? List.of() : strip(display, panel, width, shared, u, s));
+    }
+    return new Layout(panels, strips, goalBox(displays, panels, strips, width, height, u, s));
   }
 
   /**
@@ -234,62 +377,410 @@ final class HudLook {
    * @param s the size its lines of text are drawn at
    */
   private static float[] frame(
-      HudBlock block, Gauges gauges, int width, int height, float u, float s) {
-    float wide = gauges != null ? CARD * u : ScreenLayout.Hud.BLOCK_WIDTH * s + 2 * PAD * u;
-    for (String line : rest(block, gauges)) {
+      Display display, Names names, int width, int height, float u, float s) {
+    float wide =
+        display.gauges() != null ? CARD * u : ScreenLayout.Hud.BLOCK_WIDTH * s + 2 * PAD * u;
+    // Wider when the header's name, at its least size, the lives and the speed do not fit.
+    wide = Math.max(wide, header(display, names, u, s) + 2 * PAD * u);
+    List<String> rest = rest(display);
+    for (String line : rest) {
       wide = Math.max(wide, TextMetrics.width(line) * s + 2 * PAD * u);
     }
-    float high = (2 * PAD + HEADER) * u + (gauges != null ? Dials.of(u, s).height() : 0);
-    high += rest(block, gauges).size() * TextMetrics.LINE_HEIGHT * s;
+    float high = (2 * PAD + HEADER) * u + (display.gauges() != null ? Dials.of(u, s).height() : 0);
+    high += rest.size() * TextMetrics.LINE_HEIGHT * s;
     float margin = ScreenLayout.Hud.MARGIN * s;
-    float left = block.corner() % 2 == 1 ? width - margin - wide : margin;
-    float top = block.corner() >= 2 ? margin + high : height - margin;
+    int corner = display.block().corner();
+    float left = corner % 2 == 1 ? width - margin - wide : margin;
+    float top = corner >= 2 ? margin + high : height - margin;
     return new float[] {left, top - high, left + wide, top};
   }
 
-  /** The lines of a display that are shown as text: those after the name the dials do not say. */
-  private static List<String> rest(HudBlock block, Gauges gauges) {
-    List<String> lines = block.lines();
-    int from = 1 + (gauges != null ? gauges.covers() : 0);
-    return from >= lines.size() ? List.of() : lines.subList(from, lines.size());
+  /**
+   * The lines of a display that are shown as text in its panel: those after the name that neither
+   * the dials and strip nor the lives and the goal box say.
+   */
+  private static List<String> rest(Display display) {
+    List<String> lines = display.block().lines();
+    int covered = 1 + (display.gauges() != null ? display.gauges().covers() : 0);
+    Board board = display.board();
+    List<String> rest = new ArrayList<>();
+    for (int i = covered; i < lines.size(); i++) {
+      if (i < board.from() || i >= board.to()) {
+        rest.add(lines.get(i));
+      }
+    }
+    return rest;
   }
 
-  private static void block(
-      Sheet sheet,
-      HudBlock block,
-      Gauges gauges,
-      Names names,
+  /**
+   * How wide a display's header must be: the name at its least size, the lives after it, and the
+   * speed with three figures or more.
+   */
+  private static float header(Display display, Names names, float u, float s) {
+    List<String> lines = display.block().lines();
+    float need =
+        width(TextMetrics.Face.HEADING, caps(lines.isEmpty() ? "" : lines.get(0)), LEAST * s);
+    int lives = display.board().lives();
+    if (lives >= 0) {
+      need += livesWidth(u, s, lives) + 8 * u;
+    }
+    Gauges gauges = display.gauges();
+    if (gauges != null && names != null) {
+      String figures = Texts.number(gauges.speed(), 0);
+      need +=
+          10 * u + speedWidth(names.speed() + " " + (figures.length() < 3 ? "000" : figures), u, s);
+    }
+    return need;
+  }
+
+  /** How wide the speed is drawn, its name and figures in capitals. */
+  private static float speedWidth(String speed, float u, float s) {
+    return width(TextMetrics.Face.HEADING, caps(speed), speedSize(u, s));
+  }
+
+  private static float speedSize(float u, float s) {
+    return Math.max(LEAST * s, 0.68f * u);
+  }
+
+  /** The size of the strip's and the lives' texts. */
+  private static float small(float u, float s) {
+    return Math.max(LEAST * s, 0.6f * u);
+  }
+
+  /**
+   * A display's strip: its chips beside each other under the panel, or over it in a corner at the
+   * bottom; starting at the panel's left edge, or ending at its right on the right. Those that do
+   * not fit across the pane, or to its middle when another display stands at the same edge, go on a
+   * row of their own.
+   */
+  private static List<Chip> strip(
+      Display display, float[] panel, int width, boolean shared, float u, float s) {
+    Gauges g = display.gauges();
+    float size = small(u, s);
+    float margin = ScreenLayout.Hud.MARGIN * s;
+    float gap = GAP * u;
+    float across = shared ? width / 2f - margin - gap : width - 2 * margin;
+    float bareWidth = (8 + ICON + 8) * u;
+    List<Part> parts = new ArrayList<>();
+    List<Float> widths = new ArrayList<>();
+    List<Boolean> bare = new ArrayList<>();
+    parts.add(Part.WEAPON);
+    widths.add(textChip(caps(g.weapon()), size, u));
+    bare.add(false);
+    if (g.kit() != Ability.NONE) {
+      parts.add(Part.KIT);
+      widths.add(g.kitState().isEmpty() ? bareWidth : textChip(caps(g.kitState()), size, u));
+      bare.add(g.kitState().isEmpty());
+    }
+    if (!g.rounds().isEmpty()) {
+      parts.add(Part.ROUNDS);
+      widths.add(
+          g.roundsMost() > MOST_MARKS
+              ? textChip(String.valueOf(g.roundsLeft()), size, u)
+              : (8 + ICON + 8 + 10 * g.roundsMost() + 2) * u);
+      bare.add(false);
+    }
+    parts.add(Part.LOAD);
+    widths.add(
+        (8 + ICON + 5 + 10 + ICON + 5 + 9) * u
+            + width(TextMetrics.Face.HEADING, Texts.number(g.mass(), 1), size)
+            + width(TextMetrics.Face.HEADING, Texts.number(g.acceleration(), 0), size));
+    bare.add(false);
+    // A strip too long for one row leaves out the weapon's name, then the equipment's word: the
+    // marks stay (docs/adr/0130).
+    for (int i = 0; i < 2 && i < parts.size() - 1 && total(widths, gap) > across; i++) {
+      if (parts.get(i) != Part.ROUNDS) {
+        widths.set(i, bareWidth);
+        bare.set(i, true);
+      }
+    }
+    int corner = display.block().corner();
+    boolean right = corner % 2 == 1;
+    boolean down = corner < 2;
+    float h = CHIP * u;
+    List<Chip> chips = new ArrayList<>();
+    float y = down ? panel[1] - gap - h : panel[3] + gap;
+    int from = 0;
+    while (from < parts.size()) {
+      // As many as fit across the pane, at least one.
+      int to = from + 1;
+      float row = widths.get(from);
+      while (to < parts.size() && row + gap + widths.get(to) <= across) {
+        row += gap + widths.get(to);
+        to++;
+      }
+      float x = right ? panel[2] - row : panel[0];
+      x =
+          right
+              ? Math.max(shared ? width / 2f + gap : margin, x)
+              : Math.min(x, (shared ? width / 2f - gap : width - margin) - row);
+      for (int i = from; i < to; i++) {
+        chips.add(new Chip(parts.get(i), x, y, widths.get(i), h, bare.get(i)));
+        x += widths.get(i) + gap;
+      }
+      // The rows of a strip stand closer to each other than to the panel.
+      y += down ? -(h + gap / 2) : h + gap / 2;
+      from = to;
+    }
+    return chips;
+  }
+
+  /** How wide chips stand in one row. */
+  private static float total(List<Float> widths, float gap) {
+    float total = -gap;
+    for (float w : widths) {
+      total += w + gap;
+    }
+    return total;
+  }
+
+  /** A chip's width with a mark and a text after it. */
+  private static float textChip(String text, float size, float u) {
+    return (8 + ICON + 6 + 9) * u + width(TextMetrics.Face.HEADING, text, size);
+  }
+
+  /**
+   * The goal box: each display's goal lines, each once, in a box at the top in the middle of the
+   * room between the panels at the top; or, where that is too narrow or the box would lie over a
+   * strip, in the middle under them; or, where that would lie over a display or the radar, over the
+   * radar. Null when no display has a goal.
+   */
+  private static Box goalBox(
+      List<Display> displays,
+      List<float[]> panels,
+      List<List<Chip>> strips,
       int width,
       int height,
-      float ground,
+      float u,
+      float s) {
+    List<Goal> goals = new ArrayList<>();
+    String title = "";
+    for (Display display : displays) {
+      for (Goal goal : display.board().goal()) {
+        if (!goals.contains(goal)) {
+          goals.add(goal);
+        }
+      }
+      if (title.isEmpty()) {
+        title = display.board().title();
+      }
+    }
+    if (goals.isEmpty()) {
+      return null;
+    }
+    // What the box must keep clear of: every panel and chip, and the radar.
+    List<float[]> taken = new ArrayList<>(panels);
+    for (List<Chip> strip : strips) {
+      for (Chip chip : strip) {
+        taken.add(new float[] {chip.x(), chip.y(), chip.x() + chip.w(), chip.y() + chip.h()});
+      }
+    }
+    double[] radar = Radar.square(width, height);
+    taken.add(new float[] {(float) radar[0], (float) radar[1], (float) radar[2], (float) radar[3]});
+    float margin = ScreenLayout.Hud.MARGIN * s;
+    float pad = BOX_PAD * u;
+    // Between the panels at the top.
+    float freeLeft = 0;
+    float freeRight = width;
+    float lowest = height;
+    for (int d = 0; d < displays.size(); d++) {
+      int corner = displays.get(d).block().corner();
+      if (corner >= 2) {
+        continue;
+      }
+      if (corner == 0) {
+        freeLeft = Math.max(freeLeft, panels.get(d)[2]);
+      } else {
+        freeRight = Math.min(freeRight, panels.get(d)[0]);
+      }
+      lowest = Math.min(lowest, panels.get(d)[1]);
+      for (Chip chip : strips.get(d)) {
+        lowest = Math.min(lowest, chip.y());
+      }
+    }
+    float wide = Math.min(width - 2 * margin, Math.max(BOX_SHARE * width, BOX_ROOM * s + 2 * pad));
+    float between = Math.min(freeRight - freeLeft - 2 * margin, BOX_SHARE * width);
+    Box top = null;
+    if (between - 2 * pad >= BOX_ROOM * s) {
+      top =
+          goalBox(
+              goals,
+              title,
+              between - 2 * pad,
+              (freeLeft + freeRight) / 2,
+              height - margin,
+              width,
+              u,
+              s);
+      if (!over(top, taken) && top.bottom() >= margin) {
+        return top;
+      }
+    }
+    // Elsewhere, at the first place clear of everything: under the panels and strips at the top,
+    // then under or over any of them, in the middle or beside one; or else under those at the top.
+    Box laid = goalBox(goals, title, wide - 2 * pad, width / 2f, height - margin, width, u, s);
+    List<Float> tops = new ArrayList<>(List.of(lowest - margin));
+    List<Float> middles = new ArrayList<>(List.of(width / 2f));
+    for (float[] rect : taken) {
+      tops.add(rect[1] - margin);
+      tops.add(rect[3] + margin + laid.h());
+      middles.add(rect[2] + margin + laid.w() / 2);
+      middles.add(rect[0] - margin - laid.w() / 2);
+    }
+    for (float at : tops) {
+      for (float middle : middles) {
+        Box tried = goalBox(goals, title, wide - 2 * pad, middle, at, width, u, s);
+        if (tried.bottom() >= margin && at <= height - margin && !over(tried, taken)) {
+          return tried;
+        }
+      }
+    }
+    // No place is clear: at the top between the panels if it fits there, or else under them, but
+    // in the pane.
+    if (top != null && top.bottom() >= margin) {
+      return top;
+    }
+    Box under = goalBox(goals, title, wide - 2 * pad, width / 2f, lowest - margin, width, u, s);
+    return under.bottom() >= margin
+        ? under
+        : goalBox(goals, title, wide - 2 * pad, width / 2f, margin + under.h(), width, u, s);
+  }
+
+  /** Whether a box lies over any of the rectangles. */
+  private static boolean over(Box box, List<float[]> taken) {
+    for (float[] rect : taken) {
+      if (box.left() < rect[2]
+          && rect[0] < box.left() + box.w()
+          && box.bottom() < rect[3]
+          && rect[1] < box.bottom() + box.h()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The goal box with its lines broken to the room, its top where given and its middle as near the
+   * middle given as the pane allows.
+   */
+  private static Box goalBox(
+      List<Goal> goals,
+      String heading,
+      float most,
+      float middle,
+      float top,
+      int width,
+      float u,
+      float s) {
+    float head = headSize(u, s);
+    float label = labelSize(u, s);
+    float mark = (MARK + 8) * u;
+    List<Row> rows = new ArrayList<>();
+    for (Goal goal : goals) {
+      if (goal.mark() == Mark.HEAD) {
+        for (String part : wrap(TextMetrics.Face.HEADING, caps(goal.text()), head, most)) {
+          rows.add(new Row(Mark.HEAD, part, false));
+        }
+        continue;
+      }
+      boolean marked = marked(goal.mark());
+      boolean first = true;
+      for (String part : wrap(TextMetrics.Face.BODY, goal.text(), s, marked ? most - mark : most)) {
+        rows.add(new Row(goal.mark(), part, !first));
+        first = false;
+      }
+    }
+    String title = caps(heading);
+    float wide = width(TextMetrics.Face.HEADING, title, label);
+    float high = 2 * PAD * u + TextMetrics.LINE_HEIGHT * label + 4 * u;
+    for (Row row : rows) {
+      float w =
+          row.mark() == Mark.HEAD
+              ? width(TextMetrics.Face.HEADING, row.text(), head)
+              : width(TextMetrics.Face.BODY, row.text(), s) + (marked(row.mark()) ? mark : 0);
+      wide = Math.max(wide, Math.min(w, most));
+      high += TextMetrics.LINE_HEIGHT * (row.mark() == Mark.HEAD ? head : s);
+    }
+    float pad = BOX_PAD * u;
+    float w = wide + 2 * pad;
+    float margin = ScreenLayout.Hud.MARGIN * s;
+    float left = Math.max(margin, Math.min(middle - w / 2, width - margin - w));
+    return new Box(left, top - high, w, high, title, rows);
+  }
+
+  private static boolean marked(Mark mark) {
+    return mark == Mark.OPEN || mark == Mark.OPTIONAL || mark == Mark.DONE || mark == Mark.FAILED;
+  }
+
+  private static float headSize(float u, float s) {
+    return Math.max(LEAST * s, 0.78f * u);
+  }
+
+  private static float labelSize(float u, float s) {
+    return Math.max(LEAST * s, 0.55f * u);
+  }
+
+  /** A text broken into lines no wider than the room, at its words. */
+  private static List<String> wrap(TextMetrics.Face face, String text, float size, float room) {
+    List<String> lines = new ArrayList<>();
+    StringBuilder line = new StringBuilder();
+    for (String word : text.strip().split(" +", -1)) {
+      String tried = line.isEmpty() ? word : line + " " + word;
+      if (!line.isEmpty() && width(face, tried, size) > room) {
+        lines.add(line.toString());
+        line = new StringBuilder(word);
+      } else {
+        line = new StringBuilder(tried);
+      }
+    }
+    if (!line.isEmpty()) {
+      lines.add(line.toString());
+    }
+    return lines;
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  /** A ground under a part of a display, faded where something in play is under it. */
+  private static void ground(
+      Sheet sheet,
+      float left,
+      float bottom,
+      float wide,
+      float high,
+      float corner,
+      float strength,
       List<float[]> inPlay) {
+    // Faded as the radar fades where a ship or a shot is under it (the W9 image review's D1).
+    boolean over =
+        Backdrops.overAny(
+            new DrawList.Panel(left, bottom, wide, high, Palette.BACKGROUND, strength), inPlay);
+    for (DrawList.Panel panel :
+        Strokes.fill(left, bottom, wide, high, corner, Palette.BACKGROUND, strength)) {
+      sheet.ground.add(over ? Backdrops.faded(panel) : panel);
+    }
+  }
+
+  private static void panel(
+      Sheet sheet, Display display, float[] box, Names names, float ground, List<float[]> inPlay) {
     float s = sheet.scale;
-    float[] box = frame(block, gauges, width, height, s, sheet.textScale);
+    HudBlock block = display.block();
+    Gauges gauges = display.gauges();
     float left = box[0];
     float bottom = box[1];
     float wide = box[2] - box[0];
     float top = box[3];
-    // The ground, faded as the radar fades where a ship or a shot is under it (the W9 image
-    // review's D1).
-    List<DrawList.Panel> panels =
-        Strokes.fill(left, bottom, wide, top - bottom, CORNER * s, Palette.BACKGROUND, ground);
-    boolean over =
-        Backdrops.overAny(
-            new DrawList.Panel(left, bottom, wide, top - bottom, Palette.BACKGROUND, ground),
-            inPlay);
-    for (DrawList.Panel panel : panels) {
-      sheet.ground.add(over ? Backdrops.faded(panel) : panel);
-    }
+    ground(sheet, left, bottom, wide, top - bottom, CORNER * s, ground, inPlay);
     Strokes.outline(sheet.thin, left, bottom, wide, top - bottom, CORNER * s, block.colour(), 0.6f);
     float in = left + PAD * s;
     float right = left + wide - PAD * s;
     float y = top - PAD * s;
-    // The header: the name in the player's colour, and the speed.
+    // The header: the name in the player's colour, the lives after it, and the speed.
     float speedWidth = 0;
     if (gauges != null) {
       String speed = caps(names.speed() + " " + Texts.number(gauges.speed(), 0));
-      float size = Math.max(LEAST * sheet.textScale, 0.68f * s);
-      speedWidth = width(TextMetrics.Face.HEADING, speed, size);
+      float size = speedSize(s, sheet.textScale);
+      speedWidth = speedWidth(speed, s, sheet.textScale);
       sheet.text(
           speed,
           right - speedWidth,
@@ -301,31 +792,66 @@ final class HudLook {
     }
     String name = caps(block.lines().isEmpty() ? "" : block.lines().get(0));
     float room = right - in - (speedWidth > 0 ? speedWidth + 10 * s : 0);
-    sheet.text(
-        name,
-        in,
-        y,
-        fit(TextMetrics.Face.HEADING, name, 0.92f * s, room, LEAST * sheet.textScale),
-        TextMetrics.Face.HEADING,
-        block.lineColour(0),
-        1f);
+    int lives = display.board().lives();
+    float livesWidth = lives >= 0 ? livesWidth(s, sheet.textScale, lives) + 8 * s : 0;
+    float nameSize =
+        fit(TextMetrics.Face.HEADING, name, 0.92f * s, room - livesWidth, LEAST * sheet.textScale);
+    sheet.text(name, in, y, nameSize, TextMetrics.Face.HEADING, block.lineColour(0), 1f);
+    if (lives >= 0) {
+      lives(
+          sheet,
+          lives,
+          in + width(TextMetrics.Face.HEADING, name, nameSize) + 8 * s,
+          y - 0.6f * TextMetrics.LINE_HEIGHT * nameSize,
+          block.colour());
+    }
     y -= HEADER * s;
     Strokes.line(sheet.thin, in, y + 3 * s, right, y + 3 * s, block.colour(), 0.3f);
     if (gauges != null) {
-      dials(sheet, block, gauges, names, left, y, right);
+      dials(sheet, block, gauges, names, left, y);
       y -= Dials.of(s, sheet.textScale).height();
     }
-    List<String> rest = rest(block, gauges);
-    for (int i = 0; i < rest.size(); i++) {
+    // The player's own lines, as text: the respawn, a race's gate, a warning, the stunts.
+    List<String> lines = block.lines();
+    int covered = 1 + (gauges != null ? gauges.covers() : 0);
+    for (int i = covered; i < lines.size(); i++) {
+      if (i >= display.board().from() && i < display.board().to()) {
+        continue;
+      }
       sheet.text(
-          rest.get(i),
-          in,
-          y,
-          sheet.textScale,
-          TextMetrics.Face.BODY,
-          block.lineColour(1 + (gauges != null ? gauges.covers() : 0) + i),
-          0.95f);
+          lines.get(i), in, y, sheet.textScale, TextMetrics.Face.BODY, block.lineColour(i), 0.95f);
       y -= TextMetrics.LINE_HEIGHT * sheet.textScale;
+    }
+  }
+
+  /** How wide the lives are drawn. */
+  private static float livesWidth(float u, float s, int lives) {
+    if (lives > MOST_LIVES) {
+      return LIFE * u + width(TextMetrics.Face.HEADING, String.valueOf(lives), small(u, s));
+    }
+    return Math.max(1, lives) * LIFE * u;
+  }
+
+  /**
+   * The lives as small ships, nose to the right as the ships fly; more than {@link #MOST_LIVES} as
+   * one and their number, and none as one faint.
+   */
+  private static void lives(Sheet sheet, int lives, float x, float y, Palette colour) {
+    float s = sheet.scale;
+    int ships = lives > MOST_LIVES ? 1 : Math.max(1, lives);
+    for (int i = 0; i < ships; i++) {
+      lifeMark(sheet, x + 6 * s + i * LIFE * s, y, 12 * s, colour, lives == 0 ? 0.3f : 0.95f);
+    }
+    if (lives > MOST_LIVES) {
+      float size = small(s, sheet.textScale);
+      sheet.text(
+          String.valueOf(lives),
+          x + LIFE * s,
+          y + 0.5f * TextMetrics.LINE_HEIGHT * size,
+          size,
+          TextMetrics.Face.HEADING,
+          Palette.WHITE,
+          0.9f);
     }
   }
 
@@ -333,8 +859,7 @@ final class HudLook {
    * The sizes of the dials' part: its texts never under {@link #LEAST} of the text's size, so that
    * their letters stand whole and apart, and its rows placed by those sizes.
    */
-  private record Dials(
-      float r, float number, float small, float label, float column, float height) {
+  private record Dials(float r, float number, float small, float label, float height) {
 
     static Dials of(float u, float s) {
       float least = LEAST * s;
@@ -342,12 +867,9 @@ final class HudLook {
       float number = Math.max(least, 1.0f * u);
       float small = Math.max(least, 0.6f * u);
       float label = Math.max(least, 0.55f * u);
-      float column = Math.max(least, 0.8f * u);
-      float line = TextMetrics.LINE_HEIGHT;
-      // As high as the dials with their names, or the five lines beside them if those are higher.
-      float height =
-          Math.max(8 * u + 2 * r + 2 * u + 2 * line * label + 3 * u, 6 * u + 5 * line * column);
-      return new Dials(r, number, small, label, column, height);
+      // As high as the dials with their names.
+      float height = 8 * u + 2 * r + 2 * u + 2 * TextMetrics.LINE_HEIGHT * label + 3 * u;
+      return new Dials(r, number, small, label, height);
     }
 
     /** The middle of the dials, under the part's top. */
@@ -361,9 +883,9 @@ final class HudLook {
     }
   }
 
-  /** The two dials and what stands beside them. */
+  /** The two dials. */
   private static void dials(
-      Sheet sheet, HudBlock block, Gauges g, Names names, float left, float top, float right) {
+      Sheet sheet, HudBlock block, Gauges g, Names names, float left, float top) {
     float u = sheet.scale;
     Dials d = Dials.of(u, sheet.textScale);
     float cy = d.middle(top, u);
@@ -380,42 +902,6 @@ final class HudLook {
     dial(sheet, d, second, cy, share(g.energy(), g.energyMost()), block.colour(), g.energy());
     labels(sheet, d, second, labelTop, caps(names.energy()), caps(names.fuel()));
     ring(sheet, d, second, cy, share(g.fuel(), g.fuelMost()), g.fuel());
-    // Beside the dials, in the body's face, which keeps small letters apart: the weapon, the
-    // equipment, the rounds, and what the ship weighs and what the engine makes of it (FX_R03.05).
-    float x = left + BESIDE * u;
-    float room = right - x;
-    float line = TextMetrics.LINE_HEIGHT * d.column();
-    float y = top - 4 * u;
-    column(sheet, g.weapon(), x, y, d.column(), room, 0.95f);
-    y -= line;
-    column(sheet, g.kit(), x, y, d.column(), room, 0.8f);
-    y -= line;
-    if (!g.rounds().isEmpty()) {
-      rounds(sheet, block, g, d, x, y, room);
-      y -= line;
-    }
-    column(sheet, names.mass() + " " + Texts.number(g.mass(), 1), x, y, d.column(), room, 0.65f);
-    y -= line;
-    column(
-        sheet,
-        names.acceleration() + " " + Texts.number(g.acceleration(), 0),
-        x,
-        y,
-        d.column(),
-        room,
-        0.65f);
-  }
-
-  private static void column(
-      Sheet sheet, String text, float x, float top, float size, float room, float strength) {
-    sheet.text(
-        text,
-        x,
-        top,
-        fit(TextMetrics.Face.BODY, text, size, room, LEAST * sheet.textScale),
-        TextMetrics.Face.BODY,
-        Palette.WHITE,
-        strength);
   }
 
   /** A dial: its track, its share lit, its marks and its number. */
@@ -541,32 +1027,387 @@ final class HudLook {
         1f);
   }
 
-  /** The second weapon's rounds: their name and a mark for each, hollow for those spent. */
-  private static void rounds(
-      Sheet sheet, HudBlock block, Gauges g, Dials d, float x, float top, float room) {
+  /** A chip of the strip: its ground, its frame in the player's colour, its mark and its text. */
+  private static void chip(
+      Sheet sheet, Display display, Chip chip, float ground, List<float[]> inPlay) {
     float u = sheet.scale;
-    String name = g.rounds();
-    float size = d.column();
-    float nameWidth = width(TextMetrics.Face.BODY, name, size);
-    float step = 10 * u;
-    float marks = Math.min(g.roundsMost(), MOST_MARKS);
-    if (g.roundsMost() > MOST_MARKS || nameWidth + 10 * u + marks * step > room) {
-      column(sheet, name + " " + g.roundsLeft(), x, top, size, room, 0.8f);
+    Gauges g = display.gauges();
+    Palette colour = display.block().colour();
+    ground(sheet, chip.x(), chip.y(), chip.w(), chip.h(), CHIP_CORNER * u, ground, inPlay);
+    Strokes.outline(
+        sheet.thin, chip.x(), chip.y(), chip.w(), chip.h(), CHIP_CORNER * u, colour, 0.5f);
+    float size = small(u, sheet.textScale);
+    float icon = ICON * u;
+    float x = chip.x() + 8 * u;
+    float mid = chip.y() + chip.h() / 2;
+    float textTop = mid + 0.42f * TextMetrics.LINE_HEIGHT * size;
+    float after = x + icon + 6 * u;
+    switch (chip.part()) {
+      case WEAPON -> {
+        gunMark(sheet, x, mid, icon, Palette.WHITE);
+        if (!chip.bare()) {
+          chipText(sheet, caps(g.weapon()), after, textTop, size, Palette.WHITE, 0.9f);
+        }
+      }
+      case KIT -> {
+        kitMark(sheet, g.kit(), x, mid, icon, colour);
+        if (!chip.bare()) {
+          chipText(sheet, caps(g.kitState()), after, textTop, size, colour, 0.9f);
+        }
+      }
+      case ROUNDS -> {
+        roundsMark(sheet, g.rounds(), x, mid, icon, Palette.WHITE);
+        if (g.roundsMost() > MOST_MARKS) {
+          chipText(sheet, String.valueOf(g.roundsLeft()), after, textTop, size, colour, 0.9f);
+        } else {
+          // A dot for each round, hollow for those spent.
+          for (int i = 0; i < g.roundsMost(); i++) {
+            sheet.thin.add(
+                new DrawList.Disc(
+                    x + icon + 11 * u + i * 10 * u,
+                    mid,
+                    3.3f * u,
+                    i < g.roundsLeft(),
+                    colour,
+                    i < g.roundsLeft() ? 0.95f : 0.4f));
+          }
+        }
+      }
+      case LOAD -> {
+        // What the ship weighs, and what the engine makes of it (FX_R03.05).
+        String mass = Texts.number(g.mass(), 1);
+        weightMark(sheet, x, mid, icon, Palette.WHITE);
+        float cx = x + icon + 5 * u;
+        chipText(sheet, mass, cx, textTop, size, Palette.WHITE, 0.8f);
+        cx += width(TextMetrics.Face.HEADING, mass, size) + 10 * u;
+        arrowMark(sheet, cx, mid, icon, Palette.WHITE);
+        chipText(
+            sheet,
+            Texts.number(g.acceleration(), 0),
+            cx + icon + 5 * u,
+            textTop,
+            size,
+            Palette.WHITE,
+            0.8f);
+      }
+    }
+  }
+
+  private static void chipText(
+      Sheet sheet, String text, float x, float top, float size, Palette colour, float strength) {
+    sheet.text(text, x, top, size, TextMetrics.Face.HEADING, colour, strength);
+  }
+
+  /** The goal box: its ground and frame, its heading, and its rows. */
+  private static void box(Sheet sheet, Box box, float ground, List<float[]> inPlay) {
+    float u = sheet.scale;
+    float s = sheet.textScale;
+    float head = headSize(u, s);
+    float label = labelSize(u, s);
+    float pad = BOX_PAD * u;
+    float most = box.w() - 2 * pad;
+    ground(sheet, box.left(), box.bottom(), box.w(), box.h(), CORNER * u, ground, inPlay);
+    Strokes.outline(
+        sheet.thin, box.left(), box.bottom(), box.w(), box.h(), CORNER * u, Palette.SOLID, 0.55f);
+    float middle = box.left() + box.w() / 2;
+    float y = box.bottom() + box.h() - PAD * u;
+    sheet.text(
+        box.title(),
+        middle - width(TextMetrics.Face.HEADING, box.title(), label) / 2,
+        y,
+        label,
+        TextMetrics.Face.HEADING,
+        Palette.SOLID,
+        0.8f);
+    y -= TextMetrics.LINE_HEIGHT * label + 4 * u;
+    for (Row row : box.rows()) {
+      if (row.mark() == Mark.HEAD) {
+        float size = fit(TextMetrics.Face.HEADING, row.text(), head, most, LEAST * s);
+        sheet.text(
+            row.text(),
+            middle - width(TextMetrics.Face.HEADING, row.text(), size) / 2,
+            y,
+            size,
+            TextMetrics.Face.HEADING,
+            Palette.WHITE,
+            0.95f);
+        y -= TextMetrics.LINE_HEIGHT * head;
+        continue;
+      }
+      float x = box.left() + pad;
+      if (marked(row.mark())) {
+        if (!row.more()) {
+          goalMark(sheet, row.mark(), x, y - 0.4f * TextMetrics.LINE_HEIGHT * s, MARK * u);
+        }
+        x += (MARK + 8) * u;
+      }
+      sheet.text(
+          row.text(),
+          x,
+          y,
+          s,
+          TextMetrics.Face.BODY,
+          row.mark() == Mark.DONE ? Palette.SOLID : Palette.WHITE,
+          switch (row.mark()) {
+            case STORY, MORE -> 0.7f;
+            case OPTIONAL -> 0.8f;
+            default -> 0.95f;
+          });
+      y -= TextMetrics.LINE_HEIGHT * s;
+    }
+  }
+
+  // ------------------------------------------------------------------ marks
+
+  private static void lines(
+      Sheet sheet, boolean closed, Palette colour, float strength, float... points) {
+    sheet.thin.add(new DrawList.Polyline(points, closed, colour, strength));
+  }
+
+  /**
+   * A goal's mark, its middle at y: an empty box, a ring for one that may be left, a ticked box, a
+   * crossed box.
+   */
+  private static void goalMark(Sheet sheet, Mark mark, float x, float y, float side) {
+    float h = side / 2;
+    if (mark == Mark.OPTIONAL) {
+      sheet.thin.add(new DrawList.Disc(x + h, y, h * 0.9f, false, Palette.WHITE, 0.6f));
       return;
     }
-    sheet.text(name, x, top, size, TextMetrics.Face.BODY, Palette.WHITE, 0.8f);
-    float mx = x + nameWidth + 10 * u;
-    float my = top - 0.32f * TextMetrics.LINE_HEIGHT * size;
-    for (int i = 0; i < g.roundsMost(); i++) {
-      sheet.thin.add(
-          new DrawList.Disc(
-              mx + i * step,
-              my,
-              3.5f * u,
-              i < g.roundsLeft(),
-              block.colour(),
-              i < g.roundsLeft() ? 0.95f : 0.4f));
+    Palette colour =
+        mark == Mark.FAILED ? Palette.RED : mark == Mark.DONE ? Palette.SOLID : Palette.WHITE;
+    lines(sheet, true, colour, 0.85f, x, y - h, x + side, y - h, x + side, y + h, x, y + h);
+    if (mark == Mark.DONE) {
+      lines(
+          sheet,
+          false,
+          colour,
+          0.95f,
+          x + 0.2f * side,
+          y,
+          x + 0.42f * side,
+          y - 0.25f * side,
+          x + 0.82f * side,
+          y + 0.3f * side);
+    } else if (mark == Mark.FAILED) {
+      Strokes.line(
+          sheet.thin,
+          x + 0.2f * side,
+          y - 0.3f * side,
+          x + 0.8f * side,
+          y + 0.3f * side,
+          colour,
+          0.95f);
+      Strokes.line(
+          sheet.thin,
+          x + 0.2f * side,
+          y + 0.3f * side,
+          x + 0.8f * side,
+          y - 0.3f * side,
+          colour,
+          0.95f);
     }
+  }
+
+  /** A life: a ship's outline, nose to the right, its notch at the back, its middle at x, y. */
+  private static void lifeMark(
+      Sheet sheet, float x, float y, float size, Palette colour, float strength) {
+    float h = size * 0.42f;
+    lines(
+        sheet,
+        true,
+        colour,
+        strength,
+        x - size / 2,
+        y + h,
+        x + size / 2,
+        y,
+        x - size / 2,
+        y - h,
+        x - size * 0.25f,
+        y);
+  }
+
+  /** A gun: a body and a barrel, left to right, its middle at y. */
+  private static void gunMark(Sheet sheet, float x, float y, float side, Palette colour) {
+    lines(
+        sheet,
+        true,
+        colour,
+        0.9f,
+        x,
+        y - 0.22f * side,
+        x + 0.5f * side,
+        y - 0.22f * side,
+        x + 0.5f * side,
+        y + 0.22f * side,
+        x,
+        y + 0.22f * side);
+    Strokes.line(sheet.thin, x + 0.5f * side, y, x + side, y, colour, 0.9f);
+    Strokes.line(
+        sheet.thin,
+        x + 0.15f * side,
+        y - 0.22f * side,
+        x + 0.15f * side,
+        y - 0.48f * side,
+        colour,
+        0.9f);
+  }
+
+  /**
+   * The equipment's mark: two chevrons for the afterburner, two bars for the brake, an arc for the
+   * jump, two rings for the shield's pulse.
+   */
+  private static void kitMark(
+      Sheet sheet, Ability kit, float x, float y, float side, Palette colour) {
+    switch (kit) {
+      case AFTERBURNER -> {
+        lines(
+            sheet,
+            false,
+            colour,
+            0.95f,
+            x,
+            y - 0.45f * side,
+            x + 0.4f * side,
+            y,
+            x,
+            y + 0.45f * side);
+        lines(
+            sheet,
+            false,
+            colour,
+            0.95f,
+            x + 0.45f * side,
+            y - 0.45f * side,
+            x + 0.85f * side,
+            y,
+            x + 0.45f * side,
+            y + 0.45f * side);
+      }
+      case BRAKE -> {
+        Strokes.line(
+            sheet.thin,
+            x + 0.3f * side,
+            y - 0.45f * side,
+            x + 0.3f * side,
+            y + 0.45f * side,
+            colour,
+            0.95f);
+        Strokes.line(
+            sheet.thin,
+            x + 0.7f * side,
+            y - 0.45f * side,
+            x + 0.7f * side,
+            y + 0.45f * side,
+            colour,
+            0.95f);
+      }
+      case JUMP ->
+          Strokes.arc(
+              sheet.thin, x + 0.5f * side, y - 0.3f * side, 0.45f * side, 180, 0, colour, 0.95f);
+      case SHIELD_PULSE -> {
+        sheet.thin.add(new DrawList.Disc(x + 0.5f * side, y, 0.45f * side, false, colour, 0.95f));
+        sheet.thin.add(new DrawList.Disc(x + 0.5f * side, y, 0.2f * side, false, colour, 0.95f));
+      }
+      case NONE -> {}
+    }
+  }
+
+  /** The rounds' mark: a bomb with its fuse, a mine with its spikes, or a missile with its fins. */
+  private static void roundsMark(
+      Sheet sheet, String rounds, float x, float y, float side, Palette colour) {
+    switch (rounds) {
+      case "mine" -> {
+        float cx = x + 0.5f * side;
+        sheet.thin.add(new DrawList.Disc(cx, y, 0.26f * side, false, colour, 0.9f));
+        for (int i = 0; i < 4; i++) {
+          double a = Math.toRadians(45 + 90 * i);
+          Strokes.line(
+              sheet.thin,
+              (float) (cx + 0.3f * side * Math.cos(a)),
+              (float) (y + 0.3f * side * Math.sin(a)),
+              (float) (cx + 0.48f * side * Math.cos(a)),
+              (float) (y + 0.48f * side * Math.sin(a)),
+              colour,
+              0.9f);
+        }
+      }
+      case "missile" -> {
+        lines(
+            sheet,
+            true,
+            colour,
+            0.9f,
+            x + 0.1f * side,
+            y - 0.12f * side,
+            x + 0.75f * side,
+            y - 0.12f * side,
+            x + side,
+            y,
+            x + 0.75f * side,
+            y + 0.12f * side,
+            x + 0.1f * side,
+            y + 0.12f * side);
+        lines(sheet, false, colour, 0.9f, x, y - 0.4f * side, x + 0.25f * side, y - 0.12f * side);
+        lines(sheet, false, colour, 0.9f, x, y + 0.4f * side, x + 0.25f * side, y + 0.12f * side);
+      }
+      default -> {
+        sheet.thin.add(
+            new DrawList.Disc(
+                x + 0.42f * side, y - 0.08f * side, 0.36f * side, false, colour, 0.9f));
+        Strokes.line(
+            sheet.thin,
+            x + 0.68f * side,
+            y + 0.18f * side,
+            x + 0.95f * side,
+            y + 0.45f * side,
+            colour,
+            0.9f);
+      }
+    }
+  }
+
+  /** A weight: a block narrowing upward with a ring on top. */
+  private static void weightMark(Sheet sheet, float x, float y, float side, Palette colour) {
+    lines(
+        sheet,
+        true,
+        colour,
+        0.75f,
+        x + 0.1f * side,
+        y - 0.45f * side,
+        x + 0.9f * side,
+        y - 0.45f * side,
+        x + 0.75f * side,
+        y + 0.25f * side,
+        x + 0.25f * side,
+        y + 0.25f * side);
+    sheet.thin.add(
+        new DrawList.Disc(x + 0.5f * side, y + 0.38f * side, 0.12f * side, false, colour, 0.75f));
+  }
+
+  /** An arrow up to the right: the push the engine gives. */
+  private static void arrowMark(Sheet sheet, float x, float y, float side, Palette colour) {
+    Strokes.line(
+        sheet.thin,
+        x + 0.1f * side,
+        y - 0.4f * side,
+        x + 0.9f * side,
+        y + 0.4f * side,
+        colour,
+        0.75f);
+    lines(
+        sheet,
+        false,
+        colour,
+        0.75f,
+        x + 0.45f * side,
+        y + 0.4f * side,
+        x + 0.9f * side,
+        y + 0.4f * side,
+        x + 0.9f * side,
+        y - 0.05f * side);
   }
 
   /**

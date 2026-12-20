@@ -74,6 +74,37 @@ class TextWalkTest {
           "hud.kit",
           "hud.kitOnly");
 
+  /**
+   * The lines of a display that the goal box shows in capitals, as they are (docs/adr/0130): the
+   * waves, the score of the teams and the time.
+   */
+  private static final List<String> HEADLINE_KEYS =
+      List.of(
+          "hud.wave",
+          "hud.waveComing",
+          "hud.waveBegan",
+          "hud.teamScore",
+          "hud.timeToPoints",
+          "hud.timeLeft");
+
+  /**
+   * The lines of a display that the lives' ships and the goal box tell otherwise (docs/adr/0130):
+   * the lives with the goal or the time, and a mission's text and goals, each goal with a drawn
+   * mark.
+   */
+  private static final List<String> TOLD_KEYS =
+      List.of(
+          "hud.lives",
+          "hud.livesTogether",
+          "hud.missionLives",
+          "hud.missionTime",
+          "hud.missionText",
+          "hud.goal",
+          "hud.goalOptional",
+          "hud.goalDone",
+          "hud.goalFailed",
+          "hud.goalsMore");
+
   /** A mark in any case, as a display draws it in capitals. */
   private static final Pattern SHOUTED =
       Pattern.compile("⟦([a-z]+):([^⟧ ]+)⟧", Pattern.CASE_INSENSITIVE);
@@ -160,7 +191,9 @@ class TextWalkTest {
           }
         }
         // Each line of a display is drawn as it is, the name in capitals, unless the dials say it,
-        // and then it is not written out as well (docs/adr/0126).
+        // and then it is not written out as well (docs/adr/0126); the goal box's headlines in
+        // capitals, and what the lives' ships and the goal box tell not as it is, but under the
+        // box's heading (docs/adr/0130).
         List<String> drawnTexts =
             pane.display().texts().stream().map(InterfaceDrawing.Text::text).toList();
         for (HudBlock block : pane.hud()) {
@@ -168,6 +201,15 @@ class TextWalkTest {
             String line = block.lines().get(i);
             if (DIAL_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
               assertFalse(drawnTexts.contains(line), "said by a dial, and written: " + line);
+            } else if (HEADLINE_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
+              assertTrue(
+                  drawnTexts.contains(line.strip().toUpperCase(Locale.ROOT)),
+                  "a headline of the goal box not drawn: " + line);
+            } else if (TOLD_KEYS.stream().anyMatch(key -> line.contains(mark(key)))) {
+              assertFalse(drawnTexts.contains(line), "told by the goal box, and written: " + line);
+              assertTrue(
+                  drawnTexts.contains(mark("hud.box.goal").toUpperCase(Locale.ROOT)),
+                  "no goal box for: " + line + " in " + drawnTexts);
             } else if (!line.isEmpty()) {
               String shown = i == 0 ? line.strip().toUpperCase(Locale.ROOT) : line;
               assertTrue(drawnTexts.contains(shown), "a line of the display not drawn: " + line);
@@ -1208,6 +1250,8 @@ class TextWalkTest {
               "hud.jump",
               "hud.shieldPulse",
               "hud.jumpCharging",
+              // The jump's seconds left in the strip's chip, as its line (docs/adr/0130).
+              "hud.kitSeconds",
               "hud.kitOnly",
               "hud.rounds.mine",
               "hud.rounds.missile",
