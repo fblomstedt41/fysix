@@ -175,3 +175,58 @@ The sweep turns once in four seconds of the match. I cannot judge motion: whethe
 `game-map.png` and `game-door-map.png` are rejected for B2. Their legend is whole and readable, and the field is framed. But the frame is drawn over player 1's display, through its dials, "FART 0" and the mission lines. Render them again after the fix and have them reviewed.
 
 No Hinder.
+
+## Re-review, 2026-12-20: commit `b139f6ae` (B2)
+
+`b139f6ae` ("fix(client): the map's frame under the displays' grounds") answers B2. The reasons are in the addendum at the end of `docs/adr/0127`.
+
+- `MapLook.draw` now puts the frame in the first list, the grounds' place (`MapLook.java`, the new `under` list).
+- `GameView` joins the map's drawing *before* the displays' (`HudLook.joined(MapLook.draw(…), HudLook.draw(…))`). So the frame is drawn first and the panels' grounds go over it.
+- The legend's marks stay in the lines' place.
+
+The 26 radar images approved above were installed in `ed117fe7`.
+
+### What was done
+
+- **Rendered myself:** `./gradlew :client-gdx:renderProbe --rerun` in the clean worktree `scratchpad/wt-hud2`, detached at `b139f6ae` with `git status` empty. Exit code 0, files freshly written (03:37).
+  - My render is byte for byte the same as the lead's `scratchpad/render-map2/` in every file but the two `timing*.properties`.
+- **Compared all 56 references** on `main` (now including `ed117fe7`) with my render. 54 are identical. Exactly `game-map.png` and `game-door-map.png` differ.
+  - I also checked the 26 installed references against round 5's render (`render-radar1`): all 26 are identical, so the installed files are the ones approved above.
+- **Measured what the fix changed** against round 5's rejected renders (`render-radar1`):
+  - `game-map.png`: all changes lie in x 0–565, y 6–237, round player 1's panel. Outside the panel's rectangle (x 0–540, y 0–230) no pixel changes by more than 1 per channel.
+  - `game-door-map.png`: all changes lie in x 58–329, y 0–245. Outside x 0–300, y 0–230 no pixel changes by more than 2 per channel.
+  - Below y 670, where the legend stands, **not one pixel** changed in either image. The field, its marks and the frame outside the panel are as reviewed above.
+- **Looked** at both panels' edges enlarged, 3× to 8×, at the same places as B2. I also looked at the legend at 4×.
+- **Measured pixels** at the places B2 named, and contrast as before.
+
+### B2 against the pictures
+
+- **`game-map.png`:**
+  - The frame's top and left lines no longer show inside the panel at full strength. Under the panel's ground they are a faint line, dimmed like the field's own outline under it. At (27–28, 145) the frame reads `384053`/`3a4155` against the ground's `363a4a` beside it, where round 5 had `2d5f8a`.
+  - The dials' rings and "Kanon (energi)" are clear of it.
+  - The foot of the "L" in "Liv 99" is white again (`e0e5f4` at (23–28, 149), with no blue tint). So is the tip of ">".
+  - Where the panel ends at x 532 the frame continues bright to the right, as before.
+- **`game-door-map.png`:**
+  - "FART 0" has no line through it. At (250, 27–28) the pixels between the letters' strokes are `5f6576`/`2e3649`, the dimmed frame under the ground. Round 5 had `6185a5`/`2a5b85`.
+  - "FART 0" stands at 9.3 : 1 against the darkest ground near it.
+  - The left side at x 107 is a faint dimmed line under the panel. The "å" of "målrutan" on both lines and "minut" read as in round 4's reference.
+  - The energy dial's ring is clear.
+- **The legend** is unchanged and whole: "KARTA" 6.4 : 1, the words 13.8 : 1, nothing cut or overlapping.
+- **The panels' texts and dials** are whole in both images, and no line of the interface runs over any of them.
+
+### Verdicts
+
+| Image | Verdict | Why | SHA-256 of the render |
+|---|---|---|---|
+| `game-door-map.png` | approved | The frame lies under player 1's panel, dimmed like the field. "FART 0", the mission's lines and the dial are clear of it. The legend is whole and readable. | `b62de7dace706bbdc3ef01a2ebf7b03f87323b44cea4e6ed4891425b05b3a3c6` |
+| `game-map.png` | approved | The frame lies under the panel. The dials, "Kanon (energi)", "Liv 99" and "> Steg" are clear of it. The legend is whole and readable. | `233ec93613e1e6959fe1c05a72d6bfbca0baa9ac12472a626ed3d69ffb2cc685` |
+
+### Still open
+
+- **B2 is closed** in the pictures.
+- **N16 stands.** The field and the frame's top left corner are under the panel. They are dimmed there, not hidden, and neither level has a mark in that corner. Whether the map should be fitted clear of the display is for the customer.
+- **N11 to N15 stand** as written above.
+
+### Verdict
+
+Both map renders from `b139f6ae` are approved for installation with the SHA-256 values above. With the 26 installed in `ed117fe7`, all 28 images of this round are approved. No Hinder and no Brist remain from this round.
