@@ -25,6 +25,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class InputMapper {
 
+  private static final System.Logger LOG = System.getLogger(InputMapper.class.getName());
+
   /** The most players at one computer. */
   public static final int PLAYERS = 4;
 
@@ -463,7 +465,8 @@ public final class InputMapper {
    * A player's gamepad layout: the default, where each action the player chose a button for has
    * that button alone, and no other action keeps it (FX_R02.05, docs/adr/0133). A name that is no
    * action, an action the stick or the throttle drives, and a control no player can choose are left
-   * out.
+   * out; a name of no action or no button is logged as a warning, for the settings' check cannot
+   * know them.
    *
    * @param chosen the buttons the player chose, by the action's name and the button's
    * @return the layout, which cannot be changed
@@ -473,6 +476,14 @@ public final class InputMapper {
     for (Map.Entry<String, String> entry : chosen.entrySet()) {
       Action action = action(entry.getKey());
       PadControl button = control(entry.getValue());
+      if (action == null || button == null) {
+        LOG.log(
+            System.Logger.Level.WARNING,
+            "okänd handling eller knapp i inställningarna, utelämnad: "
+                + entry.getKey()
+                + " = "
+                + entry.getValue());
+      }
       if (action != null && padRebindable(action) && button != null && padChoosable(button)) {
         own.put(action, button);
       }

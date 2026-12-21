@@ -120,16 +120,6 @@ public final class InterfaceFont implements Disposable {
   }
 
   /**
-   * The font at the standard size with each letter's advance set to that of {@link TextMetrics},
-   * for widgets that lay text out by the font's own numbers: the editor's panel.
-   *
-   * @return the font; the caller disposes it
-   */
-  public static BitmapFont standard() {
-    return standard(1f);
-  }
-
-  /**
    * The font at a size of the interface's text with each letter's advance set to that of {@link
    * TextMetrics} at the size, for widgets that lay text out by the font's own numbers: the editor's
    * panel at the player's text size (FX_R16.15).
