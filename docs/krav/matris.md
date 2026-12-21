@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 50 | 51 | 1 |
 | W2 | 18 | 18 | 18 | 0 |
 | W3 | 59 | 55 | 59 | 0 |
-| W4 | 30 | 23 | 29 | 0 |
+| W4 | 30 | 24 | 29 | 0 |
 | W5 | 50 | 46 | 50 | 0 |
 | W6 | 15 | 15 | 15 | 0 |
 | W7 | 80 | 78 | 80 | 0 |
@@ -216,7 +216,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.16 | Ska | pågår | `EffectsInAMatchTest.theParticlesSettingThinsAMatchsDust`, `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.eachEffectAtHalfIsDrawnAtHalf`, `GameViewTest.eachEffectFollowsItsOwnSettingAndNoOther`, `GameViewTest.withEveryEffectAtNothingTheGameIsDrawnWhole`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | `docs/release/1.0/grindrapport.md` |
 | FX_R14.17 | Ska | klar | `GameViewTest.shipsShotsMotherShipsTeamRingsAndCarriedFlagsAreDrawnAfterEveryEffect`, `LightsTest.theGlowAddsAHaloOnTheGroundButNeverWashesAColourPastItsOwnFullStrength`, `LightsTest.theHazeOfALightDoesNotWashAColourAtItsFullStrength`, `GlowAndLightRenderTest.aShipOnTheLargestFlashKeepsItsColourThroughTheLightAndTheGlow` | – |
 | FX_R18.17 | Bör | klar | `StepTimeTest.aStepAllocatesNothingForEachObjectItMoves` | – |
-| FX_R19.02 | Ska | pågår | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
+| FX_R19.02 | Ska | klar | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 
 ## W5
 

@@ -2494,7 +2494,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R19.03
     text: "Tangenterna ska läsas varje bildruta, och ett tryck ska verka i det första simuleringssteget efter att det lästs, så att tiden från tryck till verkan är högst en bildruta."
     prio: Ska
