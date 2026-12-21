@@ -196,7 +196,7 @@ class NullsTest {
     if (path.startsWith("music/")) {
       return new Kind(Formats::readMusic, MusicDef.class);
     }
-    if (path.equals("data/audio.json")) {
+    if (path.matches("data/(v\\d+/)?audio\\.json")) {
       return new Kind(Formats::readAudio, TuningSet.class);
     }
     if (path.startsWith("records/")) {

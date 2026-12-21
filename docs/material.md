@@ -27,7 +27,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/ships/enemy-carrier.json` | Moderskeppet: delar, torn, hangar (`docs/adr/0084`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/looks.json` | What unlocks each look a profile can choose: the stars and points of aerobatics each asks (`docs/adr/0106`) | Written for the project | The project's own; the customer owns it |
-| `data/audio.json` | The values that decide how the sound behaves: the gravity tone, a passing wave, the speed tone, the music's layers, and which contact and landing are heard (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `data/audio.json` | The values that decide how the sound behaves: the gravity tone, a passing wave, the speed tone, the music's layers, which contact and landing are heard (`docs/adr/0101`), and the engine's sound and how far sound carries (`0137`) | Written for the project | The project's own; the customer owns it |
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/mine.json` | Vapen: minläggarens minor | Skriven för projektet | Projektets egen; beställaren äger |

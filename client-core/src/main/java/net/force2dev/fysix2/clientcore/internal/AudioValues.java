@@ -8,7 +8,8 @@ import net.force2dev.fysix2.format.api.TuningSet;
  * The values that decide how the sound behaves, from {@code data/audio.json} (FX_R01.07,
  * docs/adr/0101): which contact and landing are heard and when the warnings sound (moved from the
  * code, as {@code 0055} promised), the gravity tone, a passing wave, the speed tone and the music's
- * layers. Every name must be in the file and every value must be usable.
+ * layers; and, since release 1.0 (docs/adr/0137), the engine's sound and how far sound carries,
+ * which were numbers in the code. Every name must be in the file and every value must be usable.
  *
  * @param quietContact contact slower than this, in e/s, is not heard
  * @param landingAgain a ship that lands again this soon, in seconds, is not heard again
@@ -32,6 +33,13 @@ import net.force2dev.fysix2.format.api.TuningSet;
  * @param tensionHold seconds the tension stays after the last enemy was near
  * @param battleHold seconds the battle stays after the last shot near
  * @param musicFade seconds for a layer to come in or go out
+ * @param engineIdleVolume the share of its full volume an engine has at idle; the throttle opens it
+ *     to full
+ * @param engineIdlePitch an engine's pitch at idle
+ * @param engineThrottlePitch the pitch the full throttle adds
+ * @param engineAfterburnerPitch the pitch a burning afterburner adds on top of the full throttle
+ * @param hearingFadeViews a sound beyond a camera's view fades to nothing over this many half
+ *     widths of the view (FX_R15.03)
  */
 public record AudioValues(
     double quietContact,
@@ -55,7 +63,12 @@ public record AudioValues(
     double fightNear,
     double tensionHold,
     double battleHold,
-    double musicFade) {
+    double musicFade,
+    double engineIdleVolume,
+    double engineIdlePitch,
+    double engineThrottlePitch,
+    double engineAfterburnerPitch,
+    double hearingFadeViews) {
 
   /** The file the values are read from. */
   public static final String FILE = "data/audio.json";
@@ -84,7 +97,12 @@ public record AudioValues(
           "music.fightNear",
           "music.tensionHold",
           "music.battleHold",
-          "music.fadeSeconds");
+          "music.fadeSeconds",
+          "engine.idleVolume",
+          "engine.idlePitch",
+          "engine.throttlePitch",
+          "engine.afterburnerPitch",
+          "hearing.fadeViews");
 
   /**
    * The most a passing wave lowers the pitch: to half. What it would take below the sound system's
@@ -94,11 +112,16 @@ public record AudioValues(
 
   /** The values that must lie between 0 and 1. */
   private static final List<String> SHARES =
-      List.of("wave.quietStrength", "wave.duckVolume", "wave.duckPitch");
+      List.of("wave.quietStrength", "wave.duckVolume", "wave.duckPitch", "engine.idleVolume");
 
   /** The pitches, which the sound system plays from 0.5 to 2. */
   private static final List<String> PITCHES =
-      List.of("gravity.lowPitch", "gravity.highPitch", "speed.lowPitch", "speed.highPitch");
+      List.of(
+          "gravity.lowPitch",
+          "gravity.highPitch",
+          "speed.lowPitch",
+          "speed.highPitch",
+          "engine.idlePitch");
 
   /** The values that must be greater than zero. */
   private static final List<String> POSITIVE =
@@ -107,7 +130,8 @@ public record AudioValues(
           "wave.duckAttack",
           "wave.duckRelease",
           "speed.fullOver",
-          "music.fadeSeconds");
+          "music.fadeSeconds",
+          "hearing.fadeViews");
 
   /**
    * Reads the values, checking each.
@@ -154,12 +178,26 @@ public record AudioValues(
       throw new FormatException(
           file, "values.wave.duckPitch: at most " + MOST_DUCK_PITCH + ", an octave down");
     }
+    double top =
+        v[NAMES.indexOf("engine.idlePitch")]
+            + v[NAMES.indexOf("engine.throttlePitch")]
+            + v[NAMES.indexOf("engine.afterburnerPitch")];
+    if (top > 2) {
+      // At full throttle with the afterburner the engine would be held at the highest pitch, and
+      // the afterburner would not be heard.
+      throw new FormatException(
+          file,
+          "values.engine.afterburnerPitch: the engine's highest pitch, idle, throttle and"
+              + " afterburner together, is "
+              + top
+              + "; a pitch is at most 2");
+    }
     if (v[NAMES.indexOf("gravity.quietPull")] >= v[NAMES.indexOf("gravity.fullPull")]) {
       throw new FormatException(
           file, "values.gravity.fullPull: must be greater than gravity.quietPull");
     }
     return new AudioValues(
         v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13],
-        v[14], v[15], v[16], v[17], v[18], v[19], v[20], v[21]);
+        v[14], v[15], v[16], v[17], v[18], v[19], v[20], v[21], v[22], v[23], v[24], v[25], v[26]);
   }
 }

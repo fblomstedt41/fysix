@@ -13,6 +13,6 @@ final class AudioDirectorProbe {
   }
 
   static double reach(double x, double y, List<AudioDirector.Listener> listeners) {
-    return AudioDirector.reachOf(x, y, listeners);
+    return AudioDirector.reachOf(x, y, listeners, AudioTest.values().hearingFadeViews());
   }
 }

@@ -757,8 +757,12 @@ public final class AudioDirector {
       }
       ShipState ship = view.ship(slot);
       double throttle = status.afterburner() ? 1 : ship.thrust();
-      double volume = (0.25 + 0.75 * throttle) * reach(ship.x(), ship.y(), listeners);
-      double pitch = 0.8 + 0.5 * throttle + (status.afterburner() ? 0.3 : 0);
+      double idle = values.engineIdleVolume();
+      double volume = (idle + (1 - idle) * throttle) * reach(ship.x(), ship.y(), listeners);
+      double pitch =
+          values.engineIdlePitch()
+              + values.engineThrottlePitch() * throttle
+              + (status.afterburner() ? values.engineAfterburnerPitch() : 0);
       double pan = pan(ship.x(), ship.y(), listeners);
       if (engine == null) {
         start(Sound.ENGINE, volume, pitch, pan, slot, true);
@@ -829,16 +833,18 @@ public final class AudioDirector {
   }
 
   /**
-   * How loud a sound at a point is: full within the nearest camera's view, falling to nothing at
-   * three times as far (FX_R15.03).
+   * How loud a sound at a point is: full within the nearest camera's view, falling beyond it to
+   * nothing over a number of half widths of the view, {@code hearing.fadeViews} in {@code
+   * data/audio.json}; at the shipped 2, nothing at three times as far (FX_R15.03).
    *
    * @param x x of the point
    * @param y y of the point
    * @param listeners the cameras
+   * @param fadeViews over how many half widths beyond the view the sound fades
    * @return 0 to 1
    */
-  public static double reachOf(double x, double y, List<Listener> listeners) {
-    return reach(x, y, listeners);
+  public static double reachOf(double x, double y, List<Listener> listeners, double fadeViews) {
+    return fade(x, y, listeners, fadeViews);
   }
 
   /**
@@ -854,17 +860,30 @@ public final class AudioDirector {
     return pan(x, y, listeners);
   }
 
-  /** Full within the nearest camera's view, falling to nothing at three times as far. */
-  static double reach(double x, double y, List<Listener> listeners) {
-    return reach(x, y, listeners, 1);
+  /** Full within the nearest camera's view, falling to nothing as far beyond as the file says. */
+  private double reach(double x, double y, List<Listener> listeners) {
+    return fade(x, y, listeners, 1, values.hearingFadeViews());
   }
 
   /** The same for a sound heard a number of times as far. */
-  private static double reach(double x, double y, List<Listener> listeners, double farther) {
+  private double reach(double x, double y, List<Listener> listeners, double farther) {
+    return fade(x, y, listeners, farther, values.hearingFadeViews());
+  }
+
+  /**
+   * Full within the nearest camera's view, falling beyond it to nothing over {@code fadeViews} half
+   * widths of the view.
+   */
+  static double fade(double x, double y, List<Listener> listeners, double fadeViews) {
+    return fade(x, y, listeners, 1, fadeViews);
+  }
+
+  private static double fade(
+      double x, double y, List<Listener> listeners, double farther, double fadeViews) {
     double best = 0;
     for (Listener listener : listeners) {
       double distance = Math.hypot(x - listener.x(), y - listener.y()) / farther;
-      double share = 1 - (distance - listener.halfWidth()) / (2 * listener.halfWidth());
+      double share = 1 - (distance - listener.halfWidth()) / (fadeViews * listener.halfWidth());
       best = Math.max(best, Math.max(0, Math.min(1, share)));
     }
     return best;

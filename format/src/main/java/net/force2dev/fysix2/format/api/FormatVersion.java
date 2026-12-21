@@ -81,9 +81,10 @@ public final class FormatVersion {
 
   /**
    * The format of the values that decide how the sound behaves, {@code data/audio.json}, which this
-   * build reads (docs/adr/0101).
+   * build reads (docs/adr/0101). Version 2 holds the engine's sound and how far sound carries,
+   * which were numbers in the code (docs/adr/0137).
    */
-  public static final int AUDIO = 1;
+  public static final int AUDIO = 2;
 
   /**
    * The best times format this build writes. Version 2 keeps the ghost of each best time's lap

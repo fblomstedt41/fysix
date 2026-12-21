@@ -52,6 +52,10 @@ public final class GameView {
   private static final int HUD_GAUGE_LINES = 5;
 
   private static final double ZOOM_DOUBLING_SECONDS = 0.6;
+
+  /** Over how many half widths beyond a camera's view an explosion's shake fades to nothing. */
+  private static final double SHAKE_FADE_VIEWS = 2;
+
   private static final int MAX_PARTICLES = 20_000;
   private static final int PATH_POINTS = 60;
 
@@ -711,7 +715,7 @@ public final class GameView {
     // fading to nothing at three times as far, as the sound does (FX_R15.03).
     List<AudioDirector.Listener> cameras = listeners(view);
     for (int pane = 0; pane < cameras.size(); pane++) {
-      double near = AudioDirector.reach(x, y, List.of(cameras.get(pane)));
+      double near = AudioDirector.fade(x, y, List.of(cameras.get(pane)), SHAKE_FADE_VIEWS);
       shake[pane] = Math.max(shake[pane], tuning.shakeAmplitude() * size * near * shakeShare);
     }
   }
