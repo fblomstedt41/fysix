@@ -133,7 +133,21 @@ class LabTest {
   @Test
   @Krav({"FX_R14.02", "FX_R14.05", "FX_R05.05", "FX_R05.13"})
   void theWavesOfEachSizeTheJetAndLooseCollisionsMeasureAsTheirValuesSay() {
-    assertRequirementsHold("krafter-w4", 15);
+    assertRequirementsHold("krafter-w4", 20);
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aTouchdownJustUnderTheLandingLimitLandsUnhurtAndOneJustOverBouncesHurt() {
+    // Landing and wall damage meet at the limit: the lab's rows that guard it, on either side.
+    List<Measurement> rows =
+        scene("krafter-w4").measurements().stream()
+            .filter(m -> m.name().startsWith("Nedslag") && m.kind() == Measurement.Kind.REQUIREMENT)
+            .toList();
+    assertEquals(4, rows.size(), rows.toString());
+    for (Measurement m : rows) {
+      assertTrue(m.ok(), m.name() + " = " + m.value() + " " + m.unit() + "; " + m.expected());
+    }
   }
 
   @Test
