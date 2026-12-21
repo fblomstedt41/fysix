@@ -26,7 +26,7 @@ class LookTuningFormatTest {
       assertNotNull(in, "the version 8 tuning fixture is missing");
       old = Formats.readTuning(in, "data/v8/tuning.json");
     }
-    assertEquals(9, FormatVersion.TUNING);
+    assertEquals(10, FormatVersion.TUNING);
     assertEquals(FormatVersion.TUNING, old.formatVersion());
     assertEquals(0.9, old.value("glow.tight"));
     assertEquals(0.8, old.value("glow.wide"));

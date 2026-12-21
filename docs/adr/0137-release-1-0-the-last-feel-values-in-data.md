@@ -1,6 +1,6 @@
 # 0137 Release 1.0: the last feel values move from the code to the data files
 
-**Status:** in force. 2026-12-21. Release 1.0, stream G. Changes the audio format (`data/audio.json`, version 1 to 2). No `api` package changes. Written in English at the customer's request.
+**Status:** in force. 2026-12-21. Release 1.0, stream G. Changes the audio format (`data/audio.json`, version 1 to 2) and the tuning format (`data/tuning.json`, version 9 to 10). No `api` package changes. Written in English at the customer's request.
 
 ## Context
 
@@ -35,15 +35,33 @@ Stream C left them, as the sound's file and the tuning were edited by other stre
 - **The checks** (`AudioValues.of`), as for the file's other values: every name is required, and a file without one is refused naming it; `engine.idleVolume` is a share, 0 to 1; `engine.idlePitch` is a pitch, 0.5 to 2; `hearing.fadeViews` must be greater than zero; none is negative; and the engine's highest pitch, idle, throttle and afterburner together, may not be above 2, the sound system's highest, where the afterburner would no longer be heard. The rule that keeps the engine the deepest sound (`gravity.lowPitch` and `speed.lowPitch` at least 1, FX_R15.01) is unchanged.
 - **Audio format 2**, with `AudioV1ToV2`: a version 1 file gets the five values the game ships, and keeps its own. The version 1 sample is `format/src/test/resources/data/v1/audio.json`, the file as it shipped before this change. Before this the audio format had no migrations.
 - **`AudioDirector.reachOf`** takes the number of half widths, so the test probe passes the file's.
-- **The explosion's shake is not the sound.** `GameView` shook each camera by the same rule as the sound, reusing `AudioDirector.reach`. The shake keeps the rule with a number of its own, `GameView.SHAKE_FADE_VIEWS`, 2, so that changing how far sound carries does not change the shake; that number is a feel value too, and moves to the tuning with the camera's values.
+- **The explosion's shake is not the sound.** `GameView` shook each camera by the same rule as the sound, reusing `AudioDirector.reach`. The shake keeps the rule with a number of its own, `shake.fadeViews` in the tuning (below), so that changing how far sound carries does not change the shake.
+
+### The camera's values: tuning format 10
+
+- **Four client names in `data/tuning.json`**, read by `ClientTuning` with the camera's others, changed by the lab's panel while it runs as every client value is:
+
+  | Name | Shipped | Meaning | Was |
+  |---|---|---|---|
+  | `camera.sharedMargin` | 1.2 | the room the shared camera leaves round the ships: their spread is multiplied by it (FX_R08.12) | `GameView.MARGIN` |
+  | `camera.zoomKeySeconds` | 0.6 | the zoom keys double or halve the zoom in this many seconds (FX_R08.11), in the game and in the lab | `GameView.ZOOM_DOUBLING_SECONDS` and the same number in `LabTuning` |
+  | `camera.classicFactor` | 2 | the fixed view of the rules without the automatic zoom, Classic's, as a multiple of `camera.openView` | `fixedHalf`'s `× 2` |
+  | `shake.fadeViews` | 2 | an explosion shakes a camera fully within its view, fading beyond it to nothing over this many half widths of the view (FX_R08.15) | the sound's rule (`AudioDirector.reach`) |
+
+  The shipped values are the numbers the code had, so nothing shown changes and no reference image changes.
+- **`camera.classicFactor` is a multiple of the open view, not a view of its own**, so that Classic's view follows `camera.openView` as it did.
+- **The checks:** each must be in the file and greater than zero (`ClientTuning.problem`), as the camera's other values. None has a ceiling, so the lab's panel steps them as it does any other, and back exactly. `camera.sharedMargin` below 1 would let the ships reach the edge of the shared view; the check allows it, as a value to try in the lab.
+- **Tuning format 10**, with `TuningV9ToV10`: a version 9 file gets the four values the game ships, and keeps its own. The version 9 sample is `format/src/test/resources/data/v9/tuning.json`, the file as it shipped at release 1.0 before this change.
 
 ## Consequences
 
-- Five more values for the customer to tune by ear, without compiling; the file is still read when the game starts (`0101`).
+- Five more values for the customer to tune by ear, without compiling; the file is still read when the game starts (`0101`). Four more for the eye, which the lab changes while it runs.
+- A tuning file of version 10 without the four names is refused, as one without any other name is (`ClientTuning.check`).
 - An audio file of version 2 written by hand without the five names is refused, as one without any other name is.
 - What the engine sounds like, and how far sound should carry, the builder cannot hear; the human check of the sound (`0101`) covers them.
+- Other numbers in `client-core` were looked at and left: the requirements' own numbers (FX_R08.03's three radii, FX_R08.04's five times, FX_R08.16's half speed, FX_R05.01.03's 20,000 particles, FX_R15.08's 32 voices), the ranges of a setting (the player's zoom 0.25 to 8; the sound system's pitch 0.5 to 2), drawing geometry (marks, arrows, the radar's frame) and numerical limits. The automatic zoom's own room round what it frames (`AutoZoom.MARGIN`, 1.15) and how much the view grows with free space to the nearest wall (`AutoZoom.WALL_VIEW`, 1.5) were not in the re-audit's list; they are named in the release's report for the customer to decide.
 
 ## Tests
 
-- `format`: `FeelValuesFormatTest.anAudioFileOfVersionOneGetsTheEnginesAndTheHearingsValuesTheGameShips`; `MusicFormatTest` and `FormatVersionRowTest` follow the new version; `NullsTest` walks the version 1 sample.
-- `client-core`: `SoundValuesInDataTest`: an idle engine sounds at the file's volume and pitch; the throttle and the afterburner raise it by the file's pitches; a sound carries as far beyond the view as the file says; a file without one of the five names, or with an unusable value, is refused.
+- `format`: `FeelValuesFormatTest.anAudioFileOfVersionOneGetsTheEnginesAndTheHearingsValuesTheGameShips` and `aTuningFileOfVersionNineGetsTheCamerasValuesTheGameShips`; `MusicFormatTest`, `LookTuningFormatTest`, `TeamFormatTest` and `FormatVersionRowTest` follow the new versions; `NullsTest` walks the version 1 audio sample and the version 9 tuning sample.
+- `client-core`: `SoundValuesInDataTest`: an idle engine sounds at the file's volume and pitch; the throttle and the afterburner raise it by the file's pitches; a sound carries as far beyond the view as the file says; a file without one of the five names, or with an unusable value, is refused. `CameraValuesInDataTest`: the shared camera leaves as much room round the ships as the file says; the zoom keys zoom as fast as the file says, in the game and in the lab; Classic's fixed view is the file's multiple of the open view; an explosion shakes a camera as far beyond its view as the file says; the four names must be in the file and greater than zero.

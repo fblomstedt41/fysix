@@ -15,9 +15,6 @@ import net.force2dev.fysix2.sim.api.Simulations;
  */
 public final class LabTuning {
 
-  /** How fast the zoom keys change the zoom: a doubling or halving in this many seconds. */
-  private static final double ZOOM_DOUBLING_SECONDS = 0.6;
-
   private static final double MIN_ZOOM = 0.25;
   private static final double MAX_ZOOM = 8.0;
 
@@ -121,8 +118,8 @@ public final class LabTuning {
   }
 
   /**
-   * Changes the player's own zoom while a zoom key is held: a doubling or halving in 0.6 s, within
-   * 0.25 to 8.
+   * Changes the player's own zoom while a zoom key is held: a doubling or halving in {@code
+   * camera.zoomKeySeconds}, 0.6 s as shipped, within 0.25 to 8.
    *
    * @param direction +1 to zoom in, -1 to zoom out, 0 for neither
    * @param seconds the time the key was held
@@ -131,7 +128,7 @@ public final class LabTuning {
     if (direction == 0 || seconds <= 0) {
       return;
     }
-    double factor = Math.pow(2.0, direction * seconds / ZOOM_DOUBLING_SECONDS);
+    double factor = Math.pow(2.0, direction * seconds / client.cameraZoomKeySeconds());
     double zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, client.cameraZoom() * factor));
     now = now.with("camera.zoom", zoom);
     client.set("camera.zoom", zoom);

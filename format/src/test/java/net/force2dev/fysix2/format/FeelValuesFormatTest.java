@@ -44,4 +44,26 @@ class FeelValuesFormatTest {
     assertEquals(2.0, old.value("hearing.fadeViews"));
     assertEquals(shippedAudio().values(), old.values(), "a file of version 1 gets what ships");
   }
+
+  @Test
+  @Krav("FX_R01.07")
+  void aTuningFileOfVersionNineGetsTheCamerasValuesTheGameShips() throws IOException {
+    TuningSet old;
+    try (InputStream in = FeelValuesFormatTest.class.getResourceAsStream("/data/v9/tuning.json")) {
+      assertNotNull(in, "the version 9 tuning fixture is missing");
+      old = Formats.readTuning(in, "data/v9/tuning.json");
+    }
+    assertEquals(10, FormatVersion.TUNING);
+    assertEquals(FormatVersion.TUNING, old.formatVersion());
+    // The numbers GameView had before release 1.0's stream G.
+    assertEquals(1.2, old.value("camera.sharedMargin"));
+    assertEquals(0.6, old.value("camera.zoomKeySeconds"));
+    assertEquals(2.0, old.value("camera.classicFactor"));
+    assertEquals(2.0, old.value("shake.fadeViews"));
+    TuningSet shipped;
+    try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
+      shipped = Formats.readTuning(in, "tuning.json");
+    }
+    assertEquals(shipped.values(), old.values(), "a file of version 9 gets what ships");
+  }
 }

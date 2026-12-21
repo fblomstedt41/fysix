@@ -207,6 +207,11 @@ final class ClientFixtures {
     v.put("slowdown.pace", 0.35);
     v.put("slowdown.seconds", 0.6);
     v.put("dry.noticeSeconds", 4.0);
+    // Release 1.0's camera values that were numbers in the code (docs/adr/0137).
+    v.put("camera.sharedMargin", 1.2);
+    v.put("camera.zoomKeySeconds", 0.6);
+    v.put("camera.classicFactor", 2.0);
+    v.put("shake.fadeViews", 2.0);
     v.put("grid.strength", 0.12);
     v.put("dust.strength", 0.45);
     v.put("dust.size", 1.5);
