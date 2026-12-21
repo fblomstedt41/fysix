@@ -54,6 +54,13 @@ public final class GameMatch {
   /** The mission played, in the mode Mission (FX_R09.01.03); null for any other mode. */
   final MissionDef mission;
 
+  /**
+   * The mission as the player is shown it: a shipped mission's words in the language in force, a
+   * mission of the player's own as it is (FX_R16.09); null for any other mode. The simulation plays
+   * {@link #mission}, so that a recording is the same in every language.
+   */
+  final MissionDef shownMission;
+
   /** The mission's file, which names it in the progress (FX_R10.11); empty for no mission. */
   final String missionPath;
 
@@ -149,6 +156,7 @@ public final class GameMatch {
     mode = setup.modeName();
     mission = setup.mission() ? data.missions.get(setup.level) : null;
     missionPath = mission == null ? "" : data.missionPaths.get(setup.level);
+    shownMission = MissionWords.in(mission, MissionWords.key("missions", missionPath), texts);
     int index = mission == null ? data.levelsFor(MatchSetup.levelMode(mode)).get(setup.level) : -1;
     level = mission == null ? data.levels.get(index) : data.missionLevels.get(setup.level);
     levelPath = mission == null ? data.levelPaths.get(index) : mission.level();
@@ -312,7 +320,7 @@ public final class GameMatch {
             texts);
     picture.computers(data.enemyShips);
     picture.classes(flies, data.weapons());
-    picture.mission(mission);
+    picture.mission(shownMission);
     names.addAll(names(players, seated, botNames));
     // The bots of a team mode's free places are shown as the computer's ships are (FX_R09.09);
     // they are named in the results (FX_R12.09, docs/adr/0085).
@@ -447,6 +455,8 @@ public final class GameMatch {
     level = edited;
     levelPath = "";
     this.mission = mission;
+    // A mission of the player's own shows its own words in every language (FX_R16.09).
+    shownMission = mission;
     // A test play is not won for anyone's progress, nor recorded (docs/adr/0070, 0071).
     missionPath = "";
     mode =
@@ -509,7 +519,7 @@ public final class GameMatch {
       // a match's are (FX_R11.20).
       picture.classes(List.of(ship), data.weapons());
     }
-    picture.mission(mission);
+    picture.mission(shownMission);
     if (resume != null) {
       // Wound forward, the world is under way: its camera settles on it before the first frame,
       // as on a shockwave still spreading.

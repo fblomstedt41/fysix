@@ -390,7 +390,7 @@ public final class GameView {
     }
     for (SimEvent event : events) {
       switch (event) {
-        case SimEvent.MissionText text -> missionText.show(text.text());
+        case SimEvent.MissionText text -> missionText.show(missionText(text));
         // In a team match a ship that comes back without having been destroyed was brought back
         // for running dry; its display says so for a while (docs/adr/0090, addendum 2026-12-11).
         case SimEvent.Respawned back
@@ -1757,6 +1757,21 @@ public final class GameView {
    */
   void beside(HudBlock panel) {
     this.beside = panel;
+  }
+
+  /**
+   * A mission's text as the player is shown it: the shown mission's text of the same id, in the
+   * language in force (FX_R16.09); the simulation's own when the mission has none.
+   */
+  private String missionText(SimEvent.MissionText event) {
+    if (mission != null) {
+      for (MissionDef.Text text : mission.texts()) {
+        if (text.id().equals(event.id())) {
+          return text.text();
+        }
+      }
+    }
+    return event.text();
   }
 
   /**

@@ -289,6 +289,22 @@ public final class GameFlow {
     return languages.get(settings.language());
   }
 
+  /** A shipped mission with its words in the language in force (FX_R16.09, docs/adr/0103). */
+  private MissionDef mission(int index) {
+    return MissionWords.in(
+        data.missions.get(index),
+        MissionWords.key("missions", data.missionPaths.get(index)),
+        texts());
+  }
+
+  /** A shipped campaign's word in the language in force: its name or its description. */
+  private String campaignWord(net.force2dev.fysix2.format.api.CampaignDef campaign, String word) {
+    String key =
+        MissionWords.key("campaigns", GameData.CAMPAIGNS.get(data.campaigns.indexOf(campaign)));
+    return texts()
+        .named(key + "." + word, word.equals("name") ? campaign.name() : campaign.description());
+  }
+
   /** The texts of each language, knowing the keys of the shipped levels' and rule sets' names. */
   private static Map<String, Texts> naming(Map<String, Texts> languages, GameData data) {
     if (data == null) {
@@ -451,8 +467,8 @@ public final class GameFlow {
             match.mission == null
                 ? ""
                 : match.view().mission().won()
-                    ? match.mission.summaryWon()
-                    : match.mission.summaryLost());
+                    ? match.shownMission.summaryWon()
+                    : match.shownMission.summaryLost());
         if (match.recorded()) {
           environment.recordings().accept(match.recording());
         }
@@ -682,7 +698,7 @@ public final class GameFlow {
           series = new Series(setup.winsNeeded());
           if (setup.mission()) {
             // A mission's briefing comes first, typed out on the board (FX_R10.07).
-            board.show(data.missions.get(setup.level).briefing());
+            board.show(mission(setup.level).briefing());
             go(State.BRIEFING);
           } else {
             try {
@@ -742,7 +758,7 @@ public final class GameFlow {
           setup.level = after;
           series = new Series(setup.winsNeeded());
           match = null;
-          board.show(data.missions.get(setup.level).briefing());
+          board.show(mission(setup.level).briefing());
           go(State.BRIEFING);
         }
       }
@@ -1206,7 +1222,7 @@ public final class GameFlow {
   private String missionNames(List<String> paths) {
     List<String> names = new ArrayList<>();
     for (String path : paths) {
-      names.add(data.missions.get(data.missionPaths.indexOf(path)).name());
+      names.add(mission(data.missionPaths.indexOf(path)).name());
     }
     return String.join(", ", names);
   }
@@ -1218,7 +1234,7 @@ public final class GameFlow {
   private List<MenuRow> missionRows(Texts texts) {
     List<MenuRow> rows = new ArrayList<>(setup.rows(texts));
     MenuRow row = rows.get(1);
-    String name = data.missions.get(setup.level).name();
+    String name = mission(setup.level).name();
     int stars = progress.stars(progressPlayer(), data.missionPaths.get(setup.level));
     int of = data.missions.get(setup.level).stars().size();
     // The name is cut before the lock or the stars are, so that they are in view whatever its
@@ -1276,7 +1292,7 @@ public final class GameFlow {
     int at = 0;
     for (int m = 0; m < campaign.missions().size(); m++) {
       String path = campaign.missions().get(m).mission();
-      var mission = data.missions.get(data.missionPaths.indexOf(path));
+      var mission = mission(data.missionPaths.indexOf(path));
       List<String> missing = progress.stillToWin(campaign, player, path);
       String line =
           missing.isEmpty()
@@ -1305,8 +1321,8 @@ public final class GameFlow {
         new ArrayList<>(
             CampaignList.lines(
                 texts,
-                texts.format("campaign.title", campaign.name()),
-                campaign.description(),
+                texts.format("campaign.title", campaignWord(campaign, "name")),
+                campaignWord(campaign, "description"),
                 lines,
                 at,
                 room - limits.size(),
@@ -1551,7 +1567,7 @@ public final class GameFlow {
         List<MenuRow> rows = new ArrayList<>();
         for (int after : afterResults()) {
           // A mission to go on to is named on its row.
-          String value = after >= 0 ? data.missions.get(after).name() : "";
+          String value = after >= 0 ? mission(after).name() : "";
           rows.add(new MenuRow(texts.get(resultRow(after)), value, true));
         }
         yield rows;
@@ -2128,7 +2144,7 @@ public final class GameFlow {
       case BRIEFING ->
           // The briefing, typed out on the board as it is read (FX_R10.07).
           new MenuScreen(
-              texts.format("briefing.title", data.missions.get(setup.level).name()),
+              texts.format("briefing.title", mission(setup.level).name()),
               rows,
               selected,
               wrap(board.visible(), DESCRIPTION_WIDTH),
@@ -2194,7 +2210,7 @@ public final class GameFlow {
   private List<String> setupLines(double room) {
     if (setup.mission()) {
       // A mission is told by its briefing; its campaign stands beside the rows.
-      List<String> lines = new ArrayList<>(evenly(data.missions.get(setup.level).briefing(), room));
+      List<String> lines = new ArrayList<>(evenly(mission(setup.level).briefing(), room));
       lines.add(message);
       return lines;
     }
@@ -2222,9 +2238,14 @@ public final class GameFlow {
 
   /** The description of the level chosen in the setup of a mode that is not a mission. */
   private String levelDescription() {
-    return data.levels
-        .get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level))
-        .description();
+    int index = data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level);
+    String own = data.levels.get(index).description();
+    // A shipped level's description in the language in force; a level of the player's own is
+    // told by its own (FX_R16.09, docs/adr/0103).
+    return index < GameData.LEVELS.size()
+        ? texts()
+            .named(MissionWords.key("levels", data.levelPaths.get(index)) + ".description", own)
+        : own;
   }
 
   /**
@@ -2410,7 +2431,7 @@ public final class GameFlow {
       // A mission: won or lost (FX_R10.03).
       return texts.format(
           match.view().mission().won() ? "results.missionWon" : "results.missionLost",
-          match.mission.name());
+          match.shownMission.name());
     }
     TeamStatus teams = match.view().teams();
     if (teams.on()) {
@@ -2641,7 +2662,7 @@ public final class GameFlow {
                     case FAILED -> "hud.goalFailed";
                     case PENDING -> "hud.goal";
                   },
-                  match.mission.goals().get(g).text()));
+                  match.shownMission.goals().get(g).text()));
         }
       }
     }

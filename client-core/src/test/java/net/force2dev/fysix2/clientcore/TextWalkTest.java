@@ -113,13 +113,15 @@ class TextWalkTest {
   private static final Map<String, String> KEYS = keys();
 
   private static Map<String, String> keys() {
-    String path = "text/sv.json";
     Map<String, String> keys = new LinkedHashMap<>();
-    for (String key :
-        Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path)
-            .texts()
-            .keySet()) {
-      keys.put(key.toLowerCase(Locale.ROOT), key);
+    // The interface's keys, and the English names' (FX_R16.09, docs/adr/0103).
+    for (String path : List.of("text/sv.json", "text/names/en.json")) {
+      for (String key :
+          Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path)
+              .texts()
+              .keySet()) {
+        keys.put(key.toLowerCase(Locale.ROOT), key);
+      }
     }
     return keys;
   }
@@ -129,6 +131,62 @@ class TextWalkTest {
     Map<String, byte[]> all = new LinkedHashMap<>(MARKED);
     all.putAll(others);
     return all;
+  }
+
+  /** The file of English names, each text replaced by its mark (FX_R16.09, docs/adr/0103). */
+  private static byte[] markedNames() {
+    String path = "text/names/en.json";
+    Map<String, String> texts =
+        Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path).texts();
+    StringBuilder json = new StringBuilder("{ \"formatVersion\" : 1, \"texts\" : {");
+    String separator = " ";
+    for (String key : texts.keySet()) {
+      json.append(separator).append('"').append(key).append("\" : \"⟦en:").append(key);
+      json.append("⟧\"");
+      separator = ", ";
+    }
+    return json.append(" } }").toString().getBytes(StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void inEnglishTheShippedMissionsCampaignAndLevelsTakeTheirWordsFromTheFileOfNames() {
+    Seen seen = new Seen("en");
+    Map<String, byte[]> files = new LinkedHashMap<>(GameSessionTest.shipped());
+    files.put("text/names/en.json", markedNames());
+    GameSessionTest.Game game = game(files, "en", new MemoryHome());
+    // The duel's setup, under it the first level's description.
+    game.press("Enter");
+    seen.menu(game.menu());
+    // The mode Mission: the first mission's row and briefing, its campaign beside the rows.
+    game.select(seen.mark("setup.mode"));
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    seen.menu(game.menu());
+    game.select(seen.mark("setup.start"));
+    game.press("Enter");
+    game.session.frame(60);
+    seen.menu(game.menu());
+    // Played: its goal and its first text in the display.
+    game.press("Enter");
+    for (int f = 0; f < 10 * 60; f++) {
+      game.session.frame(FRAME);
+      if (f % 15 == 0) {
+        seen.display(game.session.panes(1280, 720));
+      }
+    }
+    for (String key :
+        List.of(
+            "levels.tvillingarna.description",
+            "missions.ovningen.name",
+            "missions.ovningen.briefing",
+            "campaigns.stjarnvagen.name",
+            "campaigns.stjarnvagen.description",
+            "missions.ovningen.goals.vrid",
+            "missions.ovningen.texts.vrid")) {
+      assertTrue(seen.keys.contains(key), key + " not reached: " + seen.keys);
+    }
   }
 
   /** What one walk saw. */
