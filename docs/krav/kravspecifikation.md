@@ -764,14 +764,14 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.03 | Banprognosen ska kunna visas som en linje framför skeppet. Regeluppsättningen ska avgöra om den är tillåten; den ska vara på som förval i Modern och av i Klassisk. | Ska | W2 | Förslag | pågår |
 | FX_R16.04 | Menyerna ska omfatta huvudmeny (Spela, Editor, Inställningar, Avsluta), val av läge, bana, skepp och utrustning, paus och resultat. | Ska | W3 | FS-2007 | pågår |
 | FX_R16.05 | Esc ska pausa under spel och gå tillbaka i menyer. Resultatskärmen lämnas genom sina val. Programmet ska avslutas från menyn. | Ska | W3 | Fysix | pågår |
-| FX_R16.06 | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Ska | W3 | Fysix | pågår |
+| FX_R16.06 | Inställningar ska finnas för bild (fönstrets storlek, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Ska | W3 | Fysix | pågår |
 | FX_R16.07 | Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning. | Ska | W1 | Fysix | pågår |
 | FX_R16.08 | En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen, inom en ram och med en teckenförklaring. | Bör | W7 | FS-2007 | klar |
 | FX_R16.09 | Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler. | Ska | W5 | Förslag | pågår |
 | FX_R16.10 | Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor. | Bör | W9 | Förslag | pågår |
 | FX_R16.11 | I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden. | Ska | W1 | Förslag | klar |
 | FX_R16.12 | Spelare ska kunna chatta med varandra i nätverksspel. | Bör | W10 | FS-2007 | planerad |
-| FX_R16.13 | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | Kan | W9 | FS-2007 | pågår |
+| FX_R16.13 | En förevisning där botar spelar en duell bakom huvudmenyn, samt eftertexter. | Kan | W9 | FS-2007 | pågår |
 | FX_R16.14 | Inställningarna ska ha en tangenttestare som visar vilka tangenter som går att hålla nere samtidigt. | Bör | W3 | Granskning | klar |
 | FX_R16.15 | Textstorleken i gränssnittet ska gå att ställa in. | Bör | W3 | Granskning | pågår |
 | FX_R16.16 | Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar. | Bör | W9 | Önskemål | pågår |

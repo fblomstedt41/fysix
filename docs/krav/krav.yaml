@@ -2097,7 +2097,7 @@ krav:
     ursprung: Fysix
     status: pågår
   - id: FX_R16.06
-    text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
+    text: "Inställningar ska finnas för bild (fönstrets storlek, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
     vag: W3
     ursprung: Fysix
@@ -2141,7 +2141,7 @@ krav:
     ursprung: FS-2007
     status: planerad
   - id: FX_R16.13
-    text: "En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter."
+    text: "En förevisning där botar spelar en duell bakom huvudmenyn, samt eftertexter."
     prio: Kan
     vag: W9
     ursprung: FS-2007

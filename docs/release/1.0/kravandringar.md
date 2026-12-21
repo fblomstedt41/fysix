@@ -110,10 +110,12 @@ For the integrator. Every change to the requirement register that `docs/adr/0131
 
 ## Added at integration, 2026-12-21
 
-Three texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
+Five texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
 
 | ID | Field | Old | New | ADR row | Note |
 |---|---|---|---|---|---|
 | FX_R01.07 | text | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering. | INT.1 | Data files are read at start (REL.7, FX_R18.07); the flight lab's panel changes the flight values while it runs. |
 | FX_R07.10 | text | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet. En egen bana som inte går att läsa tas bort ur valen och nämns i huvudmenyn; saknas eller är en av spelets egna filer trasig visar spelet en felskärm som namnger den och går bara att avsluta. Ingen tyst reservbana. | INT.2 | Stream C: without its own files the game has no menu to go back to. |
 | FX_R08.02 | text | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | Zoomen ska räknas automatiskt så att intressepunkterna 1–4 i listan ryms i bilden med marginal. Närmaste fiende och uppdragets mål pekas ut av radarns pilar (FX_R08.14). | INT.3 | Stream C: the game has no locked target; the radar's arrows point to the nearest enemy and the goals. |
+| FX_R16.13 | text | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | En förevisning där botar spelar en duell bakom huvudmenyn, samt eftertexter. | INT.4 | Stream B: a live duel of bots (ADR 0133). |
+| FX_R16.06 | text | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Inställningar ska finnas för bild (fönstrets storlek, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | INT.5 | Stream B: the window's size; the screen's resolution is never changed (FX_R16.07). |
