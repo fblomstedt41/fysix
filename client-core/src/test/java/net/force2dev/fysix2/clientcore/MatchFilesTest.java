@@ -195,4 +195,30 @@ class MatchFilesTest {
         "the oldest of this run goes when one more is saved: "
             + names.stream().sorted().limit(3).toList());
   }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aRecordingThatCannotBeClearedAwayIsLoggedAsThatAndTheNewOneAsSaved(@TempDir Path directory)
+      throws IOException {
+    // The oldest recording's values are a folder with a file in it, which cannot be deleted.
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    playAndLeave(game, 0, "Duell");
+    Path folder = directory.resolve("flygningar");
+    Files.createDirectories(folder.resolve("flygning-20261101-1-varden.txt"));
+    Files.writeString(folder.resolve("flygning-20261101-1-varden.txt").resolve("egen"), "egen");
+    Path oldFlight = folder.resolve("flygning-20261101-1.replay");
+    Files.writeString(oldFlight, game.recordings.get(0).write());
+    Files.setLastModifiedTime(
+        oldFlight, java.nio.file.attribute.FileTime.fromMillis(1_000_000_000_000L));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    FlightFiles files = new FlightFiles(folder, () -> "20261221", log);
+    for (int i = 0; i < FlightFiles.KEPT; i++) {
+      files.saveMatch(game.recordings.get(0));
+    }
+    assertTrue(Files.exists(folder.resolve("duell-20261221-200.replay")), "the newest is saved");
+    assertEquals(FlightFiles.KEPT, log.count("INFO Duellen sparad i "), log.lines.toString());
+    assertEquals(0, log.count("WARNING Duellen kunde inte sparas i "), log.lines.toString());
+    assertEquals(
+        1, log.count("WARNING Gamla inspelningar kunde inte tas bort i "), log.lines.toString());
+  }
 }

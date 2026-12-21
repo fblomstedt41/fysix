@@ -66,7 +66,7 @@ The pages are made by a small converter in the build script (`markdownPage`) tha
 
 - **The version is set in one place**; a release after 1.0.0 changes `gradle.properties` and nothing else. A recording from 1.0.0 is not played by a later build, as before.
 - **`packageCheck` and `releaseZip` fail** when a licence, the icon, the version, the runtime's legal folder or the log is missing.
-- **Every match is recorded** in the player's folder, a few kilobytes each. Nothing clears them; the handbook says where they are and how to start over.
+- **Every match is recorded** in the player's folder, a few kilobytes each. Only the newest 200 are kept (see the addendum); the handbook says where they are and how to start over.
 - **Not signed with a Developer ID and not notarised.** A player must open the game once through System Settings, Privacy & Security, "Open Anyway" (on macOS 14 and earlier also right-click, Open); the handbook shows it.
 - **macOS on Apple silicon only.** `releaseZip` refuses to run elsewhere. The icon task makes no `.icns` on other systems, and jpackage then uses its own icon there; `packageCheck`'s icon and version checks are for macOS.
 - **The first start of a new package can pass 5 s** when the machine is heavily loaded: at this stream's run, with five other builds going (load average about 100), the first start drew the menu at 5.97 s and the next at 3.88 s. W9's runs saw the same on a quieter machine (4.73 s first, under 2 s after, `0102`).
@@ -76,3 +76,10 @@ The pages are made by a small converter in the build script (`markdownPage`) tha
 
 - **libGDX's default font is left out of the package.** `lsans-15.fnt` and `lsans-15.png` (Liberation Sans, `docs/material.md`) ship inside libGDX's jar without their licence, and the game never loads them: they are read only by `new BitmapFont()`, which neither the game nor libGDX, its LWJGL 3 backend, gdx-freetype or VisUI calls. The package's copy of the jar is made without them, in the same step that leaves out other systems' native code, and `packageCheck` fails if either is in the package. This settles FX_R15.12's last open part without shipping another licence.
 - **The folder keeps the newest 200 recordings.** Since the package saves every match and lab flight in `~/.fysix2/flygningar`, `FlightFiles` deletes the recordings it named beyond the newest 200, by the time they were written and then by their number, each with its file of tuning values. Other files in the folder are left alone. `MatchFilesTest.theFolderKeepsTheNewestRecordingsAndAnOlderOneGoesWithItsValues` shows it; it fails with the pruning left out ("the oldest recording goes") and with the order turned round.
+
+## Addendum, 2026-12-21: the release's fix round (stream H)
+
+From the architecture review (`docs/release/1.0/arkitektur.md`, findings 4, 6 and 7):
+
+- **Pruning is in every folder.** `FlightFiles` keeps the newest `KEPT` (200) recordings in whatever folder it is given: the player's `~/.fysix2/flygningar` in the package, and the repository's `flygningar/` that `./gradlew run` names too. Reviewers who want more than the newest 200 of a playtest copy them away. The Consequences above said "Nothing clears them"; that was before the addendum at integration.
+- **A failed deletion is not a failed save.** Old recordings are deleted after the new one is saved and logged, in a step of its own: a file that cannot be deleted is logged as "Gamla inspelningar kunde inte tas bort i …", and the new recording is reported as saved (`MatchFilesTest.aRecordingThatCannotBeClearedAwayIsLoggedAsThatAndTheNewOneAsSaved`).
