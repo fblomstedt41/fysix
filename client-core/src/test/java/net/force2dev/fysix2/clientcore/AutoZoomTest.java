@@ -156,7 +156,7 @@ class AutoZoomTest {
   }
 
   @Test
-  @Krav("FX_R08.09")
+  @Krav({"FX_R08.09", "FX_R18.08"})
   void lyingOnALimitTheZoomDoesNotSwingBackAndForth() {
     // Three radii from the surface is where the planet begins to count. A ship drifting a few
     // units back and forth across that limit must not make the view pump: once the planet counts

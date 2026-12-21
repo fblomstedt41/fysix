@@ -201,7 +201,7 @@ class GameSessionTest {
             "Eftertexter",
             "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
-    assertTrue(main.rows().get(2).enabled(), "the editor is there (FX_R11.01)");
+    assertTrue(main.rows().get(3).enabled(), "the editor is there (FX_R11.01)");
     duelAgainstTheBot(game, "en match");
     // Player 1 keeps its hands off; the bot hunts it down, and it has one life.
     game.playUntilResults(300);
@@ -1160,7 +1160,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R18.14", "FX_R19.10"})
+  @Krav({"FX_R18.14", "FX_R19.10", "FX_R07.10"})
   void anOwnLevelThatCannotBeReadIsNamedAndTheGameOpensWithoutIt() throws IOException {
     MemoryHome home = new MemoryHome();
     home.files.put("banor/a-trasig.json", "{".getBytes(java.nio.charset.StandardCharsets.UTF_8));
