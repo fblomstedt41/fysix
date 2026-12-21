@@ -279,6 +279,55 @@ class ContactTest {
     assertTrue(moved > 50, "the moon pushed objects along the wall: " + moved);
   }
 
+  @Test
+  @Krav("FX_R04.28")
+  void aShipSqueezedAgainstAWallIsMovedAlongItAndTakesDamageFromTheBody() {
+    // The long wall of the test above, and a ship that a weak pull lays against it some 21 s in;
+    // the moon, twice as fast as above, sweeps past it about 25 s in. There is room along the
+    // wall: the ship is moved along it, is hurt by the moon as by any impact above the damage
+    // threshold (Combat.impact), and lives.
+    double period = 2 * Math.PI * 2000 / 240;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .box("wall", 8152, 3000, 8153, 9000)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, period, -170)
+            .uniformGravity(2, 0)
+            .spawn(7700, 5950, 180)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+                0L));
+    List<SimEvent> events = new java.util.ArrayList<>();
+    double lowest = Double.MAX_VALUE;
+    double highest = -Double.MAX_VALUE;
+    for (int tick = 0; tick < 120 * 34; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      ShipState ship = sim.view().ship(0);
+      assertFalse(ship.x() > 8146 + 1e-9, "into the wall at tick " + tick);
+      if (ship.x() > 8140) {
+        lowest = Math.min(lowest, ship.y());
+        highest = Math.max(highest, ship.y());
+      }
+    }
+    assertEquals(0, crushed(events), "it had room: " + events);
+    assertFalse(sim.view().status(0).destroyed(), events.toString());
+    assertTrue(highest - lowest > 50, "moved along the wall: " + (highest - lowest));
+    assertTrue(
+        events.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.Damaged d
+                        && d.slot() == 0
+                        && d.cause() == SimEvent.DamageCause.BODY),
+        "hurt by the moon: " + events);
+  }
+
   /**
    * The wall and a block on either side of a place 20 e high: the moon, starting a phase before the
    * pocket, closes it.

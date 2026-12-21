@@ -24,7 +24,7 @@ class RailsTest {
   }
 
   @Test
-  @Krav({"FX_R04.12", "FX_R07.03.01"})
+  @Krav({"FX_R04.12", "FX_R07.03.01", "FX_R07.04"})
   void aBodyStartsWhereItsPhaseSaysAndFollowsItsCircle() {
     Simulation sim = Simulations.create(system(), TestWorlds.tuning(), 1);
     BodyState planet = sim.view().body(1);

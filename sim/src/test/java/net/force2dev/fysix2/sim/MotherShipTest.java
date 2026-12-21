@@ -431,6 +431,50 @@ class MotherShipTest {
   }
 
   @Test
+  @Krav("FX_R06.10")
+  void itsTurretsTurnNoFasterThanTheirRateAndNeverOutOfTheirView() {
+    // A fighter up and behind on the port side. The port turret (90°/s, a view of 180° round the
+    // port side) turns some 84° to it; the starboard one cannot see it and stays in its view.
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(2400, 3100, 0)
+            .motherShip(mother(3000, 3000, MotherShipDef.GUARD, ""))
+            .build();
+    Simulation sim = Simulations.create(match(level, carrier(), pilot(0)));
+    double most = Math.toRadians(90) / TPS;
+    double before = part(sim, "babord").barrel() - state(sim).heading();
+    List<SimEvent> events = new ArrayList<>();
+    int turned = -1;
+    for (int t = 0; t < 2 * 120; t++) {
+      events.addAll(run(sim, 1, Map.of()));
+      double port = part(sim, "babord").barrel() - state(sim).heading();
+      double step = Math.abs(Math.IEEEremainder(port - before, 2 * Math.PI));
+      assertTrue(step <= most + 1e-9, "turned " + Math.toDegrees(step) + "° in step " + t);
+      before = port;
+      double starboard =
+          Math.IEEEremainder(part(sim, "styrbord").barrel() - state(sim).heading(), 2 * Math.PI);
+      assertTrue(starboard <= 1e-9, "the starboard barrel stays on its side: " + starboard);
+      ShipState fighter = sim.view().ship(0);
+      MotherShipState.Part gun = part(sim, "babord");
+      double aim = Math.atan2(fighter.y() - gun.y(), fighter.x() - gun.x());
+      if (turned < 0 && Math.abs(Math.IEEEremainder(gun.barrel() - aim, 2 * Math.PI)) < 0.02) {
+        turned = t;
+      }
+    }
+    // Some 84° at 90°/s: on the fighter after about 0.93 s, not before.
+    assertTrue(turned >= 100 && turned <= 120, "on the fighter at step " + turned);
+    assertTrue(
+        events.stream()
+            .anyMatch(
+                e -> e instanceof SimEvent.TurretFired f && f.turret().equals("moder.babord")));
+    assertFalse(
+        events.stream()
+            .anyMatch(
+                e -> e instanceof SimEvent.TurretFired f && f.turret().equals("moder.styrbord")),
+        "the starboard turret does not fire at what it cannot see");
+  }
+
+  @Test
   @Krav("FX_R12.08")
   void itLaunchesFightersIntoItsOwnSlotsUntilItsHangarIsLost() {
     // The players' slots first; the mother ship's two fighters' slots after them.

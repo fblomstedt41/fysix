@@ -126,7 +126,7 @@ class CannonTest {
   }
 
   @Test
-  @Krav("FX_R05.11")
+  @Krav({"FX_R05.11", "FX_R05.02"})
   void shotsFallInGravityAndCanCircleABodyUntilTheirLifeIsOver() {
     // A body that pulls 60 e/s² at 1500 e from its centre: a shot at 300 e/s there goes around it.
     LevelDef level =
@@ -501,7 +501,7 @@ class CannonTest {
   }
 
   @Test
-  @Krav("FX_R06.01")
+  @Krav({"FX_R06.01", "FX_R04.15"})
   void aShotLeavesAShipThatIsAtTheHardCap() {
     // Under Klassisk the engine is not held back: after ten seconds the ship is at 1500 e/s.
     LevelDef open =
@@ -522,6 +522,56 @@ class CannonTest {
     assertEquals(List.of(), only(events, SimEvent.Damaged.class), "it does not hit its own ship");
     ShotState shot = sim.view().shot(0);
     assertTrue(shot.x() - sim.view().ship(0).x() > 500, "the shot is well ahead: " + shot);
+    // A shot's hard cap is the hard cap plus its muzzle speed, 1500 + 600 e/s: it flies faster
+    // than the hard cap of everything else.
+    double speed = Math.hypot(shot.velocityX(), shot.velocityY());
+    assertTrue(speed > 2000 && speed <= 2100 + 1e-9, "its speed: " + speed);
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void aShotFallingTowardABodyGoesNoFasterThanTheHardCapPlusItsMuzzleSpeed() {
+    // The hard cap set to 100 e/s: a cannon shot, 600 e/s from a ship that stands still, may go
+    // 700 e/s. It falls toward a strong body ahead, which would bring it to some 850 e/s.
+    LevelDef level =
+        TestWorlds.level(40_000, 20_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(30_000, 18_000, 0)
+            .body("heavy", 12_400, 10_000, 300, 2000, 6000)
+            .build();
+    MatchSetup base = setup(level, TestWorlds.modern(), TestWorlds.cannon());
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning().with("speed.hardCap", 100.0),
+                base.rules(),
+                base.weapons(),
+                base.pilots(),
+                0L));
+    TestWorlds.runAll(
+        sim, 1, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN), IDLE));
+    double fastest = 0;
+    for (int t = 0; t < 240 && sim.view().shotCount() > 0; t++) {
+      ShotState shot = sim.view().shot(0);
+      fastest = Math.max(fastest, Math.hypot(shot.velocityX(), shot.velocityY()));
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+    }
+    assertEquals(700.0, fastest, 1e-6, "pulled up to the shot's cap and no faster");
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void aShotFasterThanTheSoftCapKeepsItsSpeedInOpenSpace() {
+    // Level B has no soft cap: a shot at 700 e/s, above the soft cap of 450, keeps its speed for
+    // two seconds where nothing pulls.
+    Simulation sim =
+        Simulations.create(setup(range(20_000), TestWorlds.modern(), weapon(700, 3, 1)));
+    TestWorlds.runAll(
+        sim, 1, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN), IDLE));
+    TestWorlds.runAll(sim, 240, List.of(IDLE, IDLE));
+    ShotState shot = sim.view().shot(0);
+    assertEquals(700.0, Math.hypot(shot.velocityX(), shot.velocityY()), 1e-9, "after 2 s");
   }
 
   /** A weapon with the cannon's values, apart from those given. */

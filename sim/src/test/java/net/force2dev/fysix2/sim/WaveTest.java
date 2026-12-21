@@ -110,7 +110,7 @@ class WaveTest {
   }
 
   @Test
-  @Krav({"FX_R05.02", "FX_R14.02"})
+  @Krav({"FX_R05.02", "FX_R14.02", "FX_R05.08"})
   void aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass() {
     // A shot fired straight up, and a wave 100 e to its left: the front throws it right. The shot
     // weighs 0.05; it is pushed as if it weighed 50, the least mass (0041), so it is nudged aside

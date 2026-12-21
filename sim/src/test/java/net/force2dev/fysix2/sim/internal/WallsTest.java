@@ -21,7 +21,7 @@ class WallsTest {
   }
 
   @Test
-  @Krav("FX_R04.22")
+  @Krav({"FX_R04.22", "FX_R04.17"})
   void anEdgeJustAcrossACellBorderIsFound() {
     // Cells are 256 wide. The wall lies in the second column, starting 2 e past the border.
     LevelDef level =

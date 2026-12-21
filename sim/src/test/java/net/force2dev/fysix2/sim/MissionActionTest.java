@@ -502,13 +502,19 @@ class MissionActionTest {
     MissionDef mission =
         mission()
             .counters("n")
+            .flags("f")
+            .timers("t")
             .event(
                 on(
                     "save",
                     MissionKit.start(),
                     counter("n", "set", 5),
+                    MissionKit.timer("t", 100),
                     MissionKit.checkpoint(1100, 1060, 90)))
-            .event(on("later", MissionKit.every(0.5), counter("n", "add", 1)))
+            .event(
+                MissionKit.on(
+                    "later", MissionKit.every(0.5), List.of(), true, 0, counter("n", "add", 1)))
+            .event(on("raise", MissionKit.every(0.25), MissionKit.flag("f", "set")))
             .build();
     Simulation sim = play(level, mission);
     List<SimEvent> start = coast(sim, 1);
@@ -525,6 +531,19 @@ class MissionActionTest {
     assertEquals(1100, back.get(0).x(), 1e-9);
     assertEquals(1060, back.get(0).y(), 1e-9);
     assertEquals(List.of(5), sim.view().mission().checkpoint().counters(), "kept as saved");
+    // The mission goes on as it stands: the counter raised since the checkpoint, the flag set
+    // after it, and the timer started with it all keep their state after the comeback.
+    List<SimEvent> all = new java.util.ArrayList<>(start);
+    all.addAll(events);
+    long raised =
+        only(all, SimEvent.EventFired.class).stream()
+            .filter(e -> e.event().equals("later"))
+            .count();
+    assertTrue(raised >= 10, "raised every half second: " + raised);
+    MissionStatus now = sim.view().mission();
+    assertEquals(List.of((int) (5 + raised)), now.counters(), "the live counter goes on");
+    assertEquals(List.of(true), now.flags(), "the flag set after the checkpoint stands");
+    assertEquals(100 - 600 / 120.0, now.timers().get(0), 1e-6, "the timer runs on");
   }
 
   @Test
