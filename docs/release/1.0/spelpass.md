@@ -52,13 +52,15 @@ The game starts in Swedish and stays so until part 6. Words on screen are writte
 1. Read your panel: name, `FART` (speed), the two dials, the weapon and equipment marks.
 2. The radar: a round screen with a sweep; your ship has a ring in your colour. Hold **N**: the map, with a legend at the bottom.
 3. Fly slowly down toward a planet and away again (the gravity tone). Fly toward the bot (music: tension), fire with `.` and drop a bomb with `-` (battle). Dive close past a planet at full thrust (speed lines, a rising tone). Get an explosion close to you (a thump as its ring passes).
-4. Press **M**: can you tell your ship from the bot's when they are small?
-5. Play until the results table (or after six minutes: Esc, `AVBRYT MATCHEN`).
+4. Land on a planet a little too fast, then brush a wall at the same speed, and watch the hull dial.
+5. Press **M**: can you tell your ship from the bot's when they are small?
+6. Play until the results table (or after six minutes: Esc, `AVBRYT MATCHEN`).
 
 - **3.1** Do the panel, its marks (the bomb, the brake's two bars, hollow rings for spent rounds, no mark when the ship has no equipment), text over the world and the results table read well? — FX_R16.16, FX_R16.20, FX_R16.21, image notes W9 `runda-8` N31, N33
 - **3.2** Do the radar and the map read well: your own ship's ring clear, the radar's look (thin rim, marks inside it, no label) acceptable, the legend helpful? — FX_R08.14†, FX_R16.08†, image notes W9 `runda-5` N11, N13, N14
 - **3.3** Does the sound work for you: the gravity tone rising near a planet, the thump and dip at a passing wave, the music moving between calm, tension and battle, the explosion, the shots and the bomb each with its own sound, the rising tone at a sling? — FX_R15.04, FX_R15.05, FX_R15.06, W4.C1, ADR0038.1, FX_R14.15, FX_R15.02†
 - **3.4** Does it look right in motion: line art on dark in few colours, you and the bot told apart by colour and shape (also small, after M), the background grid bending toward bodies and rippling with waves, speed lines at a sling, the camera as in 2.3? — FX_R14.19, FX_R14.10, FX_R14.15, W1.Q5, W1.Q6, W1.Q8, W2.O1, ADR0017.44, image note W3 N3
+- **3.5** Does a touchdown or wall touch that is a little too fast read as "too hard" (a bounce and a small loss of hull), not as a bug? Landing and wall damage now meet at 60 e/s. — FX_R02.11 (the judgement only; a test shows the numbers)
 - **3.O** *Open:* was it fun, and what would make it more so?
 
 ## 4. The tutorial, the first minutes (7 min)
@@ -127,6 +129,7 @@ Version and build from `EFTERTEXTER`: ______  Date: ______  Speakers or headphon
 | 3 | 3.2 | | |
 | 3 | 3.3 | | |
 | 3 | 3.4 | | |
+| 3 | 3.5 | | |
 | 4 | 4.1 | | |
 | 4 | 4.2 | | |
 | 4 | 4.3 | | |
