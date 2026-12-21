@@ -81,9 +81,38 @@ final class DrawnDisplay {
   /**
    * The goal box's rows from the top, its heading left out: a headline as it stands; a goal as its
    * mark, "[ ] " open, "( ) " optional, "[x] " reached or "[!] " failed, then its text, joined
-   * across the lines it is broken into; any other row as it stands. Empty when no box is drawn.
+   * across the lines it is broken into; any other row, such as a mission's latest text, as it
+   * stands, joined across the lines it is broken into at the box's left edge. Empty when no box is
+   * drawn.
    */
   static List<String> box(GamePane pane) {
+    return rows(pane).stream().map(Row::text).toList();
+  }
+
+  /**
+   * The mission's latest text in the goal box (docs/adr/0130), joined across the lines it is broken
+   * into; empty when the box shows none. It is the one row that is neither a headline, nor a goal,
+   * nor the line that says how many goals more there are.
+   */
+  static String story(GamePane pane) {
+    return rows(pane).stream()
+        .filter(row -> row.kind() == Kind.OTHER && !row.text().matches("\\(\\d+ mål till\\)"))
+        .map(Row::text)
+        .findFirst()
+        .orElse("");
+  }
+
+  /** What a row of the goal box is. */
+  private enum Kind {
+    HEAD,
+    GOAL,
+    OTHER
+  }
+
+  /** A row of the goal box, as {@link #box} gives it, and what it is. */
+  private record Row(Kind kind, String text) {}
+
+  private static List<Row> rows(GamePane pane) {
     InterfaceDrawing drawn = pane.display();
     // The box's frame: the one closed outline in the interface's colour (as SharedFramingTest).
     float[] frame = null;
@@ -138,13 +167,15 @@ final class DrawnDisplay {
       }
     }
     inBox.sort(Comparator.comparingDouble(t -> -t.top()));
-    List<String> rows = new ArrayList<>();
+    List<Row> rows = new ArrayList<>();
     float goalLeft = Float.NaN;
+    float otherLeft = Float.NaN;
     for (int i = 1; i < inBox.size(); i++) {
       InterfaceDrawing.Text text = inBox.get(i);
       if (text.face() == TextMetrics.Face.HEADING) {
-        rows.add(text.text());
+        rows.add(new Row(Kind.HEAD, text.text()));
         goalLeft = Float.NaN;
+        otherLeft = Float.NaN;
         continue;
       }
       String mark = null;
@@ -157,14 +188,18 @@ final class DrawnDisplay {
         }
       }
       if (mark != null) {
-        rows.add(mark + text.text());
+        rows.add(new Row(Kind.GOAL, mark + text.text()));
         goalLeft = text.left();
-      } else if (Math.abs(text.left() - goalLeft) < 0.5f) {
-        // A goal's text broken onto the next line.
-        rows.set(rows.size() - 1, rows.getLast() + " " + text.text());
+        otherLeft = Float.NaN;
+      } else if (Math.abs(text.left() - goalLeft) < 0.5f
+          || Math.abs(text.left() - otherLeft) < 0.5f) {
+        // A goal's text, or a mission's, broken onto the next line.
+        Row last = rows.getLast();
+        rows.set(rows.size() - 1, new Row(last.kind(), last.text() + " " + text.text()));
       } else {
-        rows.add(text.text());
+        rows.add(new Row(Kind.OTHER, text.text()));
         goalLeft = Float.NaN;
+        otherLeft = text.left();
       }
     }
     return rows;

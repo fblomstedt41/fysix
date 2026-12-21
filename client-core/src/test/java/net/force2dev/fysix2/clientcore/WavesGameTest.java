@@ -115,6 +115,59 @@ class WavesGameTest {
   }
 
   /**
+   * A level of the player's own for the waves where the burning zone lies on the player's start:
+   * the player's ship burns once its protection is over, and again each time it comes back.
+   */
+  private static final String BURNING_START =
+      ONE_WAVE
+          .replace("\"Provvågen\"", "\"Brännan\"")
+          .replace("\"x\" : 4000, \"y\" : 1500", "\"x\" : 500, \"y\" : 1500")
+          .replace("\"x\" : 5000, \"y\" : 1500", "\"x\" : 1500, \"y\" : 1500")
+          .replace("\"x\" : 5000, \"y\" : 2500", "\"x\" : 1500, \"y\" : 2500")
+          .replace("\"x\" : 4000, \"y\" : 2500", "\"x\" : 500, \"y\" : 2500");
+
+  @Test
+  @Krav("FX_R16.01")
+  void theLivesDrawnInTheWavesAreTheLivesTheShipHasLeft() {
+    assertTrue(BURNING_START.contains("\"x\" : 1500, \"y\" : 2500"), "the zone moved");
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/brannan.json", BURNING_START.getBytes(StandardCharsets.UTF_8));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
+    game.press("Enter");
+    game.select("Läge");
+    while (!game.value("Läge").equals("Vågor")) {
+      game.press("Right");
+    }
+    game.select("Bana");
+    game.press("Right");
+    assertEquals("Brännan (egen)", game.value("Bana"));
+    game.selectNth("Spelare 2", 1);
+    game.press("Left");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.session.frame(GameSessionTest.FRAME);
+    GamePane pane = game.session.panes(1280, 720).get(0);
+    String name = pane.hud().get(0).lines().get(0).strip().toUpperCase(java.util.Locale.ROOT);
+    // The lives the player reads, as small ships after the name (docs/adr/0130), are the ship's
+    // own: three at the start, a ship fewer for each one burnt (the requirements auditor's F13).
+    assertEquals(3, game.session.view().status(0).lives());
+    assertEquals(3, DrawnDisplay.lives(pane, name), "three ships drawn");
+    for (int f = 0; f < 60 * 20 && game.session.view().status(0).lives() > 1; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+      int lives = game.session.view().status(0).lives();
+      if (game.menu() == null && lives < 3 && f % 10 == 0) {
+        assertEquals(
+            lives,
+            DrawnDisplay.lives(game.session.panes(1280, 720).get(0), name),
+            "the lives drawn with " + lives + " left");
+      }
+    }
+    assertEquals(1, game.session.view().status(0).lives(), "two ships burnt");
+  }
+
+  /**
    * A level of the player's own for the waves: one wave of one drone that hunts, which comes in
    * after a second, near the player.
    */

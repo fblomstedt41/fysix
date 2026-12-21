@@ -144,6 +144,72 @@ class ProfilesTest {
         game.session.input().keyFor(0, Action.THRUST));
   }
 
+  /**
+   * The first duel level with a small moon that circles player 1's start every two seconds, far
+   * from every pull: player 1's ship, left alone, goes a whole lap round the moon each time, an
+   * aerobatic lap (FX_R13.05). Player 2 starts near, so that the match is soon over.
+   */
+  private static byte[] withAMoonRoundPlayerOne() throws java.io.IOException {
+    String level =
+        java.nio.file.Files.readString(
+            java.nio.file.Path.of(System.getProperty("fysix.assets"))
+                .resolve("levels/tvillingarna.json"));
+    assertTrue(level.contains("\"x\": 900,\n      \"y\": 5000"), "player 1 starts at (900, 5000)");
+    String moon =
+        """
+        { "id": "karusellen", "x": 0, "y": 0, "radius": 8, "surfaceGravity": 0.5, "falloff": 2,
+          "range": 2000, "orbit": { "around": null, "centerX": 900, "centerY": 5000,
+          "radius": 250, "periodSeconds": 2, "phaseDegrees": 0 }, "slingBonus": 0 },
+        """;
+    assertTrue(level.contains("\"x\": 8100,\n      \"y\": 1000"), "player 2 starts far away");
+    return level
+        .replace("\"x\": 8100,\n      \"y\": 1000", "\"x\": 1900,\n      \"y\": 5000")
+        .replaceFirst("\"bodies\": \\[", "\"bodies\": [" + moon)
+        .getBytes(StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav({"FX_R13.12", "FX_R13.05"})
+  void theStuntPointsAProfilesPlayerFliesInAMatchAreAddedToTheProfileFile()
+      throws java.io.IOException {
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    put(
+        home,
+        new ProfilesDef.Profile("Bertil", "red", shipped.players().get(1), ProfilesDef.Stats.NONE));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of("levels/tvillingarna.json", withAMoonRoundPlayerOne()),
+            null,
+            System.getLogger("test"),
+            home);
+    game.press("Enter");
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    assertEquals("Bertil", game.value("Spelare 1"));
+    game.selectNth("liv", 1);
+    game.press("Left");
+    game.press("Left");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("bot Bruno, lätt", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    // Bertil's ship is left alone and goes round the moon until the bot shoots it down.
+    game.playUntilResults(120);
+    // The results tell the points each player's aerobatics gave (FX_R13.05).
+    java.util.regex.Matcher told =
+        java.util.regex.Pattern.compile("Flygkonst: spelare 1 (\\d+) p")
+            .matcher(String.join("\n", game.menu().lines()));
+    assertTrue(told.find(), "the points flown in the results: " + game.menu().lines());
+    int shown = Integer.parseInt(told.group(1));
+    assertTrue(shown >= 200, "at least one lap flown: " + shown);
+    ProfilesDef.Stats stats = saved(home).profiles().get(0).stats();
+    assertEquals(1, stats.matches());
+    assertEquals(shown, stats.stuntPoints(), "the points flown, in the profile file");
+  }
+
   @Test
   @Krav("FX_R13.09")
   void aProfileMadeBeforeAnActionCameFliesWithTheShippedKeyForItWhereThatKeyIsFree() {
