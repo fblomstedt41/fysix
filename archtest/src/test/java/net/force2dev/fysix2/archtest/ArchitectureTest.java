@@ -558,4 +558,21 @@ class ArchitectureTest {
     }
     throw new AssertionError("the planted words are gone: " + code);
   }
+
+  @Test
+  @Krav("FX_R18.18")
+  void namesInTheGamesCodeAreInEnglish() {
+    EnglishNames.namesAreEnglish(swedishWords(), GAME_CODE).check(production);
+  }
+
+  @Test
+  @Krav("FX_R18.18")
+  void theRuleOnNamesReportsEveryPlantedSwedishNameAndNoEnglishOne() {
+    ArchRule rule = EnglishNames.namesAreEnglish(swedishWords(), PLANTED + ".names");
+    assertReportsEach(rule, "Avsluta", "livKvar", "spelaIgen");
+    AssertionError error = assertThrows(AssertionError.class, () -> rule.check(planted));
+    for (String english : List.of("shieldLeft", "kravCheck", "playAgain")) {
+      assertTrue(!error.getMessage().contains(english), english + ":\n" + error.getMessage());
+    }
+  }
 }
