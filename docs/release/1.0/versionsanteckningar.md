@@ -38,9 +38,23 @@ The handbook (`Handbok.html` in Swedish, `Handbook.html` in English, beside the 
 
 ## Known issues
 
-<!-- The integrator fills this section from the release gate, docs/release/1.0/grindrapport.md. -->
+Known and accepted for 1.0 (`docs/adr/0131`). None stops a match or loses a file.
 
-_To be filled in at the release gate._
+- **Sounds not yet made.** A jump, the pulse, a capture, a goal and a dry return have no sound of their own.
+- **Rare physics cases.**
+  - A ram against a ship standing at a wall can miss when the rammer bounces.
+  - A racer that runs dry can come back inside a moon.
+  - Deep heaps of shaped stones can wedge or never quite come to rest, most of all on an orbiting moon. No shipped level has such a heap.
+  - A moon circling a moving planet can pass into a mother ship; no shipped level has that.
+- **Mother ships.**
+  - With two carriers, one can be pinned against a planet by the other while that one's helm is idle; it gets free as soon as the other moves.
+  - Bots do not attack a mother ship that no one crews.
+- **The setup** offers bombs under the rule set Bara laser, where they do nothing.
+- **Hold the zone:** the starting side wins somewhat more often (62–74 % on four of six measured setups).
+- **Not judged by a person:** how the scout's side thrusters feel in the hand.
+- **Built and tested on one Mac.** There is no remote repository and no continuous integration; every check was run locally.
+
+What the customer's play session finds is added here before the release.
 
 ## Download
 
