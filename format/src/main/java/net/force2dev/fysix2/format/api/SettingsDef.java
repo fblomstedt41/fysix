@@ -42,6 +42,13 @@ import java.util.Map;
  * @param toggleAbility true when a press of the ability's button turns an ability that acts while
  *     held, the brake, on and the next turns it off; false when it acts while held (FX_R16.10,
  *     docs/adr/0103)
+ * @param windowSize the window's size when not full screen: one of {@link #WINDOW_SIZES}, in
+ *     version 4, and {@link #DEFAULT_WINDOW} for a file of an older version (FX_R16.06,
+ *     docs/adr/0133)
+ * @param padButtons for each of the four players, the gamepad button the player chose for an
+ *     action, by the action's name and the button's; an action not named keeps the gamepad's
+ *     default buttons, so an empty map is the default layout (FX_R02.05, docs/adr/0133); in version
+ *     4
  */
 public record SettingsDef(
     int formatVersion,
@@ -67,7 +74,33 @@ public record SettingsDef(
     boolean ghost,
     boolean grid,
     boolean toggleThrust,
-    boolean toggleAbility) {
+    boolean toggleAbility,
+    String windowSize,
+    List<Map<String, String>> padButtons) {
+
+  /** The players at one computer, each with their own controls. */
+  public static final int PLAYERS = 4;
+
+  /** The window the game opens with, as it always did (docs/adr/0070). */
+  public static final String DEFAULT_WINDOW = "1280x720";
+
+  /** The word for a window as large as the screen it is on (docs/adr/0133). */
+  public static final String SCREEN_WINDOW = "screen";
+
+  /**
+   * The window sizes a player can choose, width by height in the screen's points, smallest first,
+   * and last a window as large as the screen (FX_R16.06, docs/adr/0133).
+   */
+  public static final List<String> WINDOW_SIZES =
+      List.of(DEFAULT_WINDOW, "1600x900", "1920x1080", SCREEN_WINDOW);
+
+  /** No player's own gamepad buttons: the default layout for all four. */
+  public static final List<Map<String, String>> DEFAULT_PAD_BUTTONS =
+      List.of(
+          java.util.Collections.emptyMap(),
+          java.util.Collections.emptyMap(),
+          java.util.Collections.emptyMap(),
+          java.util.Collections.emptyMap());
 
   /**
    * The word for style B's own colours, which a player has until they choose others (docs/adr/0100,
@@ -82,9 +115,169 @@ public record SettingsDef(
   public static final List<String> COLOUR_VISIONS =
       List.of(NORMAL_COLOURS, "redGreen", "blueYellow");
 
-  /** Copies the list. */
+  /** Copies the lists, keeping the order of each player's buttons. */
   public SettingsDef {
     players = List.copyOf(players);
+    List<Map<String, String>> buttons = new java.util.ArrayList<>();
+    for (Map<String, String> player : padButtons) {
+      buttons.add(java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(player)));
+    }
+    padButtons = java.util.Collections.unmodifiableList(buttons);
+  }
+
+  /**
+   * Settings without release 1.0's fields, each at its default: the window the game always opened
+   * and the gamepad's default buttons for every player (docs/adr/0133).
+   *
+   * @param formatVersion the field of the same name
+   * @param players the field of the same name
+   * @param volumeAll the field of the same name
+   * @param volumeEffects the field of the same name
+   * @param volumeMusic the field of the same name
+   * @param volumeInterface the field of the same name
+   * @param fullscreen the field of the same name
+   * @param vsync the field of the same name
+   * @param distortion the field of the same name
+   * @param shake the field of the same name
+   * @param flashes the field of the same name
+   * @param particles the field of the same name
+   * @param predictedPath the field of the same name
+   * @param autoZoom the field of the same name
+   * @param zoom the field of the same name
+   * @param splitScreen the field of the same name
+   * @param language the field of the same name
+   * @param textScale the field of the same name
+   * @param colourVision the field of the same name
+   * @param fewerFlashes the field of the same name
+   * @param ghost the field of the same name
+   * @param grid the field of the same name
+   * @param toggleThrust the field of the same name
+   * @param toggleAbility the field of the same name
+   */
+  public SettingsDef(
+      int formatVersion,
+      List<PlayerControlsDef> players,
+      double volumeAll,
+      double volumeEffects,
+      double volumeMusic,
+      double volumeInterface,
+      boolean fullscreen,
+      boolean vsync,
+      double distortion,
+      double shake,
+      double flashes,
+      double particles,
+      boolean predictedPath,
+      boolean autoZoom,
+      double zoom,
+      boolean splitScreen,
+      String language,
+      double textScale,
+      String colourVision,
+      boolean fewerFlashes,
+      boolean ghost,
+      boolean grid,
+      boolean toggleThrust,
+      boolean toggleAbility) {
+    this(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        distortion,
+        shake,
+        flashes,
+        particles,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale,
+        colourVision,
+        fewerFlashes,
+        ghost,
+        grid,
+        toggleThrust,
+        toggleAbility,
+        DEFAULT_WINDOW,
+        DEFAULT_PAD_BUTTONS);
+  }
+
+  /**
+   * These settings with another window size (docs/adr/0133).
+   *
+   * @param size one of {@link #WINDOW_SIZES}
+   * @return the settings with that size
+   */
+  public SettingsDef withWindowSize(String size) {
+    return new SettingsDef(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        distortion,
+        shake,
+        flashes,
+        particles,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale,
+        colourVision,
+        fewerFlashes,
+        ghost,
+        grid,
+        toggleThrust,
+        toggleAbility,
+        size,
+        padButtons);
+  }
+
+  /**
+   * These settings with other gamepad buttons for the players (docs/adr/0133).
+   *
+   * @param buttons for each of the four players, the buttons they chose
+   * @return the settings with those buttons
+   */
+  public SettingsDef withPadButtons(List<Map<String, String>> buttons) {
+    return new SettingsDef(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        distortion,
+        shake,
+        flashes,
+        particles,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale,
+        colourVision,
+        fewerFlashes,
+        ghost,
+        grid,
+        toggleThrust,
+        toggleAbility,
+        windowSize,
+        buttons);
   }
 
   /**

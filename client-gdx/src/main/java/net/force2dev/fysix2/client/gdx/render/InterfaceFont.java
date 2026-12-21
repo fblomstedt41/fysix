@@ -126,13 +126,25 @@ public final class InterfaceFont implements Disposable {
    * @return the font; the caller disposes it
    */
   public static BitmapFont standard() {
+    return standard(1f);
+  }
+
+  /**
+   * The font at a size of the interface's text with each letter's advance set to that of {@link
+   * TextMetrics} at the size, for widgets that lay text out by the font's own numbers: the editor's
+   * panel at the player's text size (FX_R16.15).
+   *
+   * @param scale the size, 1 for the standard size
+   * @return the font; the caller disposes it
+   */
+  public static BitmapFont standard(float scale) {
     FreeTypeFontGenerator generator =
         new FreeTypeFontGenerator(Gdx.files.internal(TextMetrics.FONT));
     // The editor's panel keeps the body's font.
     try {
       FreeTypeFontGenerator.FreeTypeFontParameter parameter =
           new FreeTypeFontGenerator.FreeTypeFontParameter();
-      parameter.size = TextMetrics.SIZE;
+      parameter.size = Math.max(1, Math.round(TextMetrics.SIZE * scale));
       parameter.characters = TextMetrics.LETTERS;
       parameter.kerning = false;
       BitmapFont font = generator.generateFont(parameter);
@@ -142,12 +154,12 @@ public final class InterfaceFont implements Disposable {
         }
         for (BitmapFont.Glyph glyph : page) {
           if (glyph != null) {
-            glyph.xadvance = TextMetrics.advance((char) glyph.id);
+            glyph.xadvance = Math.round(TextMetrics.advance((char) glyph.id) * scale);
           }
         }
       }
-      font.getData().spaceXadvance = TextMetrics.advance(' ');
-      font.getData().setLineHeight(TextMetrics.LINE_HEIGHT);
+      font.getData().spaceXadvance = Math.round(TextMetrics.advance(' ') * scale);
+      font.getData().setLineHeight(TextMetrics.LINE_HEIGHT * scale);
       return font;
     } finally {
       generator.dispose();

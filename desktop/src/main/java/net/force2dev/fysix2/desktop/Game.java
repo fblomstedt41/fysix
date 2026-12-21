@@ -2,6 +2,7 @@ package net.force2dev.fysix2.desktop;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
@@ -21,6 +22,7 @@ import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
 
@@ -100,6 +102,12 @@ final class Game extends ApplicationAdapter {
       Window.setFullscreen(settings.fullscreen());
       Gdx.graphics.setVSync(settings.vsync());
     }
+    if (applied == null || !applied.windowSize().equals(settings.windowSize())) {
+      // The window's size the player chose, at the start and when it changes (docs/adr/0133).
+      Graphics.DisplayMode screen = Gdx.graphics.getDisplayMode();
+      int[] size = ScreenLayout.windowSize(settings.windowSize(), screen.width, screen.height);
+      Window.setWindowSize(size[0], size[1]);
+    }
     applied = settings;
   }
 
@@ -137,7 +145,8 @@ final class Game extends ApplicationAdapter {
     EditorSession editing = game.editor();
     if (editing != null) {
       if (editor == null) {
-        EditorSkin.load();
+        // The panel's text at the settings' size (FX_R16.15).
+        EditorSkin.load(editing.textScale());
         editor = new EditorScreen(editing, Gdx.input::isKeyPressed);
         editor.colours(game.colours());
         editor.resize(width, height);
@@ -159,7 +168,13 @@ final class Game extends ApplicationAdapter {
     if (game.takeLabRequest()) {
       // The lab speaks the language of the game's settings (FX_R16.09).
       text.colours(game.colours());
-      lab = new LabMode(text, flights, game.settings().language(), game.colours());
+      lab =
+          new LabMode(
+              text,
+              flights,
+              game.settings().language(),
+              game.settings().textScale(),
+              game.colours());
       lab.resize(width, height);
       return;
     }

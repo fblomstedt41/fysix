@@ -41,9 +41,6 @@ import net.force2dev.fysix2.clientcore.api.ScreenLayout;
  */
 public final class EditorScreen implements Disposable {
 
-  /** The width of the panels on the right, in pixels. */
-  private static final float PANEL_WIDTH = ScreenLayout.EDITOR_PANEL_WIDTH;
-
   /** The size of the overview map in the canvas's lower left corner, in pixels. */
   private static final int MAP_WIDTH = 200;
 
@@ -91,7 +88,8 @@ public final class EditorScreen implements Disposable {
   private String shownOpened = "";
 
   /**
-   * Makes the screen. VisUI must be loaded ({@link EditorSkin#load()}).
+   * Makes the screen. VisUI must be loaded, at the editor's text size ({@link
+   * EditorSkin#load(double)} with {@link EditorSession#textScale()}).
    *
    * @param editor the editor
    * @param held tells whether a key, by its libGDX code, is held, for Ctrl and Shift
@@ -117,7 +115,13 @@ public final class EditorScreen implements Disposable {
     }
     root.add(toolBar).left().colspan(2).padTop(2).row();
     root.add(canvas).grow();
-    root.add(side()).width(PANEL_WIDTH).growY().top().padLeft(6).row();
+    // The panel grows with its text, as large as the settings choose it (FX_R16.15).
+    root.add(side())
+        .width(ScreenLayout.editorPanelWidth(editor.textScale()))
+        .growY()
+        .top()
+        .padLeft(6)
+        .row();
     root.add(status).left().colspan(2).padTop(4).row();
     root.add(help).left().colspan(2).growX();
     help.setWrap(true);
@@ -164,7 +168,7 @@ public final class EditorScreen implements Disposable {
     side.add(reading).left().row();
     VisTable speed = new VisTable();
     speed.add(new VisLabel(editor.heading(Heading.PASS_SPEED))).padRight(4);
-    speed.add(passSpeed).width(80);
+    speed.add(passSpeed).width((float) (80 * editor.textScale()));
     passSpeed.setTextFieldListener(
         (field, c) -> {
           if (c == '\r' || c == '\n') {

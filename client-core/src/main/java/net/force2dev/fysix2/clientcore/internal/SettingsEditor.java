@@ -19,26 +19,29 @@ import net.force2dev.fysix2.format.api.SettingsDef;
  */
 public final class SettingsEditor {
 
+  /** The row of the window's size, in the picture's group (FX_R16.06, docs/adr/0133). */
+  static final int WINDOW_SIZE = 5;
+
   /** The row of the colours for the player's colour vision (FX_R16.10). */
-  static final int COLOUR_VISION = 15;
+  static final int COLOUR_VISION = 16;
 
   /** The row of fewer flashes (FX_R16.10). */
-  static final int FEWER_FLASHES = 16;
+  static final int FEWER_FLASHES = 17;
 
   /** The row that chooses whether thrust is held or toggled (FX_R16.10, docs/adr/0103). */
-  static final int TOGGLE_THRUST = 17;
+  static final int TOGGLE_THRUST = 18;
 
   /** The row that chooses whether the ability is held or toggled. */
-  static final int TOGGLE_ABILITY = 18;
+  static final int TOGGLE_ABILITY = 19;
 
   /** The row of the ghost of the best lap in a race (FX_R09.06, docs/adr/0106). */
-  static final int GHOST = 19;
+  static final int GHOST = 20;
 
   /** The row of the background grid (FX_R14.10). */
-  static final int GRID = 20;
+  static final int GRID = 21;
 
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 21;
+  static final int CONTROLS_FIRST = 22;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -72,6 +75,8 @@ public final class SettingsEditor {
         new MenuRow(
             texts.get("settings.volumeInterface"), percent(s.volumeInterface(), texts), true));
     rows.add(new MenuRow(texts.get("settings.fullscreen"), onOff(s.fullscreen(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.windowSize"), windowSize(s.windowSize(), texts), true));
     rows.add(new MenuRow(texts.get("settings.vsync"), onOff(s.vsync(), texts), true));
     rows.add(new MenuRow(texts.get("settings.distortion"), percent(s.distortion(), texts), true));
     rows.add(new MenuRow(texts.get("settings.shake"), percent(s.shake(), texts), true));
@@ -118,7 +123,7 @@ public final class SettingsEditor {
    * makes the game easier to read with the language, the play, and the controls.
    */
   private static final int[] GROUP_OF = {
-    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 3
+    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 3
   };
 
   /** The keys of the groups' captions, in the order of {@link #GROUP_OF}. */
@@ -143,6 +148,16 @@ public final class SettingsEditor {
       groups.add(new MenuGroup(texts.get(key), Palette.SOLID));
     }
     return groups;
+  }
+
+  /**
+   * A window size as the menu shows it: its width by its height, or the screen's size
+   * (docs/adr/0133).
+   */
+  static String windowSize(String size, Texts texts) {
+    return size.equals(SettingsDef.SCREEN_WINDOW)
+        ? texts.get("value.screenSize")
+        : size.replace("x", " × ");
   }
 
   /** The key of the name of a choice of colours for colour vision (FX_R16.10). */
@@ -222,31 +237,41 @@ public final class SettingsEditor {
    * @return the settings with that language
    */
   static SettingsDef withLanguage(SettingsDef s, String language) {
-    return new SettingsDef(
-        FormatVersion.SETTINGS,
-        s.players(),
-        s.volumeAll(),
-        s.volumeEffects(),
-        s.volumeMusic(),
-        s.volumeInterface(),
-        s.fullscreen(),
-        s.vsync(),
-        s.distortion(),
-        s.shake(),
-        s.flashes(),
-        s.particles(),
-        s.predictedPath(),
-        s.autoZoom(),
-        s.zoom(),
-        s.splitScreen(),
-        language,
-        s.textScale(),
-        s.colourVision(),
-        s.fewerFlashes(),
-        s.ghost(),
-        s.grid(),
-        s.toggleThrust(),
-        s.toggleAbility());
+    return keeping(
+        s,
+        new SettingsDef(
+            FormatVersion.SETTINGS,
+            s.players(),
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            s.distortion(),
+            s.shake(),
+            s.flashes(),
+            s.particles(),
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            s.splitScreen(),
+            language,
+            s.textScale(),
+            s.colourVision(),
+            s.fewerFlashes(),
+            s.ghost(),
+            s.grid(),
+            s.toggleThrust(),
+            s.toggleAbility()));
+  }
+
+  /**
+   * Settings made by the constructor that does not name release 1.0's fields, with those of the
+   * settings they came from: the window's size and the players' gamepad buttons (docs/adr/0133).
+   */
+  private static SettingsDef keeping(SettingsDef from, SettingsDef made) {
+    return made.withWindowSize(from.windowSize()).withPadButtons(from.padButtons());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -283,22 +308,27 @@ public final class SettingsEditor {
     boolean grid = s.grid();
     boolean toggleThrust = s.toggleThrust();
     boolean toggleAbility = s.toggleAbility();
+    String window = s.windowSize();
     switch (row) {
       case 0 -> volumeAll = step(volumeAll, direction, 0.1, 0, 1);
       case 1 -> volumeEffects = step(volumeEffects, direction, 0.1, 0, 1);
       case 2 -> volumeMusic = step(volumeMusic, direction, 0.1, 0, 1);
       case 3 -> volumeInterface = step(volumeInterface, direction, 0.1, 0, 1);
       case 4 -> fullscreen = !fullscreen;
-      case 5 -> vsync = !vsync;
-      case 6 -> distortion = step(distortion, direction, 0.25, 0, 1);
-      case 7 -> shake = step(shake, direction, 0.25, 0, 1);
-      case 8 -> flashes = step(flashes, direction, 0.25, 0, 1);
-      case 9 -> particles = step(particles, direction, 0.25, 0, 1);
-      case 10 -> path = !path;
-      case 11 -> autoZoom = !autoZoom;
-      case 12 -> zoom = Math.max(0.25, Math.min(8, zoom * (direction > 0 ? 1.25 : 0.8)));
-      case 13 -> split = !split;
-      case 14 -> text = step(text, direction, 0.25, 0.75, 2);
+      case WINDOW_SIZE -> {
+        List<String> sizes = SettingsDef.WINDOW_SIZES;
+        window = sizes.get(Math.floorMod(sizes.indexOf(window) + direction, sizes.size()));
+      }
+      case 6 -> vsync = !vsync;
+      case 7 -> distortion = step(distortion, direction, 0.25, 0, 1);
+      case 8 -> shake = step(shake, direction, 0.25, 0, 1);
+      case 9 -> flashes = step(flashes, direction, 0.25, 0, 1);
+      case 10 -> particles = step(particles, direction, 0.25, 0, 1);
+      case 11 -> path = !path;
+      case 12 -> autoZoom = !autoZoom;
+      case 13 -> zoom = Math.max(0.25, Math.min(8, zoom * (direction > 0 ? 1.25 : 0.8)));
+      case 14 -> split = !split;
+      case 15 -> text = step(text, direction, 0.25, 0.75, 2);
       case COLOUR_VISION -> {
         List<String> visions = SettingsDef.COLOUR_VISIONS;
         vision = visions.get(Math.floorMod(visions.indexOf(vision) + direction, visions.size()));
@@ -336,7 +366,9 @@ public final class SettingsEditor {
         ghost,
         grid,
         toggleThrust,
-        toggleAbility);
+        toggleAbility,
+        window,
+        s.padButtons());
   }
 
   /**
@@ -361,12 +393,14 @@ public final class SettingsEditor {
                 !keyboard)
             .as(MenuRow.Kind.SETTING));
     for (Action action : Action.values()) {
-      // A gamepad is shown by its controls for the action (FX_R02.07, docs/adr/0095).
+      // A gamepad is shown by its controls for the action (FX_R02.07, docs/adr/0095); a button's
+      // row takes a new button, the stick's and the throttle's cannot be changed (docs/adr/0133).
       String key =
           keyboard
               ? input.keyFor(player, action)
               : padNames(input.gamepadControls(player, action), texts);
-      rows.add(new MenuRow(texts.get(actionKey(action)), key, keyboard));
+      boolean changes = keyboard || InputMapper.padRebindable(action);
+      rows.add(new MenuRow(texts.get(actionKey(action)), key, changes));
     }
     rows.add(new MenuRow(texts.get("menu.back"), "", true));
     return rows;
@@ -407,6 +441,30 @@ public final class SettingsEditor {
     SettingsDef changed =
         withPlayer(s, player, new SettingsDef.PlayerControlsDef(c.device(), c.steering(), keys));
     return InputMapper.conflicts(changed).isEmpty() ? changed : null;
+  }
+
+  /**
+   * Gives an action of a player's gamepad a new button (FX_R02.05, docs/adr/0133). A button the
+   * player chose for another action is refused, so that no press does two things; a button the
+   * action had by default goes to it alone, and the action it was the default of loses it.
+   *
+   * @param s the settings
+   * @param player 0 to 3
+   * @param action an action a button drives, see {@link InputMapper#padRebindable}
+   * @param button a button the player can choose, see {@link InputMapper#padChoosable}
+   * @return the new settings, or null when the button is taken
+   */
+  static SettingsDef bindPad(SettingsDef s, int player, Action action, PadControl button) {
+    Map<String, String> own = new LinkedHashMap<>(s.padButtons().get(player));
+    for (Map.Entry<String, String> entry : own.entrySet()) {
+      if (entry.getValue().equals(button.name()) && !entry.getKey().equals(action.name())) {
+        return null;
+      }
+    }
+    own.put(action.name(), button.name());
+    List<Map<String, String>> buttons = new ArrayList<>(s.padButtons());
+    buttons.set(player, own);
+    return s.withPadButtons(buttons);
   }
 
   /**
@@ -452,30 +510,32 @@ public final class SettingsEditor {
 
   /** The settings with every player's controls replaced, such as by the players' profiles. */
   static SettingsDef withPlayers(SettingsDef s, List<SettingsDef.PlayerControlsDef> players) {
-    return new SettingsDef(
-        FormatVersion.SETTINGS,
-        players,
-        s.volumeAll(),
-        s.volumeEffects(),
-        s.volumeMusic(),
-        s.volumeInterface(),
-        s.fullscreen(),
-        s.vsync(),
-        s.distortion(),
-        s.shake(),
-        s.flashes(),
-        s.particles(),
-        s.predictedPath(),
-        s.autoZoom(),
-        s.zoom(),
-        s.splitScreen(),
-        s.language(),
-        s.textScale(),
-        s.colourVision(),
-        s.fewerFlashes(),
-        s.ghost(),
-        s.grid(),
-        s.toggleThrust(),
-        s.toggleAbility());
+    return keeping(
+        s,
+        new SettingsDef(
+            FormatVersion.SETTINGS,
+            players,
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            s.distortion(),
+            s.shake(),
+            s.flashes(),
+            s.particles(),
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            s.splitScreen(),
+            s.language(),
+            s.textScale(),
+            s.colourVision(),
+            s.fewerFlashes(),
+            s.ghost(),
+            s.grid(),
+            s.toggleThrust(),
+            s.toggleAbility()));
   }
 }

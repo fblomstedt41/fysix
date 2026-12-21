@@ -101,8 +101,9 @@ class GhostFormatTest {
   @Test
   @Krav({"FX_R09.06", "FX_R11.14"})
   void theGhostIsShownByASettingOnForAnOlderFileAndKeptInVersionThree() throws IOException {
-    // W9's settings are one version, 3, with every part's fields (docs/adr/0106, addendum).
-    assertEquals(3, FormatVersion.SETTINGS);
+    // W9's settings were one version, 3, with every part's fields (docs/adr/0106, addendum);
+    // release 1.0's are version 4 (docs/adr/0133).
+    assertEquals(4, FormatVersion.SETTINGS);
     String v2 = fixture("/data/v2/settings.json");
     assertTrue(settings(v2).ghost(), "a version 2 file shows the ghost");
     assertRejected(
@@ -113,7 +114,7 @@ class GhostFormatTest {
             java.nio.file.Files.readAllBytes(
                 java.nio.file.Path.of("..", "assets", "data", "settings.json")),
             StandardCharsets.UTF_8);
-    assertTrue(shipped.contains("\"formatVersion\" : 3"), "the shipped settings are of version 3");
+    assertTrue(shipped.contains("\"formatVersion\" : 4"), "the shipped settings are of version 4");
     assertEquals(false, settings(shipped.replace("\"ghost\" : true", "\"ghost\" : false")).ghost());
   }
 }

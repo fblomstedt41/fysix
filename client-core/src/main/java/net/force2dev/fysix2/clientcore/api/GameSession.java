@@ -240,6 +240,20 @@ public final class GameSession {
   }
 
   /**
+   * The panes of the duel of bots played behind the main menu (FX_R16.13, docs/adr/0133): the world
+   * only, without displays and radar, to be drawn under the menu, which {@link #menuArt} dims. The
+   * duel starts once the main menu has been drawn, and stops when an item is chosen.
+   *
+   * @param width width of the screen in pixels
+   * @param height height of the screen in pixels
+   * @return the panes; empty when none is played, as on every screen but the main menu, and with
+   *     fewer flashes
+   */
+  public List<GamePane> demoPanes(int width, int height) {
+    return flow.demoPanes(width, height);
+  }
+
+  /**
    * The settings in force.
    *
    * @return the settings
@@ -271,7 +285,7 @@ public final class GameSession {
       return null;
     }
     if (editor == null || editor.model != model) {
-      editor = new EditorSession(model);
+      editor = new EditorSession(model, flow.settings().textScale());
     }
     return editor;
   }

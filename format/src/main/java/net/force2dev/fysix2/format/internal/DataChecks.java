@@ -817,6 +817,22 @@ public final class DataChecks {
         SettingsDef.COLOUR_VISIONS.contains(settings.colourVision()),
         source,
         "colourVision: one of " + SettingsDef.COLOUR_VISIONS);
+    require(
+        SettingsDef.WINDOW_SIZES.contains(settings.windowSize()),
+        source,
+        "windowSize: one of " + SettingsDef.WINDOW_SIZES);
+    require(
+        settings.padButtons().size() == SettingsDef.PLAYERS,
+        source,
+        "padButtons: one entry for each of four players");
+    for (int i = 0; i < settings.padButtons().size(); i++) {
+      for (Map.Entry<String, String> button : settings.padButtons().get(i).entrySet()) {
+        require(
+            !button.getValue().isBlank(),
+            source,
+            "padButtons[" + i + "]." + button.getKey() + ": a button's name");
+      }
+    }
     return settings;
   }
 

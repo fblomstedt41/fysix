@@ -85,13 +85,43 @@ public final class LabSession {
    * @param flights is given every finished flight
    * @param language the language of the lab's screen, as the settings name it, such as {@code
    *     "sv"}; one the game does not have gives Swedish (FX_R16.09)
+   * @param textScale the player's text size from the settings, 1 for the standard size (FX_R16.15)
    */
   public record Environment(
       String build,
       LongSupplier nanoClock,
       System.Logger logger,
       Consumer<Flight> flights,
-      String language) {}
+      String language,
+      double textScale) {
+
+    /**
+     * What the lab needs, its text at the standard size.
+     *
+     * @param build the program version, written into recordings
+     * @param nanoClock a clock in nanoseconds, used only to measure how long a step takes
+     * @param logger where measurements and errors are logged
+     * @param flights is given every finished flight
+     * @param language the language of the lab's screen
+     */
+    public Environment(
+        String build,
+        LongSupplier nanoClock,
+        System.Logger logger,
+        Consumer<Flight> flights,
+        String language) {
+      this(build, nanoClock, logger, flights, language, 1.0);
+    }
+  }
+
+  /** Room between the lab's text and the edges of the screen, at the standard size. */
+  private static final float TEXT_MARGIN = 16f;
+
+  /** Where the column of tuning values starts, right of the longest name, at the standard size. */
+  private static final float VALUE_COLUMN = 210f;
+
+  /** Where the key help's top stands over the bottom edge, at the standard size. */
+  private static final float HELP_RISE = 16f;
 
   private static final int MAX_PARTICLES = 20_000;
 
@@ -488,6 +518,83 @@ public final class LabSession {
             1.0),
         Lights.glow(client),
         colours);
+  }
+
+  /**
+   * The lab's text as it is drawn (FX_R16.15): the measurements in the upper left corner, the
+   * tuning panel under them while it is open, and the key help at the bottom; or, when the lab has
+   * stopped, what stopped it. The text is drawn at the player's text size, as large as the window
+   * holds every line of it.
+   *
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @return the texts, placed in the screen's pixels from its bottom left corner
+   */
+  public InterfaceDrawing drawing(int screenWidth, int screenHeight) {
+    List<String> status = stopped() ? failureLines() : statusLines();
+    List<String> names = panelNames();
+    List<String> values = panelValues();
+    List<String> panel = new ArrayList<>();
+    if (!names.isEmpty()) {
+      panel.add("");
+      panel.add(panelHelp());
+    }
+    // The widest line and the most lines at the standard size, which the size is fitted to.
+    float wide = 0;
+    for (String line : status) {
+      wide = Math.max(wide, TextMetrics.width(line));
+    }
+    for (String line : panel) {
+      wide = Math.max(wide, TextMetrics.width(line));
+    }
+    for (int i = 0; i < names.size(); i++) {
+      float value = i < values.size() ? TextMetrics.width(values.get(i)) : 0;
+      wide = Math.max(wide, Math.max(TextMetrics.width(names.get(i)), VALUE_COLUMN + value));
+    }
+    String help = stopped() ? "" : help();
+    wide = Math.max(wide, TextMetrics.width(help));
+    int lines = status.size() + panel.size() + names.size();
+    // The column of lines over the key help, and the help itself, a line at its place.
+    float tall =
+        lines * TextMetrics.LINE_HEIGHT
+            + 2 * TEXT_MARGIN
+            + (help.isEmpty() ? 0 : HELP_RISE + TextMetrics.LINE_HEIGHT);
+    float scale =
+        Math.min(
+            ScreenLayout.scale(screenHeight, environment.textScale()),
+            Math.min(screenWidth / (wide + 2 * TEXT_MARGIN), screenHeight / tall));
+    float margin = TEXT_MARGIN * scale;
+    float line = TextMetrics.LINE_HEIGHT * scale;
+    List<InterfaceDrawing.Text> texts = new ArrayList<>();
+    float top = screenHeight - margin;
+    Palette first = stopped() ? Palette.RED : Palette.WHITE;
+    for (String text : status) {
+      texts.add(text(text, margin, top, scale, first, stopped() ? 1f : 0.9f));
+      top -= line;
+    }
+    for (String text : panel) {
+      texts.add(text(text, margin, top, scale, Palette.WHITE, 0.6f));
+      top -= line;
+    }
+    for (int i = 0; i < names.size(); i++) {
+      texts.add(text(names.get(i), margin, top, scale, Palette.YELLOW, 0.9f));
+      if (i < values.size()) {
+        texts.add(
+            text(values.get(i), margin + VALUE_COLUMN * scale, top, scale, Palette.YELLOW, 0.9f));
+      }
+      top -= line;
+    }
+    if (!help.isEmpty()) {
+      texts.add(text(help, margin, margin + HELP_RISE * scale, scale, Palette.WHITE, 0.5f));
+    }
+    texts.removeIf(text -> text.text().isEmpty());
+    return new InterfaceDrawing(List.of(), texts);
+  }
+
+  private static InterfaceDrawing.Text text(
+      String text, float left, float top, float scale, Palette colour, float strength) {
+    return new InterfaceDrawing.Text(
+        text, left, top, scale, TextMetrics.Face.BODY, colour, strength);
   }
 
   /**

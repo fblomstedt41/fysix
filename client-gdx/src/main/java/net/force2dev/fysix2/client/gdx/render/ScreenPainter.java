@@ -53,6 +53,12 @@ public final class ScreenPainter implements Disposable {
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     if (game.matchVisible()) {
       paintMatch(game.panes(width, height), width, height, target);
+    } else {
+      // The duel of bots behind the main menu, under the menu (FX_R16.13, docs/adr/0133).
+      List<GamePane> behind = game.demoPanes(width, height);
+      if (!behind.isEmpty()) {
+        paintMatch(behind, width, height, target);
+      }
     }
     InterfaceDrawing drawing = game.menuDrawing(width, height);
     if (drawing != null) {

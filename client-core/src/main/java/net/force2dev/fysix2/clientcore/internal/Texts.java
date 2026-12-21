@@ -196,6 +196,19 @@ public final class Texts {
   }
 
   /**
+   * A shipped mission's, campaign's or level's word in this language (FX_R16.09, docs/adr/0103):
+   * the file of names' text under its key, see {@link MissionWords}.
+   *
+   * @param key the word's key, such as {@code missions.ovningen.briefing}
+   * @param own the file's own word, shown when this language has none for the key
+   * @return the word in this language
+   */
+  public String named(String key, String own) {
+    String name = names.get(key);
+    return name != null ? name : own;
+  }
+
+  /**
    * A text without placeholders.
    *
    * @param key the text's key

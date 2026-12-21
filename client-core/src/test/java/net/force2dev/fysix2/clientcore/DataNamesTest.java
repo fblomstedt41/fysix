@@ -71,8 +71,10 @@ class DataNamesTest {
       assertTrue(english.containsKey(name.getKey()), "no English name for " + name.getValue());
       assertTrue(!english.get(name.getKey()).isBlank(), name.getValue());
     }
-    assertEquals(
-        shipped.keySet(), new java.util.TreeSet<>(english.keySet()), "names of nothing shipped");
+    // The missions', campaigns' and levels' other words are MissionsInEnglishTest's.
+    java.util.Set<String> names = new java.util.TreeSet<>(english.keySet());
+    names.removeIf(key -> !key.matches("(levels|rules)\\.[A-Za-z0-9]+"));
+    assertEquals(shipped.keySet(), names, "names of nothing shipped");
     // In Swedish the files' own names are shown: there is no file of Swedish names.
     assertTrue(Files.notExists(ASSETS.resolve("text/names/sv.json")));
   }

@@ -113,13 +113,15 @@ class TextWalkTest {
   private static final Map<String, String> KEYS = keys();
 
   private static Map<String, String> keys() {
-    String path = "text/sv.json";
     Map<String, String> keys = new LinkedHashMap<>();
-    for (String key :
-        Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path)
-            .texts()
-            .keySet()) {
-      keys.put(key.toLowerCase(Locale.ROOT), key);
+    // The interface's keys, and the English names' (FX_R16.09, docs/adr/0103).
+    for (String path : List.of("text/sv.json", "text/names/en.json")) {
+      for (String key :
+          Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path)
+              .texts()
+              .keySet()) {
+        keys.put(key.toLowerCase(Locale.ROOT), key);
+      }
     }
     return keys;
   }
@@ -129,6 +131,62 @@ class TextWalkTest {
     Map<String, byte[]> all = new LinkedHashMap<>(MARKED);
     all.putAll(others);
     return all;
+  }
+
+  /** The file of English names, each text replaced by its mark (FX_R16.09, docs/adr/0103). */
+  private static byte[] markedNames() {
+    String path = "text/names/en.json";
+    Map<String, String> texts =
+        Formats.readTexts(new ByteArrayInputStream(ClientFixtures.asset(path)), path).texts();
+    StringBuilder json = new StringBuilder("{ \"formatVersion\" : 1, \"texts\" : {");
+    String separator = " ";
+    for (String key : texts.keySet()) {
+      json.append(separator).append('"').append(key).append("\" : \"⟦en:").append(key);
+      json.append("⟧\"");
+      separator = ", ";
+    }
+    return json.append(" } }").toString().getBytes(StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void inEnglishTheShippedMissionsCampaignAndLevelsTakeTheirWordsFromTheFileOfNames() {
+    Seen seen = new Seen("en");
+    Map<String, byte[]> files = new LinkedHashMap<>(GameSessionTest.shipped());
+    files.put("text/names/en.json", markedNames());
+    GameSessionTest.Game game = game(files, "en", new MemoryHome());
+    // The duel's setup, under it the first level's description.
+    game.press("Enter");
+    seen.menu(game.menu());
+    // The mode Mission: the first mission's row and briefing, its campaign beside the rows.
+    game.select(seen.mark("setup.mode"));
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    seen.menu(game.menu());
+    game.select(seen.mark("setup.start"));
+    game.press("Enter");
+    game.session.frame(60);
+    seen.menu(game.menu());
+    // Played: its goal and its first text in the display.
+    game.press("Enter");
+    for (int f = 0; f < 10 * 60; f++) {
+      game.session.frame(FRAME);
+      if (f % 15 == 0) {
+        seen.display(game.session.panes(1280, 720));
+      }
+    }
+    for (String key :
+        List.of(
+            "levels.tvillingarna.description",
+            "missions.ovningen.name",
+            "missions.ovningen.briefing",
+            "campaigns.stjarnvagen.name",
+            "campaigns.stjarnvagen.description",
+            "missions.ovningen.goals.vrid",
+            "missions.ovningen.texts.vrid")) {
+      assertTrue(seen.keys.contains(key), key + " not reached: " + seen.keys);
+    }
   }
 
   /** What one walk saw. */
@@ -285,6 +343,20 @@ class TextWalkTest {
         home);
   }
 
+  /** Presses and lets go a button of gamepad 1, a frame each. */
+  private static void padPress(
+      GameSessionTest.Game game, net.force2dev.fysix2.clientcore.api.PadControl button) {
+    game.session
+        .input()
+        .gamepad(
+            1,
+            new net.force2dev.fysix2.clientcore.api.GamepadState(
+                0f, 0f, 0f, 0f, java.util.EnumSet.of(button)));
+    game.session.frame(FRAME);
+    game.session.input().gamepad(1, net.force2dev.fysix2.clientcore.api.GamepadState.IDLE);
+    game.session.frame(FRAME);
+  }
+
   /** Plays until the menu comes back, looking at the display four times a second. */
   private static void playWatching(GameSessionTest.Game game, Seen seen, double seconds) {
     for (int f = 0; f < seconds * 60 && game.menu() == null; f++) {
@@ -335,6 +407,11 @@ class TextWalkTest {
     menus.press("Right");
     seen.menu(menus.menu());
     menus.press("Left");
+    // A window as large as the screen (docs/adr/0133).
+    menus.select(seen.mark("settings.windowSize"));
+    menus.press("Left");
+    seen.menu(menus.menu());
+    menus.press("Right");
     menus.select(seen.mark("controls.title").replace("⟧", "⟧ 1"));
     menus.press("Enter");
     seen.menu(menus.menu());
@@ -353,6 +430,17 @@ class TextWalkTest {
     seen.menu(menus.menu());
     menus.select(seen.mark("controls.steering"));
     menus.press("Right");
+    seen.menu(menus.menu());
+    // Player 3's gamepad takes a new button for fire, and refuses it for the second weapon
+    // (docs/adr/0133).
+    menus.select(seen.mark("action.fire"));
+    menus.press("Enter");
+    seen.menu(menus.menu());
+    padPress(menus, net.force2dev.fysix2.clientcore.api.PadControl.Y);
+    seen.menu(menus.menu());
+    menus.select(seen.mark("action.secondary"));
+    menus.press("Enter");
+    padPress(menus, net.force2dev.fysix2.clientcore.api.PadControl.Y);
     seen.menu(menus.menu());
     menus.press("Escape");
     menus.select(seen.mark("keyTest.title"));
@@ -1185,12 +1273,14 @@ class TextWalkTest {
           List.of(
               // Start leaves the key tester, so the tester never shows it held; no action has it.
               "pad.start",
+              // No shipped level has a door, so no map's legend names one:
+              // RadarAndMapLookTest.aLevelWithADoorHasTheDoorInTheLegendAsALine.
+              "map.door",
               // The help lines for a gamepad (docs/adr/0103): HelpLinesTest, in both languages;
               // the walk steers the menus with keys.
               "help.briefing.pad",
               "help.change.pad",
               "help.choose.pad",
-              "help.controls.pad",
               "help.failed.pad",
               "help.pause.pad",
               // The walk's key tester holds a gamepad's button, so its help is the gamepad's.

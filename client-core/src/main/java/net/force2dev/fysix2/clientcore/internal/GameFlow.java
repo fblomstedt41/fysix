@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.Glow;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
@@ -15,6 +16,7 @@ import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.PadControl;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
@@ -121,6 +123,12 @@ public final class GameFlow {
    */
   private DuelSetup ownSetup;
 
+  /** The duel of bots behind the main menu (FX_R16.13, docs/adr/0133); null without data. */
+  private final MenuDemo demo;
+
+  /** Whether the main menu has been drawn since it was shown: the demo waits for it. */
+  private boolean menuDrawn;
+
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
 
@@ -221,6 +229,7 @@ public final class GameFlow {
       loadOwnShips(data, environment);
     }
     this.setup = data == null ? null : makeSetup(data);
+    this.demo = data == null ? null : new MenuDemo(data, shippedOf(data, "duel"));
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.progress = data == null ? null : new Progress(environment.home(), environment.logger());
@@ -249,7 +258,7 @@ public final class GameFlow {
   }
 
   /** The setup of a match, offering the game's levels and then the player's own. */
-  private static DuelSetup makeSetup(GameData data) {
+  static DuelSetup makeSetup(GameData data) {
     DuelSetup made =
         new DuelSetup(
             data.levelNames("duel"),
@@ -290,6 +299,22 @@ public final class GameFlow {
   /** The interface's words in the language of the settings in force (FX_R16.09). */
   private Texts texts() {
     return languages.get(settings.language());
+  }
+
+  /** A shipped mission with its words in the language in force (FX_R16.09, docs/adr/0103). */
+  private MissionDef mission(int index) {
+    return MissionWords.in(
+        data.missions.get(index),
+        MissionWords.key("missions", data.missionPaths.get(index)),
+        texts());
+  }
+
+  /** A shipped campaign's word in the language in force: its name or its description. */
+  private String campaignWord(net.force2dev.fysix2.format.api.CampaignDef campaign, String word) {
+    String key =
+        MissionWords.key("campaigns", GameData.CAMPAIGNS.get(data.campaigns.indexOf(campaign)));
+    return texts()
+        .named(key + "." + word, word.equals("name") ? campaign.name() : campaign.description());
   }
 
   /** The texts of each language, knowing the keys of the shipped levels' and rule sets' names. */
@@ -382,6 +407,7 @@ public final class GameFlow {
   }
 
   private void go(State next) {
+    stopDemo();
     if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
@@ -406,6 +432,15 @@ public final class GameFlow {
     if (audio != null && state != State.MATCH) {
       // Outside a match the interface's sounds end too, and give their voices back.
       audio.pass(seconds);
+    }
+    if (demo != null) {
+      // A duel of bots behind the main menu once the menu is drawn, so that the menu comes first;
+      // with fewer flashes the menu stays still (FX_R16.13, docs/adr/0133).
+      if (state == State.MAIN && menuDrawn && !settings.fewerFlashes()) {
+        demo.frame(seconds, settings, environment.build(), texts());
+      } else {
+        demo.stop();
+      }
     }
     if (state == State.EDITOR) {
       // The editor takes its keys and the mouse from the window; the menus' keys wait.
@@ -476,8 +511,8 @@ public final class GameFlow {
             match.mission == null
                 ? ""
                 : match.view().mission().won()
-                    ? match.mission.summaryWon()
-                    : match.mission.summaryLost());
+                    ? match.shownMission.summaryWon()
+                    : match.shownMission.summaryLost());
         if (match.recorded()) {
           environment.recordings().accept(match.recording());
         }
@@ -596,12 +631,17 @@ public final class GameFlow {
 
   private void applyControls(SettingsDef changed) {
     settings = changed;
-    input = new InputMapper(settings, input.padInUse());
+    InputMapper before = input;
+    input = new InputMapper(settings, before.padInUse());
+    // A button or the stick held through the change is not pressed anew (docs/adr/0133).
+    input.holdPads(before);
   }
 
   private void choose(int row) {
     switch (state) {
       case MAIN -> {
+        // Any item chosen stops the duel behind the menu, the lab's and the way out's too.
+        stopDemo();
         switch (row) {
           case 0 -> {
             setup.offer(profileNames());
@@ -707,7 +747,7 @@ public final class GameFlow {
           series = new Series(setup.winsNeeded());
           if (setup.mission()) {
             // A mission's briefing comes first, typed out on the board (FX_R10.07).
-            board.show(data.missions.get(setup.level).briefing());
+            board.show(mission(setup.level).briefing());
             go(State.BRIEFING);
           } else {
             try {
@@ -767,7 +807,7 @@ public final class GameFlow {
           setup.level = after;
           series = new Series(setup.winsNeeded());
           match = null;
-          board.show(data.missions.get(setup.level).briefing());
+          board.show(mission(setup.level).briefing());
           go(State.BRIEFING);
         }
       }
@@ -799,6 +839,28 @@ public final class GameFlow {
       case FAILED -> quit = true;
       default -> {}
     }
+  }
+
+  /**
+   * Stops the duel behind the main menu; it plays again, on the next level, once the main menu is
+   * drawn anew.
+   */
+  private void stopDemo() {
+    if (demo != null) {
+      demo.stop();
+    }
+    menuDrawn = false;
+  }
+
+  /**
+   * The panes of the duel of bots behind the main menu (FX_R16.13, docs/adr/0133).
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the panes, the world only; empty when none is played
+   */
+  public List<GamePane> demoPanes(int width, int height) {
+    return demo == null || state != State.MAIN ? List.of() : demo.panes(width, height);
   }
 
   private void back() {
@@ -1231,7 +1293,7 @@ public final class GameFlow {
   private String missionNames(List<String> paths) {
     List<String> names = new ArrayList<>();
     for (String path : paths) {
-      names.add(data.missions.get(data.missionPaths.indexOf(path)).name());
+      names.add(mission(data.missionPaths.indexOf(path)).name());
     }
     return String.join(", ", names);
   }
@@ -1243,7 +1305,7 @@ public final class GameFlow {
   private List<MenuRow> missionRows(Texts texts) {
     List<MenuRow> rows = new ArrayList<>(setup.rows(texts));
     MenuRow row = rows.get(1);
-    String name = data.missions.get(setup.level).name();
+    String name = mission(setup.level).name();
     int stars = progress.stars(progressPlayer(), data.missionPaths.get(setup.level));
     int of = data.missions.get(setup.level).stars().size();
     // The name is cut before the lock or the stars are, so that they are in view whatever its
@@ -1301,7 +1363,7 @@ public final class GameFlow {
     int at = 0;
     for (int m = 0; m < campaign.missions().size(); m++) {
       String path = campaign.missions().get(m).mission();
-      var mission = data.missions.get(data.missionPaths.indexOf(path));
+      var mission = mission(data.missionPaths.indexOf(path));
       List<String> missing = progress.stillToWin(campaign, player, path);
       String line =
           missing.isEmpty()
@@ -1330,8 +1392,8 @@ public final class GameFlow {
         new ArrayList<>(
             CampaignList.lines(
                 texts,
-                texts.format("campaign.title", campaign.name()),
-                campaign.description(),
+                texts.format("campaign.title", campaignWord(campaign, "name")),
+                campaignWord(campaign, "description"),
                 lines,
                 at,
                 room - limits.size(),
@@ -1469,7 +1531,18 @@ public final class GameFlow {
   /** Which player's keys the profile's page offers to take, 0 to 3. */
   private int keysFrom;
 
+  /** The gamepad of the player whose controls are shown, 1 to 4, or 0 for the keyboard. */
+  private int controlsPad() {
+    String device = settings.players().get(controlsPlayer).device();
+    return device.startsWith("gamepad") ? Integer.parseInt(device.substring(7)) : 0;
+  }
+
   private void rebind() {
+    int pad = controlsPad();
+    if (pad > 0) {
+      rebindPad(pad);
+      return;
+    }
     String key = input.takeKeyPress();
     if (key == null) {
       return;
@@ -1484,6 +1557,32 @@ public final class GameFlow {
         applyControls(changed);
         message =
             texts().format("rebind.done", texts().get(SettingsEditor.actionKey(rebinding)), key);
+      }
+    }
+    state = State.CONTROLS;
+    input.clearPresses();
+  }
+
+  /**
+   * Takes the next button of the player's gamepad for the action being changed (FX_R02.05,
+   * docs/adr/0133), as {@link #rebind()} takes the next key; Start or Escape cancels.
+   */
+  private void rebindPad(int pad) {
+    if (input.takeMenuPress(MenuKey.BACK)) {
+      message = "";
+    } else {
+      PadControl button = input.takePadPress(pad);
+      if (button == null) {
+        return;
+      }
+      String name = texts().get(SettingsEditor.padKey(button));
+      SettingsDef changed = SettingsEditor.bindPad(settings, controlsPlayer, rebinding, button);
+      if (changed == null) {
+        message = texts().format("rebind.padTaken", name);
+      } else {
+        applyControls(changed);
+        message =
+            texts().format("rebind.done", texts().get(SettingsEditor.actionKey(rebinding)), name);
       }
     }
     state = State.CONTROLS;
@@ -1576,7 +1675,7 @@ public final class GameFlow {
         List<MenuRow> rows = new ArrayList<>();
         for (int after : afterResults()) {
           // A mission to go on to is named on its row.
-          String value = after >= 0 ? data.missions.get(after).name() : "";
+          String value = after >= 0 ? mission(after).name() : "";
           rows.add(new MenuRow(texts.get(resultRow(after)), value, true));
         }
         yield rows;
@@ -1924,18 +2023,28 @@ public final class GameFlow {
   }
 
   /**
-   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), and under a
-   * menu shown over a match, the pause or the results, a backdrop round its text (FX_R16.20,
-   * docs/adr/0103).
+   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), or, while
+   * the duel of bots plays behind it, a dimming of the whole window (docs/adr/0133); and under a
+   * menu shown over a match, the pause or the results, or over that duel, a backdrop round its text
+   * (FX_R16.20, docs/adr/0103).
    *
    * @param width the window's width in pixels
    * @param height the window's height in pixels
    * @return the shapes, in the window's pixels
    */
   public DrawList menuArt(int width, int height) {
-    DrawList art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    boolean behind = state == State.MAIN && demo != null && demo.playing();
+    DrawList art;
+    if (behind) {
+      // The duel behind the menu takes the line art's place, dimmed under the menu so that the
+      // menu stands out over it (docs/adr/0133).
+      art = new DrawList();
+      art.add(new DrawList.Panel(0, 0, width, height, Palette.BACKGROUND, MenuDemo.DIM));
+    } else {
+      art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    }
     InterfaceDrawing drawing = menuDrawing(width, height);
-    if (match != null && drawing != null) {
+    if ((match != null || behind) && drawing != null) {
       art.add(
           Backdrops.menu(drawing, ScreenLayout.scale(height, settings().textScale()), backdrop));
     }
@@ -1952,6 +2061,9 @@ public final class GameFlow {
    */
   public InterfaceDrawing menuDrawing(int width, int height) {
     MenuScreen menu = menu(width, height);
+    if (state == State.MAIN && menu != null) {
+      menuDrawn = true;
+    }
     return menu == null
         ? null
         : MenuLook.draw(menu, width, height, settings().textScale(), preview(menu));
@@ -2063,7 +2175,9 @@ public final class GameFlow {
               rows,
               selected,
               List.of(
-                  texts.format("rebind.prompt", texts.get(SettingsEditor.actionKey(rebinding)))),
+                  texts.format(
+                      controlsPad() > 0 ? "rebind.padPrompt" : "rebind.prompt",
+                      texts.get(SettingsEditor.actionKey(rebinding)))),
               "");
       case KEY_TEST ->
           new MenuScreen(
@@ -2153,7 +2267,7 @@ public final class GameFlow {
       case BRIEFING ->
           // The briefing, typed out on the board as it is read (FX_R10.07).
           new MenuScreen(
-              texts.format("briefing.title", data.missions.get(setup.level).name()),
+              texts.format("briefing.title", mission(setup.level).name()),
               rows,
               selected,
               wrap(board.visible(), DESCRIPTION_WIDTH),
@@ -2237,7 +2351,7 @@ public final class GameFlow {
   private List<String> setupLines(double room) {
     if (setup.mission()) {
       // A mission is told by its briefing; its campaign stands beside the rows.
-      List<String> lines = new ArrayList<>(evenly(data.missions.get(setup.level).briefing(), room));
+      List<String> lines = new ArrayList<>(evenly(mission(setup.level).briefing(), room));
       lines.add(message);
       return lines;
     }
@@ -2265,9 +2379,14 @@ public final class GameFlow {
 
   /** The description of the level chosen in the setup of a mode that is not a mission. */
   private String levelDescription() {
-    return data.levels
-        .get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level))
-        .description();
+    int index = data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level);
+    String own = data.levels.get(index).description();
+    // A shipped level's description in the language in force; a level of the player's own is
+    // told by its own (FX_R16.09, docs/adr/0103).
+    return index < GameData.LEVELS.size()
+        ? texts()
+            .named(MissionWords.key("levels", data.levelPaths.get(index)) + ".description", own)
+        : own;
   }
 
   /**
@@ -2456,7 +2575,7 @@ public final class GameFlow {
       // A mission: won or lost (FX_R10.03).
       return texts.format(
           match.view().mission().won() ? "results.missionWon" : "results.missionLost",
-          match.mission.name());
+          match.shownMission.name());
     }
     TeamStatus teams = match.view().teams();
     if (teams.on()) {
@@ -2687,7 +2806,7 @@ public final class GameFlow {
                     case FAILED -> "hud.goalFailed";
                     case PENDING -> "hud.goal";
                   },
-                  match.mission.goals().get(g).text()));
+                  match.shownMission.goals().get(g).text()));
         }
       }
     }

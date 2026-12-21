@@ -34,6 +34,34 @@ public final class ScreenLayout {
    */
   public static final int EDITOR_PANEL_WIDTH = 400;
 
+  /**
+   * The largest size the editor's panel draws its text at (FX_R16.15): at a larger text size of the
+   * settings the panel would leave the canvas too little of the smallest window.
+   */
+  public static final double EDITOR_MOST_SCALE = 1.5;
+
+  /**
+   * How large the editor's panel draws its text at a text size of the settings: the size, up to
+   * {@link #EDITOR_MOST_SCALE}.
+   *
+   * @param textScale the player's text size, 1 for the standard size
+   * @return the panel's text size
+   */
+  public static double editorScale(double textScale) {
+    return Math.min(textScale, EDITOR_MOST_SCALE);
+  }
+
+  /**
+   * The width of the editor's panel at a text size of the settings: {@link #EDITOR_PANEL_WIDTH}
+   * grown with the panel's text, so that its rows fit as they do at the standard size.
+   *
+   * @param textScale the player's text size, 1 for the standard size
+   * @return the width in pixels
+   */
+  public static int editorPanelWidth(double textScale) {
+    return (int) Math.round(EDITOR_PANEL_WIDTH * editorScale(textScale));
+  }
+
   private ScreenLayout() {}
 
   /**
@@ -431,5 +459,27 @@ public final class ScreenLayout {
     public int lines() {
       return Math.max(0, (int) Math.floor((height - 2 * MARGIN * scale) / lineHeight()));
     }
+  }
+
+  /**
+   * The window's width and height for the size the player chose (FX_R16.06, docs/adr/0133): the
+   * size as it is written, width by height, or the screen's whole size for {@code "screen"}; never
+   * larger than the screen and never smaller than the smallest window the interface is laid out
+   * for, {@link #SMALLEST_WIDTH} by {@link #SMALLEST_HEIGHT}.
+   *
+   * @param choice one of {@code SettingsDef.WINDOW_SIZES}
+   * @param screenWidth the screen's width, in the same units as the window's
+   * @param screenHeight the screen's height
+   * @return the width and the height, in that order
+   */
+  public static int[] windowSize(String choice, int screenWidth, int screenHeight) {
+    int width = screenWidth;
+    int height = screenHeight;
+    int by = choice.indexOf('x');
+    if (by > 0) {
+      width = Math.min(width, Integer.parseInt(choice.substring(0, by)));
+      height = Math.min(height, Integer.parseInt(choice.substring(by + 1)));
+    }
+    return new int[] {Math.max(SMALLEST_WIDTH, width), Math.max(SMALLEST_HEIGHT, height)};
   }
 }

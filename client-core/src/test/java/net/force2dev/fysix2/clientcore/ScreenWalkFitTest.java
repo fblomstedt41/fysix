@@ -275,12 +275,14 @@ class ScreenWalkFitTest {
       walk.game.press("Right");
     }
     walk.select("setup.missionRow");
+    // Its name in the language walked (FX_R16.09).
+    String name = walk.language.equals("en") ? "The Escape" : "Flykten";
     for (int i = 0;
-        i < 20 && !walk.game.value(walk.text("setup.missionRow")).startsWith("Flykten");
+        i < 20 && !walk.game.value(walk.text("setup.missionRow")).startsWith(name);
         i++) {
       walk.game.press("Right");
     }
-    assertTrue(walk.game.value(walk.text("setup.missionRow")).startsWith("Flykten"));
+    assertTrue(walk.game.value(walk.text("setup.missionRow")).startsWith(name));
     walk.look("Flykten's setup");
     walk.open("setup.start");
     walk.look("Flykten's briefing");
@@ -294,6 +296,51 @@ class ScreenWalkFitTest {
       walk.game.session.frame(GameSessionTest.FRAME);
     }
     walk.look("Flykten's results");
+  }
+
+  /**
+   * Every shipped mission's setup and its briefing typed out whole, every mission open, in the
+   * language walked (FX_R16.09).
+   */
+  private static void walkEveryBriefing(Walk walk) {
+    walk.open("main.play");
+    walk.select("setup.mode");
+    for (int i = 0;
+        i < 10 && !walk.game.value(walk.text("setup.mode")).equals(walk.text("setup.mission"));
+        i++) {
+      walk.game.press("Right");
+    }
+    walk.select("setup.missionRow");
+    java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+    while (seen.add(walk.game.value(walk.text("setup.missionRow")))) {
+      String name = walk.game.value(walk.text("setup.missionRow"));
+      walk.look(name + "'s setup");
+      walk.open("setup.start");
+      // The board types the briefing out; a minute types the longest whole.
+      walk.game.session.frame(60);
+      walk.look(name + "'s briefing");
+      walk.game.press("Escape");
+      walk.select("setup.missionRow");
+      walk.game.press("Right");
+    }
+    assertEquals(13, seen.size(), "the shipped missions: " + seen);
+  }
+
+  @Test
+  @org.junit.jupiter.api.Tag("slow")
+  @Krav({"FX_R16.18", "FX_R16.09"})
+  void everyShippedMissionsBriefingFitsTheSmallestWindowInBothLanguagesAtEveryTextSize() {
+    List<String> faults = new ArrayList<>();
+    for (String language : List.of("sv", "en")) {
+      for (double size : SIZES) {
+        MemoryHome open = new MemoryHome();
+        open.files.put("framsteg.json", allOpen());
+        Walk walk = new Walk(language, size, GameSessionTest.shipped(), open);
+        walkEveryBriefing(walk);
+        faults.addAll(walk.faults);
+      }
+    }
+    assertEquals(List.of(), faults, faults.size() + " faults");
   }
 
   @Test
