@@ -1,181 +1,167 @@
 # Fysix 2
 
-Ett 2D-spel där man flyger ett skepp med rotation och dragkraft bland planeter, månar och väggar, och där gravitationen är huvudmekaniken: den drar, slungar, skyddar och står i vägen. Upp till fyra spelare vid samma dator, mot varandra eller mot botar. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
+*[Svenska](README.sv.md)*
 
-**Läge:** release 1.0.0 är en releasekandidat. Den väntar på beställarens spelpass och underskrift i releasegrinden, `docs/release/1.0/grindrapport.md`. Därefter sätts taggen `v1.0.0`.
+A 2D game where you fly a ship by rotation and thrust among planets, moons and walls, and where gravity is the main mechanic: it pulls, slings, shields and gets in the way. Up to four players at one computer, against each other or against bots. Written in Java 21 with libGDX. The successor to Fysix from 2007–2010.
 
-<!-- INTEGRATÖREN: skriv releasens slutliga läge på raden nedan (grindens utfall, underskriften, taggen v1.0.0, zip-filens SHA-256). -->
-**Releasens slutliga läge:** _fylls i vid releasegrinden._
+**Status:** release 1.0.0 is a release candidate. It is waiting for the customer's play session and sign-off at the release gate, `docs/release/1.0/grindrapport.md`. After that, the tag `v1.0.0` is set.
 
-## Bilder
+<!-- INTEGRATOR: write the release's final state on the line below (the gate's outcome, the sign-off, the tag v1.0.0, the zip's SHA-256). -->
+**Final state of the release:** _filled in at the release gate._
 
-Bilderna ritas av spelets egen ritkedja, i de bildtester som varje bygge jämför mot (`client-gdx`). Texterna är på svenska, spelets förval; engelska väljs i inställningarna.
+## Screenshots
 
 <table>
-<tr><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-menu.png" alt="Huvudmenyn"><br><sub>Huvudmenyn</sub></td><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-setup.png" alt="Uppställningen: läge, bana, regler och spelare"><br><sub>Uppställningen: läge, bana, regler och spelare</sub></td></tr>
-<tr><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-battle.png" alt="Lagspelet Strid: rött mot blått, med radarn nederst"><br><sub>Lagspelet Strid: rött mot blått, med radarn nederst</sub></td><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-mother-combat.png" alt="Ett moderskepp med delar som slås ut var för sig"><br><sub>Ett moderskepp med delar som slås ut var för sig</sub></td></tr>
-<tr><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-waves.png" alt="Läget Vågor: håll ut mot datorns skepp"><br><sub>Läget Vågor: håll ut mot datorns skepp</sub></td><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/game-flag.png" alt="Erövra flaggan, ett av fem lagspel"><br><sub>Erövra flaggan, ett av fem lagspel</sub></td></tr>
-<tr><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/editor.png" alt="Editorn: banor, uppdrag, kampanjer och skeppsklasser"><br><sub>Editorn: banor, uppdrag, kampanjer och skeppsklasser</sub></td><td width="50%"><img src="client-gdx/src/test/resources/golden/macos-aarch64/lab-screen.png" alt="Flyglabbet med avstämningsvärdena på en panel"><br><sub>Flyglabbet med avstämningsvärdena på en panel</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/game-menu.png" alt="The main menu"><br><sub>The main menu</sub></td><td width="50%"><img src="docs/images/game-setup.png" alt="Setting up a duel: mode, level, rules and players, with a picture of the level"><br><sub>Setting up a duel: mode, level, rules and players, with a picture of the level</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/game-battle.png" alt="Battle, a team mode: red against blue, with the radar at the bottom"><br><sub>Battle, a team mode: red against blue, with the radar at the bottom</sub></td><td width="50%"><img src="docs/images/game-mother-combat.png" alt="A mother ship, whose core, engine, turrets and hangar are knocked out one by one"><br><sub>A mother ship, whose core, engine, turrets and hangar are knocked out one by one</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/game-waves.png" alt="Waves: hold out against the computer's ships"><br><sub>Waves: hold out against the computer's ships</sub></td><td width="50%"><img src="docs/images/game-flag.png" alt="Capture the Flag, one of five team modes"><br><sub>Capture the Flag, one of five team modes</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/game-campaign.png" alt="The campaign Star Road: thirteen missions, each unlocked by the one before"><br><sub>The campaign Star Road: thirteen missions, each unlocked by the one before</sub></td><td width="50%"><img src="docs/images/game-tutorial.png" alt="Training, the first mission: learning to fly one step at a time"><br><sub>Training, the first mission: learning to fly one step at a time</sub></td></tr>
+<tr><td width="50%"><img src="docs/images/editor.png" alt="The editor, here on the level The Twins"><br><sub>The editor, here on the level The Twins</sub></td><td width="50%"><img src="docs/images/lab-screen.png" alt="The flight lab, with the physics values on a panel you can change as you fly"><br><sub>The flight lab, with the physics values on a panel you can change as you fly</sub></td></tr>
 </table>
 
-## Spelet i korthet
+The screenshots are drawn by the game's own rendering pipeline, the same one the image tests check on every full build, with English chosen in the settings. The game starts in Swedish; English is one setting away.
 
-- **Flyga:** rotation och dragkraft under tröghet, gravitation från planeter och månar i banor, slungning runt kroppar, landning och tankning på plattor, ett mjukt fartak som inte bromsar en slungning.
-- **Duell och lopp:** för en till fyra, med fem duellbanor, två av dem grottor, och fem loppbanor med portar, bästa tider och en skugga av det bästa varvet.
-- **Vågor:** håll ut mot datorns drönare, jaktskepp, bombare och minläggare.
-- **Lagspel:** Strid, Erövra flaggan, Samlarkamp, Boll och Håll zonen för två till sexton skepp, med namngivna botar på lediga platser och moderskepp som två kan flyga ihop.
-- **Kampanjen Stjärnvägen:** tretton uppdrag med mål, händelser och upp till tre stjärnor, med övningsuppdraget först.
-- **Skeppsklasser och vapen:** Scout, Fighter, Bomber och Defender; kanon, spridare, raket, målsökande robot, laser, bomb och minor; hopp, sköldpuls, efterbrännare och broms.
-- **Turnering, profiler och ranglista.**
-- **Editorn:** egna banor, uppdrag, kampanjer och skeppsklasser, med provspel.
-- **Flyglabbet:** flyg fritt och ändra fysikens värden medan du flyger.
-- **Inställningar:** ljud, bild och fönsterstorlek, kamera, textstorlek, färgseende, färre blixtar, svenska eller engelska, och varje tangent och handkontrollsknapp för varje spelare.
+## The game in short
 
-Vad som är visat och hur står längre ned. Hur spelet känns, låter och om det är roligt avgörs av en människa som spelar: det är beställarens spelpass i releasegrinden (`docs/release/1.0/spelpass.md`).
+- **Flying:** rotation and thrust with inertia, gravity from planets and moons in orbits, slingshots around bodies, landing and refuelling on pads, and a soft speed cap that does not brake a slingshot.
+- **Duel and race:** for one to four players, on five duel levels (two of them caves) and five race levels with gates, best times and a ghost of the best lap.
+- **Waves:** hold out against the computer's drones, fighters, bombers and minelayers.
+- **Team modes:** Battle, Capture the Flag, Collector, Ball and Hold the Zone, for two to sixteen ships. Named bots fill empty seats, and two players can fly a mother ship together.
+- **The campaign Star Road:** thirteen missions with goals, events and up to three stars, starting with Training.
+- **Ship classes and weapons:** Scout, Fighter, Bomber and Defender; cannon, spreader, rocket, homing missile, laser, bomb and mines; jump, shield pulse, afterburner and brake.
+- **Tournaments, profiles and a ranking list.**
+- **The editor:** your own levels, missions, campaigns and ship classes, with test play.
+- **The flight lab:** fly freely and change the physics values while you fly.
+- **Settings:** sound, picture and window size, camera, text size, colour vision, fewer flashes, Swedish or English, and every key and gamepad button for every player.
 
-## Ladda ner och spela
+What has been shown, and how, is listed further down. How the game feels and sounds, and whether it is fun, is for a person playing it to judge: that is the customer's play session at the release gate (`docs/release/1.0/spelpass.md`).
 
-Release 1.0 är ett paket för **macOS på Apple silicon** (M1 eller senare), `Fysix2-1.0.0-macos-arm64.zip`, med spelet och dess egen Java, en handbok på svenska och engelska, licenserna och versionsanteckningarna. Packa upp den och dubbelklicka på `Fysix2.app`. Paketet är signerat ad hoc men inte notariserat, så macOS stoppar det första gången: välj **Systeminställningar → Integritet och säkerhet → Öppna ändå**. Handboken: `docs/handbok/handbok.md` (svenska), `docs/handbok/handbook.md` (engelska). Kända begränsningar: `docs/release/1.0/versionsanteckningar.md`.
+## Download and play
 
-Inte i 1.0, på beställarens beslut 2026-12-21: spel över nätverk (W10) och versioner för Windows och Linux. Ingen handkontroll är prövad med riktig hårdvara.
+Release 1.0 is a package for **macOS on Apple silicon** (M1 or later), `Fysix2-1.0.0-macos-arm64.zip`. It holds the game with its own Java, a handbook in Swedish and English, the licences and the release notes. Unzip it and double-click `Fysix2.app`.
 
-Spelets kod och innehåll: © 2026 Fysix 2, alla rättigheter förbehållna (`LICENSE`). Tredjepartsdelarna har sina egna licenser, i `desktop/licenses/`.
+The package is signed ad hoc but not notarised, so macOS stops it the first time. To open it, choose **System Settings → Privacy & Security → Open Anyway**.
 
-## Bygga och köra
+- Handbook: `docs/handbok/handbook.md` (English), `docs/handbok/handbok.md` (Swedish).
+- Known limitations: `docs/release/1.0/versionsanteckningar.md`.
 
-Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Java 21 för själva bygget hämtas automatiskt om den saknas.
+Not in 1.0, by the customer's decision of 2026-12-21: network play (wave W10) and versions for Windows and Linux. No gamepad has been tried with real hardware.
+
+The game's code and content: © 2026 Fysix 2, all rights reserved (`LICENSE`). The third-party parts have their own licences, in `desktop/licenses/`.
+
+## Build and run
+
+You need a Java installation that Gradle can start with (tried with Java 24). Java 21 for the build itself is downloaded if it is missing.
 
 ```
-./gradlew run            starta spelet. Menyerna: pilarna, Enter, Esc. I duellen flyger
-                         spelare 1 med pilarna, punkt skjuter, minus fäller bomb, komma är
-                         efterbrännare; spelare 2 med W A S D, vänster Shift skjuter, R fäller
-                         bomb, Q efterbrännare. (På ett svenskt tangentbord kan minus ligga på
-                         tangenten märkt +; det är inte prövat.)
-                         Esc pausar. Tangenterna går att ändra under Inställningar.
-                         Flyglabbet nås från huvudmenyn: pilar, Z/X zoomar, H flyghjälp,
-                         1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
-                         Esc tillbaka till menyn. Varje flygning sparas i flygningar/
-                         (från paketet i ~/.fysix2/flygningar/, med loggen i ~/.fysix2/logs/)
-./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
-./gradlew :desktop:appImage      bygg spelet med egen Java för det här systemet i
-                         desktop/build/package/image (på macOS Fysix2.app); osignerat
-./gradlew :desktop:packageCheck  starta paketet och kontrollera att huvudmenyn nås inom 5 s
-                         utan loggade fel; rapport i build/package-check/report.md (vaken skärm)
-./gradlew :desktop:releaseZip    gör releasen: desktop/build/release/Fysix2-1.0.0-macos-arm64.zip
-                         med paketet, handboken, licenserna och versionsanteckningarna, och
-                         dess SHA-256 bredvid; packar upp den och startar spelet ur den (vaken skärm)
-./gradlew :desktop:frameTime     mät bildtiden i stressbanan (FX_R19.01) i 1920 × 1080 en minut;
-                         rapport i build/frame-time/report.md (vaken skärm, inget annat igång)
-./gradlew soak           1 000 botmatcher; rapport i build/soak/rapport.md
-./gradlew sounds         gör ljudfilerna ur parameterfilerna i assets/sounds/
-./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav
-./gradlew check          quick + långsamma tester + bildtester (kräver vaken skärm)
-./gradlew spotlessApply  formatera koden
-./gradlew kravGenerate   uppdatera kravmatrisen och tabellerna i kravspecifikationen
-tools/hooks/install.sh   slå på commit-krokarna (en gång efter kloning)
-tools/hooks/test-hooks.sh  visa att krokarna avvisar det de ska
+./gradlew run            start the game. Menus: arrow keys, Enter, Esc. In a duel,
+                         player 1 flies with the arrow keys: period fires, minus drops a bomb,
+                         comma is the afterburner. Player 2 flies with W A S D: left Shift
+                         fires, R drops a bomb, Q is the afterburner. Esc pauses.
+                         All keys can be changed under Settings.
+                         The flight lab is on the main menu: arrows fly, Z/X zoom, H flight aid,
+                         1 an object, 2 an explosion, Tab the tuning panel, R restarts,
+                         F full screen, Esc back to the menu. Every flight is recorded in
+                         flygningar/ (from the package in ~/.fysix2/flygningar/, with the log
+                         in ~/.fysix2/logs/)
+./gradlew labb           run the physics lab; report and charts in build/labb/
+./gradlew :desktop:appImage      build the game with its own Java for this system in
+                         desktop/build/package/image (on macOS Fysix2.app); unsigned
+./gradlew :desktop:packageCheck  start the package and check that the main menu is reached
+                         within 5 s with no logged errors; report in
+                         build/package-check/report.md (needs an awake screen)
+./gradlew :desktop:releaseZip    make the release: desktop/build/release/Fysix2-1.0.0-macos-arm64.zip
+                         with the package, the handbook, the licences and the release notes,
+                         and its SHA-256 beside it; unzips it and starts the game from it
+                         (needs an awake screen)
+./gradlew :desktop:frameTime     measure the frame time on the stress level (FX_R19.01) at
+                         1920 × 1080 for a minute; report in build/frame-time/report.md
+                         (awake screen, nothing else running)
+./gradlew soak           1,000 bot matches; report in build/soak/rapport.md
+./gradlew sounds         make the sound files from the parameter files in assets/sounds/
+./gradlew quick          what every commit must pass: format, fast tests, architecture, requirements
+./gradlew check          quick + slow tests + image tests (needs an awake screen)
+./gradlew spotlessApply  format the code
+./gradlew kravGenerate   update the requirement matrix and the tables in the specification
+tools/hooks/install.sh   turn on the commit hooks (once after cloning)
+tools/hooks/test-hooks.sh  show that the hooks reject what they should
 ```
 
-## Hur det är byggt
+## How it was built
 
-Spelet byggdes i vågor, W0 till W9b, mot en kravspecifikation med 416 krav (`docs/krav/krav.yaml`). Varje krav som står som klart har ett test märkt med kravet, och ett krav som bara en människa kan avgöra stängs av beställaren. Varje commit kör formatering, snabba tester, arkitekturregler och kravkontroll; den fulla körningen har 2 203 tester, bildtesterna med. Granskningsagenter (`.claude/agents/`) granskar krav, arkitektur, bilder, flyglabbet och spelproven; de bygger inte. Vid releasekandidaten är 345 krav klara, 42 väntar på releasegrindens mänskliga kontroll eller en sista mätning, 25 är planerade för senare och 4 strukna. Arbetssättet: `docs/how-we-worked.md`.
+The game was built in waves, W0 to W9b, against a specification of 416 requirements (`docs/krav/krav.yaml`). A requirement marked as done has a test tagged with it; one that only a person can judge is closed by the customer. Every commit runs formatting, the fast tests, the architecture rules and a requirement check. At the release candidate the full run had 2,203 tests, image tests included.
 
-## Det här är visat
+Review agents (`.claude/agents/`) review the requirements, the architecture, the images, the flight lab and the play tests; they do not build.
 
-Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md`, `docs/waves/` och `docs/release/1.0/`. Raderna är skrivna våg för våg och rättade där de sade för mycket.
+At the release candidate:
 
-| Våg | Vad | Bevis |
-|---|---|---|
-| W0 | Bygget, kontrollerna vid varje commit och kravspårningen | `./gradlew check`; `tools/hooks/test-hooks.sh` |
-| W0 | Ritkedjan: värld, förvrängning och glöd till en bild i minnet, som sedan presenteras med gränssnittet ritat sist och oförvrängt | Bildtesterna i `client-gdx` (`./gradlew check`) |
-| W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
-| W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
-| W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
-| W1, W4 | Matchslinga i fast takt; inspelning av flyglabbets flygningar och av dueller, som spelas upp till samma slut och vägrar en annan programversion, bana eller data. Programversionen är releaseversionen och den commit bygget gjordes från, till exempel `1.0.0+693c59f25e5f`, och eftertexterna visar den (`docs/adr/0136`) | Testerna i `session`, `client-core` och `desktop` |
-| W1, W5 | Fysiken mätt i 18 uppställda scener mot startvärdena i kapitel 21 (nio sedan W1, fler i varje våg sedan): alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
-| W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
-| W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
-| W1 | Flyglabbet i fönster: flugit av beställaren 2026-11-28 | `docs/waves/W1/grindrapport.md`; hur det kändes är till största delen obesvarat |
-| W2 | Landning, mjukt fartak, banprognos, slungbonus, klämning, sandlådans kommandon | Testerna i `sim`; `./gradlew labb` |
-| W2 | Automatisk zoom, riktningsring, flyghjälp, sandlåda i flyglabbet | Testerna i `client-core`; bildtesterna i `client-gdx` |
-| W2 | Banformat version 2 och avstämningsformat version 2; filer i version 1 läses in och förs över | Testerna i `format` |
-| W3 | Skeppsklasser, vapen, regeluppsättningar (Modern, Klassisk), banformat 3 och inställningar som datafiler. Att spelet använder varje värde i vapnets och skeppsklassens filer är inte visat | Testerna i `format` |
-| W3 | Kanon, skott i gravitationen, sköld, skrov, energi, skada av skott, väggar och krockar, dödliga väggar, återuppståndelse med skydd, liv, duellens slut, efterbrännare, broms | Testerna i `sim` |
-| W3 | Krockar mellan skepp: ett skepp som trycker ett annat flyttar båda, skepp i rad eller i en hög mot en vägg sjunker inte in i varandra, och inget skjuts genom en vägg | Testerna i `sim` (`DamageTest`) |
-| W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
-| W3 | En enkel bot som undvek kroppar och sköt, ersatt i W6 av duellboten nedan; tre duellbanor; 1 000 botmatcher där inget tal blir ogiltigt, inget skepp hamnar i en vägg och varje match slutar senast vid sin tidsgräns | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
-| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare på tangentbord, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från huvudmenyn genom en duell och tillbaka. Att fönstret avslutas när spelaren väljer Avsluta är inte prövat genom fönstret |
-| W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
-| W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
-| W4 | Tryckvågor, explosioner med splitter, motorstrålen, asteroider, bomben, krockar med lösa föremål, och taken för nivå A och B, med en stegtid under 4 ms | Testerna i `sim`; `./gradlew perf` |
-| W4 | Vågornas ringar, explosionernas blixt och rök, skärmskak, sköldmärken, radar och kantpilar. Att åtta ringar böjer bilden samtidigt visar ingen bild | Testerna i `client-core`; bildtesterna i `client-gdx` |
-| W5 | Banans värld: kant (vägg, runtgång, mjuk gräns), motstånd, bränsle, lägen och gravitationens roll; väggmaterial; gravitationspunkter, plattor, zoner och portar. Banformatet vägrar tal som spelet inte kan hålla, och simuleringens kontroll en runtgång eller port som skulle föra ett skepp in i en vägg | Testerna i `format` och `sim` |
-| W5 | Loppet på tid och först i mål, för en till fyra: portar i ordning, ett förstört, torrt eller vilset skepp tillbaka vid senaste porten med tidstillägg, bästa tider per bana och regeluppsättning | Testerna i `sim` och `client-core` |
-| W5 | Utrustning och ammunition väger, och lasten väljs i menyn | Testerna i `sim` och `client-core` |
-| W5 | Spelarens egna filer i hemkatalogen: inställningar, rekord, profiler och egna banor; en trasig fil flyttas undan eller nämns, och spelet startar ändå | Testerna i `client-core` och `desktop` |
-| W5 | Gränssnittets texter på svenska och engelska. Sedan W9 har de medföljande banorna och regeluppsättningarna engelska namn på engelska (`docs/adr/0103`), och sedan release 1.0 även uppdragens namn, genomgångar och texter (`docs/adr/0133`) | Testerna i `client-core` och `archtest` |
-| W5 | Tio banor: fem duellbanor, två av dem grottor, och fem loppbanor, en av dem 100 000 e bred. Alla klarar kontrollen, öppnas i editorn, och loppboten tar sig i mål på alla fem | Testerna i `client-core`, `ai` och `editor-core` |
-| W5 | Editorns logik: dokument med 500 steg ångra, varje fälts beskrivning, enhet och förval, kontrollen, spegeln, gravitationsfältet och banprognosen, föremålslistan; och fönstrets logik: verktyg, paneler, översiktskarta, tangenter, provspel | Testerna i `editor-core` och `client-core`. Om en bana kan byggas på en kvart utan hjälp är inte prövat av någon människa |
-| W6 | Stjärnor, kanontorn som siktar och leder sitt skott, plock, explosiva behållare och minor som utlöser varandra | Testerna i `sim`; `./gradlew labb` |
-| W6 | Botar med prioritetsordning (undvik krock, undvik skott, tanka och laga, uppgift eller anfall, patrullera) i tre svårighetsgrader: den svårare slår den lättare i mer än hälften av matcherna, och ingen skjuter på ett skyddat skepp | Testerna i `ai`; `./gradlew :ai:slowTest` |
-| W6 | Datorstyrda skepp i banan med beteende (följ väg, vakta zon, eskortera, jaga, fly), fiendetyperna drönare, jaktskepp, bombare och minläggare, och läget Vågor med banan Vågbrytaren. En spelare som strandat utan bränsle kommer tillbaka, och alla 24 vågmatcher i fiendernas stege slutar, vunna eller förlorade. Om Vågor är roligt är inte prövat av någon människa | Testerna i `format`, `sim`, `ai` och `client-core`; `./gradlew :ai:slowTest` |
-| W6 | Editorns verktyg för vägar, grupper och vågor, och ett skepps beteende valt med det det nämner | Testerna i `editor-core` och `client-core`. Att verktygen går att förstå utan hjälp är inte prövat av någon människa |
-| W7 | Uppdrag: mål, händelser med utlösare, villkor och åtgärder (den som byter musik kom med W9, `docs/adr/0101`), räknare, flaggor, tidräknare, kontrollpunkter (var skeppet börjar från en är beställarens fråga), vinst och förlust; stjärnor efter tid, bränsle och skada; kampanjer som öppnar uppdrag, och framsteg per spelare | Testerna i `sim`, `format`, `session` och `client-core` |
-| W7 | Dörrar som ett uppdrags händelser öppnar och stänger, föremål som är ankrade eller ställs tillbaka, last och vajer | Testerna i `sim`; `./gradlew labb` |
-| W7 | Övningsuppdraget och kampanjen Stjärnvägen med tio uppdrag i två grenar efter Budet. Varje uppdrag vinns av en skriptad pilot med tre stjärnor, genvägarna som granskningarna hittat är stängda och prövade utom de som `docs/adr/0077` säger bevakas, och en kaoskörning finner inget uppdrag som låser sig. Att en människa klarar dem, och att övningen lär ut, är inte prövat | Testerna i `client-core`; `./gradlew :client-core:slowTest` |
-| W7 | Uppdragseditorn och kampanjverktyget: formulär, kontrollen, provspel med panel, en händelse utlöst för hand, provspel från en kontrollpunkt. Att en människa bygger ett uppdrag i fönstret är inte prövat | Testerna i `editor-core` och `client-core`; bildtesterna i `client-gdx` |
-| W7 | Meddelandetavlan, kartan, flygkonst, ett uppdrags menyer (börja om, försök igen, nästa uppdrag), stjärnornas gränser, och listor som får plats i fönstret från 1024 × 640 | Testerna i `client-core`; bildtesterna i `client-gdx` |
-| W8 | Lagspelen Strid, Erövra flaggan, Samlarkamp, Boll och Håll zonen, för två till sexton (Samlarkamp och Håll zonen till åtta), med tidsgräns, poänggräns per läge och lag; lediga platser fyllda av namngivna botar. Ett skepp som blir torrt i ett lagspel kommer tillbaka och släpper sin last | Testerna i `sim`, `ai` och `client-core`; `./gradlew soak` spelar 1 200 lagmatcher utan problem. Om lägena är roliga, och om botarnas lag är jämna mot en människa, är inte prövat av någon människa |
-| W8 | Skeppsklasserna Scout, Fighter, Bomber och Defender, minst 25 % isär i acceleration eller vridfart; vapnen spridare, raket, målsökande robot och laser; förmågorna hopp och sköldpuls. Varje par av klasser vinner 35–65 % av sina dueller med spelets neutrala bot; för varje namngiven bot gäller det inte | Testerna i `sim` och `ai`; `./gradlew :ai:slowTest`; `./gradlew labb` |
-| W8 | Moderskeppet med delar som slås ut var för sig, torn och hangar; uppdrag för två till fyra spelare; atmosfär runt en kropp | Testerna i `sim`, `format` och `client-core`; bildtesterna i `client-gdx` |
-| W8 | Ranglista, turnering och botarnas personligheter; en handkontroll når varje handling en spelare på tangentbordet har. Handkontroller är inte prövade med riktig hårdvara | Testerna i `format`, `ai` och `client-core` |
-| W9 | Spelet som paket med egen Java för macOS: `Fysix2.app`, cirka 65 MB, varav Java 51 MB, och som zip cirka 47 MB (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19; `docs/adr/0102`). Paketet startar från en tom katalog och når huvudmenyn utan loggade fel, senast 2,95 s efter starten på `76fffde8` (FX_R19.04: högst 5 s); första starten efter ett nytt bygge och en hårt belastad dator kan ge mer. Med release 1.0 har paketet en egen ikon, versionen 1.0.0, tredjepartslicenserna och en logg och inspelningar i `~/.fysix2` (`docs/adr/0136`). Signerat ad hoc, inte notariserat. Bara byggt och startat på byggarens Mac; att det går på en annan dator är releasegrindens kontroll, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
-| W9 | Bildtiden i stressbanan i 1920 × 1080: inom gränsen, 0,04 % av bildrutorna över 16,7 ms (högst 1 %), 4 av 10 174 bildrutor på en minut, 169,5 bilder per sekund utan bildsynk; mätt på byggarens M1 2026-12-19 på `76fffde8`, med W9:s glöd, ljus, stjärnstoft och nät, en körning med editorn öppen (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19). En mätning, inte ett test | `./gradlew :desktop:frameTime`; `docs/adr/0102` |
-| W9 | En världsvåg som ett uppdrag utlöser och som når hela banan; en tryckvågs knuff dämpas bakom väggar och kroppar; lösa föremål roterar och får vridning av krockar. Uppdraget Flykten sist i Stjärnvägens vajergren: stjärnan exploderar efter 6,5 sekunder och vågen jagar skeppet ut; vunnet av en skriptad pilot med tre stjärnor, och vägen runt utanför stjärnans drag, att vänta och att rida på vågen är prövade och förlorar. Hur vågen ser ut och om Flykten är rättvis och begriplig för en människa är inte prövat | Testerna i `sim` och `client-core`; `docs/adr/0104` |
-| W9 | Det nya utseendet efter beställarens val 2026-12-20 (typsnitt 5 och skiss B, cockpit, `docs/adr/0123`): Audiowide i rubriker, menyrader och visningen, Titillium Web i längre text; menyer i paneler med den valda raden tydligt upplyst (`0125`); visningen med runda mätare för skrov, sköld, energi och bränsle (`0126`), sedan en smal panel med livet som små skepp, en list med ikoner under den och målet en gång i en ruta överst i mitten (`0130`); radarn som rund skärm med svep och kartvyn med ram och teckenförklaring (`0127`); resultat, turnering och ranglista i riktiga kolumner (`0128`); en bild av banan eller skeppet bredvid uppställningen (`0129`). Fit-testet går igenom skärmarna i 1280 × 720 och 1024 × 640 på svenska och engelska vid 100, 150 och 200 % text och finner inget som inte får plats. Med fyra spelare i en gemensam vy i 1024 × 640 vid 200 % text ligger målrutan över en panel (`0130`). Om det är snyggt och lättläst har ingen människa avgjort | Testerna i `client-core`; bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` (`docs/waves/W9/bilder-runda-3.md` till `-8.md`) |
-| W9b | Sidomotorer som skjuter skeppet åt sidan och vrider det som bieffekt (spanaren har dem); regeluppsättningen `Riktad sköld` med sköld i fyra delar som slås ut var för sig; regeluppsättningen `Bara laser` där varje spelares eget skepp bara har laser och en träff förstör det; ett moderskepp och dess torn följer inte regeluppsättningen (`docs/adr/0117`) | Testerna i `format`, `sim` och `client-core`; bildtesterna i `client-gdx`. Hur det känns och syns i spel är inte prövat av någon människa |
-| W9b | Maskhål i par som flyttar föremål till den andra öppningen med bibehållen fart, och väggar som nöts bort bit för bit av skott, explosioner och skepp, i banformat 10 och i banornas editor. Ingen medföljande bana har dem än | Testerna i `format`, `sim`, `editor-core` och `client-core`; `./gradlew labb`; bildtesterna i `client-gdx`. Ingen människa har flugit dem |
-| W9b | Moderskepp för två i Strid på banan Moderskeppen: en styr, en sköter tornen; motståndarlagets botar går på ett bemannat moderskepp; en inspelning spelas upp till samma läge | Testerna i `sim`, `ai` och `client-core`. Om två personer kan och vill flyga det ihop är inte prövat |
-| W9b | En editor för egna skeppsklasser: form, värden och gränser i skeppsformat 6; en egen klass sparas, läses och flygs | Testerna i `format`, `editor-core` och `client-core`. Att en människa bygger en klass i fönstret är inte prövat |
-| W9b | Botar som på svåraste nivån slungar sig runt kroppar och siktar förbi eller runt en planet; lägre nivåer gör det inte | Testerna i `ai`, med en uppmätt serie i `./gradlew :ai:slowTest`. Träffar med krökta skott visas bara i en uppställd scen, inte i serien (`docs/waves/W9b/grindrapport.md`). Ingen människa har sett boten slunga sig eller sikta runt en planet |
-
-
-W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel; röktestet gick igen efter grindens rättningar (`58efdfd`) utan fel. W4 och W5 i fönster: röktestet körde en duell mellan två botar i en minut utan loggade fel, senast vid W5-grinden (`6f4bf51`: huvudmenyn efter 2,3 s, duellen 0,04 s efter tangenten). Editorns fönster och loppen är bara ritade till bilder och prövade genom logiken, inte spelade i fönstret. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
-
-Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
-
-## Hitta rätt
-
-| Vill du | Läs |
+| Requirements | Count |
 |---|---|
-| veta vad spelet ska bli | `docs/krav/kravspecifikation.md` |
-| veta i vilken ordning det byggs och hur det verifieras | `docs/genomforandeplan.md` |
-| se vilka krav som är klara och vilka tester som visar dem | `docs/krav/matris.md` |
-| förstå modulerna och gränssnitten | `docs/arkitektur/` |
-| veta varför något är som det är | `docs/adr/` |
-| se vad som hände i en våg | `docs/waves/W<N>/` |
-| spela spelet, eller se vad release 1.0 innehåller | `docs/handbok/`, `docs/release/1.0/` |
-| arbeta i repot | `CLAUDE.md` |
+| Done | 345 |
+| Waiting for the release gate's human check or a last measurement | 42 |
+| Planned for later (network play, Windows and Linux) | 25 |
+| Struck | 4 |
 
-## Struktur
+How the work was done: `docs/how-we-worked.md`. Most of the project's documents are in Swedish; the decision records (`docs/adr/`) and the release documents are in English.
+
+## What has been shown
+
+Only what a test run or a person has shown is listed here. The evidence is in `docs/krav/matris.md`, `docs/waves/` and `docs/release/1.0/`. The Swedish README has the full table, wave by wave.
+
+| Area | What | Evidence |
+|---|---|---|
+| Build | Every commit is formatted and tested; requirements are traced to tests | `./gradlew check`; `tools/hooks/test-hooks.sh` |
+| Simulation | Gravity, bodies in orbits, collisions without tunnelling, ship control, the same course from the same input; shock waves, explosions, shrapnel, loose objects; doors, cargo and tethers; wormholes and walls that wear away | The tests in `sim` |
+| Physics lab | 18 set-up scenes measured against the starting values in chapter 21 of the specification: every measurement tied to a requirement holds; departures from guide values are reported | `./gradlew labb` writes `build/labb/rapport.md` |
+| Formats | Levels, tuning, ships, weapons, rules, missions and settings as JSON, with errors that name the file and field; old versions are read and migrated | The tests in `format` |
+| Recordings | Flights and matches are recorded and replay to the same end, and refuse another program version, level or data | The tests in `session`, `client-core` and `desktop` |
+| Bots | Three difficulties: the harder beats the easier in more than half of the matches, and none fires at a protected ship. On the hardest level they slingshot around bodies and aim past or around a planet | The tests in `ai`; `./gradlew :ai:slowTest` |
+| Matches | 1,000 bot duels and 1,760 team matches with no invalid number, no ship stuck in a wall, and every match ending by its time limit | `./gradlew soak` |
+| Missions | Each of the thirteen missions is won with three stars by a scripted pilot; a chaos run finds no mission that locks up. Whether a person can win them, and whether Training teaches, is not tested | The tests in `client-core`; `./gradlew :client-core:slowTest` |
+| Screens | Every screen fits at 1280 × 720 and 1024 × 640, in Swedish and English, at 100, 150 and 200 % text. With four players in one shared view at 1024 × 640 and 200 % text, the goal box covers a panel | The tests in `client-core`; image tests in `client-gdx`, against references approved by `bildgranskare` |
+| Package | `Fysix2.app` starts from an empty folder and reaches the main menu with no logged errors, within 5 s on the builder's Mac (2.95 s on 2026-12-19; 4.32 s at the release candidate). The start check of the release zip took 5.62 s at the release candidate while the machine was heavily loaded; it is to be run again on a quiet machine | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
+| Frame time | On the stress level at 1920 × 1080: 0.04 % of frames over 16.7 ms (limit 1 %), measured on the builder's M1 on 2026-12-19. One measurement, not a test. At the release candidate, with the machine heavily loaded by other programs, it went over the limit (2.30 % and 5.26 %); it is to be measured again on a quiet machine | `./gradlew :desktop:frameTime` |
+
+Not shown by anyone yet:
+
+- How the game feels and sounds, and whether it is fun. This is the customer's play session.
+- Whether the new look is good-looking and easy to read.
+- Whether a person can build a level, mission or ship class in the editor without help.
+- Gamepads with real hardware.
+- The package on any Mac but the builder's.
+
+Everything has been tried on macOS with Apple M1 only. Windows and Linux are not tried.
+
+## Finding your way
+
+| If you want to | Read |
+|---|---|
+| know what the game should be | `docs/krav/kravspecifikation.md` |
+| know the order it was built in and how it is verified | `docs/genomforandeplan.md` |
+| see which requirements are done and which tests show them | `docs/krav/matris.md` |
+| understand the modules and interfaces | `docs/arkitektur/` |
+| know why something is as it is | `docs/adr/` |
+| see what happened in a wave | `docs/waves/W<N>/` |
+| play the game, or see what release 1.0 holds | `docs/handbok/`, `docs/release/1.0/` |
+| work in the repository | `CLAUDE.md` |
+
+## Structure
 
 ```
-format/      dataformat (ren Java)
-sim/         simuleringen (ren Java)
-ai/          botar (ren Java)
-session/     matchslinga, repris, statistik (ren Java)
-client-core/ spelets flöde, menyer, kamera, HUD, reglage, ljudstyrning, editorns fönster som logik (ren Java)
-editor-core/ banredigerarens logik utan fönster (ren Java)
-testkit/     testhjälp: kravmärkning
-kravtool/    kravspårning: matris och kontroll
-lab/         fysiklabbet: scener som mäter simuleringen
-archtest/    arkitekturregler
-client-gdx/  ritkedja, ritning av ritlistan, text, ljud, handkontroller, editorns fönster i scene2d (libGDX)
-desktop/     programmets fönster (libGDX)
-assets/      shaders, data, banor och ljud
-docs/        krav, plan, beslut, arkitektur, vågrapporter, underlag
-tools/hooks/ commit-krokar
-.claude/     granskningsagenter och färdigheten /vaggrind
+format/      data formats (plain Java)
+sim/         the simulation (plain Java)
+ai/          bots (plain Java)
+session/     match loop, replay, statistics (plain Java)
+client-core/ the game's flow, menus, camera, HUD, controls, sound direction, the editor window as logic (plain Java)
+editor-core/ the level editor's logic without a window (plain Java)
+testkit/     test help: requirement tags
+kravtool/    requirement tracing: matrix and check
+lab/         the physics lab: scenes that measure the simulation
+archtest/    architecture rules
+client-gdx/  rendering pipeline, drawing the draw list, text, sound, gamepads, the editor window in scene2d (libGDX)
+desktop/     the program's window and the package (libGDX)
+assets/      shaders, data, levels, missions and sounds
+docs/        requirements, plan, decisions, architecture, wave reports, release, images
+tools/hooks/ commit hooks
+.claude/     review agents and the /vaggrind skill
 ```
-
-Fler moduler tillkommer i den våg som först behöver dem; se genomförandeplanen.
