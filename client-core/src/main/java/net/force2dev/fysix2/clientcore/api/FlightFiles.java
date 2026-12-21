@@ -4,16 +4,33 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 
 /**
  * Saves every flight of the lab as two files: the recording, and the tuning values that were in use
  * when the flight ended; and the recording of every match, named by its mode (FX_R18.09,
- * docs/adr/0078). They are what a test flight or a playtest leaves behind for the reviewers.
+ * docs/adr/0078). They are what a test flight or a playtest leaves behind for the reviewers. Since
+ * release 1.0 the package saves them in the player's own folder, so only the newest {@link #KEPT}
+ * are kept there: an older one is deleted when a new one is saved (docs/adr/0136).
  */
 public final class FlightFiles {
+
+  /** How many recordings the folder keeps, the newest; an older one goes with its tuning values. */
+  public static final int KEPT = 200;
+
+  /** A recording this class names, with its number among those saved in one run. */
+  private static final Pattern OWN =
+      Pattern.compile(
+          "(flygning|duell|lopp|vagor|uppdrag|strid|flagga|samlarkamp|boll|zon)-.*-(\\d+)\\.replay");
 
   private final Path directory;
   private final Supplier<String> stamp;
@@ -49,6 +66,7 @@ public final class FlightFiles {
       Files.write(directory.resolve(name + "-varden.txt"), flight.tuning(), StandardCharsets.UTF_8);
       logger.log(
           System.Logger.Level.INFO, "Flygningen sparad i " + directory.resolve(name + ".replay"));
+      keepNewest();
     } catch (IOException e) {
       logger.log(System.Logger.Level.WARNING, "Flygningen kunde inte sparas i " + directory, e);
     }
@@ -74,6 +92,7 @@ public final class FlightFiles {
     try {
       Files.createDirectories(directory);
       Files.writeString(file, replay.write(), StandardCharsets.UTF_8);
+      keepNewest();
       logger.log(
           System.Logger.Level.INFO,
           switch (mode) {
@@ -106,6 +125,34 @@ public final class FlightFiles {
               }
               + directory,
           e);
+    }
+  }
+
+  /**
+   * Deletes the recordings this class named beyond the newest {@link #KEPT}, by the time they were
+   * written and then by their number, each with its file of tuning values. Other files in the
+   * folder are left alone.
+   */
+  private void keepNewest() throws IOException {
+    record Saved(Path file, FileTime written, int number) {}
+    List<Saved> own = new ArrayList<>();
+    try (Stream<Path> files = Files.list(directory)) {
+      for (Path file : files.toList()) {
+        Matcher named = OWN.matcher(file.getFileName().toString());
+        if (named.matches() && Files.isRegularFile(file)) {
+          own.add(
+              new Saved(file, Files.getLastModifiedTime(file), Integer.parseInt(named.group(2))));
+        }
+      }
+    }
+    own.sort(Comparator.comparing(Saved::written).thenComparingInt(Saved::number).reversed());
+    for (Saved old : own.subList(Math.min(KEPT, own.size()), own.size())) {
+      String name = old.file().getFileName().toString();
+      Files.deleteIfExists(old.file());
+      Files.deleteIfExists(
+          old.file()
+              .resolveSibling(
+                  name.substring(0, name.length() - ".replay".length()) + "-varden.txt"));
     }
   }
 

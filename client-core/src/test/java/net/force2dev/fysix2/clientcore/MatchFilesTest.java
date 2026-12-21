@@ -154,4 +154,45 @@ class MatchFilesTest {
     assertEquals(1, log.count("WARNING Lagmatchen kunde inte sparas i "));
     assertEquals(0, log.count("WARNING Duellen kunde inte sparas i "));
   }
+
+  @Test
+  @Krav("FX_R18.09")
+  void theFolderKeepsTheNewestRecordingsAndAnOlderOneGoesWithItsValues(@TempDir Path directory)
+      throws IOException {
+    // Since release 1.0 every match is saved in the player's own folder (docs/adr/0136), so the
+    // folder keeps only the newest; a flight's values go with its recording, and a file of the
+    // player's own is left alone.
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    playAndLeave(game, 0, "Duell");
+    Path folder = directory.resolve("flygningar");
+    Files.createDirectories(folder);
+    Path oldFlight = folder.resolve("flygning-20261101-1.replay");
+    Path oldValues = folder.resolve("flygning-20261101-1-varden.txt");
+    Path own = folder.resolve("min-anteckning.txt");
+    Files.writeString(oldFlight, game.recordings.get(0).write());
+    Files.writeString(oldValues, "värden");
+    Files.writeString(own, "egen");
+    java.nio.file.attribute.FileTime long_ago =
+        java.nio.file.attribute.FileTime.fromMillis(1_000_000_000_000L);
+    Files.setLastModifiedTime(oldFlight, long_ago);
+    Files.setLastModifiedTime(oldValues, long_ago);
+    FlightFiles files = new FlightFiles(folder, () -> "20261221", new ClientFixtures.Kept());
+    for (int i = 0; i < FlightFiles.KEPT; i++) {
+      files.saveMatch(game.recordings.get(0));
+    }
+    assertTrue(Files.notExists(oldFlight), "the oldest recording goes");
+    assertTrue(Files.notExists(oldValues), "with its values");
+    assertTrue(Files.exists(own), "the player's own file stays");
+    files.saveMatch(game.recordings.get(0));
+    List<String> names;
+    try (Stream<Path> saved = Files.list(folder)) {
+      names = saved.map(path -> path.getFileName().toString()).toList();
+    }
+    assertEquals(FlightFiles.KEPT + 1, names.size(), "the newest kept and the player's own file");
+    assertTrue(names.contains("duell-20261221-201.replay"), "the newest is kept");
+    assertTrue(
+        names.stream().noneMatch(name -> name.equals("duell-20261221-1.replay")),
+        "the oldest of this run goes when one more is saved: "
+            + names.stream().sorted().limit(3).toList());
+  }
 }

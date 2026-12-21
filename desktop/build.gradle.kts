@@ -174,7 +174,15 @@ val hostTarget =
           else -> arch
         }
 
-fun hasNatives(jar: File) = ZipFile(jar).use { zip -> zip.entries().toList().any { nativeTarget(it.name) != null } }
+// Files a library's jar carries that the game never loads and whose licence the jar does not carry:
+// libGDX's default font, Liberation Sans as "lsans-15", read only by `new BitmapFont()`, which
+// neither the game nor its libraries call (docs/material.md, FX_R15.12). Left out of the package.
+val unusedEntries = setOf("com/badlogic/gdx/utils/lsans-15.fnt", "com/badlogic/gdx/utils/lsans-15.png")
+
+fun hasNatives(jar: File) =
+    ZipFile(jar).use { zip ->
+      zip.entries().toList().any { nativeTarget(it.name) != null || it.name in unusedEntries }
+    }
 
 // Every native library in the jars of a folder and below that is not for this system and
 // architecture, as "jar!entry (system architecture)".
@@ -211,7 +219,8 @@ val nativesForThisSystem by
           ZipFile(jar).use { zip ->
             val kept =
                 zip.entries().toList().filter { entry ->
-                  nativeTarget(entry.name).let { it == null || it == host }
+                  nativeTarget(entry.name).let { it == null || it == host } &&
+                      entry.name !in unusedEntries
                 }
             // A jar of only another system's libraries is left out whole.
             if (kept.none { !it.isDirectory && !it.name.startsWith("META-INF/") }) {
@@ -274,6 +283,16 @@ fun missingFromPackage(app: File): List<String> {
   }
   if (!contents.walkTopDown().any { it.isFile && it.path.endsWith("/legal/java.base/LICENSE") }) {
     missing += "the Java runtime's legal/java.base/LICENSE"
+  }
+  // Not a lack but a surplus: a file the game never loads, with no licence beside it.
+  for (jar in contents.walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }) {
+    ZipFile(jar).use { zip ->
+      for (entry in zip.entries()) {
+        if (entry.name in unusedEntries) {
+          missing += "${jar.name}!${entry.name} left out (unused, no licence; docs/material.md)"
+        }
+      }
+    }
   }
   if (os.isMacOsX) {
     val plist = contents.resolve("Info.plist").readText()
