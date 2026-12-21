@@ -122,6 +122,24 @@ class MissionGoalTest {
     assertEquals(GoalStatus.State.DONE, state(pad, "p"));
   }
 
+  @Test
+  @Krav("FX_R18.19")
+  void aGoalReachedIsToldAsAnEventInTheStepItIsReached() {
+    LevelDef level = MissionKit.level().gate("gate", 1, 300, 300, 90, 100).build();
+    Simulation sim =
+        play(level, mission().goal(goal("g", MissionDef.Goal.REACH).place("gate")).build());
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int t = 0; t < 240 && state(sim, "g") != GoalStatus.State.DONE; t++) {
+      events = run(sim, 1, UP);
+    }
+    assertEquals(GoalStatus.State.DONE, state(sim, "g"));
+    long reached = sim.tick() - 1;
+    assertEquals(
+        List.of(new SimEvent.GoalChanged(reached, "g", GoalStatus.State.DONE, true)),
+        events.stream().filter(SimEvent.GoalChanged.class::isInstance).toList(),
+        "told in the step that reached it");
+  }
+
   /** A level with a container straight above the start point, in the cannon's line. */
   private static LevelDef crateAbove(double hull) {
     return MissionKit.level().container("crate", 300, 300, 8, 20, hull, 100).build();
@@ -561,7 +579,7 @@ class MissionGoalTest {
   }
 
   @Test
-  @Krav("FX_R10.03")
+  @Krav({"FX_R10.03", "FX_R09.03"})
   void whenItsTimeIsUpTheMissionIsLostWithARequiredGoalStillToReach() {
     Simulation sim =
         play(

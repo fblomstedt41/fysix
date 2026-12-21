@@ -102,6 +102,39 @@ class GravityRolesTest {
 
   @Test
   @Krav("FX_R01.08")
+  void inTheCaveAShipThatGivesNoGasFallsToTheFloorAndOneThatHoldsItsHeightBurnsFuel()
+      throws IOException {
+    LevelDef cave = DuelLevelsTest.level("levels/grottan.json");
+    assertEquals("obstacle", cave.gravityRole());
+    // Two ships in the open air of the cave, west and east of the pillar, below the icicles.
+    Simulation sim = duel(placed(cave, new SpawnDef(2500, 2000, 90), new SpawnDef(4600, 2000, 90)));
+    double fuelBefore = sim.view().status(1).fuel();
+    String fellOn = "";
+    for (int t = 0; t < 20 * 120; t++) {
+      // The second ship gives as much gas as the pull takes, and corrects toward its height.
+      ShipState hover = sim.view().ship(1);
+      double need = 40 + 2 * (2000 - hover.y()) - 2 * hover.velocityY();
+      float gas = (float) StrictMath.max(0, StrictMath.min(1, need / 200));
+      for (SimEvent e :
+          step(sim, PlayerInput.NONE, new PlayerInput(0f, gas, 0, (float) (StrictMath.PI / 2)))) {
+        if (e instanceof SimEvent.Collided c
+            && c.mover() == SimEvent.Mover.SHIP
+            && c.moverIndex() == 0
+            && fellOn.isEmpty()) {
+          fellOn = c.surfaceId();
+        }
+      }
+    }
+    assertEquals("ram-nere", fellOn, "the ship without gas fell to the cave's floor");
+    assertEquals(fuelBefore, sim.view().status(0).fuel(), 1e-9, "and burnt nothing doing it");
+    ShipState held = sim.view().ship(1);
+    assertEquals(2000, held.y(), 50, "the other held its height: " + held);
+    double burnt = fuelBefore - sim.view().status(1).fuel();
+    assertTrue(burnt > 3, "a fifth of full gas for 20 s to stay up: " + burnt);
+  }
+
+  @Test
+  @Krav("FX_R01.08")
   void aShipOnABastionsPadIsShelteredFromShotsThatHitItWhenTheShieldIsGone() throws IOException {
     LevelDef bastions = DuelLevelsTest.level("levels/bastionerna.json");
     assertEquals("shelter", bastions.gravityRole());
@@ -194,6 +227,56 @@ class GravityRolesTest {
     assertTrue(leftAt > enteredAt + 30, "left faster than it came: " + enteredAt + " " + leftAt);
     assertEquals(burnEnd, fuelAfterSling, 1e-9, "the sling burnt no fuel");
     assertTrue(burnEnd < fullTank, "while the burn before it did");
+  }
+
+  /**
+   * Flies a ship from a start point west with a burn of the given length, then without gas, until
+   * it leaves a body's near zone with the sling's bonus.
+   *
+   * @return the bonus, or null when none came in 20 s
+   */
+  private static SimEvent.SlingBonus slungAfterABurn(LevelDef level, SpawnDef start, double burn) {
+    Simulation sim = duel(placed(level, start));
+    double burnEnd = Double.NaN;
+    for (int t = 0; t < 20 * 120; t++) {
+      boolean gas = t < burn * 120;
+      List<SimEvent> events =
+          step(sim, new PlayerInput(0f, gas ? 1f : 0f, 0, Float.NaN), PlayerInput.NONE);
+      if (!gas && Double.isNaN(burnEnd)) {
+        burnEnd = sim.view().status(0).fuel();
+      }
+      for (SimEvent e : events) {
+        if (e instanceof SimEvent.SlingBonus bonus && bonus.slot() == 0) {
+          assertEquals(burnEnd, sim.view().status(0).fuel(), 1e-9, "the sling burnt no fuel");
+          return bonus;
+        }
+      }
+    }
+    return null;
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void inTheTwinsAShipThatSwingsRoundAPlanetWithoutGasGetsTheSlingsSpeed() throws IOException {
+    LevelDef twins = DuelLevelsTest.level("levels/tvillingarna.json");
+    assertEquals("sling", twins.gravityRole());
+    // North-east of the western planet, nose west: a short burn, then the pull swings it round.
+    SimEvent.SlingBonus bonus = slungAfterABurn(twins, new SpawnDef(4300, 3800, 180), 1.2);
+    assertTrue(bonus != null, "the ship was slung");
+    assertEquals("väster", bonus.bodyId());
+    assertTrue(bonus.gain() > 10, "a gain worth having: " + bonus.gain());
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void inTheMoonRingAShipThatSwingsRoundThePlanetWithoutGasGetsTheSlingsSpeed() throws IOException {
+    LevelDef ring = DuelLevelsTest.level("levels/manringen.json");
+    assertEquals("sling", ring.gravityRole());
+    // North-east of the planet in the middle, inside the moons' ring, nose west.
+    SimEvent.SlingBonus bonus = slungAfterABurn(ring, new SpawnDef(7000, 6600, 180), 1.8);
+    assertTrue(bonus != null, "the ship was slung");
+    assertEquals("mitten", bonus.bodyId());
+    assertTrue(bonus.gain() > 20, "a gain worth having: " + bonus.gain());
   }
 
   @Test

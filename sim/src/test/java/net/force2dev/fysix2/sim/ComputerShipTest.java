@@ -470,7 +470,7 @@ class ComputerShipTest {
   }
 
   @Test
-  @Krav("FX_R09.01.04")
+  @Krav({"FX_R09.01.04", "FX_R09.03"})
   void thePlayersWinWhenTheyAreStillInTheMatchWhenTheTimeIsUp() {
     RuleSet m = TestWorlds.modern();
     RuleSet limited =

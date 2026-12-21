@@ -257,7 +257,7 @@ class LevelWorldTest {
   }
 
   @Test
-  @Krav({"FX_R07.06", "FX_R07.03.05"})
+  @Krav({"FX_R07.06", "FX_R07.03.05", "FX_R04.19"})
   void aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff() {
     double[] standard = offWall(WallDef.Material.STANDARD);
     double[] rubber = offWall(new WallDef.Material(1.8, 1, 1));
@@ -312,7 +312,7 @@ class LevelWorldTest {
   }
 
   @Test
-  @Krav("FX_R07.03.03")
+  @Krav({"FX_R07.03.03", "FX_R04.07"})
   void aGravityPointPullsOrPushesWithoutABodyAndFadesToNothingAtItsRange() {
     Simulation sim =
         one(
@@ -357,7 +357,7 @@ class LevelWorldTest {
   }
 
   @Test
-  @Krav({"FX_R02.12", "FX_R07.03.08", "FX_R07.08", "FX_R03.15"})
+  @Krav({"FX_R02.12", "FX_R07.03.08", "FX_R07.08", "FX_R03.15", "FX_R03.08"})
   void aShipLandedOnAPadOfItsTeamIsFilledUpAndMended() {
     Simulation sim = onPad(0, PadDef.FUEL, PadDef.REPAIR);
     for (int t = 0; t < 120 * 20 && !sim.view().ship(0).landed(); t++) {
@@ -398,7 +398,7 @@ class LevelWorldTest {
   }
 
   @Test
-  @Krav("FX_R07.03.08")
+  @Krav({"FX_R07.03.08", "FX_R02.10"})
   void aShipComesBackOnTheCheckpointPadItLastLandedOn() {
     Simulation sim =
         one(

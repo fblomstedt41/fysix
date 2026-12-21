@@ -45,7 +45,7 @@ class AtmosphereTest {
   }
 
   @Test
-  @Krav("FX_R04.30")
+  @Krav({"FX_R04.30", "FX_R07.03.01"})
   void aLooseObjectInTheShellLosesSpeedByTheDragAndOneOutsideItNone() {
     // One stone flies along the shell, 100 e above the surface; another the same way far outside.
     LevelDef level =

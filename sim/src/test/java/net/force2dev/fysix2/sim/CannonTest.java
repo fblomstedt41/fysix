@@ -101,7 +101,7 @@ class CannonTest {
   }
 
   @Test
-  @Krav({"FX_R06.01", "FX_R06.04.01"})
+  @Krav({"FX_R06.01", "FX_R06.04.01", "FX_R18.19"})
   void aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose() {
     Simulation sim = duel(5000);
     // Half a second of thrust to the right: 100 e/s. Then point up and wait until the nose is
@@ -198,7 +198,7 @@ class CannonTest {
   }
 
   @Test
-  @Krav({"FX_R06.05", "FX_R06.06", "FX_R03.08"})
+  @Krav({"FX_R06.05", "FX_R06.06", "FX_R03.08", "FX_R18.08", "FX_R18.19"})
   void theShieldTakesTheDamageFirstAndRechargesAfterAPause() {
     Simulation sim = duel(300);
     List<SimEvent> events = new ArrayList<>();
@@ -243,6 +243,26 @@ class CannonTest {
     TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE));
     assertEquals(10.0, sim.view().status(1).shield() - started, 1e-6, "10 points in a second");
     assertEquals(hurt.hull(), sim.view().status(1).hull(), "the hull does not mend itself");
+  }
+
+  @Test
+  @Krav("FX_R03.08")
+  void theShieldRechargesOnTheShipsEnergy() {
+    Simulation sim = duel(300);
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 70, List.of(IDLE, IDLE)));
+    long hit = only(events, SimEvent.Damaged.class).get(0).tick();
+    assertEquals(100.0, sim.view().status(1).energy(), 1e-9, "the target never fired");
+    // Three seconds after the hit the shield fills by 10 a second, and each step the energy pays
+    // for it: the energy's own 20 a second cannot top it up past full, so it stands lower by the
+    // shield's 10 a second.
+    runUntil(sim, hit + 400);
+    assertTrue(sim.view().status(1).shield() < 50, "still filling");
+    assertEquals(100 - 10.0 / 120, sim.view().status(1).energy(), 1e-9, "the shield's draw");
+    // Once the shield is full, the energy is full again.
+    TestWorlds.runAll(sim, 240, List.of(IDLE, IDLE));
+    assertEquals(50.0, sim.view().status(1).shield(), 1e-9);
+    assertEquals(100.0, sim.view().status(1).energy(), 1e-9);
   }
 
   private static void runUntil(Simulation sim, long tick) {

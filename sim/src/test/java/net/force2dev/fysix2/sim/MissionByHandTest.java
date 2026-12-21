@@ -41,7 +41,7 @@ class MissionByHandTest {
   }
 
   @Test
-  @Krav("FX_R11.21")
+  @Krav({"FX_R11.21", "FX_R18.20"})
   void anEventSetOffByHandHappensWithoutItsTriggerOrConditionsAndIsSpentLikeAnyOther() {
     MissionDef mission =
         mission()

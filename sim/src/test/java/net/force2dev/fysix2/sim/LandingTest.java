@@ -52,7 +52,7 @@ class LandingTest {
   }
 
   @Test
-  @Krav("FX_R02.11")
+  @Krav({"FX_R02.11", "FX_R04.11", "FX_R18.19"})
   void aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched() {
     // Ten units up: it meets the ground at about 40 e/s, under the limit of 60.
     Simulation sim = above(10, 90);

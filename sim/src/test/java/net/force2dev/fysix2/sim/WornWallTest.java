@@ -65,7 +65,7 @@ class WornWallTest {
   }
 
   @Test
-  @Krav("FX_R07.07")
+  @Krav({"FX_R07.07", "FX_R07.03.05"})
   void shotsWearThePieceTheyStrikeUntilItBreaksOffAndThenTheOneBehind() {
     Simulation sim = match(ahead(WEARS).build());
     WornWall whole = sim.view().wornWalls().get(0);

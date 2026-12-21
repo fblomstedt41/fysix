@@ -46,6 +46,12 @@ final class Radar {
   /** How many lines the sweep and its trail are drawn with. */
   private static final int TRAIL = 12;
 
+  /** The radius of the smallest ship's mark on the radar, in reference pixels. */
+  static final double SHIP = 4;
+
+  /** How many times the smallest ship's mark a larger ship's is at most. */
+  static final double LARGEST = 2;
+
   /** How strongly the radar is drawn while a ship is under it. */
   static final float FADED = 0.25f;
 
@@ -361,6 +367,13 @@ final class Radar {
               Palette.YELLOW,
               fade));
     }
+    // A ship's mark grows with its size, from the smallest ship in play (FX_R03.03).
+    double smallest = Double.MAX_VALUE;
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      if (!view.status(slot).destroyed()) {
+        smallest = Math.min(smallest, view.ship(slot).radius());
+      }
+    }
     for (int slot = 0; slot < view.shipCount(); slot++) {
       if (view.status(slot).destroyed()) {
         continue;
@@ -370,10 +383,21 @@ final class Radar {
           new DrawList.Dot(
               (float) (x0 + ship.x() * k),
               (float) (y0 + ship.y() * k),
-              (float) (4 * scale),
+              (float) (SHIP * scale * shipSize(ship.radius(), smallest)),
               colour(players, slot),
               fade));
     }
+  }
+
+  /**
+   * How much larger than the smallest ship's a ship's mark on the radar is: by the square root of
+   * their radii, so that its area follows the size, and at most {@link #LARGEST} times.
+   */
+  static double shipSize(double radius, double smallest) {
+    if (smallest <= 0) {
+      return 1;
+    }
+    return Math.min(LARGEST, Math.sqrt(Math.max(radius, smallest) / smallest));
   }
 
   /**

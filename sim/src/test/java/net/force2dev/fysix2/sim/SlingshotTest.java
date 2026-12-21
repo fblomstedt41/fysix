@@ -75,7 +75,7 @@ class SlingshotTest {
   }
 
   @Test
-  @Krav("FX_R04.13")
+  @Krav({"FX_R04.13", "FX_R18.08"})
   void passingBehindAMovingMoonGainsSpeed() {
     double best = 0;
     for (double offset = 200; offset <= 700; offset += 50) {
@@ -99,7 +99,7 @@ class SlingshotTest {
   }
 
   @Test
-  @Krav("FX_R04.13")
+  @Krav({"FX_R04.13", "FX_R18.08"})
   void passingABodyThatStandsStillKeepsTheSpeed() {
     for (double offset = 200; offset <= 700; offset += 100) {
       double after = speedAfterPass(stillMoon(), offset, false);

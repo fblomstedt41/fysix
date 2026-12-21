@@ -389,7 +389,7 @@ class CheckpointPlayTest {
   }
 
   @Test
-  @Krav({"FX_R11.28", "FX_R11.21"})
+  @Krav({"FX_R11.28", "FX_R11.21", "FX_R18.20"})
   void aTestPlayStartsFromACheckpointReachedAfterAnEventWasSetOffByHand() {
     // The panel's mission has an event that never comes by itself: it sets a flag, shows a goal,
     // fails another, sets off a blast and saves a checkpoint.

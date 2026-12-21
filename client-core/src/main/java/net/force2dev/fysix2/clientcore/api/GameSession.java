@@ -83,12 +83,17 @@ public final class GameSession {
 
   /**
    * Carries the game forward by the time of one frame: acts on the keys pressed and runs the match
-   * when one is being played and not paused.
+   * when one is being played and not paused. An error in the frame does not end the program: it is
+   * logged once, and the game goes on at the main menu, which says what happened (FX_R19.06).
    *
    * @param seconds the time since the previous frame
    */
   public void frame(double seconds) {
-    flow.frame(seconds);
+    try {
+      flow.frame(seconds);
+    } catch (RuntimeException e) {
+      flow.fail(e);
+    }
   }
 
   /**
@@ -196,13 +201,20 @@ public final class GameSession {
    * @param width width of the screen in pixels
    * @param height height of the screen in pixels
    * @return the panes; empty when there is no match. While a menu is shown over the match the panes
-   *     have no heads-up display and no radar, so that they and the menu do not cover each other
+   *     have no heads-up display and no radar, so that they and the menu do not cover each other.
+   *     An error while the panes are made is handled as one in {@link #frame}: none are returned
    */
   public List<GamePane> panes(int width, int height) {
     if (flow.match() == null) {
       return List.of();
     }
-    List<GamePane> panes = flow.match().panes(width, height);
+    List<GamePane> panes;
+    try {
+      panes = flow.match().panes(width, height);
+    } catch (RuntimeException e) {
+      flow.fail(e);
+      return List.of();
+    }
     if (flow.menu() == null) {
       return panes;
     }

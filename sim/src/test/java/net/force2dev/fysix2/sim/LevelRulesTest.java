@@ -48,7 +48,7 @@ class LevelRulesTest {
   }
 
   @Test
-  @Krav("FX_R07.09")
+  @Krav({"FX_R07.09", "FX_R18.08"})
   void aStartPointInsideOrTouchingAWallIsAnError() {
     assertOneProblem(base().spawn(1200, 1200, 0).build(), "spawns[0]: inside or touching a wall");
     // The ship's radius is 6: 3 e outside the block's edge is still touching.
@@ -93,7 +93,7 @@ class LevelRulesTest {
   }
 
   @Test
-  @Krav("FX_R07.09")
+  @Krav({"FX_R07.09", "FX_R18.08"})
   void aStartPointInsideABodyIsAnError() {
     List<String> problems =
         Simulations.check(base().spawn(3000, 3100, 0).build(), TestWorlds.tuning(), 1);

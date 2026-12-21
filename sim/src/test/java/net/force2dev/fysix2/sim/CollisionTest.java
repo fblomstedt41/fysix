@@ -75,7 +75,7 @@ class CollisionTest {
   }
 
   @Test
-  @Krav({"FX_R04.18", "FX_R04.19"})
+  @Krav({"FX_R04.18", "FX_R04.19", "FX_R18.08"})
   void nothingIsEverLeftInsideAWallAtAnySpeedOrAngle() {
     Props.forAll(
         300,
@@ -112,7 +112,7 @@ class CollisionTest {
   }
 
   @Test
-  @Krav("FX_R04.18")
+  @Krav({"FX_R04.18", "FX_R18.08"})
   void aWallOneUnitThinStopsAnObjectAtTheHardSpeedCap() {
     // The fence spans x 600..1000 at y 1300..1301. Fired straight up from below at 1500 e/s, the
     // probe moves 12.5 e per step, more than twelve times the fence's thickness.
@@ -159,7 +159,7 @@ class CollisionTest {
   }
 
   @Test
-  @Krav("FX_R04.11")
+  @Krav({"FX_R04.11", "FX_R07.03.01"})
   void anObjectFallingOnABodyBouncesAndStaysOutside() {
     LevelDef level =
         TestWorlds.level(4000, 4000)

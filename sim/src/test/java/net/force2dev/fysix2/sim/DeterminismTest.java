@@ -56,7 +56,7 @@ class DeterminismTest {
   }
 
   @Test
-  @Krav("FX_R04.03")
+  @Krav({"FX_R04.03", "FX_R18.08"})
   void theSameInputsGiveExactlyTheSameCourseOfEvents() {
     List<PlayerInput> inputs = script(42, 120 * 60);
     List<SimEvent> firstEvents = new ArrayList<>();

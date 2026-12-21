@@ -232,7 +232,7 @@ class TetherTest {
   }
 
   @Test
-  @Krav("FX_R04.24")
+  @Krav({"FX_R04.24", "FX_R03.02"})
   void aCargoDragsTheShipAsTheirMassesTogether() {
     Simulation alone = match(TestWorlds.level(4000, 4000).spawn(500, 1000, 0));
     Simulation laden =

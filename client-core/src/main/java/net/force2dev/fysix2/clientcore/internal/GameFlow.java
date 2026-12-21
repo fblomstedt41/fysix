@@ -153,6 +153,9 @@ public final class GameFlow {
   /** Whether the match on the screen is a test play from the editor (FX_R11.01). */
   private boolean testPlay;
 
+  /** What the last error in a frame said, for the main menu; empty while there has been none. */
+  private String loopFailure = "";
+
   /**
    * Seconds left before the results take a key. A player still firing when the match ends must not
    * skip the results with the next press of the fire key, which also chooses in the menus.
@@ -336,6 +339,28 @@ public final class GameFlow {
     boolean asked = labRequest;
     labRequest = false;
     return asked;
+  }
+
+  /**
+   * Leaves whatever a frame was doing when it failed (FX_R19.06): the error is logged once, the
+   * match or the editor is let go, and the game goes on at the main menu, which says what happened.
+   * The same error again, frame after frame, is not logged again.
+   *
+   * @param error what went wrong
+   */
+  public void fail(RuntimeException error) {
+    String what = String.valueOf(error.getMessage());
+    if (!what.equals(loopFailure)) {
+      environment.logger().log(System.Logger.Level.ERROR, "ett fel i spelslingan", error);
+    }
+    loopFailure = what;
+    if (audio != null) {
+      audio.stopAll();
+    }
+    match = null;
+    editor = null;
+    testPlay = false;
+    go(State.MAIN);
   }
 
   /**
@@ -2390,6 +2415,9 @@ public final class GameFlow {
                 profiles == null ? "" : profiles.notice(texts),
                 ranking == null ? "" : ranking.notice(texts),
                 tournament == null ? "" : tournament.notice(texts)));
+    if (!loopFailure.isEmpty()) {
+      all.add(texts.format("problem.error", loopFailure));
+    }
     for (String broken : brokenOwnLevels) {
       all.add(texts.format("notice.ownLevel", broken));
     }
