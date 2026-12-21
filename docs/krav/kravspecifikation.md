@@ -940,7 +940,7 @@ Utgångsvärden att börja skruva på i flyglabbet. Jämförelsetalen kommer ur 
 | Slungbonus | 0 % på landbar kropp, 15 % på slungkropp | Förslag |
 | Kanon | 450 e/s plus skeppets fart, 8 skott/s, livstid 2 s, högst 12 levande, skottmassa 0,5, skada 8 | Gravity Power 100 plus skeppets fart; XPilot cirka 294 plus skeppets; gamla Fysix 450 utan skeppets fart |
 | Sköld och skrov (Fighter) | 100 och 100; skölden laddar 15 per sekund efter 2 s | Gamla Fysix 50 och 100, 5 per sekund efter 2 s |
-| Väggkontakt | Ingen skada under 60 e/s mot väggen; därefter 0,2 per e/s över; studs 0,5. Startvärdet var 80 e/s; release 1.0 sänkte det till landningsgränsen, så att landning och väggskada möts (FX_R02.11, `docs/adr/0132`) | Gamla Fysix 20 per bildruta; Gravity Power 4 av 28 per bildruta |
+| Väggkontakt | Ingen skada under 60 e/s mot väggen; därefter 0,5 per e/s över (0,2 i den första tabellen; spelet har haft 0,5 sedan skadan byggdes); studs 0,5. Startvärdet var 80 e/s; release 1.0 sänkte det till landningsgränsen, så att landning och väggskada möts (FX_R02.11, `docs/adr/0132`) | Gamla Fysix 20 per bildruta; Gravity Power 4 av 28 per bildruta |
 | Motorstråle | Räckvidd 60 e, halv öppningsvinkel 15°, full motorkraft vid munstycket och avtagande till noll | Förslag |
 | Tryckvåg | Frontfart 800 e/s; radie 300 (liten), 1 000 (medel), 4 000 (stor), hela banan (världsvåg) | Gamla Fysix 80–120 e/s och radie 50–300 |
 | Kamera | Zoomar ut inom 3 ytradier från en kropp; ut på 0,4 s, in på 1,5 s; riktningsring under 12 bildpunkter | Förslag |
