@@ -25,7 +25,7 @@ On macOS 14 and earlier you can also right-click (or Control-click) the app, cho
 
 The menus are steered with the **arrow keys**, **Enter** selects and **Esc** goes back. The line at the bottom of the screen says which keys apply there. With a gamepad: the left stick chooses, **A** selects and **Start** goes back.
 
-The main menu: **Play**, **Tournament**, **Flight lab**, **Editor**, **Settings**, **Profiles**, **Credits** and **Quit**.
+The main menu: **Play**, **Tournament**, **Flight lab**, **Editor**, **Settings**, **Profiles**, **Credits** and **Quit**. Behind it, two bots fly a duel, dimmed and silent.
 
 ## The keys
 
@@ -61,7 +61,7 @@ The ship classes are scout, fighter, bomber and defender, with different speed, 
 
 ## Missions and the campaign
 
-Choose the mode **Mission** under **Play**. The campaign **Stjärnvägen** has thirteen missions, with **Övningen**, the practice, first; a mission opens when the one before it is won. Each mission gives up to three stars for time, fuel and damage, and a briefing before the start says what to do. The pause menu can start the mission again. Progress is kept for each profile. The missions' names and briefings are in Swedish.
+Choose the mode **Mission** under **Play**. The campaign **Stjärnvägen** has thirteen missions, with **Övningen**, the practice, first; a mission opens when the one before it is won. Each mission gives up to three stars for time, fuel and damage, and a briefing before the start says what to do. The pause menu can start the mission again. Progress is kept for each profile. With English chosen, the missions' names, briefings and texts are in English too.
 
 ## Tournament and profiles
 
@@ -77,7 +77,7 @@ In the **Editor** you build your own levels, missions, campaigns and ship classe
 
 ## Settings
 
-Under **Settings** are **Sound** (volumes), **Picture** (full screen, v-sync, distortion, screen shake, flashes, particles), **Camera** (predicted path, auto zoom, zoom level, split screen at start), **Reading and language** (text size, colour vision, fewer flashes, Swedish or English), **Play** (thrust and ability held or toggled, ghost in races, background grid) and **Controls** for each player.
+Under **Settings** are **Sound** (volumes), **Picture** (window size, full screen, v-sync, distortion, screen shake, flashes, particles), **Camera** (predicted path, auto zoom, zoom level, split screen at start), **Reading and language** (text size, colour vision, fewer flashes, Swedish or English), **Play** (thrust and ability held or toggled, ghost in races, background grid) and **Controls** for each player, keys and gamepad buttons alike.
 
 ## Where your files are
 

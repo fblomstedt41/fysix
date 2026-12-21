@@ -25,7 +25,7 @@ På macOS 14 och äldre går det också att högerklicka (eller Ctrl-klicka) på
 
 Menyerna styrs med **pilarna**, **Enter** väljer och **Esc** går tillbaka. Raden längst ned på skärmen säger vilka tangenter som gäller just där. Med en handkontroll: vänster spak väljer, **A** väljer och **Start** går tillbaka.
 
-Huvudmenyn: **Spela**, **Turnering**, **Flyglabb**, **Editor**, **Inställningar**, **Profiler**, **Eftertexter** och **Avsluta**.
+Huvudmenyn: **Spela**, **Turnering**, **Flyglabb**, **Editor**, **Inställningar**, **Profiler**, **Eftertexter** och **Avsluta**. Bakom den flyger två botar en duell, nedtonad och tyst.
 
 ## Tangenterna
 
@@ -77,7 +77,7 @@ I **Editor** bygger du egna banor, uppdrag, kampanjer och skeppsklasser. Raden l
 
 ## Inställningar
 
-Under **Inställningar** finns **Ljud** (volymer), **Bild** (helskärm, bildsynk, förvrängning, skak, blixtar, partiklar), **Kamera** (banprognos, automatisk zoom, egen zoom, delad skärm från början), **Läsbarhet och språk** (textstorlek, färgseende, färre blixtar, svenska eller engelska), **Spel** (gas och förmåga som håll eller växla, skugga i lopp, bakgrundsnät) och **Styrning** för varje spelare.
+Under **Inställningar** finns **Ljud** (volymer), **Bild** (fönstrets storlek, helskärm, bildsynk, förvrängning, skak, blixtar, partiklar), **Kamera** (banprognos, automatisk zoom, egen zoom, delad skärm från början), **Läsbarhet och språk** (textstorlek, färgseende, färre blixtar, svenska eller engelska), **Spel** (gas och förmåga som håll eller växla, skugga i lopp, bakgrundsnät) och **Styrning** för varje spelare, både tangenter och handkontrollens knappar.
 
 ## Var dina filer ligger
 

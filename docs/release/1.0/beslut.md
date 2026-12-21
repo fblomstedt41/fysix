@@ -38,14 +38,14 @@ Each line says what the customer accepts. "Session" names the part of the play s
 | FX_R15.04 | Gravity's low tone rises with the pull at the ship, as its tests show; how it sounds is not checked. | 3 |
 | FX_R15.05 | A passing wave gives a thump and dips the other sound briefly, as tested. | 3 |
 | FX_R15.06 | The music moves between calm, tension and battle, and the level chooses it. | 3 |
-| FX_R14.15 | A good sling and speed over the soft cap show as speed lines and a rising tone. | 2, 3 |
+| FX_R14.15 | A good sling and speed over the soft cap show as speed lines and a rising tone. | 3 |
 
 ### Look and reading
 
 | Req. | What is accepted | Session |
 |---|---|---|
 | FX_R14.19 | Line art on dark, at most eight colours; players and teams differ by colour and shape (palette B, `docs/adr/0099`). | 3 |
-| FX_R14.10 | The background grid bends toward bodies by their pull and ripples with waves. | 2 |
+| FX_R14.10 | The background grid bends toward bodies by their pull and ripples with waves. | 3 |
 | FX_R16.16 | Menus, display, results and the editor's panel share one look through the glow (the cockpit look, `docs/adr/0123`–`0130`). | 1, 3, 5 |
 | FX_R16.17 | Audiowide and Titillium Web, free licences, shipped and named in the credits; sharp at every text size. | 1, 6 |
 | FX_R16.18 | Every screen gone through in Swedish and English, fitting from 1024 × 640; the one overlap at 200 % text with four players is accepted (`docs/adr/0131`, W9.V4). | 1, 6 |
@@ -110,7 +110,7 @@ Not requirements of their own; each is a row of `docs/adr/0131`.
 | W4.C1, ADR0038.1 | The explosion's pitch falling to 95 Hz. | 3 |
 | W5.O2 | Bastionerna's camp for two people; bots broke it 0 times. | – |
 | ADR0054.2 | Solvinden is fair with its wind at 1,200 e/s. | – |
-| W7.73.8, W7.77.10 | The missions' star limits and clocks are fair by hand; the tutorial's length. | 4 |
+| W7.73.8, W7.77.10 | The missions' star limits and clocks are fair by hand; the tutorial's length. | 4 (the tutorial's length only) |
 | W9.O1 | The start side's lean in Håll zonen (62–74 % on four of six rows) is acceptable; named in the release notes. | – |
 | ADR0129.1 | The setup's picture of the level or ship helps. | 1 |
 | W6.O7 | A stranded player in Vågor notices being brought back. | – |

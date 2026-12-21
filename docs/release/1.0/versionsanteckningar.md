@@ -14,7 +14,7 @@ Fysix 2 is a space game for one to four players at one computer. You fly a ship 
 
 **Play together.** Battle, Capture the flag, Collect, Ball and Hold the zone for two to sixteen ships, with named bots of three skills and their own personalities in the free places, and a mother ship that two can fly together, one at the helm and one at the turrets.
 
-**The campaign.** Stjärnvägen: thirteen missions, starting with the practice; in one of them, Flykten, a star explodes and its wave chases you out. Each gives up to three stars for time, fuel and damage. The missions' names and briefings are in Swedish.
+**The campaign.** Stjärnvägen: thirteen missions, starting with the practice; in one of them, Flykten, a star explodes and its wave chases you out. Each gives up to three stars for time, fuel and damage. The missions' names, briefings and texts are in Swedish and English.
 
 **Tournament, profiles and ranking.** Everyone meets everyone once in a tournament; a profile keeps your statistics, stars and aerobatics, unlocks looks for your ship and has a place on the ranking.
 
@@ -22,7 +22,9 @@ Fysix 2 is a space game for one to four players at one computer. You fly a ship 
 
 **The flight lab.** A place to fly freely and to try the physics with its values on a panel you can change as you fly.
 
-**Settings.** Sound, picture, camera, text size and colour vision, Swedish or English, and every key for every player. A gamepad reaches every action the keyboard has.
+**The main menu** has two bots flying a duel behind it, dimmed and silent.
+
+**Settings.** Sound, picture and window size, camera, text size and colour vision, Swedish or English, and every key and gamepad button for every player. A gamepad reaches every action the keyboard has.
 
 The handbook (`Handbok.html` in Swedish, `Handbook.html` in English, beside the app in the zip) tells how to start the game, the keys, the modes and where your files are.
 
