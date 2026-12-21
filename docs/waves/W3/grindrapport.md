@@ -1,5 +1,7 @@
 # W3 gate report: duel and first bot
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Date: 2026-11-30. The reviews were made at commit `974ce11`. What they found was fixed in `58efdfd`, and the suites below were run on that commit. Written by the builder, in English at the customer's request.
 
 **The gate is not passed.** It passes when the customer has signed the human check at the end of this report. No reviewer found a blocker.

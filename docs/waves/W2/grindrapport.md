@@ -1,5 +1,7 @@
 # Grindrapport W2 Flyglabb B och Sandlåda
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Datum: 2026-11-29. Granskad commit: `3f9da12`. Dator: Apple M1, macOS, 2560 × 1600.
 
 **Läge: byggd och granskad i två omgångar; inget hinder kvar hos någon granskare. Den mänskliga kontrollen är obesvarad.** Bygget fortsätter med W3 enligt byggarens läsning av beställarens besked efter W1 ("bygg klart allt, detta funkar bra!"); läsningen ligger själv bland frågorna till honom. Taggen `wave-2` sätts inte förrän han har svarat; det som bara en människa kan bedöma står nedan som obekräftat.

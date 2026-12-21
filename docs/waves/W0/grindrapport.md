@@ -1,5 +1,7 @@
 # Grindrapport W0 Grund
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Datum: 2026-11-28. Granskad: den commit som den här rapporten ingår i. Dator: Apple M1, macOS, 2560 × 1600.
 
 **Läge: den mänskliga kontrollen är gjord 2026-11-28, i chatt, och införd av byggaren.** Alla tre agenterna har granskat om. Kvar: beställaren sätter själv taggen `wave-0` om han vill bekräfta med egen handling (se sist i rapporten).

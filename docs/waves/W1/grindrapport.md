@@ -1,5 +1,7 @@
 # Grindrapport W1 Flyglabb A
 
+Its open questions are closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Datum: 2026-11-28. Granskad commit: `f04fd19`; därefter är kameran ombyggd efter beställarens besked (se "Beställarens svar"). Dator: Apple M1, macOS, 2560 × 1600.
 
 **Läge: grinden är passerad 2026-11-28 på beställarens besked "bygg klart allt, detta funkar bra!" (se "Beställarens svar"). Fyra krav som bara en människa kan bedöma, tre preciseringar och en följdfråga står kvar som obekräftade.** Ingen människa har ännu sett fönstret eller flugit skeppet. Vågens fråga, om det är roligt att flyga i ett gravitationsfält, kan bara beställaren svara på.

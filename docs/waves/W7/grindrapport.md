@@ -1,5 +1,7 @@
 # W7 Missions and tutorial: gate report
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Date: 2026-12-04. Commit: `4240bed` for every suite; the commit after it adds this report and two `manuell:` lines. Computer: Apple M1, macOS. Written in English at the customer's request.
 
 **State: the gate is not passed.** The wave is built and reviewed, and every Obstacle the reviews found is fixed and checked again. The gate waits for the customer's playtest and signature at the end of this report. No person has seen, played or heard W7. The customer has asked for W4 to W9 to be built before the human checks (`docs/adr/0037`). The gates of W2 to W6 are not signed either.

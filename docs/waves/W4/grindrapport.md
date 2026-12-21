@@ -1,5 +1,7 @@
 # W4 Everything affects everything: gate report
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Date: 2026-12-01. Commit: `6a21e9f` for `check`; the other suites ran on the same code (the main code has not changed since `5af7162`). Computer: Apple M1, macOS. Written in English at the customer's request.
 
 **State: the gate is not passed.** The wave is built and reviewed. It waits for the customer's playtest and signature at the end of this report. No person has seen, heard or played W4. The customer has asked that W4 to W9 be built before the human checks (`docs/adr/0037`); W2's and W3's gates are not signed either.

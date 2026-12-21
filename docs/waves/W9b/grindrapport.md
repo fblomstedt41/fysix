@@ -1,5 +1,7 @@
 # W9b The eight Kan requirements: gate report
 
+Closed by release 1.0's gate: `docs/release/1.0/grindrapport.md` (`docs/adr/0131`).
+
 Date: 2026-12-19. Commit: `9425d1de` for every suite (its code is that of `332fa502`; the commits after `332fa502` change documents only). The commit after it adds this report, the telemetry review's round 4, the `manuell:` lines of the five requirements in progress and README's W9b rows. Computer: Apple M1, macOS. Written in English at the customer's request.
 
 **State: the gate is not passed.** The wave is built and reviewed in five rounds, and every Brist the reviews found is fixed and checked again. No review found a Hinder. The gate waits for the customer's playtest, answers and signature at the end of this report. No person has seen, played or flown W9b. W9b was built before W9's gate on the customer's answer "ja, bygg W9b" (`docs/adr/0111`); the gates of W2 to W9 are not signed either.
