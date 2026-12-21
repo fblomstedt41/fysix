@@ -1,0 +1,20 @@
+{
+  "formatVersion" : 3,
+  "id" : "enemy-fighter",
+  "shape" : [ { "x" : 7, "y" : 0 }, { "x" : -1, "y" : 2 }, { "x" : -5, "y" : 6 }, { "x" : -3, "y" : 0 }, { "x" : -5, "y" : -6 }, { "x" : -1, "y" : -2 } ],
+  "radius" : 6,
+  "mass" : 10,
+  "engineForce" : 2200,
+  "turnRate" : 300,
+  "hull" : 80,
+  "shield" : 40,
+  "shieldDelay" : 3,
+  "shieldRate" : 10,
+  "energy" : 100,
+  "energyRate" : 20,
+  "fuel" : 100,
+  "fuelMass" : 0.01,
+  "weapons" : [ "cannon" ],
+  "equipment" : { },
+  "magazines" : { }
+}

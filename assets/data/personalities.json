@@ -1,0 +1,99 @@
+{
+  "formatVersion" : 2,
+  "keepAway" : 1,
+  "effects" : [
+    {
+      "trait" : "aggression",
+      "value" : "eagerness",
+      "factor" : 1.6
+    },
+    {
+      "trait" : "aggression",
+      "value" : "approachSpeed",
+      "factor" : 1.5
+    },
+    {
+      "trait" : "aggression",
+      "value" : "closeIn",
+      "factor" : 0.6
+    },
+    {
+      "trait" : "aggression",
+      "value" : "dodgeBelow",
+      "factor" : 0.4
+    },
+    {
+      "trait" : "caution",
+      "value" : "closeIn",
+      "factor" : 1.2
+    },
+    {
+      "trait" : "caution",
+      "value" : "approachSpeed",
+      "factor" : 0.6
+    },
+    {
+      "trait" : "caution",
+      "value" : "margin",
+      "factor" : 1.6
+    },
+    {
+      "trait" : "caution",
+      "value" : "dodgeBelow",
+      "factor" : 1.6
+    },
+    {
+      "trait" : "caution",
+      "value" : "repairBelow",
+      "factor" : 1.5
+    },
+    {
+      "trait" : "caution",
+      "value" : "refuelBelow",
+      "factor" : 1.5
+    }
+  ],
+  "bots" : [
+    {
+      "name" : "Ada",
+      "aggression" : 0.9,
+      "caution" : 0.2
+    },
+    {
+      "name" : "Bruno",
+      "aggression" : 0.6,
+      "caution" : 0.6
+    },
+    {
+      "name" : "Cleo",
+      "aggression" : 0.3,
+      "caution" : 0.9
+    },
+    {
+      "name" : "Dag",
+      "aggression" : 0.5,
+      "caution" : 0.5
+    },
+    {
+      "name" : "Esme",
+      "aggression" : 0.2,
+      "caution" : 0.4
+    },
+    {
+      "name" : "Frej",
+      "aggression" : 1,
+      "caution" : 0.3
+    },
+    {
+      "name" : "Gry",
+      "aggression" : 0.6,
+      "caution" : 0.8
+    },
+    {
+      "name" : "Holger",
+      "aggression" : 0.4,
+      "caution" : 0.2
+    }
+  ],
+  "teamOrder" : [ "Gry", "Frej", "Holger", "Ada", "Bruno", "Dag", "Esme", "Cleo" ]
+}

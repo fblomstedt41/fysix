@@ -1,0 +1,386 @@
+{
+  "formatVersion": 1,
+  "name": "Provuppdraget",
+  "level": "levels/uppdragsprov.json",
+  "briefing": "Tre kristaller ligger utspridda runt klotet. Hämta dem och landa med dem på hemmaplattan. Vid utkiken väntar ett stenblock, och en vakt håller ögonen öppna.",
+  "start": {
+    "ship": "fighter",
+    "ability": "afterburner",
+    "rounds": [],
+    "lives": 3
+  },
+  "timeLimit": 3,
+  "counters": [
+    "kristaller"
+  ],
+  "flags": [],
+  "timers": [],
+  "texts": [
+    {
+      "id": "start",
+      "text": "Hämta de tre kristallerna och landa med dem på hemmaplattan."
+    },
+    {
+      "id": "utkiken",
+      "text": "Ett stenblock spärrar utkiken. Skjut sönder det."
+    },
+    {
+      "id": "alla",
+      "text": "Alla tre kristallerna! Landa på hemmaplattan."
+    },
+    {
+      "id": "lagret",
+      "text": "Bränslelagret är förlorat."
+    }
+  ],
+  "goals": [
+    {
+      "id": "kristallerna",
+      "type": "collect",
+      "text": "Landa med tre kristaller på hemmaplattan",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "hemmaplattan",
+      "objects": [],
+      "group": "",
+      "count": 3,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "stenblocket",
+      "type": "destroy",
+      "text": "Skjut sönder stenblocket vid utkiken",
+      "required": true,
+      "hidden": true,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [
+        "stenblocket"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "lagret",
+      "type": "protect",
+      "text": "Skjut inte på bränslelagret",
+      "required": false,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [
+        "bränslelagret"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "porten",
+      "type": "reach",
+      "text": "Flyg genom porten i minst 200 e/s",
+      "required": false,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "porten",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 200,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "osedd",
+      "type": "unseen",
+      "text": "Låt inte vakten se dig",
+      "required": false,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [
+        "vakten"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 250,
+      "engineSight": 600,
+      "maxDamage": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "början",
+      "when": {
+        "type": "start",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "text",
+          "name": "start",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "camera",
+          "name": "",
+          "object": "",
+          "option": "",
+          "x": 1500,
+          "y": 1000,
+          "value": 3,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "utkiken",
+      "when": {
+        "type": "zone",
+        "object": "",
+        "zone": "utkiken",
+        "name": "",
+        "value": 0,
+        "option": "enter"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "showGoal",
+          "name": "stenblocket",
+          "object": "",
+          "option": "show",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "text",
+          "name": "utkiken",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "kristall",
+      "when": {
+        "type": "pickup",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "counter",
+          "name": "kristaller",
+          "object": "",
+          "option": "add",
+          "x": 0,
+          "y": 0,
+          "value": 1,
+          "reach": 0
+        }
+      ],
+      "repeat": true,
+      "delay": 0
+    },
+    {
+      "id": "alla",
+      "when": {
+        "type": "counter",
+        "object": "",
+        "zone": "",
+        "name": "kristaller",
+        "value": 3,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "text",
+          "name": "alla",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "checkpoint",
+          "name": "",
+          "object": "",
+          "option": "",
+          "x": 300,
+          "y": 60,
+          "value": 90,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "lagret",
+      "when": {
+        "type": "lost",
+        "object": "bränslelagret",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "text",
+          "name": "lagret",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "stenen",
+      "when": {
+        "type": "destroyed",
+        "object": "stenblocket",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "sound",
+          "name": "explosion",
+          "object": "",
+          "option": "sound",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "walk",
+      "when": {
+        "type": "start",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "repeat": false,
+      "delay": 0,
+      "actions": [
+        {
+          "type": "setGoal",
+          "name": "porten",
+          "object": "",
+          "option": "done",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "setGoal",
+          "name": "osedd",
+          "object": "",
+          "option": "failed",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ]
+    }
+  ],
+  "stars": [],
+  "summaryWon": "",
+  "summaryLost": "Misslyckat."
+}

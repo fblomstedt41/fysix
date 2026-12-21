@@ -1,0 +1,25 @@
+{
+  "formatVersion" : 4,
+  "id" : "spray",
+  "muzzleSpeed" : 450,
+  "fireRate" : 60,
+  "shotMass" : 0.02,
+  "shotRadius" : 1.5,
+  "damage" : 1,
+  "impactDamage" : 0,
+  "life" : 5,
+  "gravityFactor" : 1,
+  "energyCost" : 0,
+  "ammoCost" : 0,
+  "maxLive" : 1000,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0,
+  "mine" : null,
+  "spread" : {
+    "count" : 12,
+    "angle" : 120
+  },
+  "homing" : null,
+  "beam" : null
+}

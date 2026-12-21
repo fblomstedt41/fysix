@@ -1,0 +1,24 @@
+{
+  "formatVersion" : 4,
+  "id" : "laser",
+  "muzzleSpeed" : 0,
+  "fireRate" : 0.5,
+  "shotMass" : 0.01,
+  "shotRadius" : 1,
+  "damage" : 40,
+  "impactDamage" : 0,
+  "life" : 1,
+  "gravityFactor" : 0,
+  "energyCost" : 50,
+  "ammoCost" : 0,
+  "maxLive" : 1,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0,
+  "mine" : null,
+  "spread" : null,
+  "homing" : null,
+  "beam" : {
+    "range" : 1200
+  }
+}

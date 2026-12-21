@@ -1,0 +1,256 @@
+{
+  "formatVersion": 9,
+  "name": "Månkarusellen",
+  "width": 4400,
+  "height": 4400,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "navet",
+      "x": 2200,
+      "y": 2200,
+      "radius": 220,
+      "surfaceGravity": 90,
+      "falloff": 2,
+      "range": 1500,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    },
+    {
+      "id": "norra-månen",
+      "x": 0,
+      "y": 0,
+      "radius": 60,
+      "surfaceGravity": 30,
+      "falloff": 2,
+      "range": 350,
+      "orbit": {
+        "around": "navet",
+        "centerX": 0,
+        "centerY": 0,
+        "radius": 950,
+        "periodSeconds": 70,
+        "phaseDegrees": 45
+      },
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    },
+    {
+      "id": "södra-månen",
+      "x": 0,
+      "y": 0,
+      "radius": 60,
+      "surfaceGravity": 30,
+      "falloff": 2,
+      "range": 350,
+      "orbit": {
+        "around": "navet",
+        "centerX": 0,
+        "centerY": 0,
+        "radius": 950,
+        "periodSeconds": 70,
+        "phaseDegrees": 225
+      },
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 500,
+      "y": 700,
+      "headingDegrees": 45,
+      "team": 0
+    },
+    {
+      "x": 700,
+      "y": 500,
+      "headingDegrees": 45,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 1000,
+      "headingDegrees": 45,
+      "team": 0
+    },
+    {
+      "x": 1000,
+      "y": 500,
+      "headingDegrees": 45,
+      "team": 0
+    },
+    {
+      "x": 3900,
+      "y": 3700,
+      "headingDegrees": -135,
+      "team": 1
+    },
+    {
+      "x": 3700,
+      "y": 3900,
+      "headingDegrees": -135,
+      "team": 1
+    },
+    {
+      "x": 3900,
+      "y": 3400,
+      "headingDegrees": -135,
+      "team": 1
+    },
+    {
+      "x": 3400,
+      "y": 3900,
+      "headingDegrees": -135,
+      "team": 1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Två månar går runt en planet, ett halvt varv från varandra. Gravitationen är ett hinder som rör sig: zonen att hålla är en bana runt en måne och följer med den, och den som håller den måste hålla takten med månen. Baserna och de flesta kristallerna ligger utanför dragen; bara de fyra närmast planeten känner den, och svagt.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "battle",
+    "hold",
+    "collect"
+  ],
+  "gravityRole": "obstacle",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [
+    {
+      "id": "kristall-1",
+      "x": 1000,
+      "y": 3400,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-2",
+      "x": 3400,
+      "y": 1000,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-3",
+      "x": 500,
+      "y": 2600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-4",
+      "x": 3900,
+      "y": 1800,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-5",
+      "x": 1600,
+      "y": 1000,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-6",
+      "x": 2800,
+      "y": 3400,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-7",
+      "x": 2600,
+      "y": 500,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-8",
+      "x": 1800,
+      "y": 3900,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-9",
+      "x": 1000,
+      "y": 2200,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-10",
+      "x": 3400,
+      "y": 2200,
+      "radius": 5,
+      "mass": 2
+    }
+  ],
+  "bases": [
+    {
+      "id": "västra-basen",
+      "x": 450,
+      "y": 3950,
+      "radius": 180,
+      "team": -1
+    },
+    {
+      "id": "östra-basen",
+      "x": 3950,
+      "y": 450,
+      "radius": 180,
+      "team": -1
+    }
+  ],
+  "holdZones": [
+    {
+      "id": "norra-banan",
+      "x": 0,
+      "y": 0,
+      "body": "norra-månen",
+      "inner": 110,
+      "outer": 280
+    },
+    {
+      "id": "södra-banan",
+      "x": 0,
+      "y": 0,
+      "body": "södra-månen",
+      "inner": 110,
+      "outer": 280
+    }
+  ],
+  "motherShips": [],
+  "music": "pursuit",
+  "decor": [ ],
+  "dust": 30
+}

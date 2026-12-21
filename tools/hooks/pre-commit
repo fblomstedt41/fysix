@@ -1,0 +1,46 @@
+#!/bin/sh
+# Every commit must be tested as it is committed (FX_R18.22).
+# 1. The working tree must contain nothing but what is staged, so that the tests run against
+#    exactly the content of the commit.
+# 2. ./gradlew quick must pass: formatting, fast tests, architecture rules, requirement check.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+if ! git diff --quiet; then
+  echo "pre-commit: there are unstaged changes to tracked files." >&2
+  echo "            Stage them or stash them, so the commit is what was tested." >&2
+  git diff --stat >&2
+  exit 1
+fi
+untracked=$(git ls-files --others --exclude-standard)
+if [ -n "$untracked" ]; then
+  echo "pre-commit: there are untracked files. Add them, ignore them or remove them:" >&2
+  echo "$untracked" | sed 's/^/            /' >&2
+  exit 1
+fi
+
+# A changed interface between modules needs a decision record in the same commit (FX_R18.25).
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+if printf '%s\n' "$staged" | grep -Eq '/api/.*\.java$'; then
+  if ! printf '%s\n' "$staged" | grep -q '^docs/adr/'; then
+    echo "pre-commit: an api package changed but no decision record under docs/adr/ is staged." >&2
+    printf '%s\n' "$staged" | grep -E '/api/.*\.java$' | sed 's/^/            /' >&2
+    exit 1
+  fi
+fi
+
+# A staged file must not hold the markers of an unresolved merge conflict. On 2026-12-10 a merge
+# was committed with them in two Markdown files, which no test reads.
+conflicted=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r file; do
+  if git show ":$file" | grep -Iq -E '^(<<<<<<< |=======$|\|\|\|\|\|\|\| |>>>>>>> )'; then
+    printf '%s\n' "$file"
+  fi
+done)
+if [ -n "$conflicted" ]; then
+  echo "pre-commit: staged files hold the markers of an unresolved merge conflict:" >&2
+  printf '%s\n' "$conflicted" | sed 's/^/            /' >&2
+  exit 1
+fi
+
+echo "pre-commit: running ./gradlew quick"
+./gradlew quick --quiet --console=plain

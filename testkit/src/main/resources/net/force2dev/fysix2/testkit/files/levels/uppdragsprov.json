@@ -1,0 +1,48 @@
+{
+  "formatVersion" : 7,
+  "name" : "Uppdragsprov",
+  "width" : 3000.0,
+  "height" : 2000.0,
+  "walls" : [
+    { "id" : "golvet", "points" : [ { "x" : 0, "y" : 0 }, { "x" : 3000, "y" : 0 }, { "x" : 3000, "y" : 40 }, { "x" : 0, "y" : 40 } ], "material" : { "bounce" : 0.5, "friction" : 0.1, "damage" : 1 } }
+  ],
+  "bodies" : [
+    { "id" : "klotet", "x" : 1500, "y" : 1000, "radius" : 150, "surfaceGravity" : 70, "falloff" : 2, "range" : 700, "orbit" : null, "slingBonus" : 0.1, "star" : null }
+  ],
+  "freeBodies" : [
+    { "id" : "stenblocket", "x" : 2500, "y" : 1500, "velocityX" : 0, "velocityY" : 0, "radius" : 20, "mass" : 200, "hull" : 30, "shape" : [ ], "anchored" : false, "resets" : false }
+  ],
+  "spawns" : [ { "x" : 300, "y" : 52, "headingDegrees" : 90 } ],
+  "uniformGravity" : { "x" : 0, "y" : -20 },
+  "deadlyWalls" : false,
+  "description" : "En bana för uppdrag: kristaller att hämta hem, ett stenblock vid utkiken och en vakt. Gravitationen är ett hinder: klotet i mitten drar, och allt faller mot golvet.",
+  "builder" : "Fysix",
+  "edge" : "wall",
+  "drag" : 0,
+  "fuel" : "plenty",
+  "modes" : [ "mission" ],
+  "gravityRole" : "obstacle",
+  "minView" : 160,
+  "maxView" : 2400,
+  "gravityPoints" : [ ],
+  "pads" : [ { "id" : "hemmaplattan", "x" : 300, "y" : 40, "width" : 120, "team" : -1, "services" : [ "fuel", "repair" ] } ],
+  "zones" : [
+    { "id" : "utkiken", "points" : [ { "x" : 2300, "y" : 1300 }, { "x" : 2700, "y" : 1300 }, { "x" : 2700, "y" : 1700 }, { "x" : 2300, "y" : 1700 } ], "gravity" : { "x" : 0, "y" : 0 }, "drag" : 0, "current" : { "x" : 0, "y" : 0 }, "damage" : 0, "noFire" : false }
+  ],
+  "gates" : [ { "id" : "porten", "number" : 1, "x" : 1500, "y" : 400, "directionDegrees" : 0, "width" : 200 } ],
+  "turrets" : [ ],
+  "pickups" : [
+    { "id" : "kristall-1", "x" : 900, "y" : 600, "fuel" : 10, "energy" : 0, "weapon" : "", "rounds" : 0, "mass" : 1, "size" : 1 },
+    { "id" : "kristall-2", "x" : 1500, "y" : 1500, "fuel" : 10, "energy" : 0, "weapon" : "", "rounds" : 0, "mass" : 1, "size" : 1 },
+    { "id" : "kristall-3", "x" : 2400, "y" : 400, "fuel" : 10, "energy" : 0, "weapon" : "", "rounds" : 0, "mass" : 1, "size" : 1 }
+  ],
+  "containers" : [ { "id" : "bränslelagret", "x" : 700, "y" : 52, "radius" : 10, "mass" : 20, "hull" : 10, "strength" : 1200, "anchored" : false, "resets" : false } ],
+  "mines" : [ ],
+  "enemies" : [
+    { "id" : "vakten", "ship" : "enemy-drone", "x" : 2000, "y" : 1700, "headingDegrees" : 180, "team" : 1, "behaviour" : "guard", "path" : "", "zone" : "utkiken", "escort" : "", "group" : "" }
+  ],
+  "paths" : [ ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ ]
+}

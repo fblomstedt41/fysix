@@ -1,0 +1,204 @@
+{
+  "formatVersion" : 1,
+  "name" : "Tjuven",
+  "level" : "levels/sparren.json",
+  "briefing" : "Valvet ligger bakom spärren, och tre vakter lyssnar efter motorer. En motor som brinner hör de på långt håll; ett skepp som glider med släckt motor märker de bara på nära håll. Ta sats i väster, sikta in glidet och släpp gasen innan du når hörhållet. Rakt fram går det inte: bara planeten Smygklotet kan böja din bana runt spärrens ände och ned i valvet. Rör du gasen innanför hörhållet är uppdraget förlorat. Kartan visas med N, och den svaga linjen från skeppet visar glidets närmaste sekunder. Vapnen är låsta här. Komma är efterbrännare, inte broms, om tangenterna inte är ändrade, och den hörs lika långt som motorn.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "afterburner",
+    "rounds" : [ ],
+    "lives" : 3
+  },
+  "timeLimit" : 120.0,
+  "counters" : [ ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Ta sats västerifrån mot luckan norr om spärren, i ungefär 200. Släpp gasen före hörhållet och låt Smygklotet styra."
+  }, {
+    "id" : "hörhållet",
+    "text" : "Hörhållet! Släpp gasen nu och glid. Rör inte motorn förrän du är i valvet."
+  }, {
+    "id" : "tips",
+    "text" : "För snäv sväng? Sikta längre norrut. För vid? Sikta närmare spärrens ände, eller glid långsammare."
+  }, {
+    "id" : "igen",
+    "text" : "Skeppet gick förlorat. Ta ny sats: Smygklotet böjer banan mer ju närmare och långsammare du passerar."
+  } ],
+  "goals" : [ {
+    "id" : "valvet",
+    "type" : "reach",
+    "text" : "Glid in i valvet bakom spärren",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "valvet",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "ohörd",
+    "type" : "unseen",
+    "text" : "Bli inte hörd: ingen motor innanför hörhållet",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 600.0,
+    "engineSight" : 1800.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "rundan",
+    "type" : "aerobatics",
+    "text" : "Runda Smygklotet på nära håll",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "Smygklotet",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "hörhållet",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "hörhållet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "hörhållet",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tips",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 45.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tips",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "igen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "igen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 75.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  }, {
+    "seconds" : 37.0,
+    "fuel" : 3.5,
+    "damage" : 10.0
+  } ],
+  "summaryWon" : "Ingen hörde något. Smygklotet böjde banan runt spärren och ned i valvet, utan ett enda gaspådrag.",
+  "summaryLost" : "Vakterna hör en motor på långt håll. Ta sats i väster, släpp gasen före hörhållet och låt Smygklotet böja banan in i valvet."
+}

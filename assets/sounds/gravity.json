@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "gravity",
+  "category": "effect",
+  "priority": 3,
+  "wave": "sine",
+  "frequency": 110,
+  "frequencyEnd": 110,
+  "noise": 0.04,
+  "attack": 0,
+  "decay": 0,
+  "sustain": 1,
+  "release": 0,
+  "duration": 1.0,
+  "volume": 0.6,
+  "loop": true
+}

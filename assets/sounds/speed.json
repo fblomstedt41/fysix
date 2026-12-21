@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "speed",
+  "category": "effect",
+  "priority": 5,
+  "wave": "sine",
+  "frequency": 440,
+  "frequencyEnd": 440,
+  "noise": 0.25,
+  "attack": 0,
+  "decay": 0,
+  "sustain": 1,
+  "release": 0,
+  "duration": 1.0,
+  "volume": 0.35,
+  "loop": true
+}

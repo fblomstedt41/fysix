@@ -1,0 +1,225 @@
+{
+  "formatVersion": 9,
+  "name": "Vågskålen",
+  "width": 5000,
+  "height": 3200,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "vikten",
+      "x": 2500,
+      "y": 1600,
+      "radius": 260,
+      "surfaceGravity": 110,
+      "falloff": 2,
+      "range": 1900,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 500,
+      "y": 1300,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 1900,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 800,
+      "y": 1150,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 800,
+      "y": 2050,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 4500,
+      "y": 1900,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 4500,
+      "y": 1300,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 4200,
+      "y": 2050,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 4200,
+      "y": 1150,
+      "headingDegrees": 180,
+      "team": 1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "En tung planet mitt emellan lagens baser, på den raka vägen mellan dem. Gravitationen är ett hinder: den som vill över till andra sidan måste runt planeten, och zonen att hålla är en bana nära planeten där den som står still faller.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "flag",
+    "hold",
+    "collect"
+  ],
+  "gravityRole": "obstacle",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [
+    {
+      "id": "röda-flaggan",
+      "x": 350,
+      "y": 1600,
+      "radius": 7,
+      "mass": 4,
+      "team": 0
+    },
+    {
+      "id": "blå-flaggan",
+      "x": 4650,
+      "y": 1600,
+      "radius": 7,
+      "mass": 4,
+      "team": 1
+    }
+  ],
+  "balls": [],
+  "crystals": [
+    {
+      "id": "kristall-1",
+      "x": 2500,
+      "y": 800,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-2",
+      "x": 2500,
+      "y": 2400,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-3",
+      "x": 1700,
+      "y": 1600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-4",
+      "x": 3300,
+      "y": 1600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-5",
+      "x": 1200,
+      "y": 600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-6",
+      "x": 3800,
+      "y": 2600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-7",
+      "x": 2000,
+      "y": 2600,
+      "radius": 5,
+      "mass": 2
+    },
+    {
+      "id": "kristall-8",
+      "x": 3000,
+      "y": 600,
+      "radius": 5,
+      "mass": 2
+    }
+  ],
+  "bases": [
+    {
+      "id": "röda-basen",
+      "x": 350,
+      "y": 1600,
+      "radius": 200,
+      "team": 0
+    },
+    {
+      "id": "blå-basen",
+      "x": 4650,
+      "y": 1600,
+      "radius": 200,
+      "team": 1
+    },
+    {
+      "id": "norra-basen",
+      "x": 2500,
+      "y": 2850,
+      "radius": 150,
+      "team": -1
+    },
+    {
+      "id": "södra-basen",
+      "x": 2500,
+      "y": 350,
+      "radius": 150,
+      "team": -1
+    }
+  ],
+  "holdZones": [
+    {
+      "id": "banan",
+      "x": 2500,
+      "y": 1600,
+      "body": "",
+      "inner": 420,
+      "outer": 620
+    }
+  ],
+  "motherShips": [],
+  "music": "pursuit",
+  "decor": [ ],
+  "dust": 30
+}

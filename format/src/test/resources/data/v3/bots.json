@@ -1,0 +1,59 @@
+{
+  "formatVersion" : 3,
+  "behaviour" : {
+    "lookAhead" : 1.5,
+    "pathStep" : 0.1,
+    "margin" : 55,
+    "contactGap" : 8,
+    "dodgeTime" : 0.8,
+    "dodgeMargin" : 6,
+    "dodgeBelow" : 0.5,
+    "refuelBelow" : 0.25,
+    "repairBelow" : 0.4,
+    "serviceUntil" : 0.95,
+    "serviceGiveUp" : 25,
+    "padApproach" : 150,
+    "descentSpeed" : 18,
+    "landingTilt" : 0.2,
+    "cruiseSpeed" : 220,
+    "steerGain" : 1.5,
+    "placeGain" : 0.5,
+    "aligned" : 0.5,
+    "closeIn" : 0.6,
+    "approachSpeed" : 250,
+    "standoff" : 300,
+    "firingRange" : 1000,
+    "aimed" : 0.08,
+    "orbitPull" : 5,
+    "detourOffsets" : [ 600, 1200, 1800, 2400 ],
+    "detourSteps" : [ 800, 1600 ],
+    "notice" : 600,
+    "waypoint" : 60,
+    "escortDistance" : 80,
+    "mineSpacing" : 120,
+    "bombMiss" : 50,
+    "defendEvery" : 3,
+    "ballWait" : 0.7,
+    "ballGuard" : 0.3,
+    "hookReach" : 0.97
+  },
+  "levels" : [ {
+    "id" : "easy",
+    "reactionTime" : 0.3,
+    "aimError" : 0.045,
+    "eagerness" : 0.5,
+    "aim" : "straight"
+  }, {
+    "id" : "medium",
+    "reactionTime" : 0.15,
+    "aimError" : 0.025,
+    "eagerness" : 0.75,
+    "aim" : "local"
+  }, {
+    "id" : "hard",
+    "reactionTime" : 0.05,
+    "aimError" : 0,
+    "eagerness" : 1,
+    "aim" : "path"
+  } ]
+}

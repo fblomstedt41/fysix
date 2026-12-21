@@ -1,0 +1,56 @@
+{
+  "formatVersion" : 1,
+  "won" : [ {
+    "player" : "",
+    "mission" : "missions/ovningen.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/slungan.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/snalskjuts.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/budet.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/bogseringen.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/kometen.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/bargning.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/samlaren.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/flykten.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/rivningen.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/krokta-skott.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/tjuven.json",
+    "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/belagringen.json",
+    "stars" : 1
+  } ]
+}

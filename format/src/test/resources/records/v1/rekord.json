@@ -1,0 +1,16 @@
+{
+  "formatVersion" : 1,
+  "records" : [ {
+    "level" : "levels/runt-planeten.json",
+    "mode" : "race",
+    "rules" : "modern",
+    "changedRules" : false,
+    "seconds" : 41.25
+  }, {
+    "level" : "levels/runt-planeten.json",
+    "mode" : "race",
+    "rules" : "klassisk",
+    "changedRules" : true,
+    "seconds" : 58.5
+  } ]
+}

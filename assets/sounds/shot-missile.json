@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-missile",
+  "category": "effect",
+  "priority": 6,
+  "wave": "saw",
+  "frequency": 220,
+  "frequencyEnd": 660,
+  "noise": 0.3,
+  "attack": 0.02,
+  "decay": 0.1,
+  "sustain": 0.6,
+  "release": 0.2,
+  "duration": 0.45,
+  "volume": 0.5,
+  "loop": false
+}

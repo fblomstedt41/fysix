@@ -1,0 +1,644 @@
+{
+  "formatVersion" : 1,
+  "name" : "Belägringen",
+  "level" : "levels/belagringen.json",
+  "briefing" : "Moderskeppet Härskaren går mot stationen i öster, och når det dit är stationen förlorad. Det är byggt i delar: skrovsektioner, fyra kanontorn, en sköldgenerator, en hangar, en motor och en kärna, och varje del slås ut för sig. Så länge sköldgeneratorn står tar skölden skadan först, och kärnan tar ingen skada alls. Bogsektionen skyddar generatorn framifrån. Tornen når bara 450 e: håll avståndet och skjut på håll. Månen Klippan, som Härskaren går tätt förbi, är ett skydd: landa rakt söder eller sydost om den, så skyms du för tornen fast de är nära. Slå ut sköldgeneratorn, aktertornet på babordssidan, motorn innan Härskaren når stationen, och sist kärnan: går kärnan före tornet och motorn tar den dem med sig, och då är uppdraget förlorat. Hangaren släpper jaktskepp så länge den står.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "afterburner",
+    "rounds" : [ 0, 4 ],
+    "lives" : 3
+  },
+  "timeLimit" : 300.0,
+  "counters" : [ "utslagna" ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Härskaren kommer från väster. Skjut sönder bogen och sköldgeneratorn bakom den, framifrån och på håll."
+  }, {
+    "id" : "sköld",
+    "text" : "Skölden är nere för gott. Aktertornet på babordssidan nu, ovanifrån och utom räckhåll för det."
+  }, {
+    "id" : "sköld motor",
+    "text" : "Skölden är nere för gott. Motorn sitter i aktern: skjut den bakifrån innan Härskaren når stationen."
+  }, {
+    "id" : "sköld sist",
+    "text" : "Skölden är nere för gott, och tornet och motorn är utslagna. Kärnan tar skada nu: skjut den framifrån genom pansaret."
+  }, {
+    "id" : "torn",
+    "text" : "Tornet är tyst. Motorn sitter i aktern: skjut den bakifrån innan Härskaren når stationen."
+  }, {
+    "id" : "motor",
+    "text" : "Motorn är utslagen och Härskaren står still. Kärnan ligger öppen bakifrån, i luckan där motorn satt: skjut den därifrån."
+  }, {
+    "id" : "torn sist",
+    "text" : "Tornet är tyst, och motorn är redan utslagen. Kärnan ligger öppen bakifrån, i luckan där motorn satt: skjut den därifrån."
+  }, {
+    "id" : "motor först",
+    "text" : "Motorn är utslagen. Slå ut aktertornet på babordssidan, ovanifrån, innan kärnan: går kärnan först är uppdraget förlorat."
+  }, {
+    "id" : "generatorn",
+    "text" : "Sköldgeneratorn står kvar, och så länge den står tar kärnan ingen skada. Slå ut den först, framifrån bakom bogen."
+  }, {
+    "id" : "framme",
+    "text" : "Härskaren nådde stationen."
+  }, {
+    "id" : "igen",
+    "text" : "Skeppet gick förlorat. Håll dig utom tornens räckhåll, 450 e, eller i lä bakom Klippan, och skjut jaktskeppen först."
+  }, {
+    "id" : "för tidigt",
+    "text" : "Kärnan gick innan tornet och motorn var utslagna, och tog dem med sig. De skulle slås ut först."
+  } ],
+  "goals" : [ {
+    "id" : "skölden",
+    "type" : "destroy",
+    "text" : "Slå ut sköldgeneratorn",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "Härskaren.sköld" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "tornet",
+    "type" : "destroy",
+    "text" : "Slå ut aktertornet på babordssidan",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "Härskaren.aktertorn-babord" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "motorn",
+    "type" : "destroy",
+    "text" : "Slå ut motorn innan Härskaren når stationen",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "Härskaren.motor" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "kärnan",
+    "type" : "destroy",
+    "text" : "Spräng kärnan",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "Härskaren.kärna" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "hangaren",
+    "type" : "destroy",
+    "text" : "Slå ut hangaren",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "Härskaren.hangar" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden nere",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "skölden",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.aktertorn-babord",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sköld",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden nere, tornet borta",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "skölden",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.motor",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sköld motor",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden sist",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "skölden",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : ">=",
+      "value" : 3.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sköld sist",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet tyst",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "tornet",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.motor",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "torn",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet, generatorn kvar",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "tornet",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.sköld",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "generatorn",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet sist",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "tornet",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : ">=",
+      "value" : 3.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "torn sist",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn tyst",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "motorn",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : ">=",
+      "value" : 3.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "motor",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn först",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "motorn",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.aktertorn-babord",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "motor först",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn, generatorn kvar",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "motorn",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.sköld",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "generatorn",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "framme",
+    "when" : {
+      "type" : "zone",
+      "object" : "Härskaren",
+      "zone" : "stationen",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "framme",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "förlorad",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "igen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "kärnan för tidigt",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.kärna",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "<",
+      "value" : 3.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "för tidigt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden utslagen",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.sköld",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet utslaget",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.aktertorn-babord",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn utslagen",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.motor",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 220.0,
+    "fuel" : 0.0,
+    "damage" : 150.0
+  }, {
+    "seconds" : 140.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  } ],
+  "summaryWon" : "Härskaren är borta: sköldgeneratorn, tornet, motorn och sist kärnan, del för del.",
+  "summaryLost" : "Härskaren stod kvar, nådde stationen eller sprängdes innan tornet och motorn var utslagna. Skjut bogen och sköldgeneratorn framifrån på håll, tornet ovanifrån, motorn bakifrån innan den når stationen, och sist kärnan."
+}

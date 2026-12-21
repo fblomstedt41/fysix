@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "wave",
+  "category": "effect",
+  "priority": 8,
+  "wave": "saw",
+  "frequency": 330,
+  "frequencyEnd": 990,
+  "noise": 0.0,
+  "attack": 0.05,
+  "decay": 0.2,
+  "sustain": 0.7,
+  "release": 0.3,
+  "duration": 0.9,
+  "volume": 0.45,
+  "loop": false
+}

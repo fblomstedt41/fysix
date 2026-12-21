@@ -1,0 +1,209 @@
+{
+  "formatVersion": 5,
+  "name": "Runt planeten",
+  "width": 9000,
+  "height": 6000,
+  "walls": [
+    {
+      "id": "ram-nere",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 9000,
+          "y": 0
+        },
+        {
+          "x": 9000,
+          "y": 60
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-uppe",
+      "points": [
+        {
+          "x": 0,
+          "y": 5940
+        },
+        {
+          "x": 9000,
+          "y": 5940
+        },
+        {
+          "x": 9000,
+          "y": 6000
+        },
+        {
+          "x": 0,
+          "y": 6000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-vänster",
+      "points": [
+        {
+          "x": 0,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 5940
+        },
+        {
+          "x": 0,
+          "y": 5940
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-höger",
+      "points": [
+        {
+          "x": 8940,
+          "y": 60
+        },
+        {
+          "x": 9000,
+          "y": 60
+        },
+        {
+          "x": 9000,
+          "y": 5940
+        },
+        {
+          "x": 8940,
+          "y": 5940
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "id": "planeten",
+      "x": 4500,
+      "y": 3000,
+      "radius": 300,
+      "surfaceGravity": 80,
+      "falloff": 2,
+      "range": 1500,
+      "orbit": null,
+      "slingBonus": 0.15
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 1000,
+      "y": 2700,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1000,
+      "y": 2900,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1000,
+      "y": 3100,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1000,
+      "y": 3300,
+      "headingDegrees": 0
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Ett lopp runt en planet. Gravitationen är en slunga: den som går nära planeten och tar med sig dess fart kommer runt snabbast.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "race"
+  ],
+  "gravityRole": "sling",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [
+    {
+      "id": "start",
+      "number": 1,
+      "x": 2500,
+      "y": 3000,
+      "directionDegrees": 0,
+      "width": 600
+    },
+    {
+      "id": "över",
+      "number": 2,
+      "x": 4500,
+      "y": 3800,
+      "directionDegrees": 0,
+      "width": 600
+    },
+    {
+      "id": "höger",
+      "number": 3,
+      "x": 5300,
+      "y": 3000,
+      "directionDegrees": 270,
+      "width": 600
+    },
+    {
+      "id": "under",
+      "number": 4,
+      "x": 4500,
+      "y": 2200,
+      "directionDegrees": 180,
+      "width": 600
+    },
+    {
+      "id": "mål",
+      "number": 5,
+      "x": 1800,
+      "y": 3000,
+      "directionDegrees": 180,
+      "width": 600
+    }
+  ]
+}

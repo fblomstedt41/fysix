@@ -1,0 +1,6 @@
+#!/bin/sh
+# Everything that is pushed must pass the full check: quick + slow tests + render tests.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+echo "pre-push: running ./gradlew check"
+./gradlew check --quiet --console=plain

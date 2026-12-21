@@ -1,0 +1,136 @@
+{
+  "formatVersion": 5,
+  "name": "Snålskjutsen",
+  "width": 12000,
+  "height": 7000,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "väster",
+      "x": 3500,
+      "y": 3500,
+      "radius": 450,
+      "surfaceGravity": 100,
+      "falloff": 2,
+      "range": 3000,
+      "orbit": null,
+      "slingBonus": 0.35
+    },
+    {
+      "id": "öster",
+      "x": 8500,
+      "y": 3500,
+      "radius": 450,
+      "surfaceGravity": 100,
+      "falloff": 2,
+      "range": 3000,
+      "orbit": null,
+      "slingBonus": 0.35
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 7500,
+      "y": 4900,
+      "headingDegrees": 180
+    },
+    {
+      "x": 7500,
+      "y": 5100,
+      "headingDegrees": 180
+    },
+    {
+      "x": 7500,
+      "y": 5300,
+      "headingDegrees": 180
+    },
+    {
+      "x": 7500,
+      "y": 5500,
+      "headingDegrees": 180
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Ett lopp med knappt bränsle runt två planeter. Gravitationen är en slunga: den som svänger tätt runt en planet får fart gratis, medan motorn tömmer tanken. Plattorna på planeterna fyller tanken för den som landar.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "scarce",
+  "modes": [
+    "race"
+  ],
+  "gravityRole": "sling",
+  "minView": 180,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [
+    {
+      "id": "tanken-väster",
+      "x": 3500,
+      "y": 3965,
+      "width": 200,
+      "team": -1,
+      "services": [
+        "fuel"
+      ]
+    },
+    {
+      "id": "tanken-öster",
+      "x": 8500,
+      "y": 3965,
+      "width": 200,
+      "team": -1,
+      "services": [
+        "fuel"
+      ]
+    }
+  ],
+  "zones": [],
+  "gates": [
+    {
+      "id": "start",
+      "number": 1,
+      "x": 6000,
+      "y": 5200,
+      "directionDegrees": 180,
+      "width": 700
+    },
+    {
+      "id": "västvändan",
+      "number": 2,
+      "x": 1800,
+      "y": 3500,
+      "directionDegrees": 270,
+      "width": 900
+    },
+    {
+      "id": "mitten",
+      "number": 3,
+      "x": 6000,
+      "y": 1800,
+      "directionDegrees": 0,
+      "width": 700
+    },
+    {
+      "id": "östvändan",
+      "number": 4,
+      "x": 10200,
+      "y": 3500,
+      "directionDegrees": 90,
+      "width": 900
+    },
+    {
+      "id": "mål",
+      "number": 5,
+      "x": 5000,
+      "y": 5200,
+      "directionDegrees": 180,
+      "width": 700
+    }
+  ]
+}

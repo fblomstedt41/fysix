@@ -1,0 +1,308 @@
+{
+  "formatVersion": 5,
+  "name": "Månringen",
+  "width": 11000,
+  "height": 11000,
+  "walls": [
+    {
+      "id": "ram-nere",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 11000,
+          "y": 0
+        },
+        {
+          "x": 11000,
+          "y": 60
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-uppe",
+      "points": [
+        {
+          "x": 0,
+          "y": 10940
+        },
+        {
+          "x": 11000,
+          "y": 10940
+        },
+        {
+          "x": 11000,
+          "y": 11000
+        },
+        {
+          "x": 0,
+          "y": 11000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-vänster",
+      "points": [
+        {
+          "x": 0,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 10940
+        },
+        {
+          "x": 0,
+          "y": 10940
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-höger",
+      "points": [
+        {
+          "x": 10940,
+          "y": 60
+        },
+        {
+          "x": 11000,
+          "y": 60
+        },
+        {
+          "x": 11000,
+          "y": 10940
+        },
+        {
+          "x": 10940,
+          "y": 10940
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sten-nv",
+      "points": [
+        {
+          "x": 2550,
+          "y": 8150
+        },
+        {
+          "x": 2850,
+          "y": 8150
+        },
+        {
+          "x": 2850,
+          "y": 8450
+        },
+        {
+          "x": 2550,
+          "y": 8450
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sten-no",
+      "points": [
+        {
+          "x": 8150,
+          "y": 8150
+        },
+        {
+          "x": 8450,
+          "y": 8150
+        },
+        {
+          "x": 8450,
+          "y": 8450
+        },
+        {
+          "x": 8150,
+          "y": 8450
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sten-sv",
+      "points": [
+        {
+          "x": 2550,
+          "y": 2550
+        },
+        {
+          "x": 2850,
+          "y": 2550
+        },
+        {
+          "x": 2850,
+          "y": 2850
+        },
+        {
+          "x": 2550,
+          "y": 2850
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "sten-so",
+      "points": [
+        {
+          "x": 8150,
+          "y": 2550
+        },
+        {
+          "x": 8450,
+          "y": 2550
+        },
+        {
+          "x": 8450,
+          "y": 2850
+        },
+        {
+          "x": 8150,
+          "y": 2850
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "id": "mitten",
+      "x": 5500,
+      "y": 5500,
+      "radius": 600,
+      "surfaceGravity": 100,
+      "falloff": 2,
+      "range": 4500,
+      "orbit": null,
+      "slingBonus": 0.15
+    },
+    {
+      "id": "norrmånen",
+      "x": 0,
+      "y": 0,
+      "radius": 120,
+      "surfaceGravity": 60,
+      "falloff": 2,
+      "range": 900,
+      "orbit": {
+        "around": "mitten",
+        "centerX": 0,
+        "centerY": 0,
+        "radius": 2000,
+        "periodSeconds": 60,
+        "phaseDegrees": 90
+      },
+      "slingBonus": 0.05
+    },
+    {
+      "id": "södermånen",
+      "x": 0,
+      "y": 0,
+      "radius": 120,
+      "surfaceGravity": 60,
+      "falloff": 2,
+      "range": 900,
+      "orbit": {
+        "around": "mitten",
+        "centerX": 0,
+        "centerY": 0,
+        "radius": 2000,
+        "periodSeconds": 60,
+        "phaseDegrees": 270
+      },
+      "slingBonus": 0.05
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 5500,
+      "y": 9300,
+      "headingDegrees": -90
+    },
+    {
+      "x": 5500,
+      "y": 1700,
+      "headingDegrees": 90
+    },
+    {
+      "x": 1700,
+      "y": 5500,
+      "headingDegrees": 0
+    },
+    {
+      "x": 9300,
+      "y": 5500,
+      "headingDegrees": 180
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "En planet med månar i bana. Gravitationen är en slunga: den som tar en måne bakifrån får fart av den.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "sling",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": []
+}

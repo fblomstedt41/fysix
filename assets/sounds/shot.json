@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot",
+  "category": "effect",
+  "priority": 5,
+  "wave": "square",
+  "frequency": 880,
+  "frequencyEnd": 440,
+  "noise": 0.0,
+  "attack": 0.005,
+  "decay": 0.04,
+  "sustain": 0.4,
+  "release": 0.06,
+  "duration": 0.12,
+  "volume": 0.4,
+  "loop": false
+}

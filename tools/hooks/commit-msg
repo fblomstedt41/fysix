@@ -1,0 +1,50 @@
+#!/bin/sh
+# A commit message must follow Conventional Commits and name the requirements it concerns
+# (FX_R18.22):
+#
+#   feat(sim): gravity falls off smoothly at the edge of its range
+#
+#   Krav: FX_R04.08, FX_R04.09
+#
+# Use "Krav: inga" for commits that concern no requirement (build, tooling, pure refactoring).
+set -e
+root="$(git rev-parse --show-toplevel)"
+msg="$1"
+first=$(sed -n '1p' "$msg")
+
+# The messages git writes itself for a merge in progress and for a revert are accepted as they are.
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
+  exit 0
+fi
+case "$first" in
+  "Revert \""*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$first" | grep -Eq '^(feat|fix|docs|test|refactor|perf|build|chore|golden)(\([a-z0-9-]+\))?: .+'; then
+  echo "commit-msg: the first line must look like 'type(scope): summary'." >&2
+  echo "            Types: feat fix docs test refactor perf build chore golden" >&2
+  exit 1
+fi
+if [ "$(printf '%s' "$first" | wc -m)" -gt 72 ]; then
+  echo "commit-msg: the first line is longer than 72 characters." >&2
+  exit 1
+fi
+
+krav=$(grep -E '^Krav: ' "$msg" | head -1 | sed 's/^Krav: //')
+if [ -z "$krav" ]; then
+  echo "commit-msg: missing the line 'Krav: <IDs>' (or 'Krav: inga')." >&2
+  exit 1
+fi
+if [ "$krav" = "inga" ]; then
+  exit 0
+fi
+for id in $(printf '%s' "$krav" | tr ',' ' '); do
+  if ! printf '%s' "$id" | grep -Eq '^FX_R[0-9]{2}\.[0-9]{2}(\.[0-9]{2})?$'; then
+    echo "commit-msg: '$id' is not a requirement ID." >&2
+    exit 1
+  fi
+  if ! grep -q "^  - id: $id\$" "$root/docs/krav/krav.yaml"; then
+    echo "commit-msg: requirement $id does not exist in docs/krav/krav.yaml." >&2
+    exit 1
+  fi
+done

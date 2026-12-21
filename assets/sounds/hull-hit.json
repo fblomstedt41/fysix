@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "hull-hit",
+  "category": "effect",
+  "priority": 8,
+  "wave": "saw",
+  "frequency": 160,
+  "frequencyEnd": 90,
+  "noise": 0.6,
+  "attack": 0.005,
+  "decay": 0.1,
+  "sustain": 0.5,
+  "release": 0.15,
+  "duration": 0.3,
+  "volume": 0.8,
+  "loop": false
+}

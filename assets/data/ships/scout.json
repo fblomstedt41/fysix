@@ -1,0 +1,33 @@
+{
+  "formatVersion" : 6,
+  "id" : "scout",
+  "shape" : [ { "x" : 6, "y" : 0 }, { "x" : -4, "y" : 3.5 }, { "x" : -2.5, "y" : 0 }, { "x" : -4, "y" : -3.5 } ],
+  "radius" : 5,
+  "mass" : 6,
+  "engineForce" : 2150,
+  "turnRate" : 360,
+  "hull" : 80,
+  "shield" : 50,
+  "shieldDelay" : 3,
+  "shieldRate" : 10,
+  "energy" : 100,
+  "energyRate" : 20,
+  "fuel" : 80,
+  "fuelMass" : 0.01,
+  "weapons" : [ "spreader", "missile" ],
+  "equipment" : {
+    "afterburner" : 0.3,
+    "brake" : 0.2,
+    "jump" : 0.3,
+    "shieldPulse" : 0.3
+  },
+  "magazines" : {
+    "missile" : 6
+  },
+  "mother" : null,
+  "sideThrusters" : {
+    "force" : 650,
+    "offset" : 1,
+    "settle" : 0.5
+  }
+}

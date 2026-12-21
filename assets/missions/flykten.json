@@ -1,0 +1,269 @@
+{
+  "formatVersion" : 1,
+  "name" : "Flykten",
+  "level" : "levels/novan.json",
+  "briefing" : "Novan, stjärnan du står intill, exploderar om sex och en halv sekund. Tryckvågen far då ut genom hela systemet och förstör allt den hinner ikapp innanför systemgränsen i öster. Novan står mellan dig och gränsen, och vägen runt utanför dess drag är för lång: vågen tar dig där. Ge i stället full gas genast, mot en punkt strax norr om Novan. Nära stjärnan drar den hårt, och där ger motorn mer fart än i öppen rymd. Passera tätt förbi, men inte så tätt att hettan bränner dig, och låt draget slunga dig österut. Vågen kommer bakom dig; håll farten tills du är över gränsen. Vapnen är låsta här.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "",
+    "rounds" : [ ],
+    "lives" : 1
+  },
+  "timeLimit" : 40.0,
+  "counters" : [ ],
+  "flags" : [ "novan gick" ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Novan exploderar strax! Full gas mot dess norra flank!"
+  }, {
+    "id" : "varning",
+    "text" : "Starta nu! Tätt norr om Novan, sedan österut!"
+  }, {
+    "id" : "vågen",
+    "text" : "Novan exploderade! Vågen jagar dig: ut över gränsen!"
+  }, {
+    "id" : "sent",
+    "text" : "Tryckvågen nådde systemgränsen före dig."
+  }, {
+    "id" : "stjärnan",
+    "text" : "Novans hetta eller yta tog skeppet. Passera tätt, men utanför hettan."
+  }, {
+    "id" : "tagen",
+    "text" : "Tryckvågen hann ikapp skeppet. Dyk mot Novans flank genast."
+  } ],
+  "goals" : [ {
+    "id" : "ut",
+    "type" : "reach",
+    "text" : "Ta dig över systemgränsen innan tryckvågen når dit",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "systemgränsen",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "varning",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 2.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "varning",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "novan",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 6.5,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "novan gick",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "explode",
+      "name" : "",
+      "object" : "",
+      "option" : "world",
+      "x" : 3000.0,
+      "y" : 4500.0,
+      "value" : 20000.0,
+      "reach" : 0.0
+    }, {
+      "type" : "gravity",
+      "name" : "",
+      "object" : "Novan",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "camera",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 3000.0,
+      "y" : 4500.0,
+      "value" : 1.5,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "vågen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "vågen hann före",
+    "when" : {
+      "type" : "shockwave",
+      "object" : "",
+      "zone" : "systemgränsen",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sent",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "stjärnan",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "novan gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "stjärnan",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tagen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "novan gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tagen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  }, {
+    "seconds" : 11.0,
+    "fuel" : 0.0,
+    "damage" : 10.0
+  } ],
+  "summaryWon" : "Du hann ut. Bakom dig sveper Novans tryckvåg ut genom systemet, men du var över gränsen före den: stjärnans eget drag slungade dig ut.",
+  "summaryLost" : "Novans hetta, dess yta eller dess tryckvåg tog skeppet, eller så nådde vågen gränsen före dig. Ge full gas genast mot en punkt strax norr om Novan, passera tätt men utanför hettan, och låt draget slunga dig österut."
+}

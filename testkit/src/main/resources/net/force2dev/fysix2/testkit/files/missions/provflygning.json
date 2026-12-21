@@ -1,0 +1,145 @@
+{
+  "formatVersion": 1,
+  "name": "Provflygningen",
+  "level": "levels/uppdragsprov.json",
+  "briefing": "Flyg österut genom porten under klotet och landa sedan på hemmaplattan igen. Klotet drar; ta inte för mycket fart.",
+  "start": {
+    "ship": "fighter",
+    "ability": "afterburner",
+    "rounds": [],
+    "lives": 3
+  },
+  "timeLimit": 300,
+  "counters": [],
+  "flags": [],
+  "timers": [],
+  "texts": [
+    {
+      "id": "start",
+      "text": "Flyg österut genom porten under klotet."
+    },
+    {
+      "id": "hem",
+      "text": "Genom porten! Landa nu på hemmaplattan."
+    }
+  ],
+  "goals": [
+    {
+      "id": "porten",
+      "type": "reach",
+      "text": "Flyg österut genom porten",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "porten",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "hem",
+      "type": "reach",
+      "text": "Landa på hemmaplattan",
+      "required": true,
+      "hidden": true,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "hemmaplattan",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": true,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "början",
+      "when": {
+        "type": "start",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "text",
+          "name": "start",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "genom",
+      "when": {
+        "type": "goal",
+        "object": "",
+        "zone": "",
+        "name": "porten",
+        "value": 0,
+        "option": "done"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "showGoal",
+          "name": "hem",
+          "object": "",
+          "option": "show",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "text",
+          "name": "hem",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    }
+  ],
+  "stars": [
+    { "seconds": 0, "fuel": 0, "damage": 0 },
+    { "seconds": 120, "fuel": 0, "damage": 50 },
+    { "seconds": 60, "fuel": 40, "damage": 10 }
+  ],
+  "summaryWon": "Genom porten och hem igen. Klotet fick inte tag i dig.",
+  "summaryLost": "Försök igen: låt klotet dra dig mot porten och bromsa i god tid före plattan."
+}

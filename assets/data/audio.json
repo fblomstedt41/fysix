@@ -1,0 +1,32 @@
+{
+  "formatVersion" : 2,
+  "values" : {
+    "contact.quietSpeed" : 20,
+    "landing.againSeconds" : 1,
+    "warning.hull" : 30,
+    "warning.fuel" : 20,
+    "gravity.quietPull" : 10,
+    "gravity.fullPull" : 200,
+    "gravity.lowPitch" : 1.0,
+    "gravity.highPitch" : 1.3,
+    "wave.quietStrength" : 0.05,
+    "wave.duckVolume" : 0.6,
+    "wave.duckPitch" : 0.15,
+    "wave.duckAttack" : 0.03,
+    "wave.duckHold" : 0.25,
+    "wave.duckRelease" : 1.0,
+    "speed.fullOver" : 400,
+    "speed.lowPitch" : 1.0,
+    "speed.highPitch" : 1.8,
+    "music.enemyNear" : 900,
+    "music.fightNear" : 700,
+    "music.tensionHold" : 4,
+    "music.battleHold" : 6,
+    "music.fadeSeconds" : 1.5,
+    "engine.idleVolume" : 0.25,
+    "engine.idlePitch" : 0.8,
+    "engine.throttlePitch" : 0.5,
+    "engine.afterburnerPitch" : 0.3,
+    "hearing.fadeViews" : 2
+  }
+}

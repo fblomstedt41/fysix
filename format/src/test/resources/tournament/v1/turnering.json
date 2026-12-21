@@ -1,0 +1,25 @@
+{
+  "formatVersion" : 1,
+  "level" : "levels/tvillingarna.json",
+  "rules" : "data/rules/modern.json",
+  "botLevel" : "medium",
+  "entrants" : [ {
+    "kind" : "profile",
+    "name" : "Anna"
+  }, {
+    "kind" : "guest",
+    "name" : ""
+  }, {
+    "kind" : "bot",
+    "name" : "Ada"
+  } ],
+  "played" : [ {
+    "first" : 0,
+    "second" : 2,
+    "winner" : 2
+  }, {
+    "first" : 1,
+    "second" : 0,
+    "winner" : -1
+  } ]
+}

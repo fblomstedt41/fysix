@@ -1,0 +1,109 @@
+{
+  "formatVersion" : 10,
+  "name" : "Belägringen",
+  "width" : 6000.0,
+  "height" : 4000.0,
+  "walls" : [ ],
+  "bodies" : [ {
+    "id" : "Klippan",
+    "x" : 2600.0,
+    "y" : 1708.0,
+    "radius" : 100.0,
+    "surfaceGravity" : 50.0,
+    "falloff" : 2.0,
+    "range" : 600.0,
+    "orbit" : null,
+    "slingBonus" : 0.0,
+    "star" : null,
+    "atmosphere" : null
+  } ],
+  "freeBodies" : [ ],
+  "spawns" : [ {
+    "x" : 3800.0,
+    "y" : 1300.0,
+    "headingDegrees" : 180.0,
+    "team" : -1
+  } ],
+  "uniformGravity" : {
+    "x" : 0.0,
+    "y" : 0.0
+  },
+  "deadlyWalls" : false,
+  "description" : "Uppdraget Belägringens bana: moderskeppet Härskaren går längs fältets mitt mot stationen i öster, tätt förbi månen Klippan söder om sin väg. Gravitationen är ett skydd: Klippan står så nära Härskarens väg att ett skepp landat rakt söder eller sydost om den är inom styrbordstornens räckhåll men skyms av månen, och ett torn skjuter inte genom en kropp. Månens svaga drag håller ett landat skepp kvar där.",
+  "builder" : "Fysix",
+  "edge" : "wall",
+  "drag" : 0.0,
+  "fuel" : "unlimited",
+  "modes" : [ "mission" ],
+  "gravityRole" : "shelter",
+  "minView" : 160.0,
+  "maxView" : 2400.0,
+  "gravityPoints" : [ ],
+  "pads" : [ ],
+  "zones" : [ {
+    "id" : "stationen",
+    "points" : [ {
+      "x" : 4600.0,
+      "y" : 1200.0
+    }, {
+      "x" : 6000.0,
+      "y" : 1200.0
+    }, {
+      "x" : 6000.0,
+      "y" : 2800.0
+    }, {
+      "x" : 4600.0,
+      "y" : 2800.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  } ],
+  "gates" : [ ],
+  "turrets" : [ ],
+  "pickups" : [ ],
+  "containers" : [ ],
+  "mines" : [ ],
+  "enemies" : [ ],
+  "paths" : [ {
+    "id" : "anfallet",
+    "points" : [ {
+      "x" : 800.0,
+      "y" : 2000.0
+    }, {
+      "x" : 4800.0,
+      "y" : 2000.0
+    } ],
+    "loop" : false
+  } ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ],
+  "motherShips" : [ {
+    "id" : "Härskaren",
+    "ship" : "enemy-carrier",
+    "x" : 800.0,
+    "y" : 2000.0,
+    "headingDegrees" : 0.0,
+    "team" : 1,
+    "behaviour" : "path",
+    "path" : "anfallet"
+  } ],
+  "music" : "pursuit",
+  "decor" : [ ],
+  "dust" : 30.0,
+  "wormholes" : [ ]
+}

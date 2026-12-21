@@ -1,0 +1,298 @@
+{
+  "formatVersion": 7,
+  "name": "Vågbrytaren",
+  "width": 8000,
+  "height": 6000,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "kärnan",
+      "x": 4000,
+      "y": 3000,
+      "radius": 450,
+      "surfaceGravity": 120,
+      "falloff": 2,
+      "range": 3000,
+      "orbit": null,
+      "slingBonus": 0.15,
+      "star": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 3829,
+      "y": 3427,
+      "headingDegrees": 111.8
+    },
+    {
+      "x": 4171,
+      "y": 3427,
+      "headingDegrees": 68.2
+    },
+    {
+      "x": 3829,
+      "y": 2573,
+      "headingDegrees": -111.8
+    },
+    {
+      "x": 4171,
+      "y": 2573,
+      "headingDegrees": -68.2
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Upp till fyra spelare tillsammans mot allt hårdare vågor av fiender som kommer in från kanterna: drönare, jaktskepp, bombare med eskort och minläggare. Gravitationen är ett skydd: planeten i mitten står mellan er och anfallen och böjer av skotten, och plattan på dess topp tankar och lagar den som landar.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "waves"
+  ],
+  "gravityRole": "shelter",
+  "minView": 180,
+  "maxView": 2600,
+  "gravityPoints": [],
+  "pads": [
+    {
+      "id": "verkstaden",
+      "x": 4000,
+      "y": 3465,
+      "width": 200,
+      "team": 0,
+      "services": [
+        "fuel",
+        "repair"
+      ]
+    }
+  ],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [
+    {
+      "id": "drönare-1",
+      "ship": "enemy-drone",
+      "x": 400,
+      "y": 1000,
+      "headingDegrees": 0,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "drönare"
+    },
+    {
+      "id": "drönare-2",
+      "ship": "enemy-drone",
+      "x": 400,
+      "y": 3000,
+      "headingDegrees": 0,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "drönare"
+    },
+    {
+      "id": "drönare-3",
+      "ship": "enemy-drone",
+      "x": 400,
+      "y": 5000,
+      "headingDegrees": 0,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "drönare"
+    },
+    {
+      "id": "jakt-1",
+      "ship": "enemy-fighter",
+      "x": 7600,
+      "y": 1500,
+      "headingDegrees": 180,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "jakt"
+    },
+    {
+      "id": "jakt-2",
+      "ship": "enemy-fighter",
+      "x": 7600,
+      "y": 4500,
+      "headingDegrees": 180,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "jakt"
+    },
+    {
+      "id": "bombare",
+      "ship": "enemy-bomber",
+      "x": 4000,
+      "y": 5600,
+      "headingDegrees": -90,
+      "team": 1,
+      "behaviour": "hunt",
+      "path": "",
+      "zone": "",
+      "escort": "",
+      "group": "bomb"
+    },
+    {
+      "id": "eskort-1",
+      "ship": "enemy-drone",
+      "x": 3700,
+      "y": 5650,
+      "headingDegrees": -90,
+      "team": 1,
+      "behaviour": "escort",
+      "path": "",
+      "zone": "",
+      "escort": "bombare",
+      "group": "bomb"
+    },
+    {
+      "id": "eskort-2",
+      "ship": "enemy-drone",
+      "x": 4300,
+      "y": 5650,
+      "headingDegrees": -90,
+      "team": 1,
+      "behaviour": "escort",
+      "path": "",
+      "zone": "",
+      "escort": "bombare",
+      "group": "bomb"
+    },
+    {
+      "id": "minläggare",
+      "ship": "enemy-minelayer",
+      "x": 5800,
+      "y": 3000,
+      "headingDegrees": 90,
+      "team": 1,
+      "behaviour": "path",
+      "path": "ringen",
+      "zone": "",
+      "escort": "",
+      "group": "minor"
+    },
+    {
+      "id": "ringvakt",
+      "ship": "enemy-fighter",
+      "x": 2200,
+      "y": 3000,
+      "headingDegrees": -90,
+      "team": 1,
+      "behaviour": "path",
+      "path": "ringen",
+      "zone": "",
+      "escort": "",
+      "group": "minor"
+    }
+  ],
+  "paths": [
+    {
+      "id": "ringen",
+      "points": [
+        {
+          "x": 5800,
+          "y": 3000
+        },
+        {
+          "x": 5273,
+          "y": 4273
+        },
+        {
+          "x": 4000,
+          "y": 4800
+        },
+        {
+          "x": 2727,
+          "y": 4273
+        },
+        {
+          "x": 2200,
+          "y": 3000
+        },
+        {
+          "x": 2727,
+          "y": 1727
+        },
+        {
+          "x": 4000,
+          "y": 1200
+        },
+        {
+          "x": 5273,
+          "y": 1727
+        }
+      ],
+      "loop": true
+    }
+  ],
+  "waves": [
+    {
+      "groups": [
+        "drönare"
+      ],
+      "pause": 5
+    },
+    {
+      "groups": [
+        "jakt"
+      ],
+      "pause": 10
+    },
+    {
+      "groups": [
+        "drönare",
+        "jakt"
+      ],
+      "pause": 10
+    },
+    {
+      "groups": [
+        "bomb",
+        "drönare"
+      ],
+      "pause": 12
+    },
+    {
+      "groups": [
+        "minor",
+        "jakt",
+        "drönare"
+      ],
+      "pause": 12
+    },
+    {
+      "groups": [
+        "bomb",
+        "jakt",
+        "minor"
+      ],
+      "pause": 15
+    }
+  ],
+  "doors" : [ ],
+  "cargo" : [ ]
+}

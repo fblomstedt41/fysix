@@ -1,0 +1,22 @@
+{
+  "formatVersion" : 3,
+  "name" : "Minimal",
+  "width" : 1000.0,
+  "height" : 800.0,
+  "walls" : [
+    { "id" : "golv", "points" : [ { "x" : 0, "y" : 0 }, { "x" : 1000, "y" : 0 }, { "x" : 1000, "y" : 20 }, { "x" : 0, "y" : 20 } ] }
+  ],
+  "bodies" : [
+    { "id" : "planet", "x" : 500, "y" : 400, "radius" : 50, "surfaceGravity" : 80, "falloff" : 2, "range" : 300, "orbit" : null, "slingBonus" : 0.15 },
+    { "id" : "måne", "x" : 0, "y" : 0, "radius" : 10, "surfaceGravity" : 40, "falloff" : 2, "range" : 80,
+      "orbit" : { "around" : "planet", "centerX" : 0, "centerY" : 0, "radius" : 200, "periodSeconds" : 30, "phaseDegrees" : 0 }, "slingBonus" : 0 }
+  ],
+  "freeBodies" : [
+    { "id" : "sten", "x" : 500, "y" : 500, "velocityX" : 60, "velocityY" : 0, "radius" : 4, "mass" : 50 }
+  ],
+  "spawns" : [
+    { "x" : 100, "y" : 400, "headingDegrees" : 0 }
+  ],
+  "uniformGravity" : { "x" : 0, "y" : -40 },
+  "deadlyWalls" : true
+}

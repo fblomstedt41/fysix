@@ -1,0 +1,133 @@
+{
+  "formatVersion": 10,
+  "name": "Moderskeppen",
+  "width": 6000,
+  "height": 4000,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "mitten",
+      "x": 3000,
+      "y": 2000,
+      "radius": 220,
+      "surfaceGravity": 60,
+      "falloff": 2,
+      "range": 1100,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 500,
+      "y": 1500,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 2500,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 750,
+      "y": 1250,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 750,
+      "y": 2750,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 5500,
+      "y": 2500,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5500,
+      "y": 1500,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5250,
+      "y": 2750,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5250,
+      "y": 1250,
+      "headingDegrees": 180,
+      "team": 1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Två lag med var sitt moderskepp. I Strid går lagets två första människor ombord på sitt moderskepp: den första vid rodret, den andra vid kanonerna. Botarna och de andra flyger egna skepp. Planeten i mitten står mellan skeppen som ett skydd.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "battle"
+  ],
+  "gravityRole": "shelter",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [],
+  "bases": [],
+  "holdZones": [],
+  "motherShips": [
+    {
+      "id": "Västra",
+      "ship": "enemy-carrier",
+      "x": 1600.0,
+      "y": 2000.0,
+      "headingDegrees": 0.0,
+      "team": 0,
+      "behaviour": "guard",
+      "path": ""
+    },
+    {
+      "id": "Östra",
+      "ship": "enemy-carrier",
+      "x": 4400.0,
+      "y": 2000.0,
+      "headingDegrees": 180.0,
+      "team": 1,
+      "behaviour": "guard",
+      "path": ""
+    }
+  ],
+  "music": "pursuit",
+  "decor": [],
+  "dust": 45,
+  "wormholes": []
+}

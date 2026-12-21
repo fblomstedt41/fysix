@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "respawn",
+  "category": "effect",
+  "priority": 7,
+  "wave": "sine",
+  "frequency": 440,
+  "frequencyEnd": 880,
+  "noise": 0.0,
+  "attack": 0.05,
+  "decay": 0.1,
+  "sustain": 0.7,
+  "release": 0.3,
+  "duration": 0.5,
+  "volume": 0.5,
+  "loop": false
+}

@@ -1,0 +1,438 @@
+{
+  "formatVersion" : 1,
+  "name" : "Övningen",
+  "level" : "levels/ovningsfaltet.json",
+  "briefing" : "Här lär du dig flyga, ett steg i taget: vrida, gasa, bromsa, sväva, gå i bana runt en planet och slunga dig förbi en tung kropp. Stegens texter nämner tangenterna för spelare 1 som de är om du inte har bytt dem: vänster och höger pil vrider, uppåtpil gasar, nedåtpil vänder nosen bakåt, mot färden, punkt skjuter och komma bromsar. N visar kartan, och den svaga linjen från skeppet visar vart du är på väg. Vapnen fungerar bara i hallen i väster.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "brake",
+    "rounds" : [ 0, 0 ],
+    "lives" : 99
+  },
+  "timeLimit" : 0.0,
+  "counters" : [ ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "vrid",
+    "text" : "Steg 1 av 6, vrid: vänsterpil och högerpil vrider nosen. Peka på måltavlan till vänster och skjut den med punkt."
+  }, {
+    "id" : "gasa",
+    "text" : "Steg 2 av 6, gasa: vrid nosen mot ringen åt andra hållet och gasa in i den med uppåtpil."
+  }, {
+    "id" : "bromsa",
+    "text" : "Steg 3 av 6, bromsa: stanna i nästa ruta. Håll komma för bromsen, eller vänd nosen bakåt med nedåtpil och gasa."
+  }, {
+    "id" : "sväva",
+    "text" : "Steg 4 av 6, sväva: över plattan snett nedåt drar tyngden. Håll dig i rutan där i fyra sekunder med korta gaspådrag."
+  }, {
+    "id" : "bana",
+    "text" : "Steg 5 av 6, bana: ett varv inom Klotets svaga ring, utan att landa. Håll farten under 100 och styr runt med korta gaspådrag."
+  }, {
+    "id" : "slunga",
+    "text" : "Steg 6 av 6, slunga: porten kräver mer fart än motorn ger. Flyg österut tätt förbi Järnklotet med full gas och genom porten."
+  }, {
+    "id" : "igen",
+    "text" : "Ingen fara. Du börjar om vid det steg du var på."
+  } ],
+  "goals" : [ {
+    "id" : "vrid",
+    "type" : "destroy",
+    "text" : "Vrid och skjut måltavlan",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "måltavlan" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "gasa",
+    "type" : "reach",
+    "text" : "Gasa in i ringen",
+    "required" : true,
+    "hidden" : true,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "ringen",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "bromsa",
+    "type" : "reach",
+    "text" : "Stanna i rutan",
+    "required" : true,
+    "hidden" : true,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "stopprutan",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 10.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "sväva",
+    "type" : "hold",
+    "text" : "Sväva över plattan",
+    "required" : true,
+    "hidden" : true,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "svävrutan",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 4.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "bana",
+    "type" : "aerobatics",
+    "text" : "Ett varv runt Klotet",
+    "required" : true,
+    "hidden" : true,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 1,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "Klotet",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "slunga",
+    "type" : "reach",
+    "text" : "Genom fartporten i minst 500",
+    "required" : true,
+    "hidden" : true,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "fartporten",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 500.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "vrid",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "gasa",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "vrid",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "showGoal",
+      "name" : "gasa",
+      "object" : "",
+      "option" : "show",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "gasa",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "checkpoint",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 900.0,
+      "y" : 2600.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "bromsa",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "gasa",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "showGoal",
+      "name" : "bromsa",
+      "object" : "",
+      "option" : "show",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "bromsa",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "checkpoint",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 1600.0,
+      "y" : 2600.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "sväva",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "bromsa",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "showGoal",
+      "name" : "sväva",
+      "object" : "",
+      "option" : "show",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "sväva",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "checkpoint",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 2750.0,
+      "y" : 2600.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "bana",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "sväva",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "showGoal",
+      "name" : "bana",
+      "object" : "",
+      "option" : "show",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "bana",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "checkpoint",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 3980.0,
+      "y" : 2600.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "slunga",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "bana",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "showGoal",
+      "name" : "slunga",
+      "object" : "",
+      "option" : "show",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "slunga",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "checkpoint",
+      "name" : "",
+      "object" : "",
+      "option" : "",
+      "x" : 6850.0,
+      "y" : 2600.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "igen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "igen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 300.0,
+    "fuel" : 0.0,
+    "damage" : 100.0
+  }, {
+    "seconds" : 120.0,
+    "fuel" : 0.0,
+    "damage" : 30.0
+  } ],
+  "summaryWon" : "Du kan vrida, gasa, bromsa, sväva, gå i bana och slunga dig. Kampanjen väntar.",
+  "summaryLost" : "Övningen går inte att förlora på riktigt. Försök igen, ett steg i taget."
+}

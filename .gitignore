@@ -1,2 +1,20 @@
-/sound/
-target/
+# Build output
+build/
+.gradle/
+.kotlin/
+out/
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local Claude Code state (the shared agents, skills and settings.json are tracked)
+.claude/settings.local.json
+
+# Recordings of flights made with ./gradlew run
+flygningar/
+
+# Eclipse and VS Code Java output in a module
+/*/bin/

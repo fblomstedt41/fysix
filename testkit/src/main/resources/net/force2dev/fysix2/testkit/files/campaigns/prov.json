@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "name": "Provkampanjen",
+  "description": "Två provuppdrag på samma bana. Provflygningen öppnas när Provuppdraget är vunnet.",
+  "missions": [
+    { "mission": "missions/prov.json", "after": [] },
+    { "mission": "missions/provflygning.json", "after": ["missions/prov.json"] }
+  ]
+}

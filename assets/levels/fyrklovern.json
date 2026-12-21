@@ -1,0 +1,232 @@
+{
+  "formatVersion": 9,
+  "name": "Fyrklövern",
+  "width": 6000,
+  "height": 4000,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "nordväst",
+      "x": 2300,
+      "y": 2800,
+      "radius": 180,
+      "surfaceGravity": 80,
+      "falloff": 2,
+      "range": 1400,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    },
+    {
+      "id": "nordost",
+      "x": 3700,
+      "y": 2800,
+      "radius": 180,
+      "surfaceGravity": 80,
+      "falloff": 2,
+      "range": 1400,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    },
+    {
+      "id": "sydväst",
+      "x": 2300,
+      "y": 1200,
+      "radius": 180,
+      "surfaceGravity": 80,
+      "falloff": 2,
+      "range": 1400,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    },
+    {
+      "id": "sydost",
+      "x": 3700,
+      "y": 1200,
+      "radius": 180,
+      "surfaceGravity": 80,
+      "falloff": 2,
+      "range": 1400,
+      "orbit": null,
+      "slingBonus": 0.1,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 500,
+      "y": 800,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 1300,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 1800,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 500,
+      "y": 2300,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 900,
+      "y": 1050,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 900,
+      "y": 1550,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 900,
+      "y": 2050,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 900,
+      "y": 2550,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 5500,
+      "y": 3200,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5500,
+      "y": 2700,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5500,
+      "y": 2200,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5500,
+      "y": 1700,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5100,
+      "y": 2950,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5100,
+      "y": 2450,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5100,
+      "y": 1950,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 5100,
+      "y": 1450,
+      "headingDegrees": 180,
+      "team": 1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Fyra planeter i en ring kring mitten, där deras drag tar ut varandra. Gravitationen är ett skydd: planeterna står mellan lagen. I sadeln mitt emellan dem ligger bollen och zonen att hålla, där dragen är så svaga att ett skepp håller sig kvar med en lätt hand på gasen, och runt planeterna kan man ta fart mot målen.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "battle",
+    "ball",
+    "hold"
+  ],
+  "gravityRole": "shelter",
+  "minView": 160,
+  "maxView": 2800,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [
+    {
+      "id": "bollen",
+      "x": 3000,
+      "y": 2000,
+      "radius": 14,
+      "mass": 40
+    }
+  ],
+  "crystals": [],
+  "bases": [
+    {
+      "id": "röda-målet",
+      "x": 350,
+      "y": 2000,
+      "radius": 180,
+      "team": 0
+    },
+    {
+      "id": "blå-målet",
+      "x": 5650,
+      "y": 2000,
+      "radius": 180,
+      "team": 1
+    }
+  ],
+  "holdZones": [
+    {
+      "id": "sadeln",
+      "x": 3000,
+      "y": 2000,
+      "body": "",
+      "inner": 0,
+      "outer": 260
+    }
+  ],
+  "motherShips": [],
+  "music": "pursuit",
+  "decor": [ ],
+  "dust": 30
+}

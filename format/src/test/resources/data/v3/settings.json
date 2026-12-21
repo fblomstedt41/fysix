@@ -1,0 +1,72 @@
+{
+  "formatVersion" : 3,
+  "players" : [ {
+    "device" : "keyboard",
+    "steering" : "turn",
+    "keys" : {
+      "TURN_LEFT" : "Left",
+      "TURN_RIGHT" : "Right",
+      "THRUST" : "Up",
+      "RETRO" : "Down",
+      "FIRE" : ".",
+      "ABILITY" : ",",
+      "SECONDARY" : "-",
+      "TETHER" : "Enter",
+      "SIDE_LEFT" : "O",
+      "SIDE_RIGHT" : "P",
+      "ZOOM_FULL" : "M",
+      "ZOOM_IN" : "L",
+      "ZOOM_OUT" : "K",
+      "MAP" : "N"
+    }
+  }, {
+    "device" : "keyboard",
+    "steering" : "turn",
+    "keys" : {
+      "TURN_LEFT" : "A",
+      "TURN_RIGHT" : "D",
+      "THRUST" : "W",
+      "RETRO" : "S",
+      "FIRE" : "L-Shift",
+      "ABILITY" : "Q",
+      "SECONDARY" : "R",
+      "TETHER" : "F",
+      "SIDE_LEFT" : "Z",
+      "SIDE_RIGHT" : "C",
+      "ZOOM_FULL" : "E",
+      "ZOOM_IN" : "2",
+      "ZOOM_OUT" : "1",
+      "MAP" : "Tab"
+    }
+  }, {
+    "device" : "gamepad1",
+    "steering" : "point",
+    "keys" : { }
+  }, {
+    "device" : "gamepad2",
+    "steering" : "point",
+    "keys" : { }
+  } ],
+  "volumeAll" : 0.8,
+  "volumeEffects" : 1.0,
+  "volumeMusic" : 0.6,
+  "volumeInterface" : 0.8,
+  "fullscreen" : false,
+  "vsync" : true,
+  "distortion" : 1.0,
+  "shake" : 1.0,
+  "flashes" : 1.0,
+  "particles" : 1.0,
+  "predictedPath" : true,
+  "autoZoom" : true,
+  "zoom" : 1.0,
+  "splitScreen" : false,
+  "language" : "sv",
+  "textScale" : 1.0,
+  "colourVision" : "normal",
+  "fewerFlashes" : false,
+  "ghost" : true,
+  "grid" : true,
+  "toggleThrust" : false,
+  "toggleAbility" : false
+}

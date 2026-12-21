@@ -1,0 +1,312 @@
+{
+  "formatVersion": 5,
+  "name": "Grottan",
+  "width": 7000,
+  "height": 4500,
+  "walls": [
+    {
+      "id": "ram-nere",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 7000,
+          "y": 0
+        },
+        {
+          "x": 7000,
+          "y": 100
+        },
+        {
+          "x": 0,
+          "y": 100
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-uppe",
+      "points": [
+        {
+          "x": 0,
+          "y": 4400
+        },
+        {
+          "x": 7000,
+          "y": 4400
+        },
+        {
+          "x": 7000,
+          "y": 4500
+        },
+        {
+          "x": 0,
+          "y": 4500
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-vänster",
+      "points": [
+        {
+          "x": 0,
+          "y": 100
+        },
+        {
+          "x": 100,
+          "y": 100
+        },
+        {
+          "x": 100,
+          "y": 4400
+        },
+        {
+          "x": 0,
+          "y": 4400
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ram-höger",
+      "points": [
+        {
+          "x": 6900,
+          "y": 100
+        },
+        {
+          "x": 7000,
+          "y": 100
+        },
+        {
+          "x": 7000,
+          "y": 4400
+        },
+        {
+          "x": 6900,
+          "y": 4400
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "pelaren",
+      "points": [
+        {
+          "x": 3300,
+          "y": 100
+        },
+        {
+          "x": 3700,
+          "y": 100
+        },
+        {
+          "x": 3700,
+          "y": 1500
+        },
+        {
+          "x": 3300,
+          "y": 1500
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "istapp-väst",
+      "points": [
+        {
+          "x": 1600,
+          "y": 2900
+        },
+        {
+          "x": 1900,
+          "y": 2900
+        },
+        {
+          "x": 1900,
+          "y": 4400
+        },
+        {
+          "x": 1600,
+          "y": 4400
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "istapp-öst",
+      "points": [
+        {
+          "x": 5100,
+          "y": 2900
+        },
+        {
+          "x": 5400,
+          "y": 2900
+        },
+        {
+          "x": 5400,
+          "y": 4400
+        },
+        {
+          "x": 5100,
+          "y": 4400
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "hyllan",
+      "points": [
+        {
+          "x": 2800,
+          "y": 2700
+        },
+        {
+          "x": 4200,
+          "y": 2700
+        },
+        {
+          "x": 4200,
+          "y": 2800
+        },
+        {
+          "x": 2800,
+          "y": 2800
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-väst",
+      "points": [
+        {
+          "x": 100,
+          "y": 1500
+        },
+        {
+          "x": 700,
+          "y": 1500
+        },
+        {
+          "x": 700,
+          "y": 1700
+        },
+        {
+          "x": 100,
+          "y": 1700
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-öst",
+      "points": [
+        {
+          "x": 6300,
+          "y": 1500
+        },
+        {
+          "x": 6900,
+          "y": 1500
+        },
+        {
+          "x": 6900,
+          "y": 1700
+        },
+        {
+          "x": 6300,
+          "y": 1700
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 500,
+      "y": 300,
+      "headingDegrees": 90
+    },
+    {
+      "x": 6500,
+      "y": 300,
+      "headingDegrees": 90
+    },
+    {
+      "x": 500,
+      "y": 1900,
+      "headingDegrees": 90
+    },
+    {
+      "x": 6500,
+      "y": 1900,
+      "headingDegrees": 90
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": -40
+  },
+  "deadlyWalls": false,
+  "description": "En grotta där allt faller nedåt. Gravitationen är ett hinder: den som stannar faller.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "obstacle",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": []
+}

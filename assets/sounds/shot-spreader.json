@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-spreader",
+  "category": "effect",
+  "priority": 5,
+  "wave": "square",
+  "frequency": 620,
+  "frequencyEnd": 310,
+  "noise": 0.35,
+  "attack": 0.003,
+  "decay": 0.03,
+  "sustain": 0.4,
+  "release": 0.08,
+  "duration": 0.14,
+  "volume": 0.4,
+  "loop": false
+}

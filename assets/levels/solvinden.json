@@ -1,0 +1,178 @@
+{
+  "formatVersion": 5,
+  "name": "Solvinden",
+  "width": 100000,
+  "height": 20000,
+  "walls": [],
+  "bodies": [
+    {
+      "id": "glöden",
+      "x": 20000,
+      "y": 12900,
+      "radius": 2000,
+      "surfaceGravity": 150,
+      "falloff": 2,
+      "range": 12000,
+      "orbit": null,
+      "slingBonus": 0
+    },
+    {
+      "id": "klotet",
+      "x": 40000,
+      "y": 7100,
+      "radius": 2000,
+      "surfaceGravity": 150,
+      "falloff": 2,
+      "range": 12000,
+      "orbit": null,
+      "slingBonus": 0
+    },
+    {
+      "id": "ringen",
+      "x": 60000,
+      "y": 12900,
+      "radius": 2000,
+      "surfaceGravity": 150,
+      "falloff": 2,
+      "range": 12000,
+      "orbit": null,
+      "slingBonus": 0
+    },
+    {
+      "id": "jätten",
+      "x": 80000,
+      "y": 6800,
+      "radius": 2500,
+      "surfaceGravity": 150,
+      "falloff": 2,
+      "range": 14000,
+      "orbit": null,
+      "slingBonus": 0
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 1500,
+      "y": 9400,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1500,
+      "y": 9800,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1500,
+      "y": 10200,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1500,
+      "y": 10600,
+      "headingDegrees": 0
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Ett långlopp på hundratusen e genom solvinden, som blåser österut genom mitten av banan. Gravitationen är ett hinder: planeterna skjuter in i vinden från sidorna, och den som tar porten intill en planet utan att styra undan dras in mot dess yta.",
+  "builder": "Fysix",
+  "edge": "soft",
+  "drag": 0,
+  "fuel": "unlimited",
+  "modes": [
+    "race"
+  ],
+  "gravityRole": "obstacle",
+  "minView": 200,
+  "maxView": 4000,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [
+    {
+      "id": "solvinden",
+      "points": [
+        {
+          "x": 2000,
+          "y": 8000
+        },
+        {
+          "x": 97000,
+          "y": 8000
+        },
+        {
+          "x": 97000,
+          "y": 12000
+        },
+        {
+          "x": 2000,
+          "y": 12000
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0.5,
+      "current": {
+        "x": 1200,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": false
+    }
+  ],
+  "gates": [
+    {
+      "id": "start",
+      "number": 1,
+      "x": 6000,
+      "y": 10000,
+      "directionDegrees": 0,
+      "width": 3000
+    },
+    {
+      "id": "förbi-glöden",
+      "number": 2,
+      "x": 20000,
+      "y": 10000,
+      "directionDegrees": 0,
+      "width": 1600
+    },
+    {
+      "id": "förbi-klotet",
+      "number": 3,
+      "x": 40000,
+      "y": 10000,
+      "directionDegrees": 0,
+      "width": 1600
+    },
+    {
+      "id": "förbi-ringen",
+      "number": 4,
+      "x": 60000,
+      "y": 10000,
+      "directionDegrees": 0,
+      "width": 1600
+    },
+    {
+      "id": "förbi-jätten",
+      "number": 5,
+      "x": 80000,
+      "y": 10200,
+      "directionDegrees": 0,
+      "width": 1600
+    },
+    {
+      "id": "mål",
+      "number": 6,
+      "x": 94000,
+      "y": 10000,
+      "directionDegrees": 0,
+      "width": 3000
+    }
+  ]
+}

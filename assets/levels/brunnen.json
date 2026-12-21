@@ -1,0 +1,255 @@
+{
+  "formatVersion": 5,
+  "name": "Brunnen",
+  "width": 5000,
+  "height": 12000,
+  "walls": [
+    {
+      "id": "väggen-väst",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 600,
+          "y": 0
+        },
+        {
+          "x": 600,
+          "y": 12000
+        },
+        {
+          "x": 0,
+          "y": 12000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "väggen-öst",
+      "points": [
+        {
+          "x": 4400,
+          "y": 0
+        },
+        {
+          "x": 5000,
+          "y": 0
+        },
+        {
+          "x": 5000,
+          "y": 12000
+        },
+        {
+          "x": 4400,
+          "y": 12000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "ön-1",
+      "points": [
+        {
+          "x": 1700,
+          "y": 9300
+        },
+        {
+          "x": 3300,
+          "y": 9300
+        },
+        {
+          "x": 3300,
+          "y": 9700
+        },
+        {
+          "x": 1700,
+          "y": 9700
+        }
+      ],
+      "material": {
+        "bounce": 2,
+        "friction": 0.3,
+        "damage": 0.2
+      }
+    },
+    {
+      "id": "ön-2",
+      "points": [
+        {
+          "x": 1700,
+          "y": 6300
+        },
+        {
+          "x": 3300,
+          "y": 6300
+        },
+        {
+          "x": 3300,
+          "y": 6700
+        },
+        {
+          "x": 1700,
+          "y": 6700
+        }
+      ],
+      "material": {
+        "bounce": 2,
+        "friction": 0.3,
+        "damage": 0.2
+      }
+    },
+    {
+      "id": "ön-3",
+      "points": [
+        {
+          "x": 1700,
+          "y": 3300
+        },
+        {
+          "x": 3300,
+          "y": 3300
+        },
+        {
+          "x": 3300,
+          "y": 3700
+        },
+        {
+          "x": 1700,
+          "y": 3700
+        }
+      ],
+      "material": {
+        "bounce": 2,
+        "friction": 0.3,
+        "damage": 0.2
+      }
+    }
+  ],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 2000,
+      "y": 11500,
+      "headingDegrees": -90
+    },
+    {
+      "x": 2333,
+      "y": 11500,
+      "headingDegrees": -90
+    },
+    {
+      "x": 2667,
+      "y": 11500,
+      "headingDegrees": -90
+    },
+    {
+      "x": 3000,
+      "y": 11500,
+      "headingDegrees": -90
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": -35
+  },
+  "deadlyWalls": false,
+  "description": "Ett lopp nedåt genom en brunn utan botten: den som faller ut nertill kommer in upptill med farten kvar. Gravitationen är en resurs: den ger fart gratis åt den som låter sig falla. Öarna är av gummi.",
+  "builder": "Fysix",
+  "edge": "wrap",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "race"
+  ],
+  "gravityRole": "resource",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [
+    {
+      "id": "start",
+      "number": 1,
+      "x": 2500,
+      "y": 11000,
+      "directionDegrees": 270,
+      "width": 1600
+    },
+    {
+      "id": "första-vänster",
+      "number": 2,
+      "x": 1150,
+      "y": 9500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "första-höger",
+      "number": 3,
+      "x": 3850,
+      "y": 6500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "andra-vänster",
+      "number": 4,
+      "x": 1150,
+      "y": 3500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "varvet",
+      "number": 5,
+      "x": 1150,
+      "y": 11000,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "tredje-höger",
+      "number": 6,
+      "x": 3850,
+      "y": 9500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "tredje-vänster",
+      "number": 7,
+      "x": 1150,
+      "y": 6500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "fjärde-höger",
+      "number": 8,
+      "x": 3850,
+      "y": 3500,
+      "directionDegrees": 270,
+      "width": 1000
+    },
+    {
+      "id": "mål",
+      "number": 9,
+      "x": 2500,
+      "y": 1000,
+      "directionDegrees": 270,
+      "width": 1600
+    }
+  ]
+}

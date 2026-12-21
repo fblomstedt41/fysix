@@ -1,0 +1,22 @@
+{
+  "formatVersion" : 3,
+  "id" : "enemy-minelayer",
+  "shape" : [ { "x" : 7, "y" : 3 }, { "x" : 7, "y" : -3 }, { "x" : -6, "y" : -6 }, { "x" : -8, "y" : 0 }, { "x" : -6, "y" : 6 } ],
+  "radius" : 8,
+  "mass" : 16,
+  "engineForce" : 6000,
+  "turnRate" : 200,
+  "hull" : 120,
+  "shield" : 40,
+  "shieldDelay" : 3,
+  "shieldRate" : 10,
+  "energy" : 100,
+  "energyRate" : 20,
+  "fuel" : 120,
+  "fuelMass" : 0.01,
+  "weapons" : [ "mine" ],
+  "equipment" : { },
+  "magazines" : {
+    "mine" : 8
+  }
+}

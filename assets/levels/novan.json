@@ -1,0 +1,119 @@
+{
+  "formatVersion" : 10,
+  "name" : "Novan",
+  "width" : 32000.0,
+  "height" : 9000.0,
+  "walls" : [ ],
+  "bodies" : [ {
+    "id" : "Novan",
+    "x" : 3000.0,
+    "y" : 4500.0,
+    "radius" : 250.0,
+    "surfaceGravity" : 900.0,
+    "falloff" : 2.0,
+    "range" : 2500.0,
+    "orbit" : null,
+    "slingBonus" : 0.2,
+    "star" : {
+      "heat" : 40.0,
+      "reach" : 400.0
+    },
+    "atmosphere" : null
+  } ],
+  "freeBodies" : [ ],
+  "spawns" : [ {
+    "x" : 1500.0,
+    "y" : 4500.0,
+    "headingDegrees" : 0.0,
+    "team" : -1
+  } ],
+  "uniformGravity" : {
+    "x" : 0.0,
+    "y" : 0.0
+  },
+  "deadlyWalls" : false,
+  "description" : "Uppdraget Flyktens bana: stjärnan Novan, som exploderar, och systemgränsen i öster. Gravitationen är slungan: i Novans drag ger motorn mer fart än i öppen rymd, och Novan ger den som svänger runt den en slungbonus. Bara den vägen hinner ut före tryckvågen; den som tar vägen runt utanför draget tas av den.",
+  "builder" : "Fysix",
+  "edge" : "soft",
+  "drag" : 0.0,
+  "fuel" : "plenty",
+  "modes" : [ "mission" ],
+  "gravityRole" : "sling",
+  "minView" : 160.0,
+  "maxView" : 2400.0,
+  "gravityPoints" : [ ],
+  "pads" : [ ],
+  "zones" : [ {
+    "id" : "systemgränsen",
+    "points" : [ {
+      "x" : 6500.0,
+      "y" : 1500.0
+    }, {
+      "x" : 7500.0,
+      "y" : 1500.0
+    }, {
+      "x" : 7500.0,
+      "y" : 7500.0
+    }, {
+      "x" : 6500.0,
+      "y" : 7500.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "vapenlåset",
+    "points" : [ {
+      "x" : -1200.0,
+      "y" : -1200.0
+    }, {
+      "x" : 33200.0,
+      "y" : -1200.0
+    }, {
+      "x" : 33200.0,
+      "y" : 10200.0
+    }, {
+      "x" : -1200.0,
+      "y" : 10200.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : true
+  } ],
+  "gates" : [ ],
+  "turrets" : [ ],
+  "pickups" : [ ],
+  "containers" : [ ],
+  "mines" : [ ],
+  "enemies" : [ ],
+  "paths" : [ ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ],
+  "motherShips" : [ ],
+  "music" : "pursuit",
+  "decor" : [ ],
+  "dust" : 40.0,
+  "wormholes" : [ ]
+}

@@ -1,0 +1,706 @@
+{
+  "formatVersion": 1,
+  "name": "New mission",
+  "level": "data/editor/defaults.json",
+  "briefing": "",
+  "start": {
+    "ship": "fighter",
+    "ability": "",
+    "rounds": [],
+    "lives": 3
+  },
+  "timeLimit": 0,
+  "counters": [
+    "counter"
+  ],
+  "flags": [
+    "flag"
+  ],
+  "timers": [
+    "timer"
+  ],
+  "texts": [
+    {
+      "id": "text",
+      "text": ""
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal",
+      "type": "reach",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "zone",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-destroy",
+      "type": "destroy",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [
+        "enemy"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-protect",
+      "type": "protect",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [
+        "container"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-deliver",
+      "type": "deliver",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "zone",
+      "objects": [
+        "cargo"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-collect",
+      "type": "collect",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [],
+      "group": "",
+      "count": 1,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-survive",
+      "type": "survive",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 60,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-hold",
+      "type": "hold",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "zone",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 10,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-aerobatics",
+      "type": "aerobatics",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 300,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 0
+    },
+    {
+      "id": "goal-unseen",
+      "type": "unseen",
+      "text": "",
+      "required": true,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "",
+      "objects": [],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 300,
+      "engineSight": 600,
+      "maxDamage": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "event",
+      "when": {
+        "type": "start",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "text",
+          "name": "text",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-time",
+      "when": {
+        "type": "time",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 10,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "counter",
+          "name": "counter",
+          "object": "",
+          "compare": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "showGoal",
+          "name": "goal",
+          "object": "",
+          "option": "show",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-zone",
+      "when": {
+        "type": "zone",
+        "object": "",
+        "zone": "zone",
+        "name": "",
+        "value": 0,
+        "option": "enter"
+      },
+      "conditions": [
+        {
+          "type": "flag",
+          "name": "flag",
+          "object": "",
+          "compare": "",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setGoal",
+          "name": "goal",
+          "object": "",
+          "option": "done",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-destroyed",
+      "when": {
+        "type": "destroyed",
+        "object": "enemy",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "exists",
+          "name": "",
+          "object": "enemy",
+          "compare": "",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "send",
+          "name": "group",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-hull",
+      "when": {
+        "type": "hull",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 50,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "has",
+          "name": "",
+          "object": "pickup",
+          "compare": "",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "gravity",
+          "name": "",
+          "object": "planet",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-pickup",
+      "when": {
+        "type": "pickup",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "time",
+          "name": "",
+          "object": "",
+          "compare": "<",
+          "value": 60
+        }
+      ],
+      "actions": [
+        {
+          "type": "orbit",
+          "name": "",
+          "object": "moon",
+          "option": "stop",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-counter",
+      "when": {
+        "type": "counter",
+        "object": "",
+        "zone": "",
+        "name": "counter",
+        "value": 1,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "difficulty",
+          "name": "easy",
+          "object": "",
+          "compare": "",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "explode",
+          "name": "",
+          "object": "",
+          "option": "explosion",
+          "x": 500,
+          "y": 500,
+          "value": 2000,
+          "reach": 300
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-goal",
+      "when": {
+        "type": "goal",
+        "object": "",
+        "zone": "",
+        "name": "goal",
+        "value": 0,
+        "option": "done"
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "pickup",
+          "name": "pickup",
+          "object": "",
+          "option": "give",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-landed",
+      "when": {
+        "type": "landed",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "counter",
+          "name": "counter",
+          "object": "",
+          "option": "add",
+          "x": 0,
+          "y": 0,
+          "value": 1,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-player",
+      "when": {
+        "type": "playerDestroyed",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "flag",
+          "name": "flag",
+          "object": "",
+          "option": "set",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-speed",
+      "when": {
+        "type": "speed",
+        "object": "",
+        "zone": "zone",
+        "name": "",
+        "value": 300,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "timer",
+          "name": "timer",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 30,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-shockwave",
+      "when": {
+        "type": "shockwave",
+        "object": "",
+        "zone": "zone",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "camera",
+          "name": "",
+          "object": "",
+          "option": "",
+          "x": 500,
+          "y": 500,
+          "value": 3,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-lost",
+      "when": {
+        "type": "lost",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "sound",
+          "name": "explosion",
+          "object": "",
+          "option": "sound",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "checkpoint",
+          "name": "",
+          "object": "",
+          "option": "",
+          "x": 500,
+          "y": 500,
+          "value": 90,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "event-delivered",
+      "when": {
+        "type": "delivered",
+        "object": "",
+        "zone": "",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [],
+      "actions": [
+        {
+          "type": "move",
+          "name": "",
+          "object": "stone",
+          "option": "",
+          "x": 500,
+          "y": 500,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "turret",
+          "name": "",
+          "object": "turret",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 1,
+          "reach": 0
+        },
+        {
+          "type": "door",
+          "name": "",
+          "object": "door",
+          "option": "open",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        },
+        {
+          "type": "end",
+          "name": "",
+          "object": "",
+          "option": "won",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    }
+  ],
+  "stars": [
+    {
+      "seconds": 300,
+      "fuel": 0,
+      "damage": 0
+    }
+  ],
+  "summaryWon": "",
+  "summaryLost": ""
+}

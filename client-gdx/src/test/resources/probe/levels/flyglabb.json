@@ -1,0 +1,28 @@
+{
+  "formatVersion" : 1,
+  "name" : "Flyglabbet",
+  "width" : 10000.0,
+  "height" : 8000.0,
+  "walls" : [
+    { "id" : "ram-nere", "points" : [ { "x" : 0, "y" : 0 }, { "x" : 10000, "y" : 0 }, { "x" : 10000, "y" : 60 }, { "x" : 0, "y" : 60 } ] },
+    { "id" : "ram-uppe", "points" : [ { "x" : 0, "y" : 7940 }, { "x" : 10000, "y" : 7940 }, { "x" : 10000, "y" : 8000 }, { "x" : 0, "y" : 8000 } ] },
+    { "id" : "ram-vänster", "points" : [ { "x" : 0, "y" : 60 }, { "x" : 60, "y" : 60 }, { "x" : 60, "y" : 7940 }, { "x" : 0, "y" : 7940 } ] },
+    { "id" : "ram-höger", "points" : [ { "x" : 9940, "y" : 60 }, { "x" : 10000, "y" : 60 }, { "x" : 10000, "y" : 7940 }, { "x" : 9940, "y" : 7940 } ] },
+    { "id" : "klippa", "points" : [ { "x" : 4300, "y" : 60 }, { "x" : 5200, "y" : 60 }, { "x" : 4900, "y" : 1700 }, { "x" : 4600, "y" : 2100 } ] },
+    { "id" : "tak", "points" : [ { "x" : 4200, "y" : 7940 }, { "x" : 5300, "y" : 7940 }, { "x" : 4950, "y" : 6300 }, { "x" : 4550, "y" : 6000 } ] },
+    { "id" : "port-nere", "points" : [ { "x" : 4650, "y" : 3300 }, { "x" : 4850, "y" : 3300 }, { "x" : 4850, "y" : 3700 }, { "x" : 4650, "y" : 3700 } ] },
+    { "id" : "port-uppe", "points" : [ { "x" : 4650, "y" : 4300 }, { "x" : 4850, "y" : 4300 }, { "x" : 4850, "y" : 4700 }, { "x" : 4650, "y" : 4700 } ] }
+  ],
+  "bodies" : [
+    { "id" : "hemma", "x" : 2500, "y" : 4000, "radius" : 300, "surfaceGravity" : 80, "falloff" : 2, "range" : 1500, "orbit" : null },
+    { "id" : "jätten", "x" : 7300, "y" : 4000, "radius" : 500, "surfaceGravity" : 250, "falloff" : 2, "range" : 2400, "orbit" : null },
+    { "id" : "slungan", "x" : 0, "y" : 0, "radius" : 150, "surfaceGravity" : 200, "falloff" : 2, "range" : 900,
+      "orbit" : { "around" : "jätten", "centerX" : 0, "centerY" : 0, "radius" : 1600, "periodSeconds" : 84, "phaseDegrees" : 90 } }
+  ],
+  "freeBodies" : [
+    { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400 }
+  ],
+  "spawns" : [
+    { "x" : 1100, "y" : 4000, "headingDegrees" : 0 }
+  ]
+}
