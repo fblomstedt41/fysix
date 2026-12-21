@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-mine",
+  "category": "effect",
+  "priority": 5,
+  "wave": "square",
+  "frequency": 260,
+  "frequencyEnd": 260,
+  "noise": 0.0,
+  "attack": 0.005,
+  "decay": 0.02,
+  "sustain": 0.5,
+  "release": 0.05,
+  "duration": 0.09,
+  "volume": 0.4,
+  "loop": false
+}

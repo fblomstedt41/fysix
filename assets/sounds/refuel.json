@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "refuel",
+  "category": "effect",
+  "priority": 4,
+  "wave": "square",
+  "frequency": 147,
+  "frequencyEnd": 147,
+  "noise": 0.55,
+  "attack": 0,
+  "decay": 0,
+  "sustain": 1,
+  "release": 0,
+  "duration": 1.0,
+  "volume": 0.3,
+  "loop": true
+}

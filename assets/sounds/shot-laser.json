@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-laser",
+  "category": "effect",
+  "priority": 6,
+  "wave": "sine",
+  "frequency": 2200,
+  "frequencyEnd": 600,
+  "noise": 0.05,
+  "attack": 0.002,
+  "decay": 0.04,
+  "sustain": 0.5,
+  "release": 0.1,
+  "duration": 0.2,
+  "volume": 0.45,
+  "loop": false
+}

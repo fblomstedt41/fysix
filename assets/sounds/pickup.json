@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "pickup",
+  "category": "effect",
+  "priority": 6,
+  "wave": "sine",
+  "frequency": 990,
+  "frequencyEnd": 1480,
+  "noise": 0.0,
+  "attack": 0.005,
+  "decay": 0.03,
+  "sustain": 0.6,
+  "release": 0.08,
+  "duration": 0.16,
+  "volume": 0.5,
+  "loop": false
+}

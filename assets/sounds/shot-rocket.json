@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-rocket",
+  "category": "effect",
+  "priority": 6,
+  "wave": "saw",
+  "frequency": 240,
+  "frequencyEnd": 110,
+  "noise": 0.5,
+  "attack": 0.01,
+  "decay": 0.08,
+  "sustain": 0.6,
+  "release": 0.2,
+  "duration": 0.35,
+  "volume": 0.55,
+  "loop": false
+}
