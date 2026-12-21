@@ -404,7 +404,8 @@ public final class LevelRules {
    * match with parts, whose turrets fire weapons the match has that fire shots, and whose fighters
    * are of a class of the match of one piece; its path is one of the level's, for the behaviour
    * that follows one; every part starts in the field, clear of the walls, the bodies and the paths
-   * of bodies circling a still centre, as an anchored object must; no part's name is another
+   * of bodies circling a still centre, as an anchored object must, and of where a body whose centre
+   * moves can come; no two mother ships overlap where they start; no part's name is another
    * object's; a mission names only parts its class has; and the parts and the fighters' slots fit
    * level A with the rest.
    */
@@ -415,6 +416,8 @@ public final class LevelRules {
     }
     List<String> names = new ArrayList<>();
     List<String> parts = new ArrayList<>();
+    // Each part where it starts: the index of its mother ship, x, y and radius.
+    List<double[]> placed = new ArrayList<>();
     Walls walls = wallsInPlay(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
@@ -463,6 +466,20 @@ public final class LevelRules {
         double py = mother.y() + sin * part.x() + cos * part.y();
         placement(
             level, walls, bodies, px, py, part.radius(), true, where + "." + part.id(), problems);
+        for (int b = 0; b < bodies.count; b++) {
+          // Nothing pushes a mother ship aside: a moon whose centre moves must not come where it
+          // starts (flight lab of the W9b gate, R5-N2).
+          if (bodies.inSweepOf(b, px, py, part.radius())) {
+            problems.add(
+                where
+                    + "."
+                    + part.id()
+                    + ": in the sweep of the body '"
+                    + bodies.defs[b].id()
+                    + "'");
+          }
+        }
+        placed.add(new double[] {names.size(), px, py, part.radius()});
       }
       if (!kind.launchShip().isEmpty()) {
         ShipDef fighter = null;
@@ -491,6 +508,7 @@ public final class LevelRules {
       }
       names.add(mother.id());
     }
+    overlaps(placed, names, problems);
     if (!problems.isEmpty()) {
       return;
     }
@@ -1209,6 +1227,27 @@ public final class LevelRules {
       } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
         // Checked where the body is at the start.
         problems.add(where + ": inside the body '" + body.id() + "'");
+      }
+    }
+  }
+
+  /**
+   * Names each pair of mother ships whose parts overlap where they start: neither could move
+   * (levels review of the W9b gate, R4-N4). The parts of one ship may overlap each other.
+   */
+  private static void overlaps(List<double[]> placed, List<String> names, List<String> problems) {
+    for (int i = 0; i < placed.size(); i++) {
+      for (int j = i + 1; j < placed.size(); j++) {
+        double[] a = placed.get(i);
+        double[] b = placed.get(j);
+        int first = (int) a[0];
+        int second = (int) b[0];
+        String pair = "motherShips[" + names.get(second) + "]";
+        if (first != second
+            && distance(a[1], a[2], b[1], b[2]) < a[3] + b[3]
+            && problems.stream().noneMatch(p -> p.startsWith(pair + ": overlaps"))) {
+          problems.add(pair + ": overlaps the mother ship '" + names.get(first) + "'");
+        }
       }
     }
   }
