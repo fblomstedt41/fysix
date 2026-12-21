@@ -2110,8 +2110,9 @@ public final class GameFlow {
         }
       }
     }
-    return SetupPreview.level(
-        data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level)));
+    LevelDef level =
+        data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level));
+    return SetupPreview.level(level, texts.name(level.name()));
   }
 
   /**

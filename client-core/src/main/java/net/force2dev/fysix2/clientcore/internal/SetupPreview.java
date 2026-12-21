@@ -41,9 +41,10 @@ final class SetupPreview {
    * start and the rings they orbit on, and its start points.
    *
    * @param level the level
+   * @param name the level's name in the language in force (FX_R16.09)
    * @return the picture, named by the level
    */
-  static Preview level(LevelDef level) {
+  static Preview level(LevelDef level, String name) {
     DrawList out = new DrawList();
     float w = (float) level.width();
     float h = (float) level.height();
@@ -99,7 +100,7 @@ final class SetupPreview {
       out.add(
           new DrawList.Dot((float) spawn.x(), (float) spawn.y(), SPAWN_DOT, Palette.WHITE, 0.8f));
     }
-    return new Preview(level.name(), w, h, out);
+    return new Preview(name, w, h, out);
   }
 
   /**

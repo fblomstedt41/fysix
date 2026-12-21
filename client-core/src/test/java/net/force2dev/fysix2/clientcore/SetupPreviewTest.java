@@ -77,6 +77,21 @@ class SetupPreviewTest {
   }
 
   @Test
+  @Krav("FX_R16.09")
+  void inEnglishThePictureOfTheLevelIsNamedInEnglishAsItsRowIs() {
+    GameSessionTest.Game game = setup();
+    game.press("Escape");
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Språk");
+    game.press("Right");
+    game.press("Escape");
+    game.press("Enter");
+    assertEquals("The Twins", game.value("Level"));
+    caption(game.session.menuDrawing(WIDTH, HEIGHT), "The Twins");
+  }
+
+  @Test
   @Krav("FX_R16.16")
   void whileAPlayersShipRowIsChosenThePictureIsThatShipsClassInThePlayersColour() {
     GameSessionTest.Game game = setup();
