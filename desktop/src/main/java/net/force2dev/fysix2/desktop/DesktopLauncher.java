@@ -46,27 +46,34 @@ public final class DesktopLauncher {
    */
   public static void main(String[] args) {
     Lwjgl3ApplicationConfiguration config = configuration("Fysix 2");
+    // The log in the player's directory, from the first line (docs/adr/0136).
+    Path home = HomeDirectory.userRoot();
+    ProgramFiles.startLog(home);
+    LOG.log(
+        Level.INFO,
+        "Fysix 2 "
+            + Version.current()
+            + " startar, Java "
+            + System.getProperty("java.runtime.version")
+            + "; spelarens filer i "
+            + home);
     try {
       Path check = StartCheck.reportFile(args);
       if (check != null) {
         StartCheck.run(check, config, new Game(flight -> {}, replay -> {}));
         return;
       }
-      // The Gradle task `run` says where flights and duels are saved; started any other way, none
-      // are.
-      String flightDir = System.getProperty("fysix.flightDir");
-      Consumer<LabSession.Flight> flights = flight -> {};
-      Consumer<Replay> recordings = replay -> {};
-      if (flightDir != null) {
-        DateTimeFormatter stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-        FlightFiles files =
-            new FlightFiles(
-                Path.of(flightDir),
-                () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
-                LOG);
-        flights = files::save;
-        recordings = files::saveMatch;
-      }
+      // Every flight of the lab and every match's recording is saved, in the player's directory or
+      // where the property says, as the Gradle task `run` does (docs/adr/0136).
+      DateTimeFormatter stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+      FlightFiles files =
+          new FlightFiles(
+              ProgramFiles.flightDirectory(
+                  home, System.getProperty(ProgramFiles.FLIGHT_DIR_PROPERTY)),
+              () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
+              LOG);
+      Consumer<LabSession.Flight> flights = files::save;
+      Consumer<Replay> recordings = files::saveMatch;
       new Lwjgl3Application(new Game(flights, recordings), config);
     } catch (RuntimeException e) {
       // Before the window is up this is most often a display that is asleep, or no desktop

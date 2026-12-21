@@ -1,0 +1,8 @@
+Copyright © 2026 Fysix 2. All rights reserved.
+
+The third-party software the game is built with is not covered by this notice:
+each part is under its own licence. They are listed, with their licence texts,
+in the package's licence folder (Fysix2.app/Contents/licenses, and Licenses in
+the release's zip; in this repository, desktop/licenses). The fonts' licences
+are in the folder fonts beside it, and the Java runtime's in its own legal
+folder.

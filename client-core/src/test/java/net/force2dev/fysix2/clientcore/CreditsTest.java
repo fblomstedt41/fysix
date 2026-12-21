@@ -7,15 +7,19 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.force2dev.fysix2.clientcore.api.AudioPort;
+import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.internal.Texts;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
 /**
  * The credits (FX_R16.13, docs/adr/0103): a screen from the main menu that names the game, the font
- * and its licence (FX_R16.17), and the libraries the game is built with, in both languages; every
- * line of it is reached in the smallest window at every text size (FX_R16.18).
+ * and its licence (FX_R16.17), the game's version and copyright, and the libraries the game is
+ * built with, in both languages; every line of it is reached in the smallest window at every text
+ * size (FX_R16.18).
  */
 class CreditsTest {
 
@@ -47,7 +51,26 @@ class CreditsTest {
               "fonts/TitilliumWeb-OFL.txt",
               "libGDX",
               "LWJGL",
-              "The FreeType Project")) {
+              "The FreeType Project",
+              // The game's copyright, and every third-party part the package carries, as its
+              // licence folder lists them (docs/adr/0136).
+              "© 2026 Fysix 2",
+              "licenses",
+              "gdx-freetype",
+              "gdx-controllers",
+              "Jamepad",
+              "VisUI",
+              "Jackson",
+              "GLFW",
+              "OpenAL Soft",
+              "jemalloc",
+              "stb",
+              "SDL",
+              "FreeType",
+              "JLayer",
+              "JOrbis",
+              "Eclipse Temurin",
+              texts.format("credits.build", "test-build"))) {
         assertTrue(all.contains(named), language + ": the credits name " + named + ": " + all);
       }
       game.press("Escape");
@@ -57,6 +80,52 @@ class CreditsTest {
       game.press("Enter");
       assertEquals(texts.get("main.title"), game.menu().title(), "and so does its one row");
     }
+  }
+
+  @Test
+  @Krav({"FX_R16.13", "FX_R18.23"})
+  void theCreditsShowTheReleaseVersionAndTheBuildItWasMadeFromInBothLanguages() {
+    // The program version reads <release>+<commit> (docs/adr/0136); the credits show both parts.
+    Map<String, String> expected =
+        Map.of(
+            "sv", "Version 1.0.0 (bygge 693c59f25e5f-dirty)",
+            "en", "Version 1.0.0 (build 693c59f25e5f-dirty)");
+    for (String language : List.of("sv", "en")) {
+      Texts texts = ClientFixtures.texts(language);
+      MemoryHome home = new MemoryHome();
+      java.io.ByteArrayOutputStream settings = new java.io.ByteArrayOutputStream();
+      Formats.writeSettings(LanguageTest.speaking(language), settings);
+      home.files.put("settings.json", settings.toByteArray());
+      GameSession session =
+          GameSession.open(
+              path -> GameSessionTest.file(Map.of(), path),
+              new GameSession.Environment(
+                  System.getLogger("test"),
+                  AudioPort.SILENT,
+                  "1.0.0+693c59f25e5f-dirty",
+                  replay -> {},
+                  home));
+      for (int i = 0; i < 40 && !selected(session).equals(texts.get("main.credits")); i++) {
+        press(session, "Down");
+      }
+      press(session, "Enter");
+      assertEquals(texts.get("credits.title"), session.menu().title());
+      assertTrue(
+          session.menu().lines().contains(expected.get(language)),
+          language + ": " + session.menu().lines());
+    }
+  }
+
+  private static String selected(GameSession session) {
+    MenuScreen menu = session.menu();
+    return menu.rows().get(menu.selected()).label();
+  }
+
+  private static void press(GameSession session, String key) {
+    session.input().keyDown(key);
+    session.frame(GameSessionTest.FRAME);
+    session.input().keyUp(key);
+    session.frame(GameSessionTest.FRAME);
   }
 
   @Test
@@ -92,6 +161,7 @@ class CreditsTest {
           for (String part :
               List.of(
                   "credits.game",
+                  "credits.copyright",
                   "credits.font",
                   "credits.libraries",
                   "credits.sound",
@@ -99,6 +169,8 @@ class CreditsTest {
             assertTrue(all.contains(texts.get(part)), where + ": " + part + " whole in " + all);
           }
           assertTrue(all.contains("The FreeType Project"), where + ": FreeType's acknowledgement");
+          assertTrue(
+              all.contains(texts.format("credits.build", "test-build")), where + ": the version");
         }
       }
     }
