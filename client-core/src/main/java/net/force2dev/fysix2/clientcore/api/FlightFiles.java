@@ -20,7 +20,8 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
  * when the flight ended; and the recording of every match, named by its mode (FX_R18.09,
  * docs/adr/0078). They are what a test flight or a playtest leaves behind for the reviewers. Since
  * release 1.0 the package saves them in the player's own folder, so only the newest {@link #KEPT}
- * are kept there: an older one is deleted when a new one is saved (docs/adr/0136).
+ * are kept: an older one is deleted when a new one is saved (docs/adr/0136). That holds in every
+ * folder a saver is given, the one {@code ./gradlew run} names in the repository too.
  */
 public final class FlightFiles {
 
@@ -66,10 +67,11 @@ public final class FlightFiles {
       Files.write(directory.resolve(name + "-varden.txt"), flight.tuning(), StandardCharsets.UTF_8);
       logger.log(
           System.Logger.Level.INFO, "Flygningen sparad i " + directory.resolve(name + ".replay"));
-      keepNewest();
     } catch (IOException e) {
       logger.log(System.Logger.Level.WARNING, "Flygningen kunde inte sparas i " + directory, e);
+      return;
     }
+    keepNewest();
   }
 
   /**
@@ -92,7 +94,6 @@ public final class FlightFiles {
     try {
       Files.createDirectories(directory);
       Files.writeString(file, replay.write(), StandardCharsets.UTF_8);
-      keepNewest();
       logger.log(
           System.Logger.Level.INFO,
           switch (mode) {
@@ -125,15 +126,27 @@ public final class FlightFiles {
               }
               + directory,
           e);
+      return;
     }
+    keepNewest();
   }
 
   /**
    * Deletes the recordings this class named beyond the newest {@link #KEPT}, by the time they were
    * written and then by their number, each with its file of tuning values. Other files in the
-   * folder are left alone.
+   * folder are left alone. A file that cannot be deleted is logged as such; the recording just
+   * saved is kept all the same.
    */
-  private void keepNewest() throws IOException {
+  private void keepNewest() {
+    try {
+      deleteOld();
+    } catch (IOException e) {
+      logger.log(
+          System.Logger.Level.WARNING, "Gamla inspelningar kunde inte tas bort i " + directory, e);
+    }
+  }
+
+  private void deleteOld() throws IOException {
     record Saved(Path file, FileTime written, int number) {}
     List<Saved> own = new ArrayList<>();
     try (Stream<Path> files = Files.list(directory)) {

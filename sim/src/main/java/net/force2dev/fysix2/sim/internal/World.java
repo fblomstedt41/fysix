@@ -548,6 +548,11 @@ public final class World implements Simulation {
         } else if (landing.groundIsGone(i)) {
           // The piece of a wall it sat on has broken off: it falls, from rest.
           ships.landedOn[i] = Ships.NOT_LANDED;
+        } else if (ships.landedOn[i] != Ships.ON_WALL && bodies.burning(ships.landedOn[i])) {
+          // The star it sat on, turned off, is lit again by a mission: it lets go and is moved
+          // like anything else, so that the burning surface it touches destroys it (0035, 0132).
+          landing.rideVelocity(i);
+          ships.landedOn[i] = Ships.NOT_LANDED;
         } else {
           // A landed ship's side thrusters do nothing: it lifts off by its engine (0112).
           ships.side[i] = 0;

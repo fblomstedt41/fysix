@@ -205,3 +205,22 @@ Reviewed by the architecture guard (`.claude/agents/arkitekturvakt.md`) on 2026-
 - No rule was removed or weakened: the diff of `archtest` removes no line, it only adds.
 - The five new exemptions in `SwedishLiterals` are file-name prefixes (`strid-`, `flagga-`, `samlarkamp-`, `boll-`, `zon-`), each with a reason.
 - ArchUnit 1.5.1 fails a rule that matches no classes (`failOnEmptyShould`), so the two rules over the libGDX modules cannot pass because `client-gdx` or `desktop` classes are missing.
+
+## Handled in the fix round
+
+Stream H, 2026-12-21, on `main` `79bd1e79`. Each finding with what was done, or why it is left.
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | `demoPanes` unguarded | Guarded as `panes` is: an error goes to `GameFlow.fail` and no panes are returned. A failed menu duel is not started again in the session, for it would fail again each time it starts. `GameLoopErrorTest.anErrorWhileTheMenusDuelIsDrawnIsLoggedOnceAndTheMainMenuGoesOnWithoutTheDuel`; ADR 0135, addendum; the `GameSession` row of `granssnitt.md`. |
+| 2 | No planted fault for scene2d in `uiLibrariesMissing` | `planted.visonlyeditor.VisOnlyEditor` uses a stub VisUI label (`com.kotcrab.vis.ui.widget.VisLabel`) and no scene2d; `ArchitectureTest.theEditorRulesCatchAPlantedInterfaceBuiltWithoutScene2d` requires `com.badlogic.gdx.scenes.scene2d` reported missing, and fails with scene2d dropped from the rule's list. The package is not named `editor…`, because the rule takes its root by prefix. ADR 0135, addendum. |
+| 3 | `fail` de-duplicates on the message, never resets | Compared by `toString()`; the menu shows the message, or the class when there is none, never "null"; "last logged" is cleared after a frame that goes through (`GameFlow.wentThrough`). `GameLoopErrorTest.anErrorWithoutAMessageIsNamedByItsClassAndLoggedAgainWhenItComesBackLater`; ADR 0135, addendum. |
+| 4 | `FlightFiles.KEPT` missing from `granssnitt.md`; ADR 0136 contradicts itself | The `FlightFiles` row names `KEPT` and the pruning; ADR 0136's Consequences point to the addendum instead of "Nothing clears them". |
+| 5 | Mission words without a decision note | ADR 0133 §6: the keys, `MissionWords.part`'s folding and its collisions, a player's own words, and that the simulation plays the untranslated mission. The `TextsDef` row cites `0133` §6. |
+| 6 | Release notes tied to 1.0 | `releaseZip` takes the folder from the version's major and minor number (`releaseNotes`); ADR 0136, second addendum, says a new minor version writes its notes there. |
+| 7 | Pruning in every folder; a pruning error reported as a failed save | Pruning runs after the save is logged, in its own step, and a failed deletion is logged as "Gamla inspelningar kunde inte tas bort i …". The Javadoc and ADR 0136 say pruning holds in every folder a saver is given. `MatchFilesTest.aRecordingThatCannotBeClearedAwayIsLoggedAsThatAndTheNewOneAsSaved`. |
+| 8 | Unused overloads | `InterfaceFont.standard()` removed: nothing called it. `EditorSkin.load()` is kept: `RenderProbe` uses it. |
+| 9 | The 24-value `SettingsDef` constructor | Left. The `keeping(…)` wrapper is the guard, every production use has it today, and an archtest rule is not worth its cost now. |
+| 10 | Pad button names unchecked | `InputMapper` logs a warning for an action or button name it does not know, and still leaves it out. `PadButtonsTest.aButtonOrActionTheGameDoesNotKnowIsLeftOutWithAWarningInTheLog`; ADR 0133 §4. |
+| 11 | Drawing the main menu starts the demo | Left, as designed: ADR 0133 §5. |
+| 12 | `unusedEntries` has no self-check | `packageCheck` first plants a jar with the two `lsans-15` entries and a font of another name, and fails unless the rule names the two alone; it failed with a misspelt entry planted in the set. `hasNatives` renamed `needsTrimming`. ADR 0136, second addendum. |

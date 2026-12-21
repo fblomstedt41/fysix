@@ -129,6 +129,9 @@ public final class GameFlow {
   /** Whether the main menu has been drawn since it was shown: the demo waits for it. */
   private boolean menuDrawn;
 
+  /** Whether the demo failed (FX_R19.06): it is then not played again in this session. */
+  private boolean demoBroken;
+
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
 
@@ -163,6 +166,9 @@ public final class GameFlow {
 
   /** What the last error in a frame said, for the main menu; empty while there has been none. */
   private String loopFailure = "";
+
+  /** The last error logged, by its class and message; empty once a frame has gone through. */
+  private String lastLogged = "";
 
   /**
    * Seconds left before the results take a key. A player still firing when the match ends must not
@@ -369,16 +375,22 @@ public final class GameFlow {
   /**
    * Leaves whatever a frame was doing when it failed (FX_R19.06): the error is logged once, the
    * match or the editor is let go, and the game goes on at the main menu, which says what happened.
-   * The same error again, frame after frame, is not logged again.
+   * The same error again, frame after frame, is not logged again until a frame has gone through
+   * ({@link #wentThrough}). An error while the duel behind the main menu is played stops the duel
+   * for the session, so that it does not fail again each time it starts.
    *
    * @param error what went wrong
    */
   public void fail(RuntimeException error) {
-    String what = String.valueOf(error.getMessage());
-    if (!what.equals(loopFailure)) {
+    String what = error.toString();
+    if (!what.equals(lastLogged)) {
       environment.logger().log(System.Logger.Level.ERROR, "ett fel i spelslingan", error);
     }
-    loopFailure = what;
+    lastLogged = what;
+    loopFailure = error.getMessage() == null ? error.getClass().getName() : error.getMessage();
+    if (state == State.MAIN && demo != null && demo.playing()) {
+      demoBroken = true;
+    }
     if (audio != null) {
       audio.stopAll();
     }
@@ -386,6 +398,14 @@ public final class GameFlow {
     editor = null;
     testPlay = false;
     go(State.MAIN);
+  }
+
+  /**
+   * Tells that a frame went through without an error: an error after it is logged even when it is
+   * the one logged last, for it was not met frame after frame.
+   */
+  public void wentThrough() {
+    lastLogged = "";
   }
 
   /**
@@ -436,7 +456,7 @@ public final class GameFlow {
     if (demo != null) {
       // A duel of bots behind the main menu once the menu is drawn, so that the menu comes first;
       // with fewer flashes the menu stays still (FX_R16.13, docs/adr/0133).
-      if (state == State.MAIN && menuDrawn && !settings.fewerFlashes()) {
+      if (state == State.MAIN && menuDrawn && !settings.fewerFlashes() && !demoBroken) {
         demo.frame(seconds, settings, environment.build(), texts());
       } else {
         demo.stop();

@@ -37,6 +37,7 @@ The two new settings are saved, so the settings' format takes one step, version 
 - Choosing a row asks for the next button of that player's gamepad (`rebind.padPrompt`), as the keyboard's rows ask for the next key; Start or Escape cancels. Every button and the left trigger can be chosen (`InputMapper.padChoosable`), not Start, which goes back in the menus and pauses a match, so a player cannot lose the way out. The menus keep A to choose and Start to go back whatever a player chose.
 - A chosen button drives its action alone, and the action it was a default of loses it; a button the player chose for another action is refused (`rebind.padTaken`), as a key in use is. There is no row that resets the layout: choosing the default button again gives it back.
 - `InputMapper.takePadPress(pad)` gives the button pressed last; `InputMapper.holdPads(before)` takes the pads' state over when the controls are made anew after a change, so a button or the stick held through the change is not pressed again. Before, holding the stick on the device's row stepped once for every frame after the first.
+- **A name the game does not know** (fix round, `docs/release/1.0/arkitektur.md` finding 10). The settings' check (`DataChecks`) cannot know `client-core`'s `Action` and `PadControl`, so it refuses only a blank name; `InputMapper` leaves out an entry whose action or button it does not know, as before, and since the fix round logs a warning naming it, where the rest of the settings is refused by name. `PadButtonsTest.aButtonOrActionTheGameDoesNotKnowIsLeftOutWithAWarningInTheLog`.
 - **Shown by** `PadButtonsTest`: the default layout for a player who chose nothing, a chosen button driving its action alone, the page taking the next button and refusing one in use, Start cancelling, the choice saved per player, and a stick held through a change counting once.
 - **Only with a gamepad in hand:** the customer has none, so no button has been pressed on real hardware (`docs/release/1.0`).
 
@@ -51,3 +52,17 @@ The requirement asks for "a recorded match" behind the main menu. A shipped reco
 - **Fewer flashes:** with fewer flashes on, the menu stays still: no duel, the line art as before. The switch is there for players whom flashes and sudden light bother, and a match nobody asked to watch is the first thing to leave out for them.
 - **Shown by** `MenuDemoTest` (behind the menu once drawn, dimmed, the world only, the bots flying, the keys steering the menu, stopped by a choice and back with the main menu, the same sounds as the menu alone and no file written over 70 s, still with fewer flashes) and `MenuDemoTurnsTest` (the levels in turn, the next after the longest).
 - **Only in the window:** whether the dimmed duel is pleasant behind the menu, and how long the first frame with the duel takes on the customer's Mac. The render probe draws the main menu on its first frame, before the duel starts, so `game-menu.png` is expected not to change.
+
+## 6. The shipped missions' words in English (FX_R16.09)
+
+Added in the release's fix round (stream H), from the architecture review (`docs/release/1.0/arkitektur.md`, finding 5), to record what stream B built with REL.25 and REL.26 (`0131`). The `TextsDef` format did not change; a contract was added to a file a translator edits.
+
+- **The keys.** `assets/text/names/en.json`, which since `0103` names the shipped levels and rule sets, also holds the other words of the shipped missions, campaigns and levels:
+  - `missions.<file>.name`, `.briefing`, `.summaryWon`, `.summaryLost`, `.texts.<id>` and `.goals.<id>`;
+  - `campaigns.<file>.name` and `.description`;
+  - `levels.<file>.description`.
+
+  `<file>` is the file's name without `.json`, its dashes taken out by a capital (`GameData.camel`): `missions/krokta-skott.json` is `missions.kroktaSkott`.
+- **An id as a key part.** A text's or a goal's id is made a part of a key by `MissionWords.part`: å and ä become a, ö becomes o, é becomes e, and each word after the first starts with a capital, so `"i störzon nord"` is `iStorzonNord`. Two ids of one shipped mission that fold to the same part would share a key; `MissionsInEnglishTest` refuses that, and requires every key of every shipped file to be in the English file.
+- **Whose words.** Swedish has no file of names: the files' own words are shown. A mission, campaign or level of the player's own has no key and shows its own words in either language.
+- **The simulation never sees the translated mission.** `GameMatch` keeps two: `mission`, the file's own, which the simulation plays and the recording names; and `shownMission`, the same mission with its words in the language in force, which only the picture and the menus are given. A recording is therefore the same in every language, and plays back in either.

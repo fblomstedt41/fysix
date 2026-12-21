@@ -288,6 +288,47 @@ class MissionActionTest {
   }
 
   @Test
+  @Krav({"FX_R10.04.25", "FX_R07.03.02"})
+  void aShipLandedOnAStarTurnedOffLetsGoWhenAMissionLightsItAgainAndItsSurfaceDestroysIt() {
+    // The release's flight-lab review, N4: a ship landed on a star a mission turned off stayed
+    // landed when the mission lit it again, sitting on a burning star (docs/adr/0035, 0132).
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .star("sol", 1000, 1000, 50, 100, 600, 30, 300)
+            .uniformGravity(0, -50)
+            .spawn(1000, 1000 + 50 + 6 + 12, 90)
+            .build();
+    MissionDef mission =
+        mission()
+            .event(on("out", MissionKit.start(), MissionKit.gravity("sol", 0)))
+            .event(on("lit", MissionKit.landed("sol"), MissionKit.gravity("sol", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int t = 0; t < 240; t++) {
+      events.addAll(coast(sim, 1));
+    }
+    long landed =
+        events.stream()
+            .filter(SimEvent.Landed.class::isInstance)
+            .mapToLong(SimEvent::tick)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("it lands on the star turned off: " + events));
+    assertTrue(sim.view().body(0).star(), "the star burns again");
+    SimEvent.Destroyed burnt =
+        events.stream()
+            .filter(SimEvent.Destroyed.class::isInstance)
+            .map(SimEvent.Destroyed.class::cast)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("not destroyed on the burning star: " + events));
+    assertEquals(SimEvent.DamageCause.STAR, burnt.cause(), "by the star's surface");
+    assertTrue(
+        burnt.tick() <= landed + 3,
+        "within a few steps of the star lighting: landed " + landed + ", " + burnt);
+  }
+
+  @Test
   @Krav({"FX_R04.15", "FX_R10.04.25"})
   void aPassagePastABodyWhoseGravityIsTurnedOffIsNotBrakedByTheSoftCap() {
     // A body a mission turns off is still a body to pass (docs/adr/0132): Novan in Flykten stops

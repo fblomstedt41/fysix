@@ -133,4 +133,44 @@ class PadButtonsTest {
     game.session.frame(GameSessionTest.FRAME);
     assertEquals("handkontroll 2", game.value("Enhet"), "one step for one push");
   }
+
+  @Test
+  @Krav("FX_R02.05")
+  void aButtonOrActionTheGameDoesNotKnowIsLeftOutWithAWarningInTheLog() {
+    // The settings' check cannot know the game's actions and buttons (docs/adr/0133), so a name
+    // mistyped in the file is first met here.
+    java.util.logging.Logger log = java.util.logging.Logger.getLogger(InputMapper.class.getName());
+    List<String> warned = new java.util.ArrayList<>();
+    java.util.logging.Handler kept =
+        new java.util.logging.Handler() {
+          @Override
+          public void publish(java.util.logging.LogRecord entry) {
+            warned.add(entry.getLevel() + " " + entry.getMessage());
+          }
+
+          @Override
+          public void flush() {}
+
+          @Override
+          public void close() {}
+        };
+    log.addHandler(kept);
+    try {
+      InputMapper own =
+          new InputMapper(
+              InputMapperTest.shipped()
+                  .withPadButtons(
+                      List.of(Map.of(), Map.of(), Map.of("FIRE", "Z", "SKJUT", "Y"), Map.of())));
+      assertEquals(
+          List.of(PadControl.A, PadControl.RIGHT_BUMPER),
+          own.gamepadControls(2, Action.FIRE),
+          "fire keeps its default buttons");
+      assertEquals(2, warned.size(), warned.toString());
+      assertTrue(warned.stream().allMatch(line -> line.startsWith("WARNING ")), warned.toString());
+      assertTrue(warned.stream().anyMatch(line -> line.contains("FIRE = Z")), warned.toString());
+      assertTrue(warned.stream().anyMatch(line -> line.contains("SKJUT = Y")), warned.toString());
+    } finally {
+      log.removeHandler(kept);
+    }
+  }
 }

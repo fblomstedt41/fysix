@@ -74,6 +74,11 @@ public final class TestWorlds {
     values.put("landing.maxTilt", 20.0);
     values.put("landing.maxSlide", 20.0);
     values.put("weapon.selfHitDelay", 0.5);
+    // The shipped threshold is 60 since release 1.0, where landing and wall damage meet
+    // (FX_R02.11). The test world keeps the old 80 on purpose: the pinned sums of
+    // DeterminismTest and CrewedMotherShipTest and the numbers of DamageTest and CargoTest were
+    // made with it, and five tests would change meaning. The meeting point is tested with the
+    // shipped values (LandingTest) and in the lab's scene krafter-w4.
     values.put("damage.wallThreshold", 80.0);
     values.put("damage.wallFactor", 0.5);
     values.put("damage.shipThreshold", 20.0);

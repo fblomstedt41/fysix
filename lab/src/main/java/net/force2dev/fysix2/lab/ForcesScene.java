@@ -17,6 +17,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
@@ -74,6 +75,37 @@ final class ForcesScene implements Scene {
               List.of(new Pilot(fighter, 0, 3), new Pilot(fighter, 1, 3)),
               0L));
     }
+
+    /**
+     * The fighter alone, upright over a floor, under a uniform pull of 100 e/s², from the height
+     * that makes it meet the floor at a speed.
+     */
+    Simulation dropped(double speed) {
+      double gravity = 100;
+      double floor = 40;
+      LevelDef level =
+          new LevelDef(
+              FormatVersion.LEVEL,
+              "labbet",
+              4000,
+              4000,
+              List.of(
+                  new WallDef(
+                      "golv",
+                      List.of(
+                          new Point(0, 0),
+                          new Point(4000, 0),
+                          new Point(4000, floor),
+                          new Point(0, floor)))),
+              List.of(),
+              List.of(),
+              List.of(
+                  new SpawnDef(2000, floor + fighter.radius() + speed * speed / (2 * gravity), 90)),
+              new Point(0, -gravity),
+              false);
+      return Simulations.create(
+          new MatchSetup(level, tuning, rules, weapons, List.of(new Pilot(fighter, 0, 3)), 0L));
+    }
   }
 
   private static List<SimEvent> step(Simulation sim, PlayerInput first, List<Command> commands) {
@@ -105,14 +137,18 @@ final class ForcesScene implements Scene {
     waves(data, measurements);
     jet(data, measurements);
     collisions(data, measurements);
+    touchdowns(data, measurements);
     return new SceneResult(
         "krafter-w4",
-        "Tryckvågor, motorstrålen och lösa föremål (W4)",
+        "Tryckvågor, motorstrålen, lösa föremål (W4) och nedslag",
         "En tryckvåg av varje storlek knuffar en Fighter i vila med sin knuff vid centrum, avtagande"
             + " till noll vid räckvidden, delad med massan; en asteroid som sprängs får vågens"
             + " storlek efter sin massa. Motorstrålen trycker bakåt det som ligger i konen, avtagande"
             + " till noll vid strålens slut. Lösa föremål som krockar med varandra och med ett skepp"
-            + " behåller rörelsemängden och studsar som skepp gör (`docs/adr/0039`–`0045`).",
+            + " behåller rörelsemängden och studsar som skepp gör (`docs/adr/0039`–`0045`). En"
+            + " Fighter som slår ner på ett golv strax under landningsgränsen landar utan skada;"
+            + " strax över den studsar den och skadas, så landning och väggskada möts vid gränsen"
+            + " (FX_R02.11, `docs/adr/0132`).",
         measurements,
         List.of());
   }
@@ -187,8 +223,10 @@ final class ForcesScene implements Scene {
   }
 
   /**
-   * A fighter at full thrust for one step, at rest, with stones of radius 3 and mass 10 behind it:
-   * on the axis halfway down the jet, 30 degrees off it, and beyond its end.
+   * A fighter at full thrust for one step, at rest, with stones of mass 10 behind it: of radius 3
+   * on the axis halfway down the jet and beyond its end, and of radius 1 halfway down, one degree
+   * outside the cone's edge, its half angle widened by the angle the stone fills, so that a cone a
+   * degree wider is seen.
    */
   private static void jet(Data data, List<Measurement> out) {
     double force = data.fighter().engineForce();
@@ -196,7 +234,8 @@ final class ForcesScene implements Scene {
         data.tuning().value("jet.range") * force / data.tuning().value("jet.referenceForce");
     double nozzle = 50_000 - data.fighter().radius();
     double half = range / 2;
-    double off = Math.toRadians(30);
+    double off =
+        Math.toRadians(data.tuning().value("jet.halfAngle") + 1) + Math.asin(SIDE_RADIUS / half);
     Simulation sim =
         data.match(
             50_000,
@@ -209,7 +248,7 @@ final class ForcesScene implements Scene {
                     50_000 + half * Math.sin(off),
                     0,
                     0,
-                    3,
+                    SIDE_RADIUS,
                     10),
                 new FreeBodyDef("bortom", nozzle - range - 10, 50_000, 0, 0, 3, 10)));
     step(sim, THRUST, List.of());
@@ -226,7 +265,9 @@ final class ForcesScene implements Scene {
             "FX_R05.05"));
     out.add(
         Measurement.atMost(
-            "Strålen: knuff 30° från axeln, utanför konen",
+            "Strålen: knuff "
+                + Measurement.number(Math.toDegrees(off))
+                + "° från axeln, en grad utanför konen",
             Math.hypot(stone(sim, "sidan").velocityX(), stone(sim, "sidan").velocityY()),
             "e/s",
             0,
@@ -239,6 +280,9 @@ final class ForcesScene implements Scene {
             0,
             "FX_R05.05"));
   }
+
+  /** The radius of the stone beside the jet's cone. */
+  private static final double SIDE_RADIUS = 1;
 
   private static FreeBodyState stone(Simulation sim, String id) {
     for (int i = 0; i < sim.view().freeBodyCount(); i++) {
@@ -293,6 +337,59 @@ final class ForcesScene implements Scene {
             "",
             1e-6,
             "FX_R05.13"));
-    out.add(Measurement.info("En sten kastas mot en Fighter: skeppets fart efteråt", ship, "e/s"));
+    out.add(
+        Measurement.near(
+            "En sten kastas mot en Fighter: skeppets fart efteråt",
+            ship,
+            "e/s",
+            (1 + restitution) * 50 * 300 / (50 + fighter),
+            1e-6,
+            "FX_R05.13"));
+  }
+
+  /**
+   * The fighter dropped upright onto a floor, meeting it a speed a little under and a little over
+   * the landing's limit: under it, it lands at the first contact and loses nothing; over it, it
+   * bounces and loses the wall's damage for the speed over the limit (FX_R02.11).
+   */
+  private static void touchdowns(Data data, List<Measurement> out) {
+    double limit = data.tuning().value("landing.maxSpeed");
+    double factor = data.tuning().value("damage.wallFactor");
+    for (double speed : new double[] {limit - 1, limit + 1}) {
+      Simulation sim = data.dropped(speed);
+      double whole = sim.view().status(0).hull() + sim.view().status(0).shield();
+      List<SimEvent> events = new ArrayList<>();
+      // Until the first contact, and one step more.
+      while (events.stream().noneMatch(SimEvent.Collided.class::isInstance) && sim.tick() < 1200) {
+        sim.step(new TickInput(sim.tick(), List.of(IDLE), List.of()), events::add);
+      }
+      sim.step(new TickInput(sim.tick(), List.of(IDLE), List.of()), events::add);
+      double touch =
+          events.stream()
+              .filter(SimEvent.Collided.class::isInstance)
+              .map(SimEvent.Collided.class::cast)
+              .findFirst()
+              .map(SimEvent.Collided::impactSpeed)
+              .orElse(0.0);
+      double landed = events.stream().filter(SimEvent.Landed.class::isInstance).count();
+      double lost = whole - sim.view().status(0).hull() - sim.view().status(0).shield();
+      String name = "Nedslag " + Measurement.number(touch) + " e/s på ett golv, ";
+      if (speed < limit) {
+        out.add(Measurement.atLeast(name + "under gränsen: landar", landed, "", 1, "FX_R02.11"));
+        out.add(
+            Measurement.atMost(
+                name + "under gränsen: förlorad sköld och skrov", lost, "", 0, "FX_R02.11"));
+      } else {
+        out.add(Measurement.atMost(name + "över gränsen: landar", landed, "", 0, "FX_R02.11"));
+        out.add(
+            Measurement.near(
+                name + "över gränsen: förlorad sköld och skrov",
+                lost,
+                "",
+                factor * (touch - limit),
+                1e-6,
+                "FX_R02.11"));
+      }
+    }
   }
 }
