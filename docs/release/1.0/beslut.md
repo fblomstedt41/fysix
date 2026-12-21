@@ -59,6 +59,7 @@ Each line says what the customer accepts. "Session" names the part of the play s
 | Req. | What is accepted | Session |
 |---|---|---|
 | FX_R16.07 | Window and full screen without changing the screen's resolution. | 1, 6 |
+| FX_R16.06 | Each setting takes effect; in the window: each window size, window or full screen, and vsync on and off, as chosen in the settings (the sizes and their limits are tested; the window itself is not). | 6 |
 | FX_R19.08 | The package carries its own Java; it has started from an empty folder on this Mac (`packageCheck`), not on another computer. | 1 |
 | FX_R19.01 | The frame-time measurement on the release candidate is the proof of 60 fps (`docs/adr/0131`, REL.17). | – |
 | FX_R05.01, FX_R05.01.01, FX_R05.01.02, FX_R05.01.03 | Levels A, B and C at their full counts hold 60 fps, as the same measurement shows. | – |
