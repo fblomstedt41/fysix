@@ -68,6 +68,32 @@ class TurningObjectsTest {
 
   @Test
   @Krav("FX_R04.25")
+  void aSlowStoneThatTouchesNothingKeepsItsSpin() {
+    // The requirements audit of the W9 gate, round 2, N3: a stone lying still on something stops
+    // turning, and nothing showed that one touching nothing keeps its spin however slowly it goes.
+    // No gravity: a stone meets the floor at 1 e/s down and 1 e/s along, which sets it turning
+    // slowly, and leaves it at under 1 e/s, the speed under which a stone that touches something
+    // counts as lying still.
+    LevelDef level =
+        TestWorlds.level(20_000, 4000)
+            .box("floor", 0, 0, 20_000, 40)
+            .spawn(500, 3500, 0)
+            .free("stone", 1000, 46, 1, -1, 5, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 120 * 3);
+    FreeBodyState away = sim.view().freeBody(0);
+    assertTrue(away.velocityY() > 0 && away.y() > 45 + 1, "it left the floor: " + away);
+    assertTrue(Math.hypot(away.velocityX(), away.velocityY()) < 1, "slowly: " + away);
+    assertTrue(away.spin() < 0, "turning, clockwise as a wheel rolling right: " + away);
+    TestWorlds.coast(sim, 120 * 60);
+    FreeBodyState later = sim.view().freeBody(0);
+    assertEquals(away.spin(), later.spin(), "a minute on it turns as fast");
+    assertEquals(away.angle() + away.spin() * 60, later.angle(), 1e-9, "and has turned all along");
+  }
+
+  @Test
+  @Krav("FX_R04.25")
   void aStoneLyingOnTheFloorIsTurnedUntilItRollsAndSlowedAsBefore() {
     // Gravity down, a floor, and a stone set down on it sliding to the right at 200 e/s.
     LevelDef level =
@@ -406,26 +432,41 @@ class TurningObjectsTest {
     return level.build();
   }
 
+  /**
+   * The most a stone that lies still may go, in e/s: the distance in which it counts as still
+   * ({@link #watch}: 0.1 e in the watched minute) in a single step. A stone faster than that which
+   * yet lies still stores speed it does not move by.
+   */
+  private static final double STORED = 0.1 * 120;
+
   /** What a heap did while watched; see {@link #watch}. */
   private record Watched(
-      int count, int still, double height, double fastest, String fastestId, String turning) {
+      int count,
+      int still,
+      double height,
+      double fastest,
+      String fastestId,
+      double fastestStill,
+      String turning) {
 
     /**
-     * Most of the heap lay still, and no stone in it went faster than 20 e/s: a heap whose wedged
-     * stones store speed they do not move by (R2-N1 of round 2) is not at rest.
+     * Most of the heap lay still, and no stone of it that lay still went faster than {@link
+     * #STORED}: a heap whose wedged stones store speed they do not move by (R2-N1 of round 2) is
+     * not at rest.
      */
     boolean atRest() {
-      return still >= count * 3 / 4 && fastest < 20;
+      return still >= count * 3 / 4 && fastestStill < STORED;
     }
 
     String told() {
       return String.format(
           Locale.ROOT,
-          "%d of %d lie still, the fastest %s at %.1f e/s, %.0f e high;%s",
+          "%d of %d lie still, the fastest %s at %.1f e/s, of those still %.1f e/s, %.0f e high;%s",
           still,
           count,
           fastestId,
           fastest,
+          fastestStill,
           height,
           turning);
     }
@@ -451,17 +492,20 @@ class TurningObjectsTest {
     }
     double fastest = 0;
     String fastestId = "";
+    double[] top = new double[n];
     for (int t = 0; t < watch; t++) {
       TestWorlds.step(sim);
       for (int i = 0; i < n; i++) {
         FreeBodyState f = sim.view().freeBody(i);
         double speed = Math.hypot(f.velocityX(), f.velocityY());
+        top[i] = Math.max(top[i], speed);
         if (speed > fastest) {
           fastest = speed;
           fastestId = f.id();
         }
       }
     }
+    double fastestStill = 0;
     int still = 0;
     double low = Double.POSITIVE_INFINITY;
     double high = Double.NEGATIVE_INFINITY;
@@ -474,6 +518,7 @@ class TurningObjectsTest {
       double turned = Math.abs(f.angle() - a[i]);
       if (moved < 0.1) {
         still++;
+        fastestStill = Math.max(fastestStill, top[i]);
         if (turned >= 0.01) {
           turning.append(
               String.format(
@@ -487,7 +532,7 @@ class TurningObjectsTest {
         }
       }
     }
-    return new Watched(n, still, high - low, fastest, fastestId, turning.toString());
+    return new Watched(n, still, high - low, fastest, fastestId, fastestStill, turning.toString());
   }
 
   /**
@@ -613,12 +658,15 @@ class TurningObjectsTest {
   void deepHeapsOfEverySeedInARangeThatComeToRestDoNotTurn() {
     // Round 2, R2-N4: the test above picks its seeds. Here eight seeds of each kind of heap, none
     // picked, each settled two minutes and watched one. A heap is at rest when three quarters of
-    // it lie still and no stone in it goes faster than 20 e/s. The bound is read off this range:
-    // the fastest heap at rest in which no still stone turns reaches 19.8 e/s; in the bin under
-    // g 80 of seed 6 two stones store 22 to 25 e/s every second without moving (R2-N1), and a
-    // stone on top turns 0.08 rad in two seconds of it. In every heap at rest, no stone that lies
-    // still may turn; and at least two heaps of each kind must be at rest, so that the test cannot
-    // pass by finding none.
+    // it lie still and no stone of it that lies still goes faster than STORED, 12 e/s: the 0.1 e a
+    // still stone may move in the watched minute, in a single step. The bound follows from what
+    // "still" means, not from these seeds (requirements audit of the W9 gate, round 3, N3). A
+    // still stone that goes faster stores speed it does not move by: the wedged stones of R2-N1,
+    // which the bin under g 80 of seed 6 has (22 to 25 e/s, and a stone on top of them turns).
+    // That heap is not at rest, and the rule "a heap at rest stops turning" does not reach it; it
+    // stays an open point of 0104. In every heap at rest, no stone that lies still may turn; and
+    // at least two heaps of each kind must be at rest, so that the test cannot pass by finding
+    // none.
     List<String> kinds = List.of("bin g35", "bin g80", "moon over", "moon passing", "planet");
     StringBuilder told = new StringBuilder();
     StringBuilder turning = new StringBuilder();
