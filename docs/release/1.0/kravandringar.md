@@ -110,7 +110,7 @@ For the integrator. Every change to the requirement register that `docs/adr/0131
 
 ## Added at integration, 2026-12-21
 
-Five texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
+Seven texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
 
 | ID | Field | Old | New | ADR row | Note |
 |---|---|---|---|---|---|
@@ -119,3 +119,5 @@ Five texts the release's streams showed must be made precise, decided by the int
 | FX_R08.02 | text | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | Zoomen ska räknas automatiskt så att intressepunkterna 1–4 i listan ryms i bilden med marginal. Närmaste fiende och uppdragets mål pekas ut av radarns pilar (FX_R08.14). | INT.3 | Stream C: the game has no locked target; the radar's arrows point to the nearest enemy and the goals. |
 | FX_R16.13 | text | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | En förevisning där botar spelar en duell bakom huvudmenyn, samt eftertexter. | INT.4 | Stream B: a live duel of bots (ADR 0133). |
 | FX_R16.06 | text | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Inställningar ska finnas för bild (fönstrets storlek, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | INT.5 | Stream B: the window's size; the screen's resolution is never changed (FX_R16.07). |
+| FX_R04.28 | text | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras. | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada som vid en kontakt med kroppen, alltså när stöten är över skadegränsen; finns ingen plats ska det förstöras. | INT.6 | Stream I: a squeeze hurts as a contact does, over the damage threshold. |
+| FX_R07.04 | text | (second sentence) Fält som läses in men inte används får inte förekomma. | Fält som läses in men inte används får inte förekomma; banans byggare och dess gravitationsroll (FX_R01.08) är upplysningar som visas och prövas i editorn. | INT.7 | Stream I: the builder and the gravity role are editor information. |

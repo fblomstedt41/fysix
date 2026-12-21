@@ -249,7 +249,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 | FX_R04.25 | Fria föremål ska kunna rotera och få vridning av krockar. | Bör | W9 | Förslag | klar |
 | FX_R04.26 | Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten. | Ska | W2 | Granskning | klar |
 | FX_R04.27 | Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan. | Ska | W2 | Granskning | klar |
-| FX_R04.28 | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras. | Ska | W2 | Granskning | pågår |
+| FX_R04.28 | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada som vid en kontakt med kroppen, alltså när stöten är över skadegränsen; finns ingen plats ska det förstöras. | Ska | W2 | Granskning | pågår |
 | FX_R04.29 | Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad. | Ska | W1 | Granskning | klar |
 | FX_R04.30 | Kroppar ska kunna ha en atmosfär: ett skal med motstånd som bromsar. | Bör | W8 | Förslag | klar |
 | FX_R04.31 | Samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. | Ska | Senare | Förebild | planerad |
@@ -388,7 +388,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | klar |
 | FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | klar |
 | FX_R07.03.18 | Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax. | Bör | W9 | FS-2007 | klar |
-| FX_R07.04 | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. En kropp i bana får sin plats av banan: dess x och y, och banans mitt när den går runt en annan kropp, används inte medan den går i bana. | Ska | W5 | Fysix | pågår |
+| FX_R07.04 | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma; banans byggare och dess gravitationsroll (FX_R01.08) är upplysningar som visas och prövas i editorn. En kropp i bana får sin plats av banan: dess x och y, och banans mitt när den går runt en annan kropp, används inte medan den går i bana. | Ska | W5 | Fysix | pågår |
 | FX_R07.05 | Banans kant ska kunna vara vägg, runtgång (ut på ena sidan, in på andra) eller mjuk gräns, där en växande kraft och en varning för skeppet tillbaka. | Ska | W5 | Förslag | klar |
 | FX_R07.06 | Väggar ska ha material som anger studs, friktion och skada. | Ska | W5 | Förebild | klar |
 | FX_R07.07 | Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp. | Kan | W9b | Förebild | pågår |

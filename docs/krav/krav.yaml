@@ -428,7 +428,7 @@ krav:
     ursprung: Granskning
     status: klar
   - id: FX_R04.28
-    text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras."
+    text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada som vid en kontakt med kroppen, alltså när stöten är över skadegränsen; finns ingen plats ska det förstöras."
     prio: Ska
     vag: W2
     ursprung: Granskning
@@ -843,7 +843,7 @@ krav:
     ursprung: FS-2007
     status: klar
   - id: FX_R07.04
-    text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. En kropp i bana får sin plats av banan: dess x och y, och banans mitt när den går runt en annan kropp, används inte medan den går i bana."
+    text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma; banans byggare och dess gravitationsroll (FX_R01.08) är upplysningar som visas och prövas i editorn. En kropp i bana får sin plats av banan: dess x och y, och banans mitt när den går runt en annan kropp, används inte medan den går i bana."
     prio: Ska
     vag: W5
     ursprung: Fysix
