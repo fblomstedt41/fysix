@@ -752,31 +752,15 @@ public final class RenderProbe extends ApplicationAdapter {
               : frame);
       if (!withInterface) {
         write(file, pipeline.readPixels());
-      } else if (lab.stopped()) {
-        write(
-            file,
-            presented(
-                pipeline,
-                width,
-                height,
-                (w, h) -> LabInterface.paintFailure(text, w, h, lab.failureLines())));
       } else {
+        // The lab's text as it places it, running or stopped (FX_R16.15).
         write(
             file,
             presented(
                 pipeline,
                 width,
                 height,
-                (w, h) ->
-                    LabInterface.paint(
-                        text,
-                        w,
-                        h,
-                        lab.statusLines(),
-                        lab.panelNames(),
-                        lab.panelValues(),
-                        lab.panelHelp(),
-                        lab.help())));
+                (w, h) -> LabInterface.paint(text, w, h, lab.drawing(w, h))));
       }
     } finally {
       text.dispose();

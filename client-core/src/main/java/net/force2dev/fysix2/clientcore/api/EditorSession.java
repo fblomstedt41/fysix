@@ -277,8 +277,23 @@ public final class EditorSession {
   /** The editor's logic; the game compares it to know a new visit from the same. */
   final EditorModel model;
 
-  EditorSession(EditorModel model) {
+  /** The player's text size, from the settings, when the editor was opened. */
+  private final double textScale;
+
+  EditorSession(EditorModel model, double textScale) {
     this.model = model;
+    this.textScale = textScale;
+  }
+
+  /**
+   * How large the editor's panel draws its text (FX_R16.15): the player's text size, up to {@link
+   * ScreenLayout#EDITOR_MOST_SCALE}, so that the canvas keeps room. The panel grows with it, so its
+   * rows fit as at the standard size ({@link ScreenLayout#editorPanelWidth}).
+   *
+   * @return the size, 1 for the standard size
+   */
+  public double textScale() {
+    return ScreenLayout.editorScale(textScale);
   }
 
   /**

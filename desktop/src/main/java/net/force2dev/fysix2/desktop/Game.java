@@ -137,7 +137,8 @@ final class Game extends ApplicationAdapter {
     EditorSession editing = game.editor();
     if (editing != null) {
       if (editor == null) {
-        EditorSkin.load();
+        // The panel's text at the settings' size (FX_R16.15).
+        EditorSkin.load(editing.textScale());
         editor = new EditorScreen(editing, Gdx.input::isKeyPressed);
         editor.colours(game.colours());
         editor.resize(width, height);
@@ -159,7 +160,13 @@ final class Game extends ApplicationAdapter {
     if (game.takeLabRequest()) {
       // The lab speaks the language of the game's settings (FX_R16.09).
       text.colours(game.colours());
-      lab = new LabMode(text, flights, game.settings().language(), game.colours());
+      lab =
+          new LabMode(
+              text,
+              flights,
+              game.settings().language(),
+              game.settings().textScale(),
+              game.colours());
       lab.resize(width, height);
       return;
     }

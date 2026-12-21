@@ -34,6 +34,34 @@ public final class ScreenLayout {
    */
   public static final int EDITOR_PANEL_WIDTH = 400;
 
+  /**
+   * The largest size the editor's panel draws its text at (FX_R16.15): at a larger text size of the
+   * settings the panel would leave the canvas too little of the smallest window.
+   */
+  public static final double EDITOR_MOST_SCALE = 1.5;
+
+  /**
+   * How large the editor's panel draws its text at a text size of the settings: the size, up to
+   * {@link #EDITOR_MOST_SCALE}.
+   *
+   * @param textScale the player's text size, 1 for the standard size
+   * @return the panel's text size
+   */
+  public static double editorScale(double textScale) {
+    return Math.min(textScale, EDITOR_MOST_SCALE);
+  }
+
+  /**
+   * The width of the editor's panel at a text size of the settings: {@link #EDITOR_PANEL_WIDTH}
+   * grown with the panel's text, so that its rows fit as they do at the standard size.
+   *
+   * @param textScale the player's text size, 1 for the standard size
+   * @return the width in pixels
+   */
+  public static int editorPanelWidth(double textScale) {
+    return (int) Math.round(EDITOR_PANEL_WIDTH * editorScale(textScale));
+  }
+
   private ScreenLayout() {}
 
   /**

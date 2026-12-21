@@ -39,6 +39,7 @@ final class LabMode {
       TextPainter text,
       Consumer<LabSession.Flight> flights,
       String language,
+      double textScale,
       ColourVision colours) {
     this.text = text;
     this.colours = colours;
@@ -46,7 +47,7 @@ final class LabMode {
         LabSession.open(
             LabMode::read,
             new LabSession.Environment(
-                Version.current(), System::nanoTime, LOG, flights, language));
+                Version.current(), System::nanoTime, LOG, flights, language, textScale));
   }
 
   @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
@@ -115,19 +116,8 @@ final class LabMode {
   }
 
   private void drawInterface(int targetWidth, int targetHeight) {
-    if (lab.stopped()) {
-      LabInterface.paintFailure(text, targetWidth, targetHeight, lab.failureLines());
-    } else {
-      LabInterface.paint(
-          text,
-          targetWidth,
-          targetHeight,
-          lab.statusLines(),
-          lab.panelNames(),
-          lab.panelValues(),
-          lab.panelHelp(),
-          lab.help());
-    }
+    // The lab places its text, running or stopped, at the settings' text size (FX_R16.15).
+    LabInterface.paint(text, targetWidth, targetHeight, lab.drawing(targetWidth, targetHeight));
   }
 
   /** Ends the flight in progress and frees the pipeline. */

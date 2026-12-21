@@ -259,7 +259,7 @@ public final class GameSession {
       return null;
     }
     if (editor == null || editor.model != model) {
-      editor = new EditorSession(model);
+      editor = new EditorSession(model, flow.settings().textScale());
     }
     return editor;
   }

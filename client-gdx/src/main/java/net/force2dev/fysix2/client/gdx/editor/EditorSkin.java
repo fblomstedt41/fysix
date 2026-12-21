@@ -20,13 +20,35 @@ public final class EditorSkin {
 
   private static final String SKIN = "com/kotcrab/vis/ui/skin/x1/";
 
+  /** The text size the skin was loaded at. */
+  private static float loadedScale = 1f;
+
   private EditorSkin() {}
 
-  /** Loads VisUI with the skin, once; later calls do nothing. */
+  /** Loads VisUI with the skin, once, at the standard text size; later calls do nothing. */
   public static void load() {
     if (VisUI.isLoaded()) {
       return;
     }
+    load(1.0);
+  }
+
+  /**
+   * Loads VisUI with the skin, its font at a text size (FX_R16.15); loaded already at another size,
+   * the skin is made again. Widgets made before take the skin they were made with: make the
+   * editor's screen after this.
+   *
+   * @param textScale the size, 1 for the standard size
+   */
+  public static void load(double textScale) {
+    float scale = (float) textScale;
+    if (VisUI.isLoaded()) {
+      if (scale == loadedScale) {
+        return;
+      }
+      VisUI.dispose();
+    }
+    loadedScale = scale;
     FileHandle json = Gdx.files.classpath(SKIN + "uiskin.json");
     // The skin's own fonts are left out; the game's take their names.
     String text =
@@ -43,8 +65,8 @@ public final class EditorSkin {
     Skin skin = new Skin(new TextureAtlas(Gdx.files.classpath(SKIN + "uiskin.atlas")));
     // A font of its own for each name: the skin frees each resource it holds, and one font under
     // two names was freed twice (docs/adr/0103, addendum).
-    skin.add("default-font", InterfaceFont.standard(), BitmapFont.class);
-    skin.add("small-font", InterfaceFont.standard(), BitmapFont.class);
+    skin.add("default-font", InterfaceFont.standard(scale), BitmapFont.class);
+    skin.add("small-font", InterfaceFont.standard(scale), BitmapFont.class);
     byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
     skin.load(
         new FileHandle(json.path()) {
