@@ -1082,22 +1082,20 @@ public final class GameView {
         // While a player of the pane holds the map key, the pane is the map of the whole level,
         // without the radar or the bending of explosions (FX_R16.08); framed, with its legend
         // under it (docs/adr/0127).
-        MapLook.Names legend = mapNames();
+        List<double[]> goals = MissionMarks.of(mission, level, view);
+        MapLook.Legend legend =
+            new MapLook.Legend(
+                mapNames(),
+                MapLook.kinds(level, view, goals, owners),
+                PlayerLook.COLOURS.get(looks.get(owner)),
+                otherShip(view, owners));
         float below = MapLook.below(legend, width, height, textScale);
         return new GamePane(
             x,
             y,
             width,
             height,
-            MapView.build(
-                level,
-                view,
-                MissionMarks.of(mission, level, view),
-                owners,
-                looks,
-                width,
-                height,
-                below),
+            MapView.build(level, view, goals, owners, looks, width, height, below),
             List.of(),
             List.of(),
             Lights.glow(tuning),
@@ -1105,14 +1103,7 @@ public final class GameView {
             new DrawList(),
             hud,
             HudLook.joined(
-                MapLook.draw(
-                    legend,
-                    view.width(),
-                    view.height(),
-                    PlayerLook.COLOURS.get(looks.get(owner)),
-                    width,
-                    height,
-                    textScale),
+                MapLook.draw(legend, view.width(), view.height(), width, height, textScale),
                 HudLook.draw(
                     displays, gaugeNames(), width, height, textScale, backdrop(), List.of())));
       }
@@ -1607,9 +1598,22 @@ public final class GameView {
     return new MapLook.Names(
         texts.get("map.name"),
         texts.get("map.body"),
+        texts.get("map.orbit"),
         texts.get("map.wall"),
+        texts.get("map.door"),
         texts.get("map.goal"),
+        texts.get("map.ship"),
         texts.get("map.you"));
+  }
+
+  /** The colour of the first ship in play that is not the pane's own, as the map draws it. */
+  private Palette otherShip(WorldView view, List<Integer> owners) {
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      if (!owners.contains(slot) && !view.status(slot).destroyed()) {
+        return slot < looks.size() ? PlayerLook.COLOURS.get(looks.get(slot)) : Palette.RED;
+      }
+    }
+    return Palette.RED;
   }
 
   /** The dials' names, in the player's language. */

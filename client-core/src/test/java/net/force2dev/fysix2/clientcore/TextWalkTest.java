@@ -1185,6 +1185,9 @@ class TextWalkTest {
           List.of(
               // Start leaves the key tester, so the tester never shows it held; no action has it.
               "pad.start",
+              // No shipped level has a door, so no map's legend names one:
+              // RadarAndMapLookTest.aLevelWithADoorHasTheDoorInTheLegendAsALine.
+              "map.door",
               // The help lines for a gamepad (docs/adr/0103): HelpLinesTest, in both languages;
               // the walk steers the menus with keys.
               "help.briefing.pad",
