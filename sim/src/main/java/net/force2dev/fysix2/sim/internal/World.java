@@ -982,7 +982,7 @@ public final class World implements Simulation {
     if (rules.deadlyWalls && touchedDeadlyWall()) {
       combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
     }
-    boolean touchedStar = mover.touchedBody != Mover.NONE && bodies.star(mover.touchedBody);
+    boolean touchedStar = mover.touchedBody != Mover.NONE && bodies.burning(mover.touchedBody);
     if (touchedStar) {
       // A star's surface destroys what touches it (FX_R07.03.02).
       combat.destroy(i, -1, SimEvent.DamageCause.STAR, now, happened);
@@ -1285,7 +1285,7 @@ public final class World implements Simulation {
           def.radius(),
           def.surfaceGravity(),
           def.range(),
-          def.star() == null ? 0 : def.star().heat(),
+          bodies.heat(index),
           def.star() == null ? 0 : def.star().reach(),
           def.atmosphere() == null ? 0 : def.radius() + def.atmosphere().height(),
           def.atmosphere() == null ? 0 : def.atmosphere().drag());

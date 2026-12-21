@@ -131,6 +131,15 @@
       "value" : 20000.0,
       "reach" : 0.0
     }, {
+      "type" : "gravity",
+      "name" : "",
+      "object" : "Novan",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "camera",
       "name" : "",
       "object" : "",

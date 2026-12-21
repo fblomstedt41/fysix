@@ -23,9 +23,10 @@ final class Gravity {
   }
 
   /**
-   * Tells whether the level moves things at a place: a body or a gravity point pulls there, or a
-   * zone pulls or carries. There the soft cap takes nothing, so that what the level gives is not
-   * braked away (FX_R04.15; flyglabb.md W5, B1).
+   * Tells whether the level moves things at a place: it is within a body's range (its pull on or
+   * off, docs/adr/0132), a gravity point pulls there, or a zone pulls or carries. There the soft
+   * cap takes nothing, so that what the level gives is not braked away (FX_R04.15; flyglabb.md W5,
+   * B1).
    */
   boolean moves(double x, double y) {
     return bodies.inAnyRange(x, y) || movesBesideBodies(x, y);

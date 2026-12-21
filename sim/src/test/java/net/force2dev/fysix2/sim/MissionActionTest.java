@@ -253,6 +253,89 @@ class MissionActionTest {
   }
 
   @Test
+  @Krav({"FX_R10.04.25", "FX_R07.03.02"})
+  void aStarWhoseGravityIsTurnedOffBurnsNoMoreAndItsSurfaceNoLongerDestroys() {
+    // The levels review of W9, N5: Novan in Flykten still pulled and burnt after it exploded
+    // (docs/adr/0132). A fighter 12 e above a star, its gravity off from the start and a pull of
+    // the level's own of 50 e/s² down onto it: it comes down on the star as on a planet.
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .star("sol", 1000, 1000, 50, 100, 600, 30, 300)
+            .uniformGravity(0, -50)
+            .spawn(1000, 1000 + 50 + 6 + 12, 90)
+            .build();
+    MissionDef mission =
+        mission().event(on("out", MissionKit.start(), MissionKit.gravity("sol", 0))).build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int t = 0; t < 240; t++) {
+      events.addAll(coast(sim, 1));
+    }
+    assertFalse(sim.view().body(0).star(), "the view tells it is no star now");
+    assertEquals(0, sim.view().body(0).heat());
+    assertEquals(-50, sim.view().gravityAt(1000, 1200).y(), "only the level's own pull is left");
+    assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Landed), events.toString());
+    assertTrue(events.stream().noneMatch(e -> e instanceof SimEvent.Destroyed), events.toString());
+    assertTrue(
+        events.stream()
+            .noneMatch(
+                e ->
+                    e instanceof SimEvent.Damaged d
+                        && d.cause() == SimEvent.DamageCause.STAR
+                        && d.tick() > 0),
+        "no heat after the first step, the one the event turned it off in: " + events);
+  }
+
+  @Test
+  @Krav({"FX_R04.15", "FX_R10.04.25"})
+  void aPassagePastABodyWhoseGravityIsTurnedOffIsNotBrakedByTheSoftCap() {
+    // A body a mission turns off is still a body to pass (docs/adr/0132): Novan in Flykten stops
+    // pulling when it explodes, and the ships fleeing past it at twice the soft cap must not be
+    // braked by it then. A fighter thrown to some 900 e/s 1 000 e from such a body keeps its
+    // speed; thrown as far out in open space, it falls back toward the cap.
+    double[] past = speedsAfterAThrow(5000, 5000);
+    double[] open = speedsAfterAThrow(9500, 9500);
+    assertTrue(past[0] > 800 && open[0] > 800, "thrown past the cap: " + past[0] + ", " + open[0]);
+    assertEquals(past[0], past[1], 1e-9, "beside the body turned off: not braked");
+    assertTrue(open[1] < open[0] - 50, "in open space: braked, " + open[0] + " to " + open[1]);
+  }
+
+  /**
+   * A fighter 1 000 e below where a body might stand, thrown sideways by a wave: its speed half a
+   * second after the throw, and one second after that. The body, of range 3 000, stands at a place
+   * and is turned off from the start.
+   */
+  private static double[] speedsAfterAThrow(double bodyX, double bodyY) {
+    LevelDef level =
+        TestWorlds.level(10_000, 10_000)
+            .modes(LevelDef.MODE_MISSION)
+            .body("planet", bodyX, bodyY, 50, 100, 3000)
+            .spawn(5000, 4000, 90)
+            .build();
+    MissionDef mission =
+        mission().event(on("off", MissionKit.start(), MissionKit.gravity("planet", 0))).build();
+    Simulation sim = play(level, mission);
+    coast(sim, 1);
+    double mass = sim.view().status(0).mass();
+    List<PlayerInput> idle = new java.util.ArrayList<>();
+    while (idle.size() < sim.view().shipCount()) {
+      idle.add(PlayerInput.NONE);
+    }
+    sim.step(
+        new net.force2dev.fysix2.sim.api.TickInput(
+            sim.tick(),
+            idle,
+            List.of(
+                new net.force2dev.fysix2.sim.api.Command.Explode(4800, 4000, 2 * 900 * mass, 400))),
+        event -> {});
+    coast(sim, 60);
+    double first = sim.view().ship(0).speed();
+    coast(sim, 120);
+    return new double[] {first, sim.view().ship(0).speed()};
+  }
+
+  @Test
   @Krav({"FX_R10.04.26", "FX_R10.06"})
   void aBodysOrbitIsStoppedAndStartedFromWhereItStood() {
     LevelDef level =

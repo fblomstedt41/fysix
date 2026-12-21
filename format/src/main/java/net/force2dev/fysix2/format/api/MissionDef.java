@@ -417,11 +417,12 @@ public record MissionDef(
    * @param x {@link #EXPLODE}, {@link #CAMERA}, {@link #CHECKPOINT}, {@link #MOVE}: x of the place
    * @param y the same places' y
    * @param value {@link #GRAVITY}: what the source's strength is multiplied by, 0 (off) to 4, 1 as
-   *     the level has it; {@link #EXPLODE}: the impulse at the centre, in mass units times e/s;
-   *     {@link #COUNTER}: the value set or added; {@link #TIMER}: the timer's seconds; {@link
-   *     #CAMERA}: how many seconds the camera stays; {@link #CHECKPOINT}: the way the ship points
-   *     when it comes back there, in degrees; {@link #TURRET}: the turret's new team, or -1 for
-   *     none
+   *     the level has it; a star's heat goes with it, and a star turned off burns no more and its
+   *     surface no longer destroys (docs/adr/0132); {@link #EXPLODE}: the impulse at the centre, in
+   *     mass units times e/s; {@link #COUNTER}: the value set or added; {@link #TIMER}: the timer's
+   *     seconds; {@link #CAMERA}: how many seconds the camera stays; {@link #CHECKPOINT}: the way
+   *     the ship points when it comes back there, in degrees; {@link #TURRET}: the turret's new
+   *     team, or -1 for none
    * @param reach {@link #EXPLODE}: how far the shockwave travels, in e; a world wave's reach is the
    *     level's, from its centre to the farthest corner of the field: this field is 0 and not read
    */
