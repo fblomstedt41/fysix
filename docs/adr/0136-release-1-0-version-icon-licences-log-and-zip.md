@@ -56,7 +56,7 @@ Before this, the package could not be handed out as a release:
 
 - `Fysix2.app`;
 - `Handbok.html` and `Handbook.html`, from `docs/handbok/handbok.md` and `handbook.md`;
-- `Release notes.html`, from `docs/release/1.0/versionsanteckningar.md`;
+- `Release notes.html`, from `docs/release/1.0/versionsanteckningar.md` (since the fix round, the folder of the version's major and minor number; see the second addendum);
 - `LICENSE.txt`;
 - `Licenses/`, the third-party licences, with the fonts' in `Licenses/fonts/`.
 
@@ -64,7 +64,7 @@ The pages are made by a small converter in the build script (`markdownPage`) tha
 
 ## Consequences
 
-- **The version is set in one place**; a release after 1.0.0 changes `gradle.properties` and nothing else. A recording from 1.0.0 is not played by a later build, as before.
+- **The version is set in one place**; a release after 1.0.0 changes `gradle.properties` and nothing else in the build, and writes its release notes where the second addendum says. A recording from 1.0.0 is not played by a later build, as before.
 - **`packageCheck` and `releaseZip` fail** when a licence, the icon, the version, the runtime's legal folder or the log is missing.
 - **Every match is recorded** in the player's folder, a few kilobytes each. Only the newest 200 are kept (see the addendum); the handbook says where they are and how to start over.
 - **Not signed with a Developer ID and not notarised.** A player must open the game once through System Settings, Privacy & Security, "Open Anyway" (on macOS 14 and earlier also right-click, Open); the handbook shows it.
@@ -83,3 +83,4 @@ From the architecture review (`docs/release/1.0/arkitektur.md`, findings 4, 6 an
 
 - **Pruning is in every folder.** `FlightFiles` keeps the newest `KEPT` (200) recordings in whatever folder it is given: the player's `~/.fysix2/flygningar` in the package, and the repository's `flygningar/` that `./gradlew run` names too. Reviewers who want more than the newest 200 of a playtest copy them away. The Consequences above said "Nothing clears them"; that was before the addendum at integration.
 - **A failed deletion is not a failed save.** Old recordings are deleted after the new one is saved and logged, in a step of its own: a file that cannot be deleted is logged as "Gamla inspelningar kunde inte tas bort i …", and the new recording is reported as saved (`MatchFilesTest.aRecordingThatCannotBeClearedAwayIsLoggedAsThatAndTheNewOneAsSaved`).
+- **The release notes follow the version.** `releaseZip` read `docs/release/1.0/versionsanteckningar.md` by name, so a 1.0.1 or 1.1.0 zip would have carried 1.0's notes. It now takes the folder from `releaseVersion`'s major and minor number (`releaseNotes` in `desktop/build.gradle.kts`): 1.0.1 shares `docs/release/1.0/` with 1.0.0, whose notes it updates, and 1.1.0 needs `docs/release/1.1/versionsanteckningar.md`, without which the task fails on its missing input. The build changes nowhere else for a new version.

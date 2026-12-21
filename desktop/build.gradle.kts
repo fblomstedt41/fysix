@@ -811,6 +811,10 @@ fun markdownPage(markdown: String): String {
 
 val releaseName = "$appName-$releaseVersion-macos-arm64"
 
+// The release notes of a version are kept by its major and minor number: 1.0.0 and 1.0.1 share
+// docs/release/1.0/, so that a release changes gradle.properties and nothing else (docs/adr/0136).
+val releaseNotes = "release/${releaseVersion.split('.').take(2).joinToString(".")}/versionsanteckningar.md"
+
 val releaseZip by
     tasks.registering {
       description =
@@ -826,7 +830,7 @@ val releaseZip by
       val fonts = rootProject.layout.projectDirectory.dir("assets/fonts")
       inputs.dir(image)
       inputs.dir(docs.dir("handbok"))
-      inputs.file(docs.file("release/1.0/versionsanteckningar.md"))
+      inputs.file(docs.file(releaseNotes))
       inputs.file(licence)
       inputs.dir(licences)
       outputs.dir(out)
@@ -849,7 +853,7 @@ val releaseZip by
         stage.resolve("Handbok.html").writeText(markdownPage(docs.file("handbok/handbok.md").asFile.readText()))
         stage.resolve("Handbook.html").writeText(markdownPage(docs.file("handbok/handbook.md").asFile.readText()))
         stage.resolve("Release notes.html")
-            .writeText(markdownPage(docs.file("release/1.0/versionsanteckningar.md").asFile.readText()))
+            .writeText(markdownPage(docs.file(releaseNotes).asFile.readText()))
         licence.asFile.copyTo(stage.resolve("LICENSE.txt"))
         licences.asFile.copyRecursively(stage.resolve("Licenses"))
         for (font in listOf("TitilliumWeb-OFL.txt", "Audiowide-OFL.txt")) {
