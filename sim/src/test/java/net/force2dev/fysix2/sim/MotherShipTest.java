@@ -9,10 +9,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -203,6 +205,72 @@ class MotherShipTest {
             .count();
     long left = state(sim).parts().stream().filter(p -> !p.destroyed()).count();
     assertEquals(left, standing);
+  }
+
+  /** Two mother ships along x, the second a distance ahead of the first's centre. */
+  private static List<String> twoMotherShips(double apart) {
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(300, 300, 0)
+            .spawn(7500, 7500, 0)
+            .motherShip(mother(3000, 3000, MotherShipDef.GUARD, ""))
+            .motherShip(
+                new MotherShipDef("andra", "carrier", 3000 + apart, 3000, 0, 1, "guard", ""))
+            .build();
+    return Simulations.check(match(level, carrier(parts(), 200, 0, 0), pilot(0), pilot(0)));
+  }
+
+  @Test
+  @Krav("FX_R07.03.17")
+  void theCheckRefusesTwoMotherShipsPlacedOverlapping() {
+    // The levels review of the W9b gate, R4-N4: two carriers placed overlapping by 0.009 e were
+    // accepted, and neither could move. The first's bow (80, radius 20) and the second's engine
+    // (-80, radius 18) touch when the centres are 198 e apart.
+    assertEquals(List.of(), twoMotherShips(199), "a unit apart");
+    assertEquals(
+        List.of("motherShips[andra]: overlaps the mother ship 'moder'"), twoMotherShips(197.99));
+  }
+
+  /**
+   * A planet circling (3000, 3000 - distance) 1 200 e out, and a moon of radius 60 circling it 400
+   * e out: the moon can come anywhere from 740 to 1 660 e from that centre. The mother ship guards
+   * at (3000, 3000).
+   */
+  private static List<String> besideAMoonOfAPlanet(double distance) {
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(300, 7500, 0)
+            .spawn(7500, 7500, 0)
+            .body(
+                new BodyDef(
+                    "planet",
+                    0,
+                    0,
+                    100,
+                    0,
+                    2.0,
+                    200,
+                    new OrbitDef(null, 3000, 3000 - distance, 1200, 300, 0),
+                    0))
+            .body(
+                new BodyDef(
+                    "moon", 0, 0, 60, 0, 2.0, 120, new OrbitDef("planet", 0, 0, 400, 40, 0), 0))
+            .motherShip(mother(3000, 3000, MotherShipDef.GUARD, ""))
+            .build();
+    return Simulations.check(match(level, carrier(), pilot(0), pilot(0)));
+  }
+
+  @Test
+  @Krav("FX_R07.03.17")
+  void theCheckRefusesAMotherShipWhereAMoonWhoseCentreMovesCanCome() {
+    // The flight lab of the W9b gate, R5-N2: such a moon went 79 to 90 e into a carrier 1 560 e
+    // from the centre, and the check accepted it. The parts reach 110 e from the carrier's centre.
+    List<String> problems = besideAMoonOfAPlanet(1560);
+    assertTrue(
+        problems.stream()
+            .anyMatch(p -> p.equals("motherShips[moder].bog: in the sweep of the body 'moon'")),
+        problems.toString());
+    assertEquals(List.of(), besideAMoonOfAPlanet(1800), "beyond the moon's reach");
   }
 
   @Test

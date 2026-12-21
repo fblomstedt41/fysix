@@ -20,6 +20,12 @@
     "id" : "sköld",
     "text" : "Skölden är nere för gott. Aktertornet på babordssidan nu, ovanifrån och utom räckhåll för det."
   }, {
+    "id" : "sköld motor",
+    "text" : "Skölden är nere för gott. Motorn sitter i aktern: skjut den bakifrån innan Härskaren når stationen."
+  }, {
+    "id" : "sköld sist",
+    "text" : "Skölden är nere för gott, och tornet och motorn är utslagna. Kärnan tar skada nu: skjut den framifrån genom pansaret."
+  }, {
     "id" : "torn",
     "text" : "Tornet är tyst. Motorn sitter i aktern: skjut den bakifrån innan Härskaren når stationen."
   }, {
@@ -31,6 +37,9 @@
   }, {
     "id" : "motor först",
     "text" : "Motorn är utslagen. Slå ut aktertornet på babordssidan, ovanifrån, innan kärnan: går kärnan först är uppdraget förlorat."
+  }, {
+    "id" : "generatorn",
+    "text" : "Sköldgeneratorn står kvar, och så länge den står tar kärnan ingen skada. Slå ut den först, framifrån bakom bogen."
   }, {
     "id" : "framme",
     "text" : "Härskaren nådde stationen."
@@ -185,10 +194,80 @@
       "value" : 0.0,
       "option" : "done"
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.aktertorn-babord",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "sköld",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden nere, tornet borta",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "skölden",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.motor",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sköld motor",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden sist",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "skölden",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : ">=",
+      "value" : 3.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sköld sist",
       "object" : "",
       "option" : "",
       "x" : 0.0,
@@ -209,15 +288,50 @@
       "option" : "done"
     },
     "conditions" : [ {
-      "type" : "counter",
-      "name" : "utslagna",
-      "object" : "",
-      "compare" : "<",
-      "value" : 2.0
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.motor",
+      "compare" : "",
+      "value" : 0.0
     } ],
     "actions" : [ {
       "type" : "text",
       "name" : "torn",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet, generatorn kvar",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "tornet",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.sköld",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "generatorn",
       "object" : "",
       "option" : "",
       "x" : 0.0,
@@ -242,7 +356,7 @@
       "name" : "utslagna",
       "object" : "",
       "compare" : ">=",
-      "value" : 2.0
+      "value" : 3.0
     } ],
     "actions" : [ {
       "type" : "text",
@@ -271,7 +385,7 @@
       "name" : "utslagna",
       "object" : "",
       "compare" : ">=",
-      "value" : 2.0
+      "value" : 3.0
     } ],
     "actions" : [ {
       "type" : "text",
@@ -296,15 +410,50 @@
       "option" : "done"
     },
     "conditions" : [ {
-      "type" : "counter",
-      "name" : "utslagna",
-      "object" : "",
-      "compare" : "<",
-      "value" : 2.0
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.aktertorn-babord",
+      "compare" : "",
+      "value" : 0.0
     } ],
     "actions" : [ {
       "type" : "text",
       "name" : "motor först",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn, generatorn kvar",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "motorn",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "=",
+      "value" : 2.0
+    }, {
+      "type" : "exists",
+      "name" : "",
+      "object" : "Härskaren.sköld",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "generatorn",
       "object" : "",
       "option" : "",
       "x" : 0.0,
@@ -384,7 +533,7 @@
       "name" : "utslagna",
       "object" : "",
       "compare" : "<",
-      "value" : 2.0
+      "value" : 3.0
     } ],
     "actions" : [ {
       "type" : "text",
@@ -403,6 +552,29 @@
       "x" : 0.0,
       "y" : 0.0,
       "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "skölden utslagen",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.sköld",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
       "reach" : 0.0
     } ],
     "repeat" : false,

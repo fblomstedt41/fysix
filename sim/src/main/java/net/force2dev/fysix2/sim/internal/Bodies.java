@@ -191,6 +191,47 @@ final class Bodies {
   }
 
   /**
+   * Tells whether a circle lies where a body whose own centre moves can come, such as a moon of a
+   * planet in orbit (flight lab of the W9b gate, R5-N2): within the two radii of the band round the
+   * still centre at the root of its orbits that the chain of orbits can reach, from the longest
+   * radius less the others to their sum. False for a body that does not move, or that circles a
+   * centre that stands still ({@link #inPathOf}).
+   */
+  boolean inSweepOf(int body, double px, double py, double radius) {
+    if (defs[body].orbit() == null || circlesStillCentre(body)) {
+      return false;
+    }
+    double sum = 0;
+    double longest = 0;
+    double centreX;
+    double centreY;
+    int b = body;
+    for (int depth = 0; ; depth++) {
+      OrbitDef orbit = defs[b].orbit();
+      sum += orbit.radius();
+      longest = StrictMath.max(longest, orbit.radius());
+      int p = parent[b];
+      if (p < 0 || depth >= count) {
+        centreX = orbit.centerX();
+        centreY = orbit.centerY();
+        break;
+      }
+      if (defs[p].orbit() == null) {
+        centreX = defs[p].x();
+        centreY = defs[p].y();
+        break;
+      }
+      b = p;
+    }
+    double nearest = StrictMath.max(0, 2 * longest - sum);
+    double dx = px - centreX;
+    double dy = py - centreY;
+    double fromCentre = StrictMath.sqrt(dx * dx + dy * dy);
+    double reach = defs[body].radius() + radius;
+    return fromCentre > nearest - reach && fromCentre < sum + reach;
+  }
+
+  /**
    * Adds to a sum the direction, of length one, straight away from the path of a body that circles
    * a centre that stands still, from a point nearer the body's circle than a distance and the
    * body's radius: out from the centre beyond the circle, in toward it within (levels review of the
@@ -221,9 +262,27 @@ final class Bodies {
   }
 
   /**
+   * Tells whether a body is a star that burns: a star whose gravity a mission has not turned off
+   * (docs/adr/0132). Its surface destroys what touches it (FX_R07.03.02).
+   */
+  boolean burning(int body) {
+    return star(body) && strength[body] != 0;
+  }
+
+  /**
+   * A star's heat at its surface as it burns now: the level's, times the strength a mission has
+   * given its gravity (docs/adr/0132); 0 for a body that is no star.
+   */
+  double heat(int body) {
+    StarDef star = defs[body].star();
+    return star == null ? 0 : star.heat() * strength[body];
+  }
+
+  /**
    * The heat of the stars at a point, the stars being where they are at the current tick: what a
    * ship there loses per second (FX_R07.03.02). Each star gives its full heat at and inside its
-   * surface, falling evenly to nothing at its reach.
+   * surface, falling evenly to nothing at its reach. A star's heat goes with the strength of its
+   * gravity: one a mission has turned off burns no more (docs/adr/0132).
    */
   double heatAt(double px, double py) {
     double heat = 0;
@@ -237,18 +296,21 @@ final class Bodies {
       double distance = StrictMath.sqrt(dx * dx + dy * dy);
       if (distance < star.reach()) {
         double beyond = StrictMath.max(0, distance - defs[i].radius());
-        heat += star.heat() * (1 - beyond / (star.reach() - defs[i].radius()));
+        heat += heat(i) * (1 - beyond / (star.reach() - defs[i].radius()));
       }
     }
     return heat;
   }
 
-  /** Tells whether any body pulls at a point. */
+  /**
+   * Tells whether a point is within any body's range, whatever strength a mission has given it; see
+   * {@link #reaches}.
+   */
   boolean inAnyRange(double px, double py) {
     for (int i = 0; i < count; i++) {
       double dx = x[i] - px;
       double dy = y[i] - py;
-      if (strength[i] != 0 && dx * dx + dy * dy < defs[i].range() * defs[i].range()) {
+      if (dx * dx + dy * dy < defs[i].range() * defs[i].range()) {
         return true;
       }
     }
@@ -378,9 +440,13 @@ final class Bodies {
     return strength[i] == 1 ? pull(defs[i], distance) : pull(defs[i], distance) * strength[i];
   }
 
-  /** Tells whether a body pulls at a distance from its centre: within its range, and not off. */
+  /**
+   * Tells whether a distance from a body's centre is within its range, whatever strength a mission
+   * has given it: a passage past a body is never braked by the soft cap (FX_R04.15), and a body
+   * turned off is still a body to pass (docs/adr/0132).
+   */
   boolean reaches(int i, double distance) {
-    return strength[i] != 0 && distance < defs[i].range();
+    return distance < defs[i].range();
   }
 
   /**

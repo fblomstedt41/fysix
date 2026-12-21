@@ -47,6 +47,14 @@ class FlyktenTest {
   /** The wait before a held run that still wins, late: the wave passes it just after the win. */
   private static final double LATE_WIN = 3.2;
 
+  /**
+   * The wait before a held run aimed 500 e past the star that wins so late that the wave's front
+   * comes to it while the end is shown. Since Novan stops pulling when it explodes (docs/adr/0132)
+   * a run is no longer held back after it, and the front no longer comes to a win at {@link
+   * #LATE_WIN} within the two seconds; one at 3.5 s is lost.
+   */
+  private static final double THROWN_WIN = 3.4;
+
   /** The mission's world wave, as its file sets it off. */
   private static MissionDef.Action blast(MissionDef mission) {
     for (MissionDef.Event event : mission.events()) {
@@ -143,6 +151,32 @@ class FlyktenTest {
     assertEquals(3, result.stars(), result.told());
     assertEquals(3, result.kept());
     assertTrue(result.seconds() > NOVA, result.told());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void novanStopsPullingAndBurningWhenItExplodes() {
+    // The levels review of W9, N5: after Novan "exploded" it still stood, pulled and burnt
+    // (docs/adr/0132). The mission turns its gravity off as it explodes, and its heat goes with it.
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    int novan = 0;
+    while (!match.view().body(novan).id().equals("Novan")) {
+      novan++;
+    }
+    final int index = novan;
+    MissionPilot idle = flight -> {};
+    match.fly(idle, NOVA, () -> match.mission().seconds() >= NOVA - 0.1);
+    assertFalse(match.mission().over());
+    assertTrue(match.view().body(index).heat() > 0, "it burns before");
+    assertTrue(match.view().gravityAt(star.x() + 600, star.y()).x() < 0, "and pulls");
+    match.fly(idle, 1, () -> match.mission().seconds() >= NOVA + 0.1);
+    assertTrue(match.mission().seconds() >= NOVA + 0.1, "the mission went on past the nova");
+    assertFalse(match.view().body(index).star(), "it burns no more");
+    assertEquals(0, match.view().body(index).heat());
+    assertEquals(0, match.view().gravityAt(star.x() + 600, star.y()).x(), "nor pulls");
+    assertEquals(0, match.view().gravityAt(star.x(), star.y() + 600).y());
   }
 
   @Test
@@ -324,7 +358,7 @@ class FlyktenTest {
     MissionRun.Result result =
         MissionRun.fromMenu(
             FILE,
-            held(LATE_WIN, new Point(star.x(), star.y() + 600)),
+            held(THROWN_WIN, new Point(star.x(), star.y() + 500)),
             60,
             session -> {
               var view = session.view();

@@ -37,7 +37,10 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class GameMatch {
 
-  /** How long the end of a match is shown before the results, in seconds. */
+  /**
+   * How long the end of a match is shown before the results, in seconds of game time: a pause or
+   * the game's speed does not change it (FX_R02.13).
+   */
   static final double END_SECONDS = 2.0;
 
   final Match match;
@@ -92,7 +95,8 @@ public final class GameMatch {
    */
   private final Recorder recorder;
 
-  private double overFor;
+  /** The step the match ended at, once it is seen to be over; -1 before. */
+  private long overAt = -1;
 
   /**
    * The panel of a test play from the editor (FX_R11.16, FX_R11.21, docs/adr/0071); null for any
@@ -608,8 +612,13 @@ public final class GameMatch {
     }
     // The picture's own clocks run on game time, like everything else in the match (FX_R02.13).
     picture.update(match.view(), input, events, seconds * rules.gameSpeed() * pace);
-    if (match.view().match().over()) {
-      overFor += seconds;
+    if (overAt < 0 && match.view().match().over()) {
+      overAt = match.tick();
+      for (SimEvent event : events) {
+        if (event instanceof SimEvent.MatchOver end) {
+          overAt = end.tick();
+        }
+      }
     }
   }
 
@@ -632,7 +641,9 @@ public final class GameMatch {
 
   /** Tells whether the match is over and its end has been shown long enough. */
   boolean finished() {
-    return match.view().match().over() && overFor >= END_SECONDS;
+    return overAt >= 0
+        && match.view().match().over()
+        && match.tick() - overAt >= END_SECONDS * SimConstants.TICKS_PER_SECOND;
   }
 
   WorldView view() {

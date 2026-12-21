@@ -131,10 +131,16 @@ class LabTest {
   }
 
   @Test
+  @Krav({"FX_R14.02", "FX_R14.05", "FX_R05.05", "FX_R05.13"})
+  void theWavesOfEachSizeTheJetAndLooseCollisionsMeasureAsTheirValuesSay() {
+    assertRequirementsHold("krafter-w4", 15);
+  }
+
+  @Test
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(17, results.size());
+    assertEquals(18, results.size());
   }
 
   @Test

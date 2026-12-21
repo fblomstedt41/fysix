@@ -19,7 +19,7 @@
     "landing.maxTilt" : 20,
     "landing.maxSlide" : 20,
     "weapon.selfHitDelay" : 0.5,
-    "damage.wallThreshold" : 80,
+    "damage.wallThreshold" : 60,
     "damage.wallFactor" : 0.5,
     "damage.shipThreshold" : 20,
     "damage.shipFactor" : 0.3,

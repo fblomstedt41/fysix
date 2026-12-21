@@ -387,8 +387,7 @@ final class Mover {
    * <p>A body pushes an object only as far as the first wall in the way, and walls are handled
    * after bodies in every pass: an object caught between a moving body and a wall is not pushed
    * into or through the wall. If it cannot slide out of the way it is left inside the body until
-   * the body has passed. What being crushed means for the object is decided by FX_R04.28 in wave
-   * W2.
+   * the body has passed. The world destroys an object so crushed (FX_R04.28).
    */
   private void pushOutOfOverlaps(double radius) {
     for (int pass = 0; pass < PUSH_OUT_PASSES; pass++) {

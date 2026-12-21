@@ -33,6 +33,7 @@ final class Lab {
         new MotherShipScene(),
         new AtmosphereScene(),
         new AbilitiesScene(),
+        new ForcesScene(),
         new StepTimeScene());
   }
 
