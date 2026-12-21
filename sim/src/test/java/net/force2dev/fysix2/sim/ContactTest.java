@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -277,36 +279,98 @@ class ContactTest {
     assertTrue(moved > 50, "the moon pushed objects along the wall: " + moved);
   }
 
-  @Test
-  @Krav("FX_R04.28")
-  void anObjectWithNowhereToGoIsReportedAsCrushedOnceAndStaysOutOfTheWalls() {
-    // A pocket: the wall, with a block on either side of the object. The moon closes the pocket.
+  /**
+   * The wall and a block on either side of a place 20 e high: the moon, starting a phase before the
+   * pocket, closes it.
+   */
+  private static TestWorlds.Builder pocket(double phaseDegrees) {
     double period = 2 * Math.PI * 2000 / 120;
-    LevelDef level =
-        TestWorlds.level(12_000, 12_000)
-            .box("wall", 8152, 3000, 8153, 9000)
-            .box("above", 8100, 6010, 8152, 6020)
-            .box("below", 8100, 5980, 8152, 5990)
-            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, period, -20)
-            .free("caught", 8146, 6000, 0, 0, 6)
-            .spawn(100, 100, 0)
-            .build();
+    return TestWorlds.level(12_000, 12_000)
+        .box("wall", 8152, 3000, 8153, 9000)
+        .box("above", 8100, 6010, 8152, 6020)
+        .box("below", 8100, 5980, 8152, 5990)
+        .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, period, phaseDegrees);
+  }
+
+  @Test
+  @Krav({"FX_R04.28", "FX_R04.18"})
+  void anObjectWithNowhereToGoIsCrushedAndDestroyedNeverLeftInsideTheMoonOrTheWalls() {
+    LevelDef level = pocket(-20).free("caught", 8146, 6000, 0, 0, 6).spawn(100, 100, 0).build();
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
     List<SimEvent> events = new java.util.ArrayList<>();
     for (int tick = 0; tick < 120 * 25; tick++) {
       events.addAll(TestWorlds.coast(sim, 1));
+      if (sim.view().freeBodyCount() == 0) {
+        continue;
+      }
       FreeBodyState stone = sim.view().freeBody(0);
       assertFalse(stone.x() > 8146 + 1e-9, "into the wall at tick " + tick);
       assertTrue(
           stone.y() < 6004 + 1e-9 && stone.y() > 5996 - 1e-9, "into a block at tick " + tick);
     }
     assertEquals(1, crushed(events), events.toString());
+    long crushedAt = -1;
     for (SimEvent event : events) {
       if (event instanceof SimEvent.Crushed crush) {
         assertEquals("moon", crush.bodyId());
         assertEquals(SimEvent.Mover.FREE_BODY, crush.mover());
+        crushedAt = crush.tick();
       }
     }
+    List<SimEvent.ObjectDestroyed> gone =
+        events.stream()
+            .filter(SimEvent.ObjectDestroyed.class::isInstance)
+            .map(SimEvent.ObjectDestroyed.class::cast)
+            .toList();
+    assertEquals(1, gone.size(), events.toString());
+    assertEquals("caught", gone.get(0).id());
+    assertEquals(crushedAt, gone.get(0).tick(), "destroyed in the step it was crushed");
+    assertEquals(0, sim.view().freeBodyCount(), "nothing is left inside the moon");
+  }
+
+  @Test
+  @Krav({"FX_R04.28", "FX_R04.18"})
+  void aShipWithNowhereToGoIsDestroyedLosesALifeAndComesBack() {
+    // A start point may not lie in the moon's path: the ship falls into the pocket from outside it,
+    // by a weak pull toward the wall, and lies against the wall when the moon comes 25 s later.
+    LevelDef level = pocket(-86).uniformGravity(2, 0).spawn(7700, 6000, 180).build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+                0L));
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int tick = 0; tick < 120 * 40; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      ShipState ship = sim.view().ship(0);
+      assertFalse(ship.x() > 8146 + 1e-9, "into the wall at tick " + tick);
+    }
+    SimEvent.Crushed crush =
+        events.stream()
+            .filter(SimEvent.Crushed.class::isInstance)
+            .map(SimEvent.Crushed.class::cast)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("not crushed: " + events));
+    assertEquals(SimEvent.Mover.SHIP, crush.mover());
+    assertEquals("moon", crush.bodyId());
+    List<SimEvent.Destroyed> destroyed =
+        events.stream()
+            .filter(SimEvent.Destroyed.class::isInstance)
+            .map(SimEvent.Destroyed.class::cast)
+            .toList();
+    assertEquals(1, destroyed.size(), events.toString());
+    assertEquals(crush.tick(), destroyed.get(0).tick(), "destroyed in the step it was crushed");
+    assertEquals(SimEvent.DamageCause.BODY, destroyed.get(0).cause());
+    assertEquals(-1, destroyed.get(0).by(), "no ship did it");
+    assertEquals(2, sim.view().status(0).lives(), "it cost one of its three lives");
+    assertTrue(
+        events.stream().anyMatch(e -> e instanceof SimEvent.Respawned r && r.tick() > crush.tick()),
+        "and it came back: " + events);
+    assertFalse(sim.view().status(0).destroyed());
   }
 
   @Test

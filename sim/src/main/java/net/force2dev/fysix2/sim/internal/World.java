@@ -621,6 +621,13 @@ public final class World implements Simulation {
     teamPlay.step(now, happened);
     // Before the mission, which sees what was lost in the step before it comes back.
     resets.step(now, happened);
+    // A loose object caught with no room to be moved to is destroyed (FX_R04.28), after the team
+    // modes and the resets have taken out what they put back home.
+    for (int f = free.count - 1; f >= 0; f--) {
+      if (free.crushed[f]) {
+        combat.setOff(f, -1, now, happened);
+      }
+    }
     // Last, so that the mission sees everything the step did (FX_R10.13).
     mission.step(now, happened);
     tick++;
@@ -980,16 +987,21 @@ public final class World implements Simulation {
       // A star's surface destroys what touches it (FX_R07.03.02).
       combat.destroy(i, -1, SimEvent.DamageCause.STAR, now, happened);
     }
+    if (mover.crushedBy != Mover.NONE) {
+      if (!ships.crushed[i]) {
+        happened.add(
+            new SimEvent.Crushed(now, SimEvent.Mover.SHIP, i, bodies.defs[mover.crushedBy].id()));
+      }
+      // Caught with no room to be moved to: it is destroyed, by the body, and comes back as after
+      // any loss (FX_R04.28). A ship protected after coming back is destroyed once it is not.
+      combat.destroy(i, -1, SimEvent.DamageCause.BODY, now, happened);
+    }
+    ships.crushed[i] = mover.crushedBy != Mover.NONE;
     // Nothing lands on a deadly wall or a star, not even a ship protected after coming back: it
     // would sit there for good (docs/adr/0035).
     if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall()) && !touchedStar) {
       landing.landIfTouchingDownSoftly(i, mover, now, happened);
     }
-    if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {
-      happened.add(
-          new SimEvent.Crushed(now, SimEvent.Mover.SHIP, i, bodies.defs[mover.crushedBy].id()));
-    }
-    ships.crushed[i] = mover.crushedBy != Mover.NONE;
     passages.follow(i, now, mover.touchedBody, ships, bodies, happened);
   }
 
