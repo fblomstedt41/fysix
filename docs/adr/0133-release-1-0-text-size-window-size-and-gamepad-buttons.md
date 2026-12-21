@@ -51,3 +51,17 @@ The requirement asks for "a recorded match" behind the main menu. A shipped reco
 - **Fewer flashes:** with fewer flashes on, the menu stays still: no duel, the line art as before. The switch is there for players whom flashes and sudden light bother, and a match nobody asked to watch is the first thing to leave out for them.
 - **Shown by** `MenuDemoTest` (behind the menu once drawn, dimmed, the world only, the bots flying, the keys steering the menu, stopped by a choice and back with the main menu, the same sounds as the menu alone and no file written over 70 s, still with fewer flashes) and `MenuDemoTurnsTest` (the levels in turn, the next after the longest).
 - **Only in the window:** whether the dimmed duel is pleasant behind the menu, and how long the first frame with the duel takes on the customer's Mac. The render probe draws the main menu on its first frame, before the duel starts, so `game-menu.png` is expected not to change.
+
+## 6. The shipped missions' words in English (FX_R16.09)
+
+Added in the release's fix round (stream H), from the architecture review (`docs/release/1.0/arkitektur.md`, finding 5), to record what stream B built with REL.25 and REL.26 (`0131`). The `TextsDef` format did not change; a contract was added to a file a translator edits.
+
+- **The keys.** `assets/text/names/en.json`, which since `0103` names the shipped levels and rule sets, also holds the other words of the shipped missions, campaigns and levels:
+  - `missions.<file>.name`, `.briefing`, `.summaryWon`, `.summaryLost`, `.texts.<id>` and `.goals.<id>`;
+  - `campaigns.<file>.name` and `.description`;
+  - `levels.<file>.description`.
+
+  `<file>` is the file's name without `.json`, its dashes taken out by a capital (`GameData.camel`): `missions/krokta-skott.json` is `missions.kroktaSkott`.
+- **An id as a key part.** A text's or a goal's id is made a part of a key by `MissionWords.part`: å and ä become a, ö becomes o, é becomes e, and each word after the first starts with a capital, so `"i störzon nord"` is `iStorzonNord`. Two ids of one shipped mission that fold to the same part would share a key; `MissionsInEnglishTest` refuses that, and requires every key of every shipped file to be in the English file.
+- **Whose words.** Swedish has no file of names: the files' own words are shown. A mission, campaign or level of the player's own has no key and shows its own words in either language.
+- **The simulation never sees the translated mission.** `GameMatch` keeps two: `mission`, the file's own, which the simulation plays and the recording names; and `shownMission`, the same mission with its words in the language in force, which only the picture and the menus are given. A recording is therefore the same in every language, and plays back in either.
