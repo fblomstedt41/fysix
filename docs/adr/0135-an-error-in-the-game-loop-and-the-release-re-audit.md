@@ -40,3 +40,11 @@ Each rule is run once against planted classes in `archtest.planted.gdx` and `arc
 - `docs/arkitektur/granssnitt.md`: the row of `GameSession` names the behaviour.
 - Reference images with ships of different classes on the radar change: the larger ship's mark is larger. Images with one class are unchanged.
 - The tests: `GameLoopErrorTest`, `RadarShipMarkTest`, `ArchitectureTest.theLibGdxModulesReachThePlatformOnlyThroughLibGdx`, `thePlatformRuleCatchesEveryPlantedWayPastLibGdx`, `theEditorsInterfaceIsBuiltWithScene2dAndVisUi` and `theEditorRulesCatchAPlantedInterfaceBuiltWithoutVisUi`.
+
+## Addendum, 2026-12-21: the release's fix round (stream H)
+
+The architecture review of release 1.0 (`docs/release/1.0/arkitektur.md`, findings 1 to 3) found these gaps, mended here.
+
+- **`GameSession.demoPanes`** has the same guard as `panes`: an error while the panes of the duel behind the main menu are made is handed to `GameFlow.fail`, and no panes are returned. Because the duel would start again on the next level and fail again, an error while it is played also stops it for the rest of the session; the main menu goes on without it.
+- **What is logged, and when again.** `fail` compares the error by `toString()`, its class and message, not by the message alone, so two different errors with the same message, or with none, are both logged. The last error logged is forgotten once a frame goes through without one (`GameFlow.wentThrough`, called by `GameSession.frame`), so the same fault met again later in the session, in a later match, is logged again. A fault that comes back every frame is still logged once.
+- **What the main menu says.** The notice gives the error's message, or its class when it has none, never "null".

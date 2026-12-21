@@ -84,7 +84,8 @@ public final class GameSession {
   /**
    * Carries the game forward by the time of one frame: acts on the keys pressed and runs the match
    * when one is being played and not paused. An error in the frame does not end the program: it is
-   * logged once, and the game goes on at the main menu, which says what happened (FX_R19.06).
+   * logged once, and the game goes on at the main menu, which says what happened (FX_R19.06). The
+   * same error is logged again once a frame has gone through without one.
    *
    * @param seconds the time since the previous frame
    */
@@ -93,7 +94,9 @@ public final class GameSession {
       flow.frame(seconds);
     } catch (RuntimeException e) {
       flow.fail(e);
+      return;
     }
+    flow.wentThrough();
   }
 
   /**
@@ -247,10 +250,16 @@ public final class GameSession {
    * @param width width of the screen in pixels
    * @param height height of the screen in pixels
    * @return the panes; empty when none is played, as on every screen but the main menu, and with
-   *     fewer flashes
+   *     fewer flashes. An error while the panes are made is handled as one in {@link #frame}: none
+   *     are returned, and the duel is not played again (docs/adr/0135)
    */
   public List<GamePane> demoPanes(int width, int height) {
-    return flow.demoPanes(width, height);
+    try {
+      return flow.demoPanes(width, height);
+    } catch (RuntimeException e) {
+      flow.fail(e);
+      return List.of();
+    }
   }
 
   /**
