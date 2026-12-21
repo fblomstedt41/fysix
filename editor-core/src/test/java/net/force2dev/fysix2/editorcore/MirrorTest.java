@@ -214,4 +214,31 @@ class MirrorTest {
     LevelDef saved = LevelDocument.open(document.file("fair.json"), "fair.json", DEFAULTS).level();
     assertEquals(level, saved);
   }
+
+  @Test
+  @Krav("FX_R11.10")
+  void aCopyAndALevelOpenedAgainGetNoImages() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    document.setSymmetry(Symmetry.LEFT_RIGHT);
+    ObjectId planet = place(document, ObjectKind.BODY, 1000, 1500);
+    assertEquals(2, document.level().bodies().size(), "the planet and its image");
+    // A copy, with the mirror still on: one more body, without an image of its own.
+    document.apply(new Edit.Copy(List.of(planet), 0, 500));
+    List<BodyDef> bodies = document.level().bodies();
+    assertEquals(3, bodies.size(), "the copy has no image: " + bodies);
+    ObjectId copy = document.idOf(ObjectKind.BODY, 2);
+    assertEquals(List.of(), document.images(copy));
+    assertAt(new Point(1000, 2000), at(document, copy));
+    // Saved and opened again, with the mirror on: moving one body moves nothing else.
+    LevelDocument reopened =
+        LevelDocument.open(document.file("mirrored.json"), "mirrored.json", DEFAULTS);
+    reopened.setSymmetry(Symmetry.LEFT_RIGHT);
+    LevelDef before = reopened.level();
+    ObjectId first = reopened.idOf(ObjectKind.BODY, 0);
+    assertEquals(List.of(), reopened.images(first));
+    reopened.apply(new Edit.Move(List.of(first), 100, 0));
+    LevelDef after = reopened.level();
+    assertEquals(before.bodies().get(0).x() + 100, after.bodies().get(0).x(), EPS);
+    assertEquals(before.bodies().subList(1, 3), after.bodies().subList(1, 3), "the rest stand");
+  }
 }

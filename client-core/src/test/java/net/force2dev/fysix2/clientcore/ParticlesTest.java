@@ -3,11 +3,18 @@ package net.force2dev.fysix2.clientcore;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -77,7 +84,7 @@ class ParticlesTest {
   }
 
   @Test
-  @Krav("FX_R05.06")
+  @Krav({"FX_R05.06", "FX_R05.02"})
   void exhaustMovesFreelyAndFallsInTheGravityField() {
     Simulation sim = ClientFixtures.simulation();
     Particles particles = new Particles(1000, 3);
@@ -89,6 +96,61 @@ class ParticlesTest {
     particles.update(sim.view(), 0.1, TUNING);
     assertEquals(-0.72, particles.velocityY(0) - vyBefore, 0.01, "a tenth of a second of gravity");
     assertEquals(particles.velocityX(0) * 0.1, particles.x(0) - xBefore, 1e-9);
+  }
+
+  @Test
+  @Krav({"FX_R05.02", "FX_R05.06", "FX_R05.08"})
+  void aParticleInAWavesFrontAndInAnotherShipsJetMovesByGravityAlone() {
+    // The ship's engine as strong as the jet's reference force: its jet reaches 60 e behind the
+    // nozzle. An explosion 100 e below a point 40 e behind the ship: once its front has spread to
+    // that point, the point lies both in the front and in the jet, and out of the ship's wake.
+    Simulation sim =
+        Simulations.create(
+            ClientFixtures.simulationLevel(),
+            ClientFixtures.tuning().with("ship.thrustAccel", 2200.0),
+            1);
+    PlayerInput thrust = new PlayerInput(0f, 1f, 0, Float.NaN);
+    ShipState start = sim.view().ship(0);
+    sim.step(
+        new TickInput(
+            sim.tick(),
+            List.of(thrust),
+            List.of(new Command.Explode(start.x() - 40, start.y() - 100, 4000, 1000))),
+        e -> {});
+    while (sim.view().wave(0).radius() < 100) {
+      sim.step(new TickInput(sim.tick(), List.of(thrust), List.of()), e -> {});
+    }
+    ShipState ship = sim.view().ship(0);
+    WaveState wave = sim.view().wave(0);
+    assertTrue(ship.thrust() > 0, "the engine burns");
+    // The point behind the ship nearest the front.
+    double best = Double.MAX_VALUE;
+    double px = 0;
+    double py = 0;
+    for (double d = 30; d <= 55; d += 0.25) {
+      double x = ship.x() - d * Math.cos(ship.heading());
+      double y = ship.y() - d * Math.sin(ship.heading());
+      double off = Math.abs(Math.hypot(x - wave.x(), y - wave.y()) - wave.radius());
+      if (off < best) {
+        best = off;
+        px = x;
+        py = y;
+      }
+    }
+    assertTrue(best < wave.frontWidth() / 4, "in the front: " + best);
+    double fromShip = Math.hypot(px - ship.x(), py - ship.y());
+    assertTrue(fromShip > 4 * ship.radius() && fromShip - ship.radius() < 60, "in the jet");
+    Particles particles = new Particles(1000, 3);
+    particles.emitSmoke(px, py, 1, 0, 10);
+    double seconds = 1.0 / 120;
+    particles.update(sim.view(), seconds, TUNING);
+    Vec2 gravity = sim.view().gravityAt(px, py);
+    double vx = gravity.x() * TUNING.exhaustGravityFactor() * seconds;
+    double vy = gravity.y() * TUNING.exhaustGravityFactor() * seconds;
+    assertEquals(vx, particles.velocityX(0), 1e-9, "not pushed across");
+    assertEquals(vy, particles.velocityY(0), 1e-9, "not pushed along");
+    assertEquals(px + vx * seconds, particles.x(0), 1e-9);
+    assertEquals(py + vy * seconds, particles.y(0), 1e-9);
   }
 
   @Test

@@ -37,7 +37,7 @@ class ParticlesAtWallsTest {
   }
 
   @Test
-  @Krav("FX_R05.07")
+  @Krav({"FX_R05.07", "FX_R05.02"})
   void aSparkBouncesOffAWallKeepingPartOfItsSpeedAcrossIt() {
     // The fixtures' wall "block" has its lower edge along y = 50 100 from x = 99 200 to 99 300.
     Simulation sim = ClientFixtures.simulation();
@@ -55,7 +55,7 @@ class ParticlesAtWallsTest {
   }
 
   @Test
-  @Krav("FX_R05.07")
+  @Krav({"FX_R05.07", "FX_R05.02"})
   void aParticleThatReachesAFixedBodyDies() {
     // The fixtures' planet has its top at y = 49 300 below x = 99 000.
     Simulation sim = ClientFixtures.simulation();
@@ -76,7 +76,7 @@ class ParticlesAtWallsTest {
   }
 
   @Test
-  @Krav("FX_R05.07")
+  @Krav({"FX_R05.07", "FX_R05.02"})
   void particlesSwirlAsideForAShipPassingThroughThem() {
     Simulation sim = ClientFixtures.simulation();
     WorldView view = passing(sim);
@@ -102,7 +102,7 @@ class ParticlesAtWallsTest {
   }
 
   @Test
-  @Krav("FX_R05.07")
+  @Krav({"FX_R05.07", "FX_R05.02"})
   void aLooseRockPassingThroughSmokePushesItAsideAndTheShipsOwnExhaustIsNotPushed() {
     Simulation sim = ClientFixtures.simulation();
     // A rock of radius 20 flying up at 200 e/s; the ship thrusting right, its exhaust behind it.
@@ -174,7 +174,7 @@ class ParticlesAtWallsTest {
   }
 
   @Test
-  @Krav("FX_R05.07")
+  @Krav({"FX_R05.07", "FX_R05.02"})
   void aMovingMoonPassingThroughSmokePushesItAside() {
     // A moon of radius 50 flying up at 200 e/s at (40 000, 40 000), in place of the fixtures'
     // planet; still smoke ahead of it and to its right.

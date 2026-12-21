@@ -127,7 +127,7 @@ class EditorWindowTest {
   }
 
   @Test
-  @Krav({"FX_R11.04", "FX_R11.05"})
+  @Krav({"FX_R11.04", "FX_R11.05", "FX_R11.06"})
   void objectsArePlacedMovedTurnedScaledCopiedAndDeletedWithTheMouseAndUndoneByKey() {
     EditorSession editor = EditorSessionTest.inEditor().session.editor();
     EditorHand hand = new EditorHand(editor);

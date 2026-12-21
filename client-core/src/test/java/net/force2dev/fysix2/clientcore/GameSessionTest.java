@@ -1624,6 +1624,20 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R16.05")
+  void escapeOnTheResultsKeepsThemAndTheyAreLeftByTheirChoice() {
+    Game game = new Game();
+    duelAgainstTheBot(game, "en match");
+    game.playUntilResults(300);
+    assertEquals("Bruno (bot) vann", game.menu().title());
+    game.press("Escape");
+    assertEquals("Bruno (bot) vann", game.menu().title(), "Escape leaves the results standing");
+    assertTrue(game.session.matchVisible(), "over the match that ended");
+    game.press("Enter");
+    assertEquals("Fysix 2", game.menu().title(), "their choice leads on");
+  }
+
+  @Test
   @Krav({"FX_R08.11", "FX_R08.12"})
   void theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings() {
     Game game = new Game();

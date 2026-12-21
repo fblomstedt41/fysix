@@ -98,6 +98,59 @@ class AsteroidTest {
     assertEquals(gone.get(0).x(), waves.get(0).x(), 1e-9);
   }
 
+  /** A tall, narrow outline of an asteroid of radius 10: it reaches 60 e up and down. */
+  private static final List<Point> SLIVER =
+      List.of(new Point(-5, -60), new Point(5, -60), new Point(5, 60), new Point(-5, 60));
+
+  @Test
+  @Krav("FX_R04.17")
+  void anAsteroidIsHitAsItsCircleAndNotAsItsOutline() {
+    // 30 e above the line of fire, the outline crosses it but the circle does not: the shot
+    // passes. 5 e above it, the circle is in the way: the shot hits.
+    Simulation past = range(new FreeBodyDef("rock", 10_300, 10_030, 0, 0, 10, 40, 15, SLIVER));
+    shoot(past, 1);
+    assertEquals(15.0, past.view().freeBody(0).hull(), "the shot passed through the outline");
+    assertEquals(0.0, past.view().freeBody(0).velocityX(), "and did not push it");
+    Simulation in = range(new FreeBodyDef("rock", 10_300, 10_005, 0, 0, 10, 40, 15, SLIVER));
+    shoot(in, 1);
+    assertTrue(in.view().freeBody(0).hull() < 15, "the circle was hit");
+  }
+
+  @Test
+  @Krav("FX_R04.17")
+  void anAsteroidMeetsAWallWithItsCircleAndNotWithItsOutline() {
+    // Lying on its side, the outline reaches 60 e ahead of the centre; the circle 10. Moving at
+    // 100 e/s toward a wall 100 e ahead, the outline is at the wall after 0.4 s, the circle after
+    // 0.9 s: until then it keeps its velocity.
+    List<Point> lying =
+        List.of(new Point(-60, -5), new Point(60, -5), new Point(60, 5), new Point(-60, 5));
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(2000, 2000, 0)
+            .spawn(18_000, 18_000, 0)
+            .box("wall", 10_100, 9000, 10_300, 11_000)
+            .free(new FreeBodyDef("rock", 10_000, 10_000, 100, 0, 10, 40, 15, lying))
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(
+                    new Pilot(TestWorlds.fighter(), 0, 3), new Pilot(TestWorlds.fighter(), 1, 3)),
+                0L));
+    TestWorlds.runAll(sim, 96, List.of(PlayerInput.NONE, PlayerInput.NONE));
+    FreeBodyState before = sim.view().freeBody(0);
+    assertEquals(100.0, before.velocityX(), 1e-9, "past the outline's reach: " + before);
+    assertTrue(before.x() > 10_070, "its outline is in the wall: " + before.x());
+    TestWorlds.runAll(sim, 48, List.of(PlayerInput.NONE, PlayerInput.NONE));
+    FreeBodyState after = sim.view().freeBody(0);
+    assertTrue(after.velocityX() < 0, "the circle met the wall and it bounced: " + after);
+    assertTrue(after.x() <= 10_090 + 1e-6, "the circle never entered the wall: " + after.x());
+  }
+
   @Test
   @Krav("FX_R07.03.04")
   void aStoneWithoutAHullIsNeverDestroyed() {

@@ -151,7 +151,7 @@ class SchemaTest {
    * read back has it.
    */
   @Test
-  @Krav("FX_R07.04")
+  @Krav({"FX_R07.04", "FX_R07.03"})
   void everyFieldALevelFileStoresCanBeChangedInTheEditorAndIsSaved() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     document.apply(new Edit.Place(ObjectKind.GATE, 4000, 3000));

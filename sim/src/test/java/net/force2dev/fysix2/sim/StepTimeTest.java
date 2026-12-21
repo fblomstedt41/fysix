@@ -39,7 +39,7 @@ class StepTimeTest {
   private static final double MOST_MILLIS = 4.0;
 
   @Test
-  @Krav({"FX_R19.02", "FX_R05.01.01", "FX_R05.01.02"})
+  @Krav({"FX_R19.02", "FX_R05.01.01", "FX_R05.01.02", "FX_R04.22"})
   void aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad() throws IOException {
     int ships = 4;
     List<PlayerInput> inputs = inputs(ships, true);
