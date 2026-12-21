@@ -55,6 +55,13 @@ public final class InputMapper {
   private final List<Set<Action>> held = new ArrayList<>();
   private final List<Set<Action>> pressed = new ArrayList<>();
   private final GamepadState[] pads = new GamepadState[PLAYERS];
+
+  /** Each player's gamepad layout: the default, with the buttons the player chose (0133). */
+  private final List<Map<Action, List<PadControl>>> padLayouts = new ArrayList<>();
+
+  /** The button of each gamepad pressed last since it was asked, for choosing a new button. */
+  private final PadControl[] padPressed = new PadControl[PLAYERS];
+
   private final Set<String> heldKeys = new LinkedHashSet<>();
   private final Set<MenuKey> menuPressed = EnumSet.noneOf(MenuKey.class);
   private String lastKey;
@@ -102,6 +109,8 @@ public final class InputMapper {
         }
       }
       keys.add(map);
+      padLayouts.add(
+          ownPadLayout(p < settings.padButtons().size() ? settings.padButtons().get(p) : Map.of()));
       held.add(EnumSet.noneOf(Action.class));
       pressed.add(EnumSet.noneOf(Action.class));
       pads[p] = GamepadState.IDLE;
@@ -135,6 +144,16 @@ public final class InputMapper {
       }
     }
     return unknown;
+  }
+
+  /**
+   * Takes the gamepads' state from the mapper this one replaces when the settings change, so that a
+   * button or the stick held through the change does not count as pressed anew (docs/adr/0133).
+   *
+   * @param before the mapper this one replaces
+   */
+  public void holdPads(InputMapper before) {
+    System.arraycopy(before.pads, 0, pads, 0, PLAYERS);
   }
 
   /**
@@ -239,6 +258,11 @@ public final class InputMapper {
         padLast = true;
       }
     }
+    for (PadControl control : PadControl.values()) {
+      if (padChoosable(control) && newlyDown(state, before, control)) {
+        padPressed[pad - 1] = control;
+      }
+    }
     if (newlyDown(state, before, PadControl.A)) {
       menuPressed.add(MenuKey.CONFIRM);
     }
@@ -263,7 +287,7 @@ public final class InputMapper {
         if (newlyDown(state, before, PadControl.RIGHT_TRIGGER)) {
           toggle(p, Action.THRUST);
         }
-        for (Map.Entry<Action, List<PadControl>> entry : PAD_LAYOUT.entrySet()) {
+        for (Map.Entry<Action, List<PadControl>> entry : padLayouts.get(p).entrySet()) {
           if (BY_BUTTON.contains(entry.getKey())) {
             boolean down = false;
             for (PadControl control : entry.getValue()) {
@@ -375,9 +399,24 @@ public final class InputMapper {
     return key;
   }
 
+  /**
+   * The button of a gamepad pressed last since this was asked, for choosing a new button in the
+   * settings (FX_R02.05, docs/adr/0133); asking clears it. The stick, the throttle and Start are
+   * not counted: see {@link #padChoosable}.
+   *
+   * @param pad 1 to 4
+   * @return the button, or null when none was pressed
+   */
+  public PadControl takePadPress(int pad) {
+    PadControl button = padPressed[pad - 1];
+    padPressed[pad - 1] = null;
+    return button;
+  }
+
   /** Forgets every press not yet asked about, for example when a screen changes. */
   public void clearPresses() {
     lastKey = null;
+    java.util.Arrays.fill(padPressed, null);
     menuPressed.clear();
     for (Set<Action> set : pressed) {
       set.clear();
@@ -394,9 +433,10 @@ public final class InputMapper {
   }
 
   /**
-   * Which controls of a gamepad drive each action in a match (docs/adr/0095): the left stick
-   * steers, the right trigger gives gas, and the rest are buttons. An action with two controls is
-   * driven by either. Fixed at start-up: the map cannot be changed, and its lists are immutable.
+   * Which controls of a gamepad drive each action in a match by default (docs/adr/0095): the left
+   * stick steers, the right trigger gives gas, and the rest are buttons. An action with two
+   * controls is driven by either. Fixed at start-up: the map cannot be changed, and its lists are
+   * immutable. A player's own buttons change it for that player, see {@link #ownPadLayout}.
    */
   private static final Map<Action, List<PadControl>> PAD_LAYOUT = padLayout();
 
@@ -417,6 +457,76 @@ public final class InputMapper {
     layout.put(Action.SIDE_RIGHT, List.of(PadControl.DPAD_RIGHT));
     layout.put(Action.MAP, List.of(PadControl.BACK));
     return Collections.unmodifiableMap(layout);
+  }
+
+  /**
+   * A player's gamepad layout: the default, where each action the player chose a button for has
+   * that button alone, and no other action keeps it (FX_R02.05, docs/adr/0133). A name that is no
+   * action, an action the stick or the throttle drives, and a control no player can choose are left
+   * out.
+   *
+   * @param chosen the buttons the player chose, by the action's name and the button's
+   * @return the layout, which cannot be changed
+   */
+  private static Map<Action, List<PadControl>> ownPadLayout(Map<String, String> chosen) {
+    Map<Action, PadControl> own = new EnumMap<>(Action.class);
+    for (Map.Entry<String, String> entry : chosen.entrySet()) {
+      Action action = action(entry.getKey());
+      PadControl button = control(entry.getValue());
+      if (action != null && padRebindable(action) && button != null && padChoosable(button)) {
+        own.put(action, button);
+      }
+    }
+    Map<Action, List<PadControl>> layout = new EnumMap<>(Action.class);
+    for (Map.Entry<Action, List<PadControl>> entry : PAD_LAYOUT.entrySet()) {
+      PadControl mine = own.get(entry.getKey());
+      List<PadControl> controls = new ArrayList<>();
+      if (mine != null) {
+        controls.add(mine);
+      } else {
+        for (PadControl control : entry.getValue()) {
+          if (!own.containsValue(control)) {
+            controls.add(control);
+          }
+        }
+      }
+      layout.put(entry.getKey(), List.copyOf(controls));
+    }
+    return Collections.unmodifiableMap(layout);
+  }
+
+  private static PadControl control(String name) {
+    for (PadControl control : PadControl.values()) {
+      if (control.name().equals(name)) {
+        return control;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Whether a player can choose the gamepad button for an action (FX_R02.05, docs/adr/0133): the
+   * actions a button drives; the stick steers and the right trigger gives gas.
+   *
+   * @param action the action
+   * @return true for an action driven by a button
+   */
+  public static boolean padRebindable(Action action) {
+    return BY_BUTTON.contains(action);
+  }
+
+  /**
+   * Whether a player can give a control of the gamepad to an action: every button and the left
+   * trigger, but not the stick and the right trigger, which act through numbers, and not Start,
+   * which goes back in the menus and pauses a match (docs/adr/0133).
+   *
+   * @param control the control
+   * @return true when it can be chosen
+   */
+  public static boolean padChoosable(PadControl control) {
+    return control != PadControl.LEFT_STICK
+        && control != PadControl.RIGHT_TRIGGER
+        && control != MENU_BACK;
   }
 
   /**
@@ -463,13 +573,14 @@ public final class InputMapper {
    *
    * @param player 0 to 3
    * @param action the action
-   * @return the controls, either of which drives it; empty for a player on the keyboard
+   * @return the controls, either of which drives it, by the player's own layout (docs/adr/0133);
+   *     empty for a player on the keyboard
    */
   public List<PadControl> gamepadControls(int player, Action action) {
     if (players.get(player).device().equals("keyboard")) {
       return List.of();
     }
-    return PAD_LAYOUT.getOrDefault(action, List.of());
+    return padLayouts.get(player).getOrDefault(action, List.of());
   }
 
   /**

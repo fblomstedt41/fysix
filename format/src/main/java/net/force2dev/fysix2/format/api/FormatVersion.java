@@ -68,9 +68,10 @@ public final class FormatVersion {
    * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);
    * version 3 holds what W9 adds, one version for the wave: the colours for the player's colour
    * vision and fewer flashes (docs/adr/0100), and whether a race shows the ghost of the best lap
-   * (docs/adr/0106).
+   * (docs/adr/0106); version 4 holds what release 1.0 adds: the window's size and each player's own
+   * gamepad buttons (docs/adr/0133).
    */
-  public static final int SETTINGS = 3;
+  public static final int SETTINGS = 4;
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;

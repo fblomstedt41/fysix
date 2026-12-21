@@ -460,4 +460,26 @@ public final class ScreenLayout {
       return Math.max(0, (int) Math.floor((height - 2 * MARGIN * scale) / lineHeight()));
     }
   }
+
+  /**
+   * The window's width and height for the size the player chose (FX_R16.06, docs/adr/0133): the
+   * size as it is written, width by height, or the screen's whole size for {@code "screen"}; never
+   * larger than the screen and never smaller than the smallest window the interface is laid out
+   * for, {@link #SMALLEST_WIDTH} by {@link #SMALLEST_HEIGHT}.
+   *
+   * @param choice one of {@code SettingsDef.WINDOW_SIZES}
+   * @param screenWidth the screen's width, in the same units as the window's
+   * @param screenHeight the screen's height
+   * @return the width and the height, in that order
+   */
+  public static int[] windowSize(String choice, int screenWidth, int screenHeight) {
+    int width = screenWidth;
+    int height = screenHeight;
+    int by = choice.indexOf('x');
+    if (by > 0) {
+      width = Math.min(width, Integer.parseInt(choice.substring(0, by)));
+      height = Math.min(height, Integer.parseInt(choice.substring(by + 1)));
+    }
+    return new int[] {Math.max(SMALLEST_WIDTH, width), Math.max(SMALLEST_HEIGHT, height)};
+  }
 }

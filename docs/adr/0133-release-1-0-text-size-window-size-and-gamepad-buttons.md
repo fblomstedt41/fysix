@@ -1,6 +1,6 @@
 # 0133 Release 1.0: the text size everywhere, the window's size and the gamepad's buttons
 
-**Status:** in force. 2026-12-21, release 1.0, stream B. Written in English, as the release's documents are. It changes `clientcore.api` (`EditorSession`, `LabSession`, `ScreenLayout`), and grows with the stream's commits.
+**Status:** in force. 2026-12-21, release 1.0, stream B. Written in English, as the release's documents are. It changes `clientcore.api` (`EditorSession`, `LabSession`, `ScreenLayout`, `InputMapper`) and `format.api` (`SettingsDef`, `FormatVersion.SETTINGS`), and grows with the stream's commits.
 
 ## Context
 
@@ -14,3 +14,28 @@ The settings' text size (75 % to 200 %) held in the menus and the displays, not 
 - **The flight lab.** `LabSession.Environment` has the settings' text size (a constructor without it keeps the standard size), and `LabSession.drawing(width, height)` places the lab's text, the measurements, the tuning panel and the key help or, stopped, what stopped it, as `client-gdx`'s `LabInterface` placed it before, at the settings' size, as large as the window holds every line. `LabInterface.paint` draws the drawing; its old methods that placed the lines are gone. The desktop program passes the settings' size to the lab and to the editor's skin.
 - **Shown by** `TextSizeEverywhereTest` in `client-core`: the editor's size follows the setting up to 150 %, the panel grows with it and leaves the canvas more than 40 % of the smallest window; the lab's text grows with the setting, and at every size, with the panel open or closed, in 1280 × 720 and 1024 × 640, no line passes the window's edge or lies over another.
 - **Only in the window:** how VisUI lays the larger font out in the panel's widgets, and whether it is pleasant to read. The render probe's editor picture is drawn at the standard size and does not change.
+
+## 2. Settings format 4: the window's size and the players' gamepad buttons
+
+The two new settings are saved, so the settings' format takes one step, version 3 to 4, for both (one version for the release, as W9 had one for the wave).
+
+- `SettingsDef.windowSize`: one of `SettingsDef.WINDOW_SIZES`, `1280x720` (the window the game always opened, `DEFAULT_WINDOW`), `1600x900`, `1920x1080` and `screen`, a window as large as the screen. A fixed list keeps the row a choice of left and right like the others and the file simple to check; a size the list lacks is refused, naming the file and the field.
+- `SettingsDef.padButtons`: four maps, one for each player, from the action's name to the button's (`PadControl`'s name). An action not named keeps the default buttons (`0095`), so an empty map is the default layout, and the default stays the default: a file that chose nothing says nothing. The buttons sit in the settings, not in `PlayerControlsDef`, which the profiles also hold: changing that record would have changed the profiles' format too.
+- `SettingsV3ToV4` gives a file of version 3 `1280x720` and four empty maps, and refuses one that already names either. The shipped `assets/data/settings.json` is of version 4; the version 3 sample `format/src/test/resources/data/v3/settings.json` is the shipped file of W9. The constructor with W9's 24 values stays and gives both fields their defaults, so code that does not know them still builds; `withWindowSize` and `withPadButtons` copy the settings with one changed, and `SettingsEditor` carries both through every change.
+
+## 3. The window's size (FX_R16.06)
+
+- The settings' picture group has the row **Window size** after full screen; left and right step through the sizes, shown as "1280 × 720" and so on, or "the screen's size".
+- `ScreenLayout.windowSize(choice, screenWidth, screenHeight)` gives the window's width and height: the size chosen, no larger than the screen and never smaller than 1024 × 640, the smallest window the interface is laid out for (`0070`), which the window's limits keep as before.
+- The desktop's `Game.apply` gives the window that size at start and whenever the setting changes; in full screen it is kept for when full screen ends. Leaving full screen now returns to the chosen size, not to the size read from the window before full screen began (read in pixels, with `HdpiMode.Pixels`, while the window is sized in the screen's points). `DesktopLauncher` is unchanged: the window still opens at 1280 × 720 and takes the chosen size on the first frame.
+- **Shown by** `WindowSizeSettingTest` (the row, its values, saved, kept through a change of language; the size within the screen and the smallest window) and `WindowAndPadSettingsFormatTest` (the format).
+- **Only in the window:** that the window takes the size on macOS, and how a window as large as the screen sits under the menu bar.
+
+## 4. The gamepad's buttons (FX_R02.05)
+
+- On a player's controls page, a player on a gamepad can choose a new button for each action a button drives (`InputMapper.padRebindable`): fire, the ability, the second weapon, the tether, turning against the travel, the side thrusters, the zooms and the map. The stick still steers and the right trigger still gives gas; those rows cannot be chosen.
+- Choosing a row asks for the next button of that player's gamepad (`rebind.padPrompt`), as the keyboard's rows ask for the next key; Start or Escape cancels. Every button and the left trigger can be chosen (`InputMapper.padChoosable`), not Start, which goes back in the menus and pauses a match, so a player cannot lose the way out. The menus keep A to choose and Start to go back whatever a player chose.
+- A chosen button drives its action alone, and the action it was a default of loses it; a button the player chose for another action is refused (`rebind.padTaken`), as a key in use is. There is no row that resets the layout: choosing the default button again gives it back.
+- `InputMapper.takePadPress(pad)` gives the button pressed last; `InputMapper.holdPads(before)` takes the pads' state over when the controls are made anew after a change, so a button or the stick held through the change is not pressed again. Before, holding the stick on the device's row stepped once for every frame after the first.
+- **Shown by** `PadButtonsTest`: the default layout for a player who chose nothing, a chosen button driving its action alone, the page taking the next button and refusing one in use, Start cancelling, the choice saved per player, and a stick held through a change counting once.
+- **Only with a gamepad in hand:** the customer has none, so no button has been pressed on real hardware (`docs/release/1.0`).

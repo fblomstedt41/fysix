@@ -193,7 +193,7 @@ class MenuLookTest {
     game.select("Inställningar");
     game.press("Enter");
     MenuScreen menu = game.menu();
-    assertEquals(28, menu.rows().size(), "every row shown at once");
+    assertEquals(29, menu.rows().size(), "every row shown at once");
     InterfaceDrawing settings = drawing(game);
     for (String group : List.of("LJUD", "BILD", "KAMERA", "SPEL", "STYRNING")) {
       InterfaceDrawing.Text caption = text(settings, group);

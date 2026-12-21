@@ -2,6 +2,7 @@ package net.force2dev.fysix2.desktop;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
@@ -21,6 +22,7 @@ import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
 
@@ -99,6 +101,12 @@ final class Game extends ApplicationAdapter {
         || applied.vsync() != settings.vsync()) {
       Window.setFullscreen(settings.fullscreen());
       Gdx.graphics.setVSync(settings.vsync());
+    }
+    if (applied == null || !applied.windowSize().equals(settings.windowSize())) {
+      // The window's size the player chose, at the start and when it changes (docs/adr/0133).
+      Graphics.DisplayMode screen = Gdx.graphics.getDisplayMode();
+      int[] size = ScreenLayout.windowSize(settings.windowSize(), screen.width, screen.height);
+      Window.setWindowSize(size[0], size[1]);
     }
     applied = settings;
   }

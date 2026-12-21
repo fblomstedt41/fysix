@@ -587,7 +587,10 @@ public final class GameFlow {
 
   private void applyControls(SettingsDef changed) {
     settings = changed;
-    input = new InputMapper(settings, input.padInUse());
+    InputMapper before = input;
+    input = new InputMapper(settings, before.padInUse());
+    // A button or the stick held through the change is not pressed anew (docs/adr/0133).
+    input.holdPads(before);
   }
 
   private void choose(int row) {
@@ -1460,7 +1463,18 @@ public final class GameFlow {
   /** Which player's keys the profile's page offers to take, 0 to 3. */
   private int keysFrom;
 
+  /** The gamepad of the player whose controls are shown, 1 to 4, or 0 for the keyboard. */
+  private int controlsPad() {
+    String device = settings.players().get(controlsPlayer).device();
+    return device.startsWith("gamepad") ? Integer.parseInt(device.substring(7)) : 0;
+  }
+
   private void rebind() {
+    int pad = controlsPad();
+    if (pad > 0) {
+      rebindPad(pad);
+      return;
+    }
     String key = input.takeKeyPress();
     if (key == null) {
       return;
@@ -1475,6 +1489,32 @@ public final class GameFlow {
         applyControls(changed);
         message =
             texts().format("rebind.done", texts().get(SettingsEditor.actionKey(rebinding)), key);
+      }
+    }
+    state = State.CONTROLS;
+    input.clearPresses();
+  }
+
+  /**
+   * Takes the next button of the player's gamepad for the action being changed (FX_R02.05,
+   * docs/adr/0133), as {@link #rebind()} takes the next key; Start or Escape cancels.
+   */
+  private void rebindPad(int pad) {
+    if (input.takeMenuPress(MenuKey.BACK)) {
+      message = "";
+    } else {
+      PadControl button = input.takePadPress(pad);
+      if (button == null) {
+        return;
+      }
+      String name = texts().get(SettingsEditor.padKey(button));
+      SettingsDef changed = SettingsEditor.bindPad(settings, controlsPlayer, rebinding, button);
+      if (changed == null) {
+        message = texts().format("rebind.padTaken", name);
+      } else {
+        applyControls(changed);
+        message =
+            texts().format("rebind.done", texts().get(SettingsEditor.actionKey(rebinding)), name);
       }
     }
     state = State.CONTROLS;
@@ -2054,7 +2094,9 @@ public final class GameFlow {
               rows,
               selected,
               List.of(
-                  texts.format("rebind.prompt", texts.get(SettingsEditor.actionKey(rebinding)))),
+                  texts.format(
+                      controlsPad() > 0 ? "rebind.padPrompt" : "rebind.prompt",
+                      texts.get(SettingsEditor.actionKey(rebinding)))),
               "");
       case KEY_TEST ->
           new MenuScreen(

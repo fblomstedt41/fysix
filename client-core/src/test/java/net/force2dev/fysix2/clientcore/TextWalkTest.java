@@ -343,6 +343,20 @@ class TextWalkTest {
         home);
   }
 
+  /** Presses and lets go a button of gamepad 1, a frame each. */
+  private static void padPress(
+      GameSessionTest.Game game, net.force2dev.fysix2.clientcore.api.PadControl button) {
+    game.session
+        .input()
+        .gamepad(
+            1,
+            new net.force2dev.fysix2.clientcore.api.GamepadState(
+                0f, 0f, 0f, 0f, java.util.EnumSet.of(button)));
+    game.session.frame(FRAME);
+    game.session.input().gamepad(1, net.force2dev.fysix2.clientcore.api.GamepadState.IDLE);
+    game.session.frame(FRAME);
+  }
+
   /** Plays until the menu comes back, looking at the display four times a second. */
   private static void playWatching(GameSessionTest.Game game, Seen seen, double seconds) {
     for (int f = 0; f < seconds * 60 && game.menu() == null; f++) {
@@ -393,6 +407,11 @@ class TextWalkTest {
     menus.press("Right");
     seen.menu(menus.menu());
     menus.press("Left");
+    // A window as large as the screen (docs/adr/0133).
+    menus.select(seen.mark("settings.windowSize"));
+    menus.press("Left");
+    seen.menu(menus.menu());
+    menus.press("Right");
     menus.select(seen.mark("controls.title").replace("⟧", "⟧ 1"));
     menus.press("Enter");
     seen.menu(menus.menu());
@@ -411,6 +430,17 @@ class TextWalkTest {
     seen.menu(menus.menu());
     menus.select(seen.mark("controls.steering"));
     menus.press("Right");
+    seen.menu(menus.menu());
+    // Player 3's gamepad takes a new button for fire, and refuses it for the second weapon
+    // (docs/adr/0133).
+    menus.select(seen.mark("action.fire"));
+    menus.press("Enter");
+    seen.menu(menus.menu());
+    padPress(menus, net.force2dev.fysix2.clientcore.api.PadControl.Y);
+    seen.menu(menus.menu());
+    menus.select(seen.mark("action.secondary"));
+    menus.press("Enter");
+    padPress(menus, net.force2dev.fysix2.clientcore.api.PadControl.Y);
     seen.menu(menus.menu());
     menus.press("Escape");
     menus.select(seen.mark("keyTest.title"));
@@ -1251,7 +1281,6 @@ class TextWalkTest {
               "help.briefing.pad",
               "help.change.pad",
               "help.choose.pad",
-              "help.controls.pad",
               "help.failed.pad",
               "help.pause.pad",
               // The walk's key tester holds a gamepad's button, so its help is the gamepad's.

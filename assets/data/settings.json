@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 3,
+  "formatVersion" : 4,
   "players" : [ {
     "device" : "keyboard",
     "steering" : "turn",
@@ -68,5 +68,7 @@
   "ghost" : true,
   "grid" : true,
   "toggleThrust" : false,
-  "toggleAbility" : false
+  "toggleAbility" : false,
+  "windowSize" : "1280x720",
+  "padButtons" : [ { }, { }, { }, { } ]
 }
