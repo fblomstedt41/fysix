@@ -50,6 +50,7 @@ For the integrator. Every change to the requirement register that `docs/adr/0131
 | FX_R07.03.11 | text | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, ammunition till ett vapen som skeppet bär, massa- eller storleksändring. | W6.PI |  |
 | FX_R07.03.15 | manuell | docs/waves/W9b/grindrapport.md | docs/release/1.0/grindrapport.md | REL.34 | Open requirement; the release gate replaces the wave gate. |
 | FX_R07.04 | text | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. En kropp i bana får sin plats av banan: dess x och y, och banans mitt när den går runt en annan kropp, används inte medan den går i bana. | W5.G11f |  |
+| FX_R04.15 | text | (last sentence) Ett hårt tak ska gälla alla föremål som säkerhetsgräns; för skott är det hårda taket plus vapnets mynningsfart. | Ett hårt tak ska gälla alla föremål i nivå A och B som säkerhetsgräns; för skott är det hårda taket plus vapnets mynningsfart. | INT.8 | Final audit: particles are picture, level C has no cap. |
 | FX_R07.07 | manuell | docs/waves/W9b/grindrapport.md | docs/release/1.0/grindrapport.md | REL.34 | Open requirement; the release gate replaces the wave gate. |
 | FX_R08.03 | text | När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns. | När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns, inom banans största vy (förval 2 400 e). Ryms inte kroppen gäller FX_R08.07. | REL.8 |  |
 | FX_R08.14 | text | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | En rund radar ska visa hela banan med kroppar, väggar, skepp och mål, det egna skeppet märkt, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | W9K.2 | Apply together with stream B's test of the marked own ship; status stays `klar` if the test is merged first. |
@@ -110,7 +111,7 @@ For the integrator. Every change to the requirement register that `docs/adr/0131
 
 ## Added at integration, 2026-12-21
 
-Seven texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
+Eight texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
 
 | ID | Field | Old | New | ADR row | Note |
 |---|---|---|---|---|---|

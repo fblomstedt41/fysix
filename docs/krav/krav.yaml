@@ -154,7 +154,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R02.14
     text: "Paus, menyval och andra engångshandlingar ska utlösas en gång per tryck, oavsett hur länge tangenten hålls."
     prio: Ska
@@ -350,11 +350,11 @@ krav:
     ursprung: Önskemål
     status: klar
   - id: FX_R04.15
-    text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: motorn ska inte kunna höja farten över takfarten plus den lokala flykthastigheten, och fart över takfarten ska föras tillbaka mot takfarten med en tidskonstant på 3 s där ingen kropp, gravitationspunkt eller zon drar eller bär. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns; för skott är det hårda taket plus vapnets mynningsfart."
+    text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: motorn ska inte kunna höja farten över takfarten plus den lokala flykthastigheten, och fart över takfarten ska föras tillbaka mot takfarten med en tidskonstant på 3 s där ingen kropp, gravitationspunkt eller zon drar eller bär. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål i nivå A och B som säkerhetsgräns; för skott är det hårda taket plus vapnets mynningsfart."
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R04.16
     text: "Motstånd i rymden ska vara noll som förval och kunna anges per bana och per zon, som ett värde per sekund."
     prio: Ska

@@ -154,6 +154,30 @@ class ParticlesTest {
   }
 
   @Test
+  @Krav("FX_R04.15")
+  void aParticleFasterThanTheSoftCapKeepsItsSpeedInOpenSpace() {
+    Simulation sim = ClientFixtures.simulation();
+    // Far from the level's planet: no pull, so nothing but a soft cap could slow it.
+    double px = 20_000;
+    double py = 20_000;
+    Vec2 pull = sim.view().gravityAt(px, py);
+    assertEquals(0, Math.hypot(pull.x(), pull.y()), 1e-12, "open space");
+    assertTrue(700 > ClientFixtures.tuning().value("speed.softCap"), "over the soft cap");
+    Particles particles = new Particles(1000, 3);
+    particles.emitRing(px, py, 1, 700, 10);
+    for (int step = 0; step < 30; step++) {
+      particles.update(sim.view(), 0.1, TUNING);
+    }
+    assertEquals(1, particles.count());
+    assertEquals(
+        700,
+        Math.hypot(particles.velocityX(0), particles.velocityY(0)),
+        1e-9,
+        "level C has no soft cap");
+    assertEquals(px + 700 * 3, particles.x(0), 1e-6);
+  }
+
+  @Test
   @Krav("FX_R14.07")
   void exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway() {
     // White-hot at the nozzle, then yellow, red, and grey: white drawn faint (docs/adr/0100).
