@@ -274,6 +274,53 @@ class BelagringenTest {
   }
 
   @Test
+  @Krav("FX_R09.16")
+  void aGeneratorLeftForLastIsNamedBeforeThePlayerIsSentToTheCore() {
+    // The W8 gate's report, missions: the counter behind the texts counted the turret and the
+    // engine, not the shield generator, so a player who took those two first was told the core
+    // lay open while the generator still stood and the core took no damage. A pilot that takes
+    // the turret and the engine first, and the generator last, is sent to the generator, then to
+    // the core, and following that it wins.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Siege generatorLast =
+        new Siege(
+            MissionRun.weapon("cannon"),
+            List.of("hangar", "aktertorn-babord", "motor", "bog", "sköld", "kärna"),
+            List.of(-100.0, 120.0, 180.0, 0.0, 0.0, 0.0));
+    match.fly(generatorLast, 300, () -> match.mission().over());
+    double turret = destroyedAt(match, "aktertorn-babord");
+    double engine = destroyedAt(match, "motor");
+    double generator = destroyedAt(match, "sköld");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s; the turret went at "
+            + turret
+            + " s, the engine at "
+            + engine
+            + " s and the generator at "
+            + generator
+            + " s; told "
+            + match.told(SimEvent.MissionText.class).stream()
+                .map(SimEvent.MissionText::id)
+                .toList();
+    assertTrue(turret < engine && engine < generator, "the generator went last: " + told);
+    assertEquals(List.of("torn"), toldAt(match, turret), "to the engine: " + told);
+    String afterEngine = saidAt(match, engine);
+    assertTrue(afterEngine.contains("Sköldgeneratorn"), "sent to the generator: " + afterEngine);
+    assertFalse(afterEngine.contains("skjut den därifrån"), "not to the core: " + afterEngine);
+    String afterGenerator = saidAt(match, generator);
+    // The pilot is ahead of the mother ship then, where the bow and the generator were: the core is
+    // sent for from there, through the armour, not round the starboard turret astern, which shot
+    // the pilot down three times on the way when the text sent it astern.
+    assertTrue(
+        afterGenerator.contains("Kärnan") && afterGenerator.contains("framifrån"),
+        "then to the core, from ahead: " + afterGenerator);
+    assertTrue(match.mission().won(), told);
+  }
+
+  @Test
   @Krav("FX_R01.08")
   void theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack() {
     // The review's D4: the level's role was a shelter, its description and the briefing said that
