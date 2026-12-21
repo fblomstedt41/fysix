@@ -4,7 +4,7 @@ For the customer, alone, on the release candidate's package, started from Finder
 
 The game starts in Swedish and stays so until part 6. Words on screen are written `LIKE THIS` (menus show capitals), with the English in brackets.
 
-**Checked against** `main` at `bfc6a2b6`, by reading only: `assets/text/sv.json`, `assets/text/en.json`, `assets/data/settings.json`, the handbook and the menu code. I did not start the game. Release candidate's commit, filled in by the builder before the session: ______.
+**Checked against** `main` at `bfc6a2b6`, by reading only: `assets/text/sv.json`, `assets/text/en.json`, `assets/data/settings.json`, the handbook and the menu code. I did not start the game. Release candidate's commit, filled in by the builder before the session: `c64ec9ef`; the package is `build/release-candidate/Fysix2-1.0.0-macos-arm64.zip` in the repository folder (SHA-256 `75fe0650…`), and its credits show the version `1.0.0+c64ec9ef…`.
 
 ## Before you start (4 min)
 
