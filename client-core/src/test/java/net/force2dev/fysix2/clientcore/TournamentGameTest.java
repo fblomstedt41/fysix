@@ -254,7 +254,7 @@ class TournamentGameTest {
         table.lines().contains("Match 2 av 28: Gäst 2 mot Gäst 7"), table.lines().toString());
     game.select("Avbryt turneringen");
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertFalse(home.files.containsKey("turnering.json"), "abandoned, it is not kept");
     // No profile has played another: the ranking's page says so.
     game.select("Profiler");

@@ -69,7 +69,7 @@ class MenuDemoTest {
     assertNotEquals(
         before.shapes(), game.session.demoPanes(W, H).get(0).scene().shapes(), "the bots fly");
     // The keys still steer the menu.
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     String first = game.selected();
     game.press("Down");
     assertNotEquals(first, game.selected());

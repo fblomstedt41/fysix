@@ -27,7 +27,7 @@ class HomeDirectoryTest {
   @Krav("FX_R19.09")
   void aFileWrittenIsReadAgainByTheNextStartAndLiesInTheUsersOwnDirectory(@TempDir Path home)
       throws IOException {
-    Path root = home.resolve(".fysix2");
+    Path root = home.resolve(".fysix");
     byte[] content = "{}".getBytes(StandardCharsets.UTF_8);
     assertNull(new HomeDirectory(root).read("rekord.json"), "none yet");
     new HomeDirectory(root).write("rekord.json", content);

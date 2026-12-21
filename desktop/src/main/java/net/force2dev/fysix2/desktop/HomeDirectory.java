@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 
 /**
- * The player's own files in the user's directory, {@code ~/.fysix2}, beside the settings, where an
+ * The player's own files in the user's directory, {@code ~/.fysix}, beside the settings, where an
  * update of the game does not reach them (FX_R19.09). A file is written beside its place and then
  * moved there, so that a crash while writing leaves the old one whole.
  */
@@ -31,9 +31,9 @@ final class HomeDirectory implements HomeFiles {
     return new HomeDirectory(userRoot());
   }
 
-  /** The game's folder in the directory of the user who runs it, {@code ~/.fysix2}. */
+  /** The game's folder in the directory of the user who runs it, {@code ~/.fysix}. */
   static Path userRoot() {
-    return Path.of(System.getProperty("user.home"), ".fysix2");
+    return Path.of(System.getProperty("user.home"), ".fysix");
   }
 
   @Override

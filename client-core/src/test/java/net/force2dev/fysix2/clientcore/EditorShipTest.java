@@ -459,7 +459,7 @@ class EditorShipTest {
     home.files.put("skepp/g-stor.json", shipFile("scout", "stor", 12));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    assertEquals("Fysix", game.menu().title(), "the game opens");
     String notices = String.join(" ", game.menu().lines());
     for (String expected :
         List.of(
@@ -724,7 +724,7 @@ class EditorShipTest {
     String zeta = game.menu().rows().get(game.menu().selected()).value();
     assertTrue(zeta.startsWith("zeta (egen)"), zeta);
     game.press("Escape");
-    assertEquals("Fysix 2", game.menu().title(), "back in the main menu");
+    assertEquals("Fysix", game.menu().title(), "back in the main menu");
 
     // A third own class, which sorts before both, is saved in the editor.
     game.select("Editor");

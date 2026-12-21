@@ -57,7 +57,7 @@ class ProgramFilesTest {
     assertTrue(newest.contains("\tat "), "with where it was thrown: " + newest);
     assertFalse(newest.contains("körning " + (last - 1)), "a new file for each run");
     assertTrue(
-        Files.readString(logs.resolve("fysix2.1.log")).contains("körning " + (last - 1)),
+        Files.readString(logs.resolve("fysix.1.log")).contains("körning " + (last - 1)),
         "the run before is kept");
     try (Stream<Path> files = Files.list(logs)) {
       List<String> names =

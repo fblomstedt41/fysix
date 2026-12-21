@@ -1,6 +1,6 @@
 # 0131 Release 1.0: the closing decisions
 
-**Status:** decided by the builder on the customer's mandate of 2026-12-21, awaiting the customer's approval of the closing list (`docs/release/1.0/beslut.md`). 2026-12-21, release 1.0. Written in English at the customer's request; requirement texts are in Swedish, as the register has them. Changes no `api` package and no file format. It proposes changes to `docs/krav/krav.yaml` (`docs/release/1.0/kravandringar.md`), which only the integrator makes.
+**Status:** decided by the builder on the customer's mandate of 2026-12-21, awaiting the customer's approval of the closing list (`docs/release/1.0/beslut.md`). 2026-12-21, release 1.0. Written in English at the customer's request; requirement texts are in Swedish, as the register has them. Changes no `api` package and no file format. It proposes changes to `docs/krav/krav.yaml` (`docs/release/1.0/kravandringar.md`), which only the integrator makes. The name of answer 3 and REL.31 is replaced by `0138`: the game is named Fysix.
 
 **Nothing in this note is the customer's approval.** Every decision below is the builder's, taken on the customer's mandate quoted in the next section. No requirement becomes `klar` by this note. The customer approves the closing list at the end of the release (the plan's step 6); that approval, quoted word for word, is written into the release gate `docs/release/1.0/grindrapport.md` by the rule of `docs/adr/0009`.
 

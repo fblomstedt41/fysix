@@ -76,7 +76,7 @@
   },
   "deadlyWalls": false,
   "description": "En tung planet mitt emellan lagens baser, på den raka vägen mellan dem. Gravitationen är ett hinder: den som vill över till andra sidan måste runt planeten, och zonen att hålla är en bana nära planeten där den som står still faller.",
-  "builder": "Fysix 2",
+  "builder": "Fysix",
   "edge": "wall",
   "drag": 0,
   "fuel": "plenty",

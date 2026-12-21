@@ -245,7 +245,7 @@ final class CampaignKit {
 
   /** From the main menu into the setup, with the mode Mission chosen. */
   static void toMissions(GameSessionTest.Game game) {
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     game.select("Spela");
     game.press("Enter");
     game.select("Läge");

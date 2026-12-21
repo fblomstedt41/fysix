@@ -606,7 +606,7 @@ class GoalKindsTest {
   void everyKindOfGoalIsListedAndMarkedWhileShownAndPendingAndToldReachedOrFailedWithoutAMark() {
     GameSessionTest.Game game =
         new GameSessionTest.Game(files(), InputMapperTest.shipped(), System.getLogger("test"));
-    assertEquals("Fysix 2", game.menu().title(), game.menu().lines().toString());
+    assertEquals("Fysix", game.menu().title(), game.menu().lines().toString());
     fly(game, true);
     fly(game, false);
   }

@@ -1,6 +1,6 @@
-# Fysix 2 1.0.0 – release notes
+# Fysix 1.0.0 – release notes
 
-Fysix 2 is a space game for one to four players at one computer. You fly a ship by rotation and thrust under inertia among planets, moons and walls, and gravity is both what pulls you down and what slings you on. It follows Fysix from 2007–2010.
+Fysix is a space game for one to four players at one computer. You fly a ship by rotation and thrust under inertia among planets, moons and walls, and gravity is both what pulls you down and what slings you on. It is rebuilt from scratch after the original Fysix of 2007–2010, and 1.0 is its first complete version.
 
 ## What is in it
 
@@ -60,8 +60,8 @@ What the customer's play session finds is added here before the release.
 
 | File | SHA-256 |
 |---|---|
-| `Fysix2-1.0.0-macos-arm64.zip` | `<SHA-256 of the released zip>` |
+| `Fysix-1.0.0-macos-arm64.zip` | `<SHA-256 of the released zip>` |
 
-The zip holds `Fysix2.app`, the handbook in Swedish and English, the game's licence (`LICENSE.txt`), the licences of the third-party software it is built with (`Licenses/`) and these notes.
+The zip holds `Fysix.app`, the handbook in Swedish and English, the game's licence (`LICENSE.txt`), the licences of the third-party software it is built with (`Licenses/`) and these notes.
 
-© 2026 Fysix 2. All rights reserved. The third-party parts are under their own licences, listed in the package's licence folder.
+© 2026 Fysix. All rights reserved. The third-party parts are under their own licences, listed in the package's licence folder.

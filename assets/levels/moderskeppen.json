@@ -76,7 +76,7 @@
   },
   "deadlyWalls": false,
   "description": "Två lag med var sitt moderskepp. I Strid går lagets två första människor ombord på sitt moderskepp: den första vid rodret, den andra vid kanonerna. Botarna och de andra flyger egna skepp. Planeten i mitten står mellan skeppen som ett skydd.",
-  "builder": "Fysix 2",
+  "builder": "Fysix",
   "edge": "wall",
   "drag": 0,
   "fuel": "plenty",

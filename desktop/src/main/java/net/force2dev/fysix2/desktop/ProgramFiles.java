@@ -15,10 +15,9 @@ import java.util.logging.Logger;
 
 /**
  * Where the program keeps its log and its recordings: in the player's own directory, {@code
- * ~/.fysix2}, beside the settings (docs/adr/0136). The log is {@code logs/fysix2.0.log}, the
- * newest, and the runs before it in {@code fysix2.1.log} and on; recordings go to {@code
- * flygningar}, unless the property {@code fysix.flightDir} names another folder, as {@code
- * ./gradlew run} does.
+ * ~/.fysix}, beside the settings (docs/adr/0136). The log is {@code logs/fysix.0.log}, the newest,
+ * and the runs before it in {@code fysix.1.log} and on; recordings go to {@code flygningar}, unless
+ * the property {@code fysix.flightDir} names another folder, as {@code ./gradlew run} does.
  */
 final class ProgramFiles {
 
@@ -32,10 +31,10 @@ final class ProgramFiles {
   static final String LOG_FOLDER = "logs";
 
   /** The log's files: {@code %g} is 0 for the newest. */
-  static final String LOG_PATTERN = "fysix2.%g.log";
+  static final String LOG_PATTERN = "fysix.%g.log";
 
   /** The newest log's file. */
-  static final String NEWEST_LOG = "fysix2.0.log";
+  static final String NEWEST_LOG = "fysix.0.log";
 
   /** How large a log file grows before the next is begun. */
   static final int LOG_BYTES = 1_000_000;

@@ -43,7 +43,7 @@ class CreditsTest {
       String all = String.join(" ", credits.lines());
       for (String named :
           List.of(
-              "Fysix 2",
+              "Fysix:",
               "Audiowide",
               "Titillium Web",
               "SIL Open Font License 1.1",
@@ -54,7 +54,7 @@ class CreditsTest {
               "The FreeType Project",
               // The game's copyright, and every third-party part the package carries, as its
               // licence folder lists them (docs/adr/0136).
-              "© 2026 Fysix 2",
+              "© 2026 Fysix.",
               "licenses",
               "gdx-freetype",
               "gdx-controllers",

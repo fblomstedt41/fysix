@@ -1,8 +1,8 @@
-# Fysix 2
+# Fysix
 
 *[Svenska](README.sv.md)*
 
-A 2D game where you fly a ship by rotation and thrust among planets, moons and walls, and where gravity is the main mechanic: it pulls, slings, shields and gets in the way. Up to four players at one computer, against each other or against bots. Written in Java 21 with libGDX. The successor to Fysix from 2007–2010.
+A 2D game where you fly a ship by rotation and thrust among planets, moons and walls, and where gravity is the main mechanic: it pulls, slings, shields and gets in the way. Up to four players at one computer, against each other or against bots. Written in Java 21 with libGDX. Rebuilt from scratch after the original Fysix of 2007–2010: this is the first complete version.
 
 **Status:** release 1.0.0 is a release candidate. It is waiting for the customer's play session and sign-off at the release gate, `docs/release/1.0/grindrapport.md`. After that, the tag `v1.0.0` is set.
 
@@ -38,7 +38,7 @@ What has been shown, and how, is listed further down. How the game feels and sou
 
 ## Download and play
 
-Release 1.0 is a package for **macOS on Apple silicon** (M1 or later), `Fysix2-1.0.0-macos-arm64.zip`. It holds the game with its own Java, a handbook in Swedish and English, the licences and the release notes. Unzip it and double-click `Fysix2.app`.
+Release 1.0 is a package for **macOS on Apple silicon** (M1 or later), `Fysix-1.0.0-macos-arm64.zip`. It holds the game with its own Java, a handbook in Swedish and English, the licences and the release notes. Unzip it and double-click `Fysix.app`.
 
 The package is signed ad hoc but not notarised, so macOS stops it the first time. To open it, choose **System Settings → Privacy & Security → Open Anyway**.
 
@@ -47,7 +47,7 @@ The package is signed ad hoc but not notarised, so macOS stops it the first time
 
 Not in 1.0, by the customer's decision of 2026-12-21: network play (wave W10) and versions for Windows and Linux. No gamepad has been tried with real hardware.
 
-The game's code and content: © 2026 Fysix 2, all rights reserved (`LICENSE`). The third-party parts have their own licences, in `desktop/licenses/`.
+The game's code and content: © 2026 Fysix, all rights reserved (`LICENSE`). The third-party parts have their own licences, in `desktop/licenses/`.
 
 ## Build and run
 
@@ -62,15 +62,15 @@ You need a Java installation that Gradle can start with (tried with Java 24). Ja
                          The flight lab is on the main menu: arrows fly, Z/X zoom, H flight aid,
                          1 an object, 2 an explosion, Tab the tuning panel, R restarts,
                          F full screen, Esc back to the menu. Every flight is recorded in
-                         flygningar/ (from the package in ~/.fysix2/flygningar/, with the log
-                         in ~/.fysix2/logs/)
+                         flygningar/ (from the package in ~/.fysix/flygningar/, with the log
+                         in ~/.fysix/logs/)
 ./gradlew labb           run the physics lab; report and charts in build/labb/
 ./gradlew :desktop:appImage      build the game with its own Java for this system in
-                         desktop/build/package/image (on macOS Fysix2.app); unsigned
+                         desktop/build/package/image (on macOS Fysix.app); unsigned
 ./gradlew :desktop:packageCheck  start the package and check that the main menu is reached
                          within 5 s with no logged errors; report in
                          build/package-check/report.md (needs an awake screen)
-./gradlew :desktop:releaseZip    make the release: desktop/build/release/Fysix2-1.0.0-macos-arm64.zip
+./gradlew :desktop:releaseZip    make the release: desktop/build/release/Fysix-1.0.0-macos-arm64.zip
                          with the package, the handbook, the licences and the release notes,
                          and its SHA-256 beside it; unzips it and starts the game from it
                          (needs an awake screen)
@@ -119,7 +119,7 @@ Only what a test run or a person has shown is listed here. The evidence is in `d
 | Matches | 1,000 bot duels and 1,760 team matches with no invalid number, no ship stuck in a wall, and every match ending by its time limit | `./gradlew soak` |
 | Missions | Each of the thirteen missions is won with three stars by a scripted pilot; a chaos run finds no mission that locks up. Whether a person can win them, and whether Training teaches, is not tested | The tests in `client-core`; `./gradlew :client-core:slowTest` |
 | Screens | Every screen fits at 1280 × 720 and 1024 × 640, in Swedish and English, at 100, 150 and 200 % text. With four players in one shared view at 1024 × 640 and 200 % text, the goal box covers a panel | The tests in `client-core`; image tests in `client-gdx`, against references approved by `bildgranskare` |
-| Package | `Fysix2.app` starts from an empty folder and reaches the main menu with no logged errors, within 5 s on the builder's Mac (2.95 s on 2026-12-19; 4.32 s at the release candidate). The start check of the release zip took 5.62 s at the release candidate while the machine was heavily loaded; it is to be run again on a quiet machine | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
+| Package | `Fysix.app` starts from an empty folder and reaches the main menu with no logged errors, within 5 s on the builder's Mac (2.95 s on 2026-12-19; 4.32 s at the release candidate). The start check of the release zip took 5.62 s at the release candidate while the machine was heavily loaded; it is to be run again on a quiet machine | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
 | Frame time | On the stress level at 1920 × 1080: 0.04 % of frames over 16.7 ms (limit 1 %), measured on the builder's M1 on 2026-12-19. One measurement, not a test. At the release candidate, with the machine heavily loaded by other programs, it went over the limit (2.30 % and 5.26 %); it is to be measured again on a quiet machine | `./gradlew :desktop:frameTime` |
 
 Not shown by anyone yet:

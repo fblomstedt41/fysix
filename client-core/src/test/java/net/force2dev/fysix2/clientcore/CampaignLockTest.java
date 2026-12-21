@@ -270,7 +270,7 @@ class CampaignLockTest {
     }
     CampaignKit.difficulty(game, true);
     game.press("Escape");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
   }
 
   @Test

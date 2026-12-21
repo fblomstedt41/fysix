@@ -46,7 +46,7 @@ class StartTimeTest {
                 replay -> {},
                 new MemoryHome()));
     double opened = (System.nanoTime() - start) / 1e9;
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertTrue(opened < 5, "the main menu after " + opened + " s");
     GameData data = GameData.read(StartTimeTest::asset);
     SettingsDef settings = data.shippedSettings;

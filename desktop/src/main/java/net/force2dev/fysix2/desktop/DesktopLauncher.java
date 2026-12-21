@@ -45,13 +45,13 @@ public final class DesktopLauncher {
    *     ({@link StartCheck})
    */
   public static void main(String[] args) {
-    Lwjgl3ApplicationConfiguration config = configuration("Fysix 2");
+    Lwjgl3ApplicationConfiguration config = configuration("Fysix");
     // The log in the player's directory, from the first line (docs/adr/0136).
     Path home = HomeDirectory.userRoot();
     ProgramFiles.startLog(home);
     LOG.log(
         Level.INFO,
-        "Fysix 2 "
+        "Fysix "
             + Version.current()
             + " startar, Java "
             + System.getProperty("java.runtime.version")

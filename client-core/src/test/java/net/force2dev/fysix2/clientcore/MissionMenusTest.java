@@ -416,7 +416,7 @@ class MissionMenusTest {
     assertEquals(2, game.recordings.size(), "each try is recorded");
     game.select("Till menyn");
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
   }
 
   @Test

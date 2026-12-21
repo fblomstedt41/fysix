@@ -1,8 +1,8 @@
-# Fysix 2
+# Fysix
 
 *[English](README.md)*
 
-Ett 2D-spel där man flyger ett skepp med rotation och dragkraft bland planeter, månar och väggar, och där gravitationen är huvudmekaniken: den drar, slungar, skyddar och står i vägen. Upp till fyra spelare vid samma dator, mot varandra eller mot botar. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
+Ett 2D-spel där man flyger ett skepp med rotation och dragkraft bland planeter, månar och väggar, och där gravitationen är huvudmekaniken: den drar, slungar, skyddar och står i vägen. Upp till fyra spelare vid samma dator, mot varandra eller mot botar. Skrivet i Java 21 med libGDX. Byggt på nytt efter det ursprungliga Fysix från 2007–2010: det här är den första kompletta versionen.
 
 **Läge:** release 1.0.0 är en releasekandidat. Den väntar på beställarens spelpass och underskrift i releasegrinden, `docs/release/1.0/grindrapport.md`. Därefter sätts taggen `v1.0.0`.
 
@@ -37,11 +37,11 @@ Vad som är visat och hur står längre ned. Hur spelet känns, låter och om de
 
 ## Ladda ner och spela
 
-Release 1.0 är ett paket för **macOS på Apple silicon** (M1 eller senare), `Fysix2-1.0.0-macos-arm64.zip`, med spelet och dess egen Java, en handbok på svenska och engelska, licenserna och versionsanteckningarna. Packa upp den och dubbelklicka på `Fysix2.app`. Paketet är signerat ad hoc men inte notariserat, så macOS stoppar det första gången: välj **Systeminställningar → Integritet och säkerhet → Öppna ändå**. Handboken: `docs/handbok/handbok.md` (svenska), `docs/handbok/handbook.md` (engelska). Kända begränsningar: `docs/release/1.0/versionsanteckningar.md`.
+Release 1.0 är ett paket för **macOS på Apple silicon** (M1 eller senare), `Fysix-1.0.0-macos-arm64.zip`, med spelet och dess egen Java, en handbok på svenska och engelska, licenserna och versionsanteckningarna. Packa upp den och dubbelklicka på `Fysix.app`. Paketet är signerat ad hoc men inte notariserat, så macOS stoppar det första gången: välj **Systeminställningar → Integritet och säkerhet → Öppna ändå**. Handboken: `docs/handbok/handbok.md` (svenska), `docs/handbok/handbook.md` (engelska). Kända begränsningar: `docs/release/1.0/versionsanteckningar.md`.
 
 Inte i 1.0, på beställarens beslut 2026-12-21: spel över nätverk (W10) och versioner för Windows och Linux. Ingen handkontroll är prövad med riktig hårdvara.
 
-Spelets kod och innehåll: © 2026 Fysix 2, alla rättigheter förbehållna (`LICENSE`). Tredjepartsdelarna har sina egna licenser, i `desktop/licenses/`.
+Spelets kod och innehåll: © 2026 Fysix, alla rättigheter förbehållna (`LICENSE`). Tredjepartsdelarna har sina egna licenser, i `desktop/licenses/`.
 
 ## Bygga och köra
 
@@ -57,13 +57,13 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
                          Flyglabbet nås från huvudmenyn: pilar, Z/X zoomar, H flyghjälp,
                          1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
                          Esc tillbaka till menyn. Varje flygning sparas i flygningar/
-                         (från paketet i ~/.fysix2/flygningar/, med loggen i ~/.fysix2/logs/)
+                         (från paketet i ~/.fysix/flygningar/, med loggen i ~/.fysix/logs/)
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
 ./gradlew :desktop:appImage      bygg spelet med egen Java för det här systemet i
-                         desktop/build/package/image (på macOS Fysix2.app); osignerat
+                         desktop/build/package/image (på macOS Fysix.app); osignerat
 ./gradlew :desktop:packageCheck  starta paketet och kontrollera att huvudmenyn nås inom 5 s
                          utan loggade fel; rapport i build/package-check/report.md (vaken skärm)
-./gradlew :desktop:releaseZip    gör releasen: desktop/build/release/Fysix2-1.0.0-macos-arm64.zip
+./gradlew :desktop:releaseZip    gör releasen: desktop/build/release/Fysix-1.0.0-macos-arm64.zip
                          med paketet, handboken, licenserna och versionsanteckningarna, och
                          dess SHA-256 bredvid; packar upp den och startar spelet ur den (vaken skärm)
 ./gradlew :desktop:frameTime     mät bildtiden i stressbanan (FX_R19.01) i 1920 × 1080 en minut;
@@ -131,7 +131,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W8 | Skeppsklasserna Scout, Fighter, Bomber och Defender, minst 25 % isär i acceleration eller vridfart; vapnen spridare, raket, målsökande robot och laser; förmågorna hopp och sköldpuls. Varje par av klasser vinner 35–65 % av sina dueller med spelets neutrala bot; för varje namngiven bot gäller det inte | Testerna i `sim` och `ai`; `./gradlew :ai:slowTest`; `./gradlew labb` |
 | W8 | Moderskeppet med delar som slås ut var för sig, torn och hangar; uppdrag för två till fyra spelare; atmosfär runt en kropp | Testerna i `sim`, `format` och `client-core`; bildtesterna i `client-gdx` |
 | W8 | Ranglista, turnering och botarnas personligheter; en handkontroll når varje handling en spelare på tangentbordet har. Handkontroller är inte prövade med riktig hårdvara | Testerna i `format`, `ai` och `client-core` |
-| W9 | Spelet som paket med egen Java för macOS: `Fysix2.app`, cirka 65 MB, varav Java 51 MB, och som zip cirka 47 MB (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19; `docs/adr/0102`). Paketet startar från en tom katalog och når huvudmenyn utan loggade fel, senast 2,95 s efter starten på `76fffde8` (FX_R19.04: högst 5 s); första starten efter ett nytt bygge och en hårt belastad dator kan ge mer. Med release 1.0 har paketet en egen ikon, versionen 1.0.0, tredjepartslicenserna och en logg och inspelningar i `~/.fysix2` (`docs/adr/0136`). Signerat ad hoc, inte notariserat. Bara byggt och startat på byggarens Mac; att det går på en annan dator är releasegrindens kontroll, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
+| W9 | Spelet som paket med egen Java för macOS: `Fysix.app`, cirka 65 MB, varav Java 51 MB, och som zip cirka 47 MB (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19; `docs/adr/0102`). Paketet startar från en tom katalog och når huvudmenyn utan loggade fel, senast 2,95 s efter starten på `76fffde8` (FX_R19.04: högst 5 s); första starten efter ett nytt bygge och en hårt belastad dator kan ge mer. Med release 1.0 har paketet en egen ikon, versionen 1.0.0, tredjepartslicenserna och en logg och inspelningar i `~/.fysix` (`docs/adr/0136`). Signerat ad hoc, inte notariserat. Bara byggt och startat på byggarens Mac; att det går på en annan dator är releasegrindens kontroll, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
 | W9 | Bildtiden i stressbanan i 1920 × 1080: inom gränsen, 0,04 % av bildrutorna över 16,7 ms (högst 1 %), 4 av 10 174 bildrutor på en minut, 169,5 bilder per sekund utan bildsynk; mätt på byggarens M1 2026-12-19 på `76fffde8`, med W9:s glöd, ljus, stjärnstoft och nät, en körning med editorn öppen (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19). En mätning, inte ett test | `./gradlew :desktop:frameTime`; `docs/adr/0102` |
 | W9 | En världsvåg som ett uppdrag utlöser och som når hela banan; en tryckvågs knuff dämpas bakom väggar och kroppar; lösa föremål roterar och får vridning av krockar. Uppdraget Flykten sist i Stjärnvägens vajergren: stjärnan exploderar efter 6,5 sekunder och vågen jagar skeppet ut; vunnet av en skriptad pilot med tre stjärnor, och vägen runt utanför stjärnans drag, att vänta och att rida på vågen är prövade och förlorar. Hur vågen ser ut och om Flykten är rättvis och begriplig för en människa är inte prövat | Testerna i `sim` och `client-core`; `docs/adr/0104` |
 | W9 | Det nya utseendet efter beställarens val 2026-12-20 (typsnitt 5 och skiss B, cockpit, `docs/adr/0123`): Audiowide i rubriker, menyrader och visningen, Titillium Web i längre text; menyer i paneler med den valda raden tydligt upplyst (`0125`); visningen med runda mätare för skrov, sköld, energi och bränsle (`0126`), sedan en smal panel med livet som små skepp, en list med ikoner under den och målet en gång i en ruta överst i mitten (`0130`); radarn som rund skärm med svep och kartvyn med ram och teckenförklaring (`0127`); resultat, turnering och ranglista i riktiga kolumner (`0128`); en bild av banan eller skeppet bredvid uppställningen (`0129`). Fit-testet går igenom skärmarna i 1280 × 720 och 1024 × 640 på svenska och engelska vid 100, 150 och 200 % text och finner inget som inte får plats. Med fyra spelare i en gemensam vy i 1024 × 640 vid 200 % text ligger målrutan över en panel (`0130`). Om det är snyggt och lättläst har ingen människa avgjort | Testerna i `client-core`; bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` (`docs/waves/W9/bilder-runda-3.md` till `-8.md`) |

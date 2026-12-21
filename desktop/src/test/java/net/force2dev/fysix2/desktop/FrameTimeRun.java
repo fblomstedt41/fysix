@@ -76,7 +76,7 @@ public final class FrameTimeRun extends ApplicationAdapter {
     FrameTimeRun run =
         new FrameTimeRun(
             Double.parseDouble(args[0]), Double.parseDouble(args[1]), Path.of(args[2]));
-    Lwjgl3ApplicationConfiguration config = DesktopLauncher.configuration("Fysix 2 frame time");
+    Lwjgl3ApplicationConfiguration config = DesktopLauncher.configuration("Fysix frame time");
     // Every frame as fast as it can be made: no vertical sync and no cap.
     config.useVsync(false);
     config.setForegroundFPS(0);

@@ -202,7 +202,7 @@ class EditorSessionTest {
     editor.key("Escape", false, false);
     game.session.frame(1.0 / 60);
     assertNull(game.session.editor());
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     // A new visit starts on a new level.
     game.select("Editor");
     game.press("Enter");

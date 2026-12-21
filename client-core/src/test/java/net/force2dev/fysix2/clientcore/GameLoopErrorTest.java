@@ -68,7 +68,7 @@ class GameLoopErrorTest {
     select(session, "Avbryt matchen");
     press(session, "Enter");
     assertFalse(session.matchVisible(), "the duel is let go");
-    assertEquals("Fysix 2", session.menu().title(), "at the main menu");
+    assertEquals("Fysix", session.menu().title(), "at the main menu");
     assertEquals(
         List.of("Fel: disken är full"), session.menu().lines(), "which says what happened");
     assertEquals(1, log.count("ERROR ett fel i spelslingan"), log.lines.toString());
@@ -115,7 +115,7 @@ class GameLoopErrorTest {
                 new MemoryHome()));
     press(session, "Enter");
     playAndLeave(session);
-    assertEquals("Fysix 2", session.menu().title(), "at the main menu");
+    assertEquals("Fysix", session.menu().title(), "at the main menu");
     assertEquals(
         List.of("Fel: java.lang.IllegalStateException"),
         session.menu().lines(),
@@ -161,7 +161,7 @@ class GameLoopErrorTest {
     session.menuDrawing(W, H);
     session.frame(GameSessionTest.FRAME);
     assertTrue(session.demoPanes(W, H).isEmpty(), "no panes, and the program goes on");
-    assertEquals("Fysix 2", session.menu().title(), "at the main menu");
+    assertEquals("Fysix", session.menu().title(), "at the main menu");
     assertEquals(
         List.of("Fel: no text 'hud.hullShield' in text/sv.json"),
         session.menu().lines(),

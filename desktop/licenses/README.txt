@@ -1,11 +1,11 @@
-Fysix 2 - third-party software
+Fysix - third-party software
 ==============================
 
-Fysix 2 is Copyright (c) 2026 Fysix 2. All rights reserved.
+Fysix is Copyright (c) 2026 Fysix. All rights reserved.
 
 The game is built with the free software below. Each part is used under its
 own licence, whose text is in this folder. Nothing listed here is changed by
-Fysix 2; each is shipped as its makers publish it.
+Fysix; each is shipped as its makers publish it.
 
 Component                  Version   Licence                     File
 -------------------------  --------  --------------------------  ---------------------------------

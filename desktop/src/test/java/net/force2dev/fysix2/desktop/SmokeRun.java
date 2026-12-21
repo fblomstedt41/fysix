@@ -76,7 +76,7 @@ public final class SmokeRun extends ApplicationAdapter {
   public static void main(String[] args) {
     double seconds = Double.parseDouble(args[0]);
     Path report = Path.of(args[1]);
-    Lwjgl3ApplicationConfiguration config = DesktopLauncher.configuration("Fysix 2 röktest");
+    Lwjgl3ApplicationConfiguration config = DesktopLauncher.configuration("Fysix röktest");
     SmokeRun run = new SmokeRun(seconds, report);
     Logger root = Logger.getLogger("");
     root.addHandler(

@@ -189,7 +189,7 @@ class GameSessionTest {
   void theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd() {
     Game game = new Game();
     MenuScreen main = game.menu();
-    assertEquals("Fysix 2", main.title());
+    assertEquals("Fysix", main.title());
     assertEquals(
         List.of(
             "Spela",
@@ -214,7 +214,7 @@ class GameSessionTest {
     ResultsTableTest.assertColumns(results, "Bruno (bot)");
     assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertFalse(game.session.matchVisible());
     game.select("Avsluta");
     assertFalse(game.session.quitRequested());
@@ -257,7 +257,7 @@ class GameSessionTest {
     game.press("Escape");
     game.select("Avbryt matchen");
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertFalse(game.session.matchVisible());
     assertEquals(1, game.recordings.size(), "a duel left before its end is recorded too");
   }
@@ -312,7 +312,7 @@ class GameSessionTest {
     game.press("Escape");
     assertEquals("Inställningar", game.menu().title());
     game.press("Escape");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertEquals(1, game.saved.size());
     assertEquals(0.7, game.saved.get(0).volumeAll(), 1e-9);
     assertEquals("Space", game.saved.get(0).players().get(0).keys().get("FIRE"));
@@ -1168,7 +1168,7 @@ class GameSessionTest {
     home.files.put("banor/c-anteckning.txt", new byte[] {1});
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    assertEquals("Fysix", game.menu().title(), "the game opens");
     // One notice, wrapped whole to the window (docs/adr/0103, addendum 2026-12-11).
     String notice = String.join(" ", game.menu().lines());
     assertTrue(
@@ -1202,7 +1202,7 @@ class GameSessionTest {
     }
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    assertEquals("Fysix", game.menu().title(), "the game opens");
     List<String> lines = game.menu().lines();
     assertEquals(2, lines.size(), lines.toString());
     assertTrue(lines.get(0).contains("banor/bred-1e9.json"), lines.toString());
@@ -1226,7 +1226,7 @@ class GameSessionTest {
     home.files.put("banor/b-hel.json", ownLevel("Hel"));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    assertEquals("Fysix", game.menu().title(), "the game opens");
     List<String> lines = game.menu().lines();
     assertEquals(1, lines.size(), lines.toString());
     assertTrue(
@@ -1269,7 +1269,7 @@ class GameSessionTest {
     home.files.put("rekord.json", "[]".getBytes(java.nio.charset.StandardCharsets.UTF_8));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals("Fysix", game.menu().title(), "the game starts");
     assertEquals(
         List.of(
             "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
@@ -1310,7 +1310,7 @@ class GameSessionTest {
             .getBytes(java.nio.charset.StandardCharsets.UTF_8));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals("Fysix", game.menu().title(), "the game starts");
     assertEquals(
         List.of(
             "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
@@ -1333,7 +1333,7 @@ class GameSessionTest {
     }
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals("Fysix", game.menu().title(), "the game starts");
     assertEquals(
         List.of(
             "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
@@ -1354,7 +1354,7 @@ class GameSessionTest {
     home.files.put("rekord.json", "inte json".getBytes(java.nio.charset.StandardCharsets.UTF_8));
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), InputMapperTest.shipped(), log, home);
-    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals("Fysix", game.menu().title(), "the game starts");
     assertEquals(
         List.of("Rekorden gick inte att läsa och är sparade som rekord.json.trasig."),
         game.menu().lines());
@@ -1421,7 +1421,7 @@ class GameSessionTest {
       game.session.frame(FRAME);
     }
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title(), "and take keys after a moment");
+    assertEquals("Fysix", game.menu().title(), "and take keys after a moment");
   }
 
   @Test
@@ -1570,7 +1570,7 @@ class GameSessionTest {
         InputMapperTest.with(s, 0, new SettingsDef.PlayerControlsDef("keyboard", "turn", keys));
     AudioTest.Log log = new AudioTest.Log();
     Game game = new Game(java.util.Map.of(), odd, log);
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertTrue(log.lines.stream().anyMatch(line -> line.contains("JUMP")), log.lines.toString());
     assertEquals(
         ".", game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.FIRE));
@@ -1604,11 +1604,11 @@ class GameSessionTest {
     game.press("Enter");
     assertEquals("Duell", game.menu().title());
     game.press("Escape");
-    assertEquals("Fysix 2", game.menu().title(), "from the setup");
+    assertEquals("Fysix", game.menu().title(), "from the setup");
     game.select("Inställningar");
     game.press("Enter");
     game.press("Escape");
-    assertEquals("Fysix 2", game.menu().title(), "from the settings");
+    assertEquals("Fysix", game.menu().title(), "from the settings");
     game.select("Inställningar");
     game.press("Enter");
     game.select("Tangenttestare");
@@ -1634,7 +1634,7 @@ class GameSessionTest {
     assertEquals("Bruno (bot) vann", game.menu().title(), "Escape leaves the results standing");
     assertTrue(game.session.matchVisible(), "over the match that ended");
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title(), "their choice leads on");
+    assertEquals("Fysix", game.menu().title(), "their choice leads on");
   }
 
   @Test

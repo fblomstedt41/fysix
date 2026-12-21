@@ -117,7 +117,7 @@ tasks.register<JavaExec>("smoke") {
 
 // The game as a program with its own Java (FX_R19.08, docs/adr/0102): jpackage, from the JDK the
 // build compiles with, makes a program for the system the build runs on (an .app on macOS, a
-// folder with Fysix2.exe on Windows, one with bin/Fysix2 on Linux), with a runtime of only the Java
+// folder with Fysix.exe on Windows, one with bin/Fysix on Linux), with a runtime of only the Java
 // modules the game uses. The game's files travel in its jar. Not signed.
 val os: OperatingSystem = OperatingSystem.current()
 val jdkHome =
@@ -125,7 +125,7 @@ val jdkHome =
         .launcherFor { languageVersion = JavaLanguageVersion.of(21) }
         .map { it.metadata.installationPath.asFile }
 val packageDir = layout.buildDirectory.dir("package")
-val appName = "Fysix2"
+val appName = "Fysix"
 
 // The Java modules the game and its libraries use, as jdeps finds them in the program's jars
 // (`jdeps --print-module-deps`), and java.logging, which carries the game's log (docs/adr/0102).
@@ -538,9 +538,9 @@ val appImage by
               "--java-options",
               "-XstartOnFirstThread",
               "--mac-package-identifier",
-              "net.force2dev.fysix2",
+              "net.force2dev.fysix",
               "--mac-package-name",
-              "Fysix 2",
+              "Fysix",
               "--icon",
               icon.get().asFile.path)
         }
@@ -596,8 +596,8 @@ fun startPackage(launcher: File, dir: File) {
           "The packaged game wrote errors past its log ($output):\n" + unlogged.joinToString("\n"))
     }
     // The game's log, in the player's own directory (docs/adr/0136).
-    val log = home.resolve(".fysix2/logs/fysix2.0.log")
-    if (!log.isFile || !log.readText().contains("Fysix 2 $releaseVersion+")) {
+    val log = home.resolve(".fysix/logs/fysix.0.log")
+    if (!log.isFile || !log.readText().contains("Fysix $releaseVersion+")) {
       throw GradleException("The packaged game wrote no log naming its version in $log")
     }
     logger.lifecycle("The game's log: $log")
@@ -763,7 +763,7 @@ fun markdownPage(markdown: String): String {
           .replace(Regex("\\[([^]]+)]\\(([^)]+)\\)"), "<a href=\"$2\">$1</a>")
   fun cells(row: String) = row.trim().removePrefix("|").removeSuffix("|").split("|").map { it.trim() }
   val body = StringBuilder()
-  var title = "Fysix 2"
+  var title = "Fysix"
   val lines = markdown.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "").lines()
   var i = 0
   while (i < lines.size) {

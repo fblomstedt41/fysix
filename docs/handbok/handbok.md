@@ -1,6 +1,6 @@
-# Fysix 2 – handbok
+# Fysix – handbok
 
-Fysix 2 är ett rymdspel där du flyger ett skepp med rotation och dragkraft under tröghet, i en värld av planeter, månar och väggar. Gravitationen är både hinder och verktyg. Upp till fyra spelar vid samma dator, mot varandra, tillsammans eller mot datorn.
+Fysix är ett rymdspel där du flyger ett skepp med rotation och dragkraft under tröghet, i en värld av planeter, månar och väggar. Gravitationen är både hinder och verktyg. Upp till fyra spelar vid samma dator, mot varandra, tillsammans eller mot datorn.
 
 ## Innan du börjar
 
@@ -10,14 +10,14 @@ Fysix 2 är ett rymdspel där du flyger ett skepp med rotation och dragkraft und
 
 ## Starta spelet första gången
 
-1. Packa upp zip-filen (dubbelklicka på den). Flytta gärna `Fysix2.app` till mappen Program.
-2. Dubbelklicka på `Fysix2.app`.
+1. Packa upp zip-filen (dubbelklicka på den). Flytta gärna `Fysix.app` till mappen Program.
+2. Dubbelklicka på `Fysix.app`.
 
 Spelet är inte signerat med ett utvecklarcertifikat från Apple och inte granskat (notariserat) av Apple. Första gången säger macOS därför att den inte kan kontrollera att appen är fri från skadlig kod, och öppnar den inte. Så öppnar du den ändå, en gång:
 
-1. Försök öppna `Fysix2.app` och klicka **Klar** (eller **OK**) i rutan som kommer upp.
+1. Försök öppna `Fysix.app` och klicka **Klar** (eller **OK**) i rutan som kommer upp.
 2. Öppna **Systeminställningar → Integritet och säkerhet**.
-3. Längst ned står att "Fysix2" blockerades. Klicka **Öppna ändå** och bekräfta med ditt lösenord eller Touch ID.
+3. Längst ned står att "Fysix" blockerades. Klicka **Öppna ändå** och bekräfta med ditt lösenord eller Touch ID.
 
 På macOS 14 och äldre går det också att högerklicka (eller Ctrl-klicka) på appen, välja **Öppna** och sedan **Öppna** i rutan. Efter första gången startar spelet som vanligt.
 
@@ -81,17 +81,17 @@ Under **Inställningar** finns **Ljud** (volymer), **Bild** (fönstrets storlek,
 
 ## Var dina filer ligger
 
-Spelet sparar allt ditt i mappen `.fysix2` i din hemkatalog (`~/.fysix2`): inställningar, profiler, bästa tider, framsteg, ranglista, egna banor, uppdrag, kampanjer, skepp och byggblock. Där finns också:
+Spelet sparar allt ditt i mappen `.fysix` i din hemkatalog (`~/.fysix`): inställningar, profiler, bästa tider, framsteg, ranglista, egna banor, uppdrag, kampanjer, skepp och byggblock. Där finns också:
 
 - `flygningar/`: en inspelning av varje match och flygning i flyglabbet;
-- `logs/`: spelets logg, `fysix2.0.log` för den senaste starten och de närmast föregående i `fysix2.1.log` och framåt.
+- `logs/`: spelets logg, `fysix.0.log` för den senaste starten och de närmast föregående i `fysix.1.log` och framåt.
 
 En fil som inte går att läsa flyttas undan med ändelsen `.trasig`, och spelet säger det i huvudmenyn.
 
-Mappen syns inte i Finder som förval. Välj **Gå → Gå till mapp…** (Skift-Cmd-G) och skriv `~/.fysix2`.
+Mappen syns inte i Finder som förval. Välj **Gå → Gå till mapp…** (Skift-Cmd-G) och skriv `~/.fysix`.
 
-**Börja om från början:** avsluta spelet och flytta mappen `~/.fysix2` till papperskorgen. Nästa gång spelet startar är allt som första gången. Att ta bort `Fysix2.app` tar inte bort dina filer.
+**Börja om från början:** avsluta spelet och flytta mappen `~/.fysix` till papperskorgen. Nästa gång spelet startar är allt som första gången. Att ta bort `Fysix.app` tar inte bort dina filer.
 
 ## Om något går fel
 
-Starta spelet igen. Om fönstret aldrig öppnas: är skärmen i viloläge? Väck den och försök igen. Loggen i `~/.fysix2/logs/` säger vad som hände.
+Starta spelet igen. Om fönstret aldrig öppnas: är skärmen i viloläge? Väck den och försök igen. Loggen i `~/.fysix/logs/` säger vad som hände.

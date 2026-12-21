@@ -177,7 +177,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 
 ## Third-party software in the package
 
-What `Fysix2.app` actually carries, found by building it (`./gradlew :desktop:appImage`, 2026-12-21, at `693c59f2` with release stream D's changes) and listing its jars, its native libraries and the strings in them; and the licence each ships under (`docs/adr/0136`). Every licence text is in `desktop/licenses/`, which the package carries as `Contents/licenses/` and the release zip as `Licenses/`, with an index, `README.txt`. `packageCheck` fails when one is missing. The credits (`credits.libraries`, `credits.freetype`, `credits.copyright`) name each part. This settles question 12.8 of W9's playtest (`docs/waves/W9/spelprov.md`) by fact: the review's assumed list was right, and incomplete.
+What `Fysix.app` actually carries, found by building it (`./gradlew :desktop:appImage`, 2026-12-21, at `693c59f2` with release stream D's changes) and listing its jars, its native libraries and the strings in them; and the licence each ships under (`docs/adr/0136`). Every licence text is in `desktop/licenses/`, which the package carries as `Contents/licenses/` and the release zip as `Licenses/`, with an index, `README.txt`. `packageCheck` fails when one is missing. The credits (`credits.libraries`, `credits.freetype`, `credits.copyright`) name each part. This settles question 12.8 of W9's playtest (`docs/waves/W9/spelprov.md`) by fact: the review's assumed list was right, and incomplete.
 
 | Part | What in the package | Licence | Text |
 |---|---|---|---|

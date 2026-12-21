@@ -89,7 +89,7 @@
   },
   "deadlyWalls": false,
   "description": "Två planeter står snett emot varandra mellan lagens baser. Gravitationen är en slunga: på den raka vägen mellan baserna drar de bara svagt, men den som bär flaggan eller drar bollen kan ta fart runt en av dem; bollen ligger i mitten där dragen tar ut varandra och faller mot den planet den knuffas mot.",
-  "builder": "Fysix 2",
+  "builder": "Fysix",
   "edge": "wall",
   "drag": 0,
   "fuel": "plenty",

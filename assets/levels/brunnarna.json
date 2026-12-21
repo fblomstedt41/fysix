@@ -115,7 +115,7 @@
   },
   "deadlyWalls": false,
   "description": "En grotta där allt faller nedåt, med två tak som hänger mitt i den och lagens baser vid väggarna, under halva höjden. Gravitationen är ett hinder: flaggan och kristallerna gör bäraren tung på vägen upp, och det som tappas faller till botten; bollen ligger på botten mellan taken och ska lyftas upp till motståndarens bas.",
-  "builder": "Fysix 2",
+  "builder": "Fysix",
   "edge": "wall",
   "drag": 0,
   "fuel": "plenty",

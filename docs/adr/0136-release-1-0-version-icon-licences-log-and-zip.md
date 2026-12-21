@@ -1,6 +1,6 @@
 # 0136 Release 1.0: one version, the icon, the licences, the log and the zip
 
-**Status:** in force. 2026-12-21. Release 1.0, stream D. Changes the contract of one method in `clientcore.api`, `HomeFiles.setAside` (its return value when the move fails; the signature is unchanged); no file format changes. Adds the tasks `:desktop:appIcon` and `:desktop:releaseZip`, and checks to `:desktop:packageCheck`. Written in English at the customer's request.
+**Status:** in force. 2026-12-21. Release 1.0, stream D. Changes the contract of one method in `clientcore.api`, `HomeFiles.setAside` (its return value when the move fails; the signature is unchanged); no file format changes. Adds the tasks `:desktop:appIcon` and `:desktop:releaseZip`, and checks to `:desktop:packageCheck`. Written in English at the customer's request. The names of the program, the zip, the player's folder and the log are replaced by `0138` (`Fysix.app`, `Fysix-1.0.0-macos-arm64.zip`, `~/.fysix`, `fysix.0.log`).
 
 ## Context
 

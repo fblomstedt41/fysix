@@ -1,6 +1,6 @@
-# Fysix 2 – handbook
+# Fysix – handbook
 
-Fysix 2 is a space game where you fly a ship by rotation and thrust under inertia, in a world of planets, moons and walls. Gravity is both obstacle and tool. Up to four play at the same computer, against each other, together or against the computer.
+Fysix is a space game where you fly a ship by rotation and thrust under inertia, in a world of planets, moons and walls. Gravity is both obstacle and tool. Up to four play at the same computer, against each other, together or against the computer.
 
 ## Before you start
 
@@ -10,14 +10,14 @@ Fysix 2 is a space game where you fly a ship by rotation and thrust under inerti
 
 ## Starting the game the first time
 
-1. Unpack the zip file (double-click it). You may move `Fysix2.app` to your Applications folder.
-2. Double-click `Fysix2.app`.
+1. Unpack the zip file (double-click it). You may move `Fysix.app` to your Applications folder.
+2. Double-click `Fysix.app`.
 
 The game is not signed with a developer certificate from Apple and not checked (notarised) by Apple. The first time, macOS therefore says it cannot verify that the app is free of malware, and does not open it. To open it anyway, once:
 
-1. Try to open `Fysix2.app` and click **Done** (or **OK**) in the box that appears.
+1. Try to open `Fysix.app` and click **Done** (or **OK**) in the box that appears.
 2. Open **System Settings → Privacy & Security**.
-3. Near the bottom it says that "Fysix2" was blocked. Click **Open Anyway** and confirm with your password or Touch ID.
+3. Near the bottom it says that "Fysix" was blocked. Click **Open Anyway** and confirm with your password or Touch ID.
 
 On macOS 14 and earlier you can also right-click (or Control-click) the app, choose **Open**, then **Open** in the box. After the first time the game starts as usual.
 
@@ -81,17 +81,17 @@ Under **Settings** are **Sound** (volumes), **Picture** (window size, full scree
 
 ## Where your files are
 
-The game keeps everything of yours in the folder `.fysix2` in your home folder (`~/.fysix2`): settings, profiles, best times, progress, ranking, your own levels, missions, campaigns, ships and building blocks. It also holds:
+The game keeps everything of yours in the folder `.fysix` in your home folder (`~/.fysix`): settings, profiles, best times, progress, ranking, your own levels, missions, campaigns, ships and building blocks. It also holds:
 
 - `flygningar/`: a recording of every match and every flight in the flight lab;
-- `logs/`: the game's log, `fysix2.0.log` for the latest start and the ones before in `fysix2.1.log` and on.
+- `logs/`: the game's log, `fysix.0.log` for the latest start and the ones before in `fysix.1.log` and on.
 
 A file that cannot be read is moved aside with the ending `.trasig`, and the game says so in the main menu.
 
-Finder hides the folder by default. Choose **Go → Go to Folder…** (Shift-Cmd-G) and type `~/.fysix2`.
+Finder hides the folder by default. Choose **Go → Go to Folder…** (Shift-Cmd-G) and type `~/.fysix`.
 
-**Starting over:** quit the game and move the folder `~/.fysix2` to the Bin. The next time the game starts, everything is as the first time. Removing `Fysix2.app` does not remove your files.
+**Starting over:** quit the game and move the folder `~/.fysix` to the Bin. The next time the game starts, everything is as the first time. Removing `Fysix.app` does not remove your files.
 
 ## If something goes wrong
 
-Start the game again. If the window never opens: is the display asleep? Wake it and try again. The log in `~/.fysix2/logs/` says what happened.
+Start the game again. If the window never opens: is the display asleep? Wake it and try again. The log in `~/.fysix/logs/` says what happened.

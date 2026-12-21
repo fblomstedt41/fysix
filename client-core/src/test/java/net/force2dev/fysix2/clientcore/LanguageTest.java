@@ -130,7 +130,7 @@ class LanguageTest {
   @Krav("FX_R16.09")
   void theMainMenuTheSetupTheMatchAndTheResultsSpeakEnglish() {
     GameSessionTest.Game game = english();
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
     assertEquals("Editor", game.menu().rows().get(3).label());
     assertEquals("Up/Down: choose  ·  Enter: select", game.menu().help());
     game.press("Enter");

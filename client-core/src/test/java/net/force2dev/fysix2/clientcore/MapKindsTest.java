@@ -97,7 +97,7 @@ class MapKindsTest {
             Map.of(LEVEL, LEVEL_JSON.getBytes(StandardCharsets.UTF_8)),
             InputMapperTest.shipped(),
             System.getLogger("test"));
-    assertEquals("Fysix 2", game.menu().title(), game.menu().lines().toString());
+    assertEquals("Fysix", game.menu().title(), game.menu().lines().toString());
     return game;
   }
 
@@ -120,7 +120,7 @@ class MapKindsTest {
     game.press("Escape");
     game.select("Avbryt matchen");
     game.press("Enter");
-    assertEquals("Fysix 2", game.menu().title());
+    assertEquals("Fysix", game.menu().title());
   }
 
   /** The panes while the keys named are held, for one frame; N is player 1's map and Tab 2's. */
