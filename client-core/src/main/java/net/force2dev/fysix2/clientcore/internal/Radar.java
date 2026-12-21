@@ -18,10 +18,10 @@ import net.force2dev.fysix2.sim.api.ZoneStatus;
 
 /**
  * The radar and the arrows at the edge of a pane (FX_R08.14). The radar is a map of the whole level
- * at the bottom of the pane: its bodies, walls, loose objects and ships, and a frame round the part
- * the pane shows. An arrow at the edge of the picture points toward the nearest enemy of each
- * player the pane is for, when that enemy is outside the picture. Both are interface: drawn after
- * the distortion, in the pane's own pixels (FX_R14.03).
+ * at the bottom of the pane: its bodies, walls, loose objects and ships, the pane's own players'
+ * ships ringed, and a frame round the part the pane shows. An arrow at the edge of the picture
+ * points toward the nearest enemy of each player the pane is for, when that enemy is outside the
+ * picture. Both are interface: drawn after the distortion, in the pane's own pixels (FX_R14.03).
  */
 final class Radar {
 
@@ -45,6 +45,9 @@ final class Radar {
 
   /** How many lines the sweep and its trail are drawn with. */
   private static final int TRAIL = 12;
+
+  /** The radius of the ring round the own ship's dot on the radar, in reference pixels. */
+  private static final double OWN_RING = 7;
 
   /** How strongly the radar is drawn while a ship is under it. */
   static final float FADED = 0.25f;
@@ -86,6 +89,7 @@ final class Radar {
         players,
         scale,
         out,
+        owners,
         gates,
         nextGates(view, owners, gates),
         goals);
@@ -205,6 +209,7 @@ final class Radar {
       List<Integer> players,
       double scale,
       DrawList out,
+      List<Integer> owners,
       List<GateDef> gates,
       List<GateDef> next,
       List<double[]> goals) {
@@ -366,13 +371,16 @@ final class Radar {
         continue;
       }
       ShipState ship = view.ship(slot);
-      out.add(
-          new DrawList.Dot(
-              (float) (x0 + ship.x() * k),
-              (float) (y0 + ship.y() * k),
-              (float) (4 * scale),
-              colour(players, slot),
-              fade));
+      float x = (float) (x0 + ship.x() * k);
+      float y = (float) (y0 + ship.y() * k);
+      out.add(new DrawList.Dot(x, y, (float) (4 * scale), colour(players, slot), fade));
+      if (owners.contains(slot)) {
+        // The pane's own player's ship is marked by its shape, a ring round its dot, and not by
+        // its colour alone: in a shared pane every person's ship, each in its own colour.
+        out.add(
+            new DrawList.Disc(
+                x, y, (float) (OWN_RING * scale), false, colour(players, slot), fade));
+      }
     }
   }
 

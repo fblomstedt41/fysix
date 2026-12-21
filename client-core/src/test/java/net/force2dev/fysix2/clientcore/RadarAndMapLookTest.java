@@ -121,6 +121,62 @@ class RadarAndMapLookTest {
     }
   }
 
+  /** The ships' marks on the radar: the dots of a ship's size, four reference pixels. */
+  private static List<DrawList.Dot> shipDots(GamePane pane) {
+    float size = 4f * pane.height() / HEIGHT;
+    return of(pane.overlay(), DrawList.Dot.class).stream()
+        .filter(dot -> Math.abs(dot.size() - size) < 1e-3)
+        .toList();
+  }
+
+  /** The ships' marks with a ring round them in their own colour: the own ships. */
+  private static List<DrawList.Dot> ringed(GamePane pane) {
+    List<DrawList.Disc> rings =
+        of(pane.overlay(), DrawList.Disc.class).stream().filter(disc -> !disc.filled()).toList();
+    return shipDots(pane).stream()
+        .filter(
+            dot ->
+                rings.stream()
+                    .anyMatch(
+                        ring ->
+                            ring.colour() == dot.colour()
+                                && Math.hypot(ring.x() - dot.x(), ring.y() - dot.y()) < 0.5
+                                && ring.radius() > dot.size()))
+        .toList();
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void theRadarRingsThePlayersOwnShipAndNotTheComputers() {
+    // One person against the computer, in one pane: only the person's ship is ringed.
+    GamePane pane = duel().session.panes(WIDTH, HEIGHT).get(0);
+    assertEquals(2, shipDots(pane).size(), "both ships on the radar");
+    List<DrawList.Dot> own = ringed(pane);
+    assertEquals(1, own.size(), "one ship marked by a ring");
+    // Player 1 flies the first look's colour, mint; the computer's pilot another.
+    assertEquals(Palette.MINT, own.get(0).colour(), "the person's ship, not the computer's");
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void eachSplitPaneRingsItsOwnPlayersShipAndASharedPaneRingsEveryPersons() {
+    // The twin planets start the players too far apart for one view: each has a pane.
+    GameViewTest.Duel twins = new GameViewTest.Duel("tvillingarna", "modern", 2);
+    twins.frames(10);
+    List<GamePane> panes = twins.panes();
+    assertEquals(2, panes.size());
+    List<DrawList.Dot> first = ringed(panes.get(0));
+    List<DrawList.Dot> second = ringed(panes.get(1));
+    assertEquals(1, first.size(), "the first pane marks one ship");
+    assertEquals(1, second.size(), "the second pane marks one ship");
+    assertTrue(first.get(0).colour() != second.get(0).colour(), "each pane its own player's ship");
+    // In the cave both fit in one view: one radar, each person's ship ringed in their colour.
+    GameViewTest.Duel cave = new GameViewTest.Duel("grottan", "modern", 2);
+    cave.frames(10);
+    assertEquals(1, cave.panes().size());
+    assertEquals(2, ringed(cave.panes().get(0)).size(), "both persons' ships marked");
+  }
+
   @Test
   @Krav("FX_R16.16")
   void theMapIsFramedWithItsNameAndWhatItsMarksMeanUnderIt() {
