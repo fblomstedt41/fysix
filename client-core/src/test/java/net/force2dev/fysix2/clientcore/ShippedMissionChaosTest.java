@@ -153,7 +153,11 @@ class ShippedMissionChaosTest {
         level.substring(0, damage) + "\"damage\" : 0.0" + level.substring(damage + 15);
     Map<String, byte[]> files = new LinkedHashMap<>(GameSessionTest.shipped());
     files.put(levelFile, harmless.getBytes(StandardCharsets.UTF_8));
-    // The mission review's probe: at rest a little west of the planet, and then no key.
+    // The mission review's probe: at rest a little west of the planet, and then no key. Let fall
+    // from there, the ship came down at 350 e/s and, since the wall damage begins at the landing's
+    // limit of 60 e/s (FX_R02.11), broke up on the second bounce; so it comes down nose away and
+    // engine on, held to 30 e/s as long as the engine can, and stands on the ground before the
+    // hands go off.
     for (boolean planted : new boolean[] {false, true}) {
       GameData data = planted ? GameSessionTest.data(files) : MissionRun.shipped();
       MissionRun.Match match = new MissionRun.Match(data, file);
@@ -165,6 +169,15 @@ class ShippedMissionChaosTest {
           flight -> flight.flyTo(x, planet.y(), 300, 0),
           30,
           () -> Math.abs(match.view().ship(0).x() - x) < 12 && match.view().ship(0).speed() < 6);
+      match.fly(
+          flight -> {
+            flight.turnTo(Math.PI);
+            if (flight.ship().velocityX() > 30) {
+              flight.thrust();
+            }
+          },
+          30,
+          () -> match.view().ship(0).landed() || match.view().status(0).destroyed());
       int[] gone = new int[shipped.cargo().size()];
       int[] stranded = new int[1];
       String found = null;

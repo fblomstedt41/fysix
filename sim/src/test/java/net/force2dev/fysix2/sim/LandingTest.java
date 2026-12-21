@@ -4,10 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -87,6 +98,83 @@ class LandingTest {
     List<SimEvent> later = TestWorlds.coast(sim, 120 * 20);
     assertEquals(1, landings(later).size(), later.toString());
     assertTrue(sim.view().ship(0).landed());
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void withTheShippedValuesATouchdownTooHardToLandIsHurtAndOneSoftEnoughIsNot() throws IOException {
+    // The game's own tuning, rules and fighter. A touchdown 2 e/s under the landing limit lands and
+    // costs nothing; one 2 e/s over it bounces and hurts: no speed is too hard to land and yet
+    // free.
+    TuningSet tuning = read(ASSETS.resolve("data/tuning.json"), Formats::readTuning);
+    double limit = tuning.value("landing.maxSpeed");
+    Simulation soft = dropOntoAFloor(tuning, limit - 2);
+    List<SimEvent> softly = coastUntilTouchdown(soft);
+    assertEquals(limit - 2, touchdownSpeed(softly), 0.6, softly.toString());
+    assertEquals(1, landings(softly).size(), softly.toString());
+    assertTrue(softly.stream().noneMatch(SimEvent.Damaged.class::isInstance), softly.toString());
+    Simulation hard = dropOntoAFloor(tuning, limit + 2);
+    List<SimEvent> hardly = coastUntilTouchdown(hard);
+    assertEquals(limit + 2, touchdownSpeed(hardly), 0.6, hardly.toString());
+    assertEquals(List.of(), landings(hardly), hardly.toString());
+    assertTrue(hardly.stream().anyMatch(SimEvent.Damaged.class::isInstance), hardly.toString());
+    assertTrue(hard.view().ship(0).velocityY() > 0, "it bounced: " + hard.view().ship(0));
+  }
+
+  private static final Path ASSETS = Path.of("..", "assets");
+
+  /**
+   * The shipped fighter upright over a floor, under a uniform pull of 100 e/s², from the height
+   * that makes it meet the floor at a speed.
+   */
+  private static Simulation dropOntoAFloor(TuningSet tuning, double speed) throws IOException {
+    double gravity = 100;
+    double radius = tuning.value("ship.radius");
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .box("floor", 0, 0, 4000, 40)
+            .uniformGravity(0, -gravity)
+            .spawn(2000, 40 + radius + speed * speed / (2 * gravity), 90)
+            .build();
+    ShipDef fighter = read(ASSETS.resolve("data/ships/fighter.json"), Formats::readShip);
+    List<WeaponDef> weapons = new ArrayList<>();
+    try (var files = Files.list(ASSETS.resolve("data/weapons"))) {
+      for (Path file : files.sorted().toList()) {
+        weapons.add(read(file, Formats::readWeapon));
+      }
+    }
+    RuleSet rules = read(ASSETS.resolve("data/rules/modern.json"), Formats::readRules);
+    return Simulations.create(
+        new MatchSetup(level, tuning, rules, weapons, List.of(new Pilot(fighter, 0, 3)), 0L));
+  }
+
+  /** Coasts until the first contact, and one step more. */
+  private static List<SimEvent> coastUntilTouchdown(Simulation sim) {
+    List<SimEvent> events = new ArrayList<>();
+    while (events.stream().noneMatch(SimEvent.Collided.class::isInstance) && sim.tick() < 1200) {
+      events.addAll(TestWorlds.coast(sim, 1));
+    }
+    events.addAll(TestWorlds.coast(sim, 1));
+    return events;
+  }
+
+  private static double touchdownSpeed(List<SimEvent> events) {
+    return events.stream()
+        .filter(SimEvent.Collided.class::isInstance)
+        .map(SimEvent.Collided.class::cast)
+        .findFirst()
+        .orElseThrow()
+        .impactSpeed();
+  }
+
+  private interface Reader<T> {
+    T read(InputStream in, String source);
+  }
+
+  private static <T> T read(Path file, Reader<T> reader) throws IOException {
+    try (InputStream in = Files.newInputStream(file)) {
+      return reader.read(in, file.toString());
+    }
   }
 
   @Test

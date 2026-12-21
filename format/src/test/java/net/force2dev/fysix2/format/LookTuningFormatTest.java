@@ -58,6 +58,9 @@ class LookTuningFormatTest {
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");
     }
-    assertEquals(shipped.values(), old.values(), "a file of W8 gets the values the game ships");
+    assertEquals(
+        OldTuning.asAnOldFileHasThem(shipped),
+        old.values(),
+        "a file of W8 gets the values the game ships");
   }
 }

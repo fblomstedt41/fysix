@@ -227,6 +227,9 @@ class TeamFormatTest {
             java.nio.file.Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");
     }
-    assertEquals(shipped.values(), old.values(), "a file of W7 gets the values the game ships");
+    assertEquals(
+        OldTuning.asAnOldFileHasThem(shipped),
+        old.values(),
+        "a file of W7 gets the values the game ships");
   }
 }

@@ -40,9 +40,10 @@ class MatchDeterminismTest {
    * with the shadow and the turning on: the duel turns nothing and shades no push (0104). Recorded
    * again after the part's reviews, when the tuning values gained the grace of a wave's shadow and
    * the most spin; with those five left out it is the same value before, 0x67babce9189b0f90 (0104,
-   * addendum).
+   * addendum). Recorded again for release 1.0, when the shipped wall damage came to begin at the
+   * landing's limit, 60 e/s and not 80 (FX_R02.11); before, it was 0x4ba26170f03cd841.
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x4ba26170f03cd841L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0xf9ab8b174683ae9bL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =
