@@ -99,6 +99,8 @@ class MissionGameTest {
     List<String> box = DrawnDisplay.box(pane);
     assertEquals(
         1, box.stream().filter(r -> r.matches("Tid kvar \\d+ s")).count(), "the time: " + box);
+    // The time left the box shows is the match's, to the whole second.
+    assertTimeLeft(game, box, "Tid kvar (\\d+) s");
     List<String> goals = DrawnDisplay.goals(pane);
     assertEquals(
         List.of(
@@ -143,6 +145,28 @@ class MissionGameTest {
                         && disc.y() >= 0
                         && disc.y() < 360),
         "the pad's ring in the picture, low on the left, once the camera has come back");
+  }
+
+  /**
+   * The seconds left a row of the goal box shows are the match's, rounded to the whole second (the
+   * requirements auditor's round 5, F10 and F11).
+   *
+   * @param row the row, with the seconds as its first group
+   */
+  static void assertTimeLeft(GameSessionTest.Game game, List<String> box, String row) {
+    double left = game.session.view().match().secondsLeft();
+    java.util.regex.Pattern time = java.util.regex.Pattern.compile(row);
+    List<Integer> shown = new java.util.ArrayList<>();
+    for (String r : box) {
+      java.util.regex.Matcher m = time.matcher(r);
+      if (m.matches()) {
+        shown.add(Integer.parseInt(m.group(1)));
+      }
+    }
+    assertEquals(1, shown.size(), "one time in " + box);
+    assertTrue(
+        Math.abs(shown.get(0) - left) <= 0.5 + 1e-9,
+        "the box shows " + shown.get(0) + " s, the match has " + left + " s left: " + box);
   }
 
   /** The lines of the display that start with the mission's text mark, "> ". */
@@ -237,11 +261,23 @@ class MissionGameTest {
         "typed out, not shown at once: " + half);
     assertTrue("> Hämta de tre kristallerna och landa med dem på hemmaplattan.".startsWith(half));
     assertTrue(port.played().contains(Sound.TYPE), "heard as it is typed: " + port.played());
+    // The goal box the player reads types the same text out (docs/adr/0130; the requirements
+    // auditor's round 5, B2).
+    GamePane pane = game.session.panes(1280, 720).get(0);
+    assertEquals(
+        half.substring("> ".length()),
+        DrawnDisplay.story(pane),
+        "typed out in the goal box: " + DrawnDisplay.box(pane));
     for (int f = 0; f < 90; f++) {
       game.session.frame(GameSessionTest.FRAME);
     }
     assertEquals(
         "> Hämta de tre kristallerna och landa med dem på hemmaplattan.", missionLine(game));
+    pane = game.session.panes(1280, 720).get(0);
+    assertEquals(
+        "Hämta de tre kristallerna och landa med dem på hemmaplattan.",
+        DrawnDisplay.story(pane),
+        "the whole text in the goal box: " + DrawnDisplay.box(pane));
   }
 
   private static final String WON_SUMMARY = "Kristallerna är hemma och utkiken är fri. Bra flugit!";

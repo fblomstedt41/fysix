@@ -660,6 +660,68 @@ public final class SceneBuilder {
     }
   }
 
+  /**
+   * The seam of a level whose edge wraps (FX_R07.05): the field's four sides as faint broken lines,
+   * dashes as long as the gaps between them, in the colour and strength of a body's reach, so that
+   * the player sees where the world goes round. Only the dashes on the screen are drawn.
+   *
+   * @param fieldWidth the field's width, in e
+   * @param fieldHeight the field's height, in e
+   * @param camera where the camera looks
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param scale the screen's size against the reference screen
+   * @param out receives the dashes
+   */
+  static void addSeam(
+      double fieldWidth,
+      double fieldHeight,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      DrawList out) {
+    float left = camera.screenX(0, screenWidth);
+    float right = camera.screenX(fieldWidth, screenWidth);
+    float bottom = camera.screenY(0, screenHeight);
+    float top = camera.screenY(fieldHeight, screenHeight);
+    float dash = (float) (DASH * scale);
+    for (float x : new float[] {left, right}) {
+      if (x >= 0 && x <= screenWidth) {
+        addDashes(true, x, bottom, top, screenHeight, dash, out);
+      }
+    }
+    for (float y : new float[] {bottom, top}) {
+      if (y >= 0 && y <= screenHeight) {
+        addDashes(false, y, left, right, screenWidth, dash, out);
+      }
+    }
+  }
+
+  /**
+   * Dashes along a straight line of the screen, upright or level, from one end to the other, those
+   * between 0 and the screen's size.
+   */
+  private static void addDashes(
+      boolean upright, float at, float from, float to, int size, float dash, DrawList out) {
+    float step = 2 * dash;
+    // The first dash on the screen, counted from the line's start so that the dashes stay put on
+    // the field as the camera moves.
+    float first = from + Math.max(0, (float) Math.floor((0 - dash - from) / step)) * step;
+    for (float start = first; start < to && start <= size; start += step) {
+      float a = Math.max(start, 0);
+      float b = Math.min(Math.min(start + dash, to), size);
+      if (b > a) {
+        out.add(
+            new DrawList.Polyline(
+                upright ? new float[] {at, a, at, b} : new float[] {a, at, b, at},
+                false,
+                Palette.SOLID,
+                REACH));
+      }
+    }
+  }
+
   /** An arrow from a point, as long as a quantity is large, up to a longest length. */
   static void addArrow(
       float x,

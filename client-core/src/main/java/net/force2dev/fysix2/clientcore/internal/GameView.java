@@ -1162,6 +1162,17 @@ public final class GameView {
               }
             },
             under -> {
+              if (LevelDef.EDGE_WRAP.equals(level.edge())) {
+                // Where the world goes round, a faint seam (docs/release/1.0/stream-f.md).
+                SceneBuilder.addSeam(
+                    view.width(),
+                    view.height(),
+                    camera,
+                    width,
+                    height,
+                    Camera.screenScale(height),
+                    under);
+              }
               LevelMarks.add(level, view, camera, width, height, looks, under);
               addGhost(view, alpha, camera, width, height, under);
               TeamMarks.add(view, camera, width, height, under);

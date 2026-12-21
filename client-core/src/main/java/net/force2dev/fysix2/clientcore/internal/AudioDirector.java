@@ -15,6 +15,7 @@ import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -31,11 +32,25 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * and as a player's ship goes over the soft limit of speed (FX_R14.15); and the music of the level,
  * in three layers that follow the situation, which a mission can change (FX_R15.06, FX_R10.04.32).
  * The music and the two tones play outside the 32 voices of the effects.
+ *
+ * <p>Since release 1.0 (docs/adr/0134) also: each weapon's own shot, a pickup, a tone while a
+ * landed ship's tank fills on a pad, and a tone while a homing missile seeks. The two tones play
+ * outside the voices too, only while they are heard.
  */
 public final class AudioDirector {
 
   /** The most sounds heard at once (FX_R15.08). The window program has more sources than this. */
   public static final int VOICES = 32;
+
+  /** How a weapon's own shot is named: {@code shot-<weapon>} (docs/adr/0134). */
+  private static final String SHOT_OF = "shot-";
+
+  /** How a weapon's own sound in flight is named: {@code flight-<weapon>} (docs/adr/0134). */
+  private static final String FLIGHT_OF = "flight-";
+
+  /** The sounds of weapons in flight. */
+  private static final List<Sound> FLIGHTS =
+      Arrays.stream(Sound.values()).filter(s -> s.id().startsWith(FLIGHT_OF)).toList();
 
   /** The lowest and highest pitch the sound system plays. */
   private static final double LOWEST_PITCH = 0.5;
@@ -111,6 +126,15 @@ public final class AudioDirector {
   private long gravityVoice = -1;
 
   private long speedVoice = -1;
+
+  /** The voice of the tone of a tank filling; -1 while it is not heard. */
+  private long refuelVoice = -1;
+
+  /** The voices of the weapons in flight; -1 for one that is not heard. */
+  private final Map<Sound, Long> flying = new EnumMap<>(Sound.class);
+
+  /** Each ship's fuel in the previous frame, to hear it rise; NaN before the first. */
+  private double[] fuelBefore = new double[0];
 
   /** The piece of music the match plays, or {@link LevelDef#MUSIC_NONE}. */
   private String music = LevelDef.MUSIC_NONE;
@@ -245,8 +269,13 @@ public final class AudioDirector {
     duck.pass(seconds);
     for (SimEvent event : events) {
       switch (event) {
-        case SimEvent.Fired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);
-        case SimEvent.TurretFired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);
+        case SimEvent.Fired fired -> at(shotOf(fired.weaponId()), fired.x(), fired.y(), listeners);
+        case SimEvent.TurretFired fired ->
+            at(shotOf(fired.weaponId()), fired.x(), fired.y(), listeners);
+        case SimEvent.PickedUp picked -> {
+          ShipState ship = view.ship(picked.slot());
+          at(Sound.PICKUP, ship.x(), ship.y(), listeners);
+        }
         case SimEvent.Damaged damaged -> {
           if (damaged.cause() == SimEvent.DamageCause.SHOT) {
             at(
@@ -314,6 +343,8 @@ public final class AudioDirector {
     }
     waves(view, listeners);
     warnings(view, listeners);
+    refuelling(view, events, listeners);
+    flights(view, listeners);
     engines(view, listeners);
     if (players > 0) {
       gravity(view);
@@ -321,6 +352,110 @@ public final class AudioDirector {
       music(view, events, seconds);
     }
     duckPlaying();
+  }
+
+  /**
+   * A weapon's own shot, {@code shot-<weapon>}; the shot of the cannon, {@link Sound#SHOT}, for a
+   * weapon that has none (docs/adr/0134).
+   */
+  private static Sound shotOf(String weapon) {
+    for (Sound sound : Sound.values()) {
+      if (sound.id().equals(SHOT_OF + weapon)) {
+        return sound;
+      }
+    }
+    return Sound.SHOT;
+  }
+
+  /** A weapon's own sound in flight, {@code flight-<weapon>}; null for one that has none. */
+  private static Sound flightOf(String weapon) {
+    for (Sound sound : FLIGHTS) {
+      if (sound.id().equals(FLIGHT_OF + weapon)) {
+        return sound;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The tone of a tank filling (docs/adr/0134): heard while a landed ship's fuel rises, from the
+   * loudest such ship. A pickup or a comeback fills a tank at once and is not heard as filling.
+   */
+  private void refuelling(WorldView view, List<SimEvent> events, List<Listener> listeners) {
+    int ships = view.shipCount();
+    if (fuelBefore.length != ships) {
+      fuelBefore = new double[ships];
+      Arrays.fill(fuelBefore, Double.NaN);
+    }
+    boolean[] atOnce = new boolean[ships];
+    for (SimEvent event : events) {
+      switch (event) {
+        case SimEvent.PickedUp picked when picked.slot() < ships -> atOnce[picked.slot()] = true;
+        case SimEvent.Respawned back when back.slot() < ships -> atOnce[back.slot()] = true;
+        default -> {}
+      }
+    }
+    double level = 0;
+    double side = 0;
+    for (int slot = 0; slot < ships; slot++) {
+      ShipStatus status = view.status(slot);
+      double fuel = status.fuel();
+      ShipState ship = view.ship(slot);
+      if (!status.destroyed() && ship.landed() && !atOnce[slot] && fuel > fuelBefore[slot]) {
+        double reach = reach(ship.x(), ship.y(), listeners);
+        if (reach > level) {
+          level = reach;
+          side = pan(ship.x(), ship.y(), listeners);
+        }
+      }
+      fuelBefore[slot] = fuel;
+    }
+    refuelVoice = whileHeard(Sound.REFUEL, refuelVoice, level, side);
+  }
+
+  /**
+   * The weapons in flight that have a sound of their own, such as a homing missile seeking
+   * (docs/adr/0134): each heard from the loudest of its shots while any flies.
+   */
+  private void flights(WorldView view, List<Listener> listeners) {
+    Map<Sound, double[]> loudest = new EnumMap<>(Sound.class);
+    for (int i = 0; i < view.shotCount(); i++) {
+      ShotState shot = view.shot(i);
+      Sound sound = flightOf(shot.weaponId());
+      if (sound != null) {
+        double reach = reach(shot.x(), shot.y(), listeners);
+        double[] best = loudest.get(sound);
+        if (reach > 0 && (best == null || reach > best[0])) {
+          loudest.put(sound, new double[] {reach, pan(shot.x(), shot.y(), listeners)});
+        }
+      }
+    }
+    for (Sound sound : FLIGHTS) {
+      double[] best = loudest.getOrDefault(sound, new double[] {0, 0});
+      flying.put(sound, whileHeard(sound, flying.getOrDefault(sound, -1L), best[0], best[1]));
+    }
+  }
+
+  /**
+   * Starts, changes or stops a tone that plays outside the voices of the effects only while it is
+   * heard: started when it is first heard, stopped when it no longer is.
+   *
+   * @return its voice, or -1 while it does not play
+   */
+  private long whileHeard(Sound sound, long voice, double level, double pan) {
+    if (!(level > 0)) {
+      if (voice >= 0) {
+        stopVoice(sound, voice);
+      }
+      return -1;
+    }
+    double volume = level * categoryVolume(sound) * sounds.get(sound).volume() * duckVolume();
+    double pitch = duckPitch();
+    if (voice < 0) {
+      return play(sound, volume, pitch, pan, true);
+    }
+    change(sound, voice, volume, pitch, pan);
+    return voice;
   }
 
   /**
@@ -657,6 +792,16 @@ public final class AudioDirector {
       stopVoice(Sound.SPEED, speedVoice);
       speedVoice = -1;
     }
+    if (refuelVoice >= 0) {
+      stopVoice(Sound.REFUEL, refuelVoice);
+      refuelVoice = -1;
+    }
+    for (Map.Entry<Sound, Long> flight : flying.entrySet()) {
+      if (flight.getValue() >= 0) {
+        stopVoice(flight.getKey(), flight.getValue());
+      }
+    }
+    flying.clear();
     if (playing != null) {
       stop(playing);
       playing = null;

@@ -135,6 +135,24 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/speed.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/thump.json` | The thump of a passing pressure wave: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
 | `sounds/thump.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/pickup.json` | A ship taking a pickup: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/pickup.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/refuel.json` | The tone of a tank filling on a pad: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/refuel.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/flight-missile.json` | A homing missile seeking in flight: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/flight-missile.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-spreader.json` | The spreader's shot: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-spreader.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-rocket.json` | The rocket's shot: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-rocket.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-missile.json` | The homing missile's launch: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-missile.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-laser.json` | The laser's beam: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-laser.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-bomb.json` | A bomb dropped: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-bomb.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/shot-mine.json` | A mine laid: the sound's parameters (`docs/adr/0134`) | Written for the project | The project's own; the customer owns it |
+| `sounds/shot-mine.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/music-drift-calm.wav` | The calm layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/music-drift-tension.wav` | The tension layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/music-drift-battle.wav` | The battle layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |

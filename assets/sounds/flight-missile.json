@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "flight-missile",
+  "category": "effect",
+  "priority": 6,
+  "wave": "saw",
+  "frequency": 1250,
+  "frequencyEnd": 1250,
+  "noise": 0.15,
+  "attack": 0,
+  "decay": 0,
+  "sustain": 1,
+  "release": 0,
+  "duration": 1.0,
+  "volume": 0.25,
+  "loop": true
+}

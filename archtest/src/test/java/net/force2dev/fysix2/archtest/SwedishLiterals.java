@@ -48,6 +48,24 @@ final class SwedishLiterals {
               "uppdrag-",
               "the start of a saved mission's file name, not shown"),
           new Exemption(
+              "FlightFiles.java",
+              "strid-",
+              "the start of a saved battle's file name, not shown (docs/adr/0134)"),
+          new Exemption(
+              "FlightFiles.java",
+              "flagga-",
+              "the start of a saved flag match's file name, not shown"),
+          new Exemption(
+              "FlightFiles.java",
+              "samlarkamp-",
+              "the start of a saved collecting match's file name, not shown"),
+          new Exemption(
+              "FlightFiles.java",
+              "boll-",
+              "the start of a saved ball match's file name, not shown"),
+          new Exemption(
+              "FlightFiles.java", "zon-", "the start of a saved zone match's file name, not shown"),
+          new Exemption(
               "GameFlow.java",
               "uppdrag",
               "the folder of the player's own missions among the player's files, as banor is of"

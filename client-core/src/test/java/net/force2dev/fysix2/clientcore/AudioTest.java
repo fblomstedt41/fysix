@@ -233,7 +233,8 @@ class AudioTest {
             new SimEvent.Exploded(1, 0, 0, 2000, 800, 60, 1000),
             new SimEvent.Landed(1, 0, SimEvent.Surface.WALL, "w", 30),
             new SimEvent.Respawned(1, 1, 1, 0, 0),
-            new SimEvent.WaveBegan(1, 2, 5));
+            new SimEvent.WaveBegan(1, 2, 5),
+            new SimEvent.PickedUp(1, 0, "kit"));
     audio.update(duel.sim.view(), events, HERE, 0.01);
     List<Sound> heard = new ArrayList<>(port.played());
     heard.removeIf(sound -> sound == Sound.ENGINE);
@@ -247,7 +248,8 @@ class AudioTest {
             Sound.EXPLOSION,
             Sound.LANDING,
             Sound.RESPAWN,
-            Sound.WAVE),
+            Sound.WAVE,
+            Sound.PICKUP),
         heard);
     // A wave coming in concerns every player: heard from no side, at full strength.
     AudioTest.Recorder.Call wave =
@@ -757,5 +759,217 @@ class AudioTest {
     assertEquals(2, log.lines.size(), log.lines.toString());
     assertTrue(log.lines.stream().anyMatch(l -> l.contains("shot")), log.lines.toString());
     assertTrue(log.lines.stream().anyMatch(l -> l.contains("menu-move")), log.lines.toString());
+  }
+
+  /** The weapons the game has: the files under {@code data/weapons}, by their names. */
+  private static List<String> weaponIds() throws IOException {
+    try (Stream<Path> files = Files.list(ASSETS.resolve("data/weapons"))) {
+      return files
+          .map(file -> file.getFileName().toString())
+          .filter(name -> name.endsWith(".json"))
+          .map(name -> name.substring(0, name.length() - ".json".length()))
+          .sorted()
+          .toList();
+    }
+  }
+
+  @Test
+  @Krav("FX_R15.02")
+  void eachWeaponIsHeardWithAShotOfItsOwn() throws IOException {
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    Map<String, Sound> heard = new java.util.TreeMap<>();
+    for (String weapon : weaponIds()) {
+      // Shrapnel is the pieces an explosion throws out: no ship and no turret fires it.
+      if (weapon.equals("shrapnel")) {
+        continue;
+      }
+      for (boolean turret : new boolean[] {false, true}) {
+        Recorder port = new Recorder();
+        AudioDirector audio =
+            new AudioDirector(
+                port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
+        SimEvent fired =
+            turret
+                ? new SimEvent.TurretFired(1, "tornet", weapon, 0, 0)
+                : new SimEvent.Fired(1, 0, weapon, 0, 0);
+        audio.update(duel.sim.view(), List.of(fired), HERE, 0.01);
+        List<Sound> played = new ArrayList<>(port.played());
+        played.removeIf(sound -> sound == Sound.ENGINE);
+        assertEquals(1, played.size(), weapon + ": " + played);
+        Sound before = heard.put(weapon, played.get(0));
+        assertTrue(before == null || before == played.get(0), weapon + ": the same from a turret");
+      }
+    }
+    assertTrue(
+        heard
+            .keySet()
+            .containsAll(List.of("spreader", "rocket", "missile", "laser", "bomb", "mine")),
+        heard.toString());
+    assertEquals(Sound.SHOT, heard.get("cannon"), "the cannon's is the shot");
+    for (Map.Entry<String, Sound> weapon : heard.entrySet()) {
+      if (!weapon.getKey().equals("cannon")) {
+        assertTrue(
+            weapon.getValue() != Sound.SHOT,
+            weapon.getKey() + " borrows the cannon's shot: " + heard);
+      }
+    }
+    assertEquals(
+        heard.size(), new HashSet<>(heard.values()).size(), "no two weapons share one: " + heard);
+  }
+
+  /** A level with a pad that fills tanks, and a ship that starts over it. */
+  private static final String PAD =
+      """
+      { "formatVersion" : 6, "name" : "Plattan", "width" : 2000, "height" : 2000,
+        "walls" : [ ], "bodies" : [ ], "freeBodies" : [ ],
+        "spawns" : [ { "x" : 1000, "y" : 1040, "headingDegrees" : 90 } ],
+        "uniformGravity" : { "x" : 0, "y" : -60 }, "deadlyWalls" : false,
+        "description" : "Ett prov", "builder" : "Provet", "edge" : "wall", "drag" : 0,
+        "fuel" : "plenty", "modes" : [ "duel" ], "gravityRole" : "none",
+        "minView" : 180, "maxView" : 2400, "gravityPoints" : [ ],
+        "pads" : [ { "id" : "macken", "x" : 1000, "y" : 1000, "width" : 160, "team" : -1,
+          "services" : [ "fuel" ] } ],
+        "zones" : [ ], "gates" : [ ], "turrets" : [ ], "pickups" : [ ], "containers" : [ ],
+        "mines" : [ ], "enemies" : [ ], "paths" : [ ], "waves" : [ ] }
+      """;
+
+  /** A match of the shipped files on a level, one pilot per ship class given. */
+  private static net.force2dev.fysix2.sim.api.Simulation match(
+      net.force2dev.fysix2.format.api.LevelDef level, String... classes) {
+    List<net.force2dev.fysix2.sim.api.Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < classes.length; i++) {
+      pilots.add(
+          new net.force2dev.fysix2.sim.api.Pilot(
+              GameViewTest.read("data/ships/" + classes[i] + ".json", Formats::readShip), i, 3));
+    }
+    List<net.force2dev.fysix2.format.api.WeaponDef> weapons = new ArrayList<>();
+    for (String weapon : List.of("cannon", "bomb", "spreader", "missile", "shrapnel")) {
+      weapons.add(GameViewTest.read("data/weapons/" + weapon + ".json", Formats::readWeapon));
+    }
+    return net.force2dev.fysix2.sim.api.Simulations.create(
+        new net.force2dev.fysix2.sim.api.MatchSetup(
+            level,
+            GameViewTest.read("data/tuning.json", Formats::readTuning),
+            GameViewTest.read("data/rules/modern.json", Formats::readRules),
+            weapons,
+            pilots,
+            0L));
+  }
+
+  /** A frame of a match: two steps with the inputs, heard. */
+  private static void frame(
+      net.force2dev.fysix2.sim.api.Simulation sim,
+      List<PlayerInput> inputs,
+      AudioDirector audio,
+      List<AudioDirector.Listener> camera) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int s = 0; s < 2; s++) {
+      sim.step(
+          new net.force2dev.fysix2.sim.api.TickInput(sim.tick(), inputs, List.of()), events::add);
+    }
+    audio.update(sim.view(), events, camera, 1.0 / 60);
+  }
+
+  @Test
+  @Krav("FX_R15.02")
+  void aShipFillingItsTankOnAPadIsHeardUntilTheTankIsFull() {
+    net.force2dev.fysix2.sim.api.Simulation sim =
+        match(
+            Formats.readLevel(
+                new java.io.ByteArrayInputStream(
+                    PAD.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                "plattan.json"),
+            "fighter");
+    double tank = GameViewTest.read("data/ships/fighter.json", Formats::readShip).fuel();
+    Recorder port = new Recorder();
+    AudioDirector audio =
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
+    List<AudioDirector.Listener> camera = List.of(new AudioDirector.Listener(1000, 1000, 1000));
+    // Up from the pad for a second, burning fuel, and down again slowly, the engine holding the
+    // fall back; landed, the pad fills the tank.
+    List<PlayerInput> up = List.of(new PlayerInput(0f, 1f, 0, Float.NaN));
+    List<PlayerInput> none = List.of(PlayerInput.NONE);
+    double heardAt = Double.NaN;
+    boolean landedWhenHeard = false;
+    double stoppedAt = Double.NaN;
+    for (int f = 0; f < 60 * 30 && Double.isNaN(stoppedAt); f++) {
+      boolean braking = f >= 60 && sim.view().ship(0).velocityY() < -30;
+      frame(sim, f < 60 || braking ? up : none, audio, camera);
+      if (f < 60) {
+        assertFalse(port.played().contains(Sound.REFUEL), "not heard while the tank empties");
+      }
+      if (Double.isNaN(heardAt) && port.played().contains(Sound.REFUEL)) {
+        heardAt = sim.view().status(0).fuel();
+        landedWhenHeard = sim.view().ship(0).landed();
+      }
+      if (port.calls.stream().anyMatch(c -> c.what().equals("stop") && c.sound() == Sound.REFUEL)) {
+        stoppedAt = sim.view().status(0).fuel();
+      }
+    }
+    assertTrue(landedWhenHeard, "heard once the ship stands on the pad, at fuel " + heardAt);
+    assertTrue(heardAt < tank - 0.5, "heard as the filling begins: " + heardAt);
+    assertEquals(tank, stoppedAt, 1e-6, "heard until the tank is full");
+    assertEquals(
+        1, port.played().stream().filter(s -> s == Sound.REFUEL).count(), "one tone throughout");
+    Recorder.Call tone =
+        port.calls.stream().filter(c -> c.sound() == Sound.REFUEL).findFirst().orElseThrow();
+    assertTrue(tone.loop(), "a tone that runs while the tank fills");
+  }
+
+  @Test
+  @Krav("FX_R15.02")
+  void aHomingMissileIsHeardSeekingWhileItFlies() {
+    // A scout and a fighter in open space; the scout fires its second weapon, a homing missile.
+    net.force2dev.fysix2.format.api.LevelDef open =
+        new net.force2dev.fysix2.format.api.LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "open",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(10_600, 10_300, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    net.force2dev.fysix2.sim.api.Simulation sim = match(open, "scout", "fighter");
+    Recorder port = new Recorder();
+    AudioDirector audio =
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
+    List<AudioDirector.Listener> camera = List.of(new AudioDirector.Listener(10_300, 10_000, 1000));
+    List<PlayerInput> still = List.of(PlayerInput.NONE, PlayerInput.NONE);
+    for (int f = 0; f < 30; f++) {
+      frame(sim, still, audio, camera);
+    }
+    assertFalse(port.played().contains(Sound.MISSILE_FLIGHT), "nothing seeks yet");
+    frame(
+        sim,
+        List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_SECONDARY, Float.NaN), PlayerInput.NONE),
+        audio,
+        camera);
+    assertTrue(port.played().contains(Sound.SHOT_MISSILE), "the launch: " + port.played());
+    assertEquals(1, sim.view().shotCount(), "one missile in flight");
+    assertTrue(port.played().contains(Sound.MISSILE_FLIGHT), "and its seeking: " + port.played());
+    Recorder.Call seeking =
+        port.calls.stream()
+            .filter(c -> c.sound() == Sound.MISSILE_FLIGHT)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(seeking.loop() && seeking.volume() > 0, seeking.toString());
+    assertTrue(seeking.pan() < 0, "from the missile's side, left of the camera: " + seeking);
+    // Heard until it is gone, and then no more.
+    java.util.function.BooleanSupplier stopped =
+        () ->
+            port.calls.stream()
+                .anyMatch(c -> c.what().equals("stop") && c.sound() == Sound.MISSILE_FLIGHT);
+    for (int f = 0; f < 60 * 8 && sim.view().shotCount() > 0; f++) {
+      frame(sim, still, audio, camera);
+      assertEquals(
+          sim.view().shotCount() == 0, stopped.getAsBoolean(), "heard while it flies, frame " + f);
+    }
+    assertEquals(0, sim.view().shotCount(), "the missile has hit or burnt out");
+    assertTrue(stopped.getAsBoolean(), "stopped with the missile gone");
   }
 }

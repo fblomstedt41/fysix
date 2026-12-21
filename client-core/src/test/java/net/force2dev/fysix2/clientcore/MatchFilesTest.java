@@ -97,4 +97,61 @@ class MatchFilesTest {
     new FlightFiles(blocked, () -> "x", log).saveMatch(game.recordings.get(0));
     assertEquals(1, log.count("WARNING Uppdraget kunde inte sparas i "));
   }
+
+  @Test
+  @Krav("FX_R18.09")
+  void eachTeamModesRecordingIsNamedByItsModeAndAnOldOnePlaysBack(@TempDir Path directory)
+      throws IOException {
+    // The five team modes follow the mission among the modes (docs/adr/0134).
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    playAndLeave(game, 5, "Strid");
+    playAndLeave(game, 6, "Erövra flaggan");
+    playAndLeave(game, 7, "Samlarkamp");
+    playAndLeave(game, 8, "Boll");
+    playAndLeave(game, 9, "Håll zonen");
+    assertEquals(5, game.recordings.size());
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Path folder = directory.resolve("flygningar");
+    FlightFiles files = new FlightFiles(folder, () -> "20261221", log);
+    game.recordings.forEach(files::saveMatch);
+    List<String> names;
+    try (Stream<Path> saved = Files.list(folder)) {
+      names = saved.map(path -> path.getFileName().toString()).sorted().toList();
+    }
+    assertEquals(
+        List.of(
+            "boll-20261221-4.replay",
+            "flagga-20261221-2.replay",
+            "samlarkamp-20261221-3.replay",
+            "strid-20261221-1.replay",
+            "zon-20261221-5.replay"),
+        names);
+    assertEquals(5, log.count("INFO Lagmatchen sparad i "), "logged as a team match's");
+    assertEquals(0, log.count("INFO Duellen sparad i "), "not as a duel's");
+    // A recording saved before, under a duel's name, reads back and plays as the match it was:
+    // the name is only for the reader.
+    Replay flag = game.recordings.get(1);
+    Path old = folder.resolve("duell-20261203-1.replay");
+    Files.writeString(old, flag.write());
+    Replay read = Replay.read(Files.readString(old));
+    assertEquals(flag, read);
+    assertEquals(
+        flag.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            GameSessionTest.data(java.util.Map.of()), "test-build", read),
+        "it plays back");
+  }
+
+  @Test
+  void aTeamMatchsRecordingThatCannotBeSavedIsReportedAsATeamMatchs(@TempDir Path directory)
+      throws IOException {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    playAndLeave(game, 5, "Strid");
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Path blocked = directory.resolve("flygningar");
+    Files.writeString(blocked, "in the way");
+    new FlightFiles(blocked, () -> "x", log).saveMatch(game.recordings.get(0));
+    assertEquals(1, log.count("WARNING Lagmatchen kunde inte sparas i "));
+    assertEquals(0, log.count("WARNING Duellen kunde inte sparas i "));
+  }
 }

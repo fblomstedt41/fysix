@@ -56,16 +56,20 @@ public final class FlightFiles {
 
   /**
    * Saves the recording of a match under a name that says what was played (docs/adr/0078): {@code
-   * duell-}, {@code lopp-}, {@code vagor-} or {@code uppdrag-}, then the time of saving and the
-   * number of the file among those saved. The mode is the first word of the recording's setup; a
-   * recording that names none of the others is saved as a duel's, as every match was before. One
-   * that cannot be saved is reported in the log and otherwise ignored.
+   * duell-}, {@code lopp-}, {@code vagor-} or {@code uppdrag-}, and since release 1.0 a team mode's
+   * by its mode, {@code strid-}, {@code flagga-}, {@code samlarkamp-}, {@code boll-} or {@code
+   * zon-} (docs/adr/0134); then the time of saving and the number of the file among those saved.
+   * The mode is the first word of the recording's setup, up to a slash; a recording that names none
+   * of these is saved as a duel's, as every match was before. One that cannot be saved is reported
+   * in the log and otherwise ignored. The name is only for the reader: a recording plays back
+   * whatever its file is called.
    *
    * @param replay the recording
    */
   public void saveMatch(Replay replay) {
     saved++;
-    String mode = replay.header().setup().split(" ", 2)[0];
+    // A team mode's first word carries its points and time after the mode: "flag/3/120".
+    String mode = replay.header().setup().split(" ", 2)[0].split("/", 2)[0];
     Path file = directory.resolve(prefix(mode) + stamp.get() + "-" + saved + ".replay");
     try {
       Files.createDirectories(directory);
@@ -76,6 +80,12 @@ public final class FlightFiles {
                 case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "Loppet sparat i ";
                 case MatchSetup.WAVES -> "Vågorna sparade i ";
                 case MatchSetup.MISSION -> "Uppdraget sparat i ";
+                case MatchSetup.BATTLE,
+                    MatchSetup.FLAG,
+                    MatchSetup.COLLECT,
+                    MatchSetup.BALL,
+                    MatchSetup.HOLD ->
+                    "Lagmatchen sparad i ";
                 default -> "Duellen sparad i ";
               }
               + file);
@@ -86,6 +96,12 @@ public final class FlightFiles {
                 case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "Loppet kunde inte sparas i ";
                 case MatchSetup.WAVES -> "Vågorna kunde inte sparas i ";
                 case MatchSetup.MISSION -> "Uppdraget kunde inte sparas i ";
+                case MatchSetup.BATTLE,
+                    MatchSetup.FLAG,
+                    MatchSetup.COLLECT,
+                    MatchSetup.BALL,
+                    MatchSetup.HOLD ->
+                    "Lagmatchen kunde inte sparas i ";
                 default -> "Duellen kunde inte sparas i ";
               }
               + directory,
@@ -99,6 +115,11 @@ public final class FlightFiles {
       case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "lopp-";
       case MatchSetup.WAVES -> "vagor-";
       case MatchSetup.MISSION -> "uppdrag-";
+      case MatchSetup.BATTLE -> "strid-";
+      case MatchSetup.FLAG -> "flagga-";
+      case MatchSetup.COLLECT -> "samlarkamp-";
+      case MatchSetup.BALL -> "boll-";
+      case MatchSetup.HOLD -> "zon-";
       default -> "duell-";
     };
   }

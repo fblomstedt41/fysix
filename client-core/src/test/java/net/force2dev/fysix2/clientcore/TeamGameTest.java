@@ -99,6 +99,8 @@ class TeamGameTest {
                 1,
                 box.stream().filter(r -> r.matches("\\d+ s kvar, först till 3")).count(),
                 "the time in " + box);
+            // The time is the match's, to the whole second (the requirements auditor's F10).
+            MissionGameTest.assertTimeLeft(game, box, "(\\d+) s kvar, först till 3");
             boxed++;
           }
         }

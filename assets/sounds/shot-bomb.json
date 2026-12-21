@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "shot-bomb",
+  "category": "effect",
+  "priority": 5,
+  "wave": "sine",
+  "frequency": 180,
+  "frequencyEnd": 120,
+  "noise": 0.15,
+  "attack": 0.005,
+  "decay": 0.06,
+  "sustain": 0.5,
+  "release": 0.12,
+  "duration": 0.22,
+  "volume": 0.6,
+  "loop": false
+}
