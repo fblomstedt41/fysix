@@ -40,7 +40,7 @@ class GravityTest {
   }
 
   @Test
-  @Krav("FX_R04.05")
+  @Krav({"FX_R04.05", "FX_R07.03.01"})
   void pullFollowsSurfaceGravityRadiusAndFalloff() {
     // Inside the first four fifths of the range the formula applies without fading.
     assertEquals(80.0, pullAt(2, 300), 1e-9);
@@ -65,7 +65,7 @@ class GravityTest {
   }
 
   @Test
-  @Krav({"FX_R04.07", "FX_R04.08"})
+  @Krav({"FX_R04.07", "FX_R04.08", "FX_R18.08"})
   void pullNeverExceedsSurfaceGravityAndFadesSmoothlyToZero() {
     Props.forAll(
         40,
@@ -192,7 +192,7 @@ class GravityTest {
   }
 
   @Test
-  @Krav("FX_R04.08")
+  @Krav({"FX_R04.08", "FX_R07.03.01"})
   void theFadeCoversExactlyTheLastFifthOfTheRange() {
     // Range 1500: the formula holds untouched up to 1200, and halfway through the fade, at 1350,
     // exactly half of it is left.
@@ -229,7 +229,7 @@ class GravityTest {
   }
 
   @Test
-  @Krav("FX_R04.23")
+  @Krav({"FX_R04.23", "FX_R18.08"})
   void aCircularOrbitAtTwoSurfaceRadiiHoldsForTenMinutes() {
     double surface = 300;
     double gravity = 80;

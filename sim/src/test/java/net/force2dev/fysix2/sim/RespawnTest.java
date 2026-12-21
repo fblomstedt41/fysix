@@ -71,7 +71,7 @@ class RespawnTest {
   }
 
   @Test
-  @Krav("FX_R02.10")
+  @Krav({"FX_R02.10", "FX_R18.19"})
   void aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires() {
     Simulation sim = Simulations.create(setup(range(), TestWorlds.modern(), 3, 3, 3));
     List<SimEvent> events = until(sim, SimEvent.Destroyed.class, List.of(FIRE, IDLE, IDLE));

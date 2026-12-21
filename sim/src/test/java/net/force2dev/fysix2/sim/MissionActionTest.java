@@ -38,7 +38,7 @@ class MissionActionTest {
   }
 
   @Test
-  @Krav("FX_R10.04.20")
+  @Krav({"FX_R10.04.20", "FX_R18.19"})
   void showTextToldWithItsWords() {
     MissionDef mission =
         mission()
@@ -408,7 +408,7 @@ class MissionActionTest {
   }
 
   @Test
-  @Krav({"FX_R10.04.33", "FX_R10.09"})
+  @Krav({"FX_R10.04.33", "FX_R10.09", "FX_R02.10"})
   void aCheckpointSavesTheMissionAndTheShipComesBackThere() {
     LevelDef level =
         MissionKit.level()

@@ -55,7 +55,7 @@ class LooseCollisionTest {
   }
 
   @Test
-  @Krav({"FX_R01.03", "FX_R05.13"})
+  @Krav({"FX_R01.03", "FX_R05.13", "FX_R04.20"})
   void aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt() {
     // A stone of mass 50 flies at 300 e/s at the first fighter, from 100 e to its left.
     Simulation sim = space(new FreeBodyDef("stone", 9_900, 10_000, 300, 0, 8, 50));
@@ -84,7 +84,7 @@ class LooseCollisionTest {
   }
 
   @Test
-  @Krav({"FX_R01.03", "FX_R05.13"})
+  @Krav({"FX_R01.03", "FX_R05.13", "FX_R04.20"})
   void aShipFlyingIntoAStonePushesItAway() {
     Simulation sim = space(new FreeBodyDef("stone", 10_040, 10_000, 0, 0, 8, 50));
     List<SimEvent> events = run(sim, 120, List.of(TestWorlds.thrust(), PlayerInput.NONE));
@@ -95,7 +95,7 @@ class LooseCollisionTest {
   }
 
   @Test
-  @Krav({"FX_R01.03", "FX_R05.13"})
+  @Krav({"FX_R01.03", "FX_R05.13", "FX_R04.20"})
   void twoStonesBounceOffEachOtherByMomentumAndMass() {
     // A light stone at 200 e/s meets a heavy one at rest.
     Simulation sim =
@@ -111,6 +111,26 @@ class LooseCollisionTest {
     assertEquals(10 * 200, 10 * light + 40 * heavy, 1e-6, "no momentum made or lost");
     assertEquals(0.5 * 200, heavy - light, 1e-9, "half the closing speed kept");
     assertTrue(light < 0, "the light one bounces back: " + light);
+  }
+
+  @Test
+  @Krav("FX_R18.08")
+  void twoObjectsOverlappingOnEitherSideOfACellBorderAreFound() {
+    // 25 600 is a border of the walls' grid of 256 e, along x and along y. Each pair overlaps by
+    // 4 e across it, at rest: the collision search finds them and pushes them apart.
+    Simulation sim =
+        space(
+            new FreeBodyDef("west", 25_592, 30_000, 0, 0, 10, 40),
+            new FreeBodyDef("east", 25_608, 30_000, 0, 0, 10, 40),
+            new FreeBodyDef("south", 40_000, 25_592, 0, 0, 10, 40),
+            new FreeBodyDef("north", 40_000, 25_608, 0, 0, 10, 40));
+    run(sim, 1, IDLE);
+    var view = sim.view();
+    assertTrue(view.freeBody(0).x() < 25_592 && view.freeBody(1).x() > 25_608, "apart along x");
+    assertTrue(view.freeBody(2).y() < 25_592 && view.freeBody(3).y() > 25_608, "apart along y");
+    run(sim, 120, IDLE);
+    assertTrue(view.freeBody(1).x() - view.freeBody(0).x() >= 20 - 1e-6, "never inside again");
+    assertTrue(view.freeBody(3).y() - view.freeBody(2).y() >= 20 - 1e-6, "never inside again");
   }
 
   @Test

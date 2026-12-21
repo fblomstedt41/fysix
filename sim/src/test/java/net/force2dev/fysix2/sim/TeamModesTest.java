@@ -144,7 +144,7 @@ class TeamModesTest {
   }
 
   @Test
-  @Krav({"FX_R09.01.07", "FX_R09.08"})
+  @Krav({"FX_R09.01.07", "FX_R09.08", "FX_R03.02"})
   void aCrystalBroughtHomeScoresAndItsCarrierIsHeavierUntilThen() {
     Simulation sim =
         Simulations.create(

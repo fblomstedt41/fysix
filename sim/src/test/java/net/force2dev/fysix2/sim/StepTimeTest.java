@@ -27,8 +27,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The step time under full load (FX_R19.02): 200 objects of level A and some 2000 of level B, with
- * bodies, walls and jets at work. No wave is live during the timing; eight live waves are part of
- * FX_R19.01's load and are not measured here. Run by `./gradlew perf`, which writes a report.
+ * bodies, walls and jets at work, timed once without waves and once more with eight live pressure
+ * waves (ADR 0131, row W4.G3); both runs must keep the 4 ms limit. Run by `./gradlew perf`, which
+ * writes a report.
  */
 @Tag("perf")
 class StepTimeTest {
@@ -53,8 +54,8 @@ class StepTimeTest {
       sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
     }
     double millis = (System.nanoTime() - start) / 1e6 / MEASURED;
-    // The same load with eight live waves, kept at eight by setting off a new one when one ends:
-    // measured for the customer's question at the W4 gate, not yet a requirement.
+    // The same load with eight live waves, kept at eight by setting off a new one when one ends
+    // (FX_R19.02, decided at the W4 gate: ADR 0131, row W4.G3).
     long wavesStart = System.nanoTime();
     int set = 0;
     long live = 0;
@@ -75,8 +76,7 @@ class StepTimeTest {
             "# Step time%n%nLevel A: %d ships and %d loose objects. Level B: %d shots at the start of"
                 + " the measured steps.%n%nAverage step over %d steps: **%.3f ms** (at most %.1f ms,"
                 + " FX_R19.02).%n%nThe same load with eight live waves (%.1f live after a step on"
-                + " average; %d set off): %.3f ms on average. Measured for the customer's"
-                + " question at the W4 gate; not a requirement until answered.%n",
+                + " average; %d set off): **%.3f ms** on average (at most %.1f ms, FX_R19.02).%n",
             ships,
             loose,
             shots,
@@ -85,7 +85,8 @@ class StepTimeTest {
             MOST_MILLIS,
             (double) live / MEASURED,
             set,
-            withWaves);
+            withWaves,
+            MOST_MILLIS);
     String path = System.getProperty("fysix.perf.report");
     if (path != null) {
       Files.createDirectories(Path.of(path).getParent());
@@ -94,6 +95,8 @@ class StepTimeTest {
     assertTrue(shots >= 2000, "level B was full enough: " + shots);
     assertTrue(ships + loose >= 200, "level A was full: " + (ships + loose));
     assertTrue(millis <= MOST_MILLIS, report);
+    assertTrue(live >= 7L * MEASURED, "eight waves were live: " + (double) live / MEASURED);
+    assertTrue(withWaves <= MOST_MILLIS, report);
   }
 
   /** The bytes this thread has had allocated, as the JVM counts them. */

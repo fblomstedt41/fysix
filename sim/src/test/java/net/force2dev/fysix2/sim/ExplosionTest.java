@@ -91,7 +91,7 @@ class ExplosionTest {
   }
 
   @Test
-  @Krav({"FX_R06.07", "FX_R14.01", "FX_R14.05"})
+  @Krav({"FX_R06.07", "FX_R14.01", "FX_R14.05", "FX_R18.19"})
   void aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass() {
     double[][] cases = {{10, 300, 600}, {60, 1000, 2000}, {600, 4000, 8000}};
     for (double[] c : cases) {

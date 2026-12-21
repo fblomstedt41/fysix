@@ -45,7 +45,7 @@ class SlingBonusTest {
   }
 
   @Test
-  @Krav("FX_R04.14")
+  @Krav({"FX_R04.14", "FX_R07.03.01"})
   void aShipThatSwingsAroundTheBodyGetsTheBonusOnceWhenItLeaves() {
     // 1.5 s of thrust gives 300 e/s. Aimed 1250 e above the centre the ship is pulled in, bends
     // around the giant without touching it, and leaves. (Aimed closer than about 1050 it hits.)

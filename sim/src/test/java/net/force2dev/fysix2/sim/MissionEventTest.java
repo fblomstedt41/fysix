@@ -106,7 +106,7 @@ class MissionEventTest {
   }
 
   @Test
-  @Krav("FX_R10.04.03")
+  @Krav({"FX_R10.04.03", "FX_R07.03.09"})
   void aShipGoingIntoAZoneAndAnObjectLeavingOneSetEventsOff() {
     LevelDef level =
         withZone(
