@@ -965,3 +965,13 @@ Rows that make a requirement's text precise: 39, giving the 42 changed texts abo
 - **For the release notes.** Each `Known limitation` row is named there, with the gamepad's untried hardware (REL.30), the unnotarised package (REL.32), and the play session's open points.
 - **For the customer.** What only a person can judge is in `docs/release/1.0/beslut.md`: part (a) is the play session, part (b) is what the customer approves "utan egen kontroll". Nothing here is closed until the customer approves that list, word for word, in the release gate.
 - **Undoing.** Any row can be reversed by the customer's word; the rows say what is built, so reversing one means building something, or striking a requirement, after 1.0.
+
+## Addendum, 2026-12-21: added at integration
+
+Decided by the integrator on the same mandate, awaiting the customer's approval of the closing list. The texts are in `docs/release/1.0/kravandringar.md`, section "Added at integration".
+
+| Row | Source | Question | Decision | Reason | Requirements |
+|---|---|---|---|---|---|
+| INT.1 | `docs/release/1.0/omrevision.md` | Must values that shape the feel be changeable while the game runs, in a development mode? | Text made precise: the values lie in data files and change without recompiling. The six values the re-audit found in code are moved to data files in 1.0 | Data files are read at start (REL.7); the flight lab's panel already changes the flight values while it runs | FX_R01.07 |
+| INT.2 | `docs/release/1.0/omrevision.md` | A broken level file "goes back to the menu": what if it is one of the game's own? | Text made precise to what is built: a player's own broken level leaves the choices and is named; a missing or broken file of the game's own gives an error screen that names it | Without its own files the game has no menu to go back to | FX_R07.10 |
+| INT.3 | `docs/release/1.0/omrevision.md` | Points 5–6 of the zoom's list (a locked target, mission points) | Text made precise: the zoom holds points 1–4; the nearest enemy and the goals are pointed out by the radar's arrows | The game has no locked target; the arrows already point to both (FX_R08.14) | FX_R08.02 |

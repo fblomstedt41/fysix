@@ -107,3 +107,13 @@ For the integrator. Every change to the requirement register that `docs/adr/0131
 | FX_R19.02 | text | Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last. | Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last som FX_R19.01: 200 föremål i nivå A, 2 000 i nivå B och åtta levande tryckvågor. | W4.G3 | Needs the 4 ms assertion for the run with eight live waves in `StepTimeTest` (stream C). |
 | FX_R19.03 | text | Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg. | Tangenterna ska läsas varje bildruta, och ett tryck ska verka i det första simuleringssteget efter att det lästs, så att tiden från tryck till verkan är högst en bildruta. | W1.Q15c, W2.PC2 |  |
 | FX_R19.08 | manuell | docs/waves/W9/grindrapport.md | docs/release/1.0/grindrapport.md | REL.34 | Open requirement; the release gate replaces the wave gate. |
+
+## Added at integration, 2026-12-21
+
+Three texts the release's streams showed must be made precise, decided by the integrator on the same mandate (`docs/adr/0131`, addendum).
+
+| ID | Field | Old | New | ADR row | Note |
+|---|---|---|---|---|---|
+| FX_R01.07 | text | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering. | INT.1 | Data files are read at start (REL.7, FX_R18.07); the flight lab's panel changes the flight values while it runs. |
+| FX_R07.10 | text | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet. En egen bana som inte går att läsa tas bort ur valen och nämns i huvudmenyn; saknas eller är en av spelets egna filer trasig visar spelet en felskärm som namnger den och går bara att avsluta. Ingen tyst reservbana. | INT.2 | Stream C: without its own files the game has no menu to go back to. |
+| FX_R08.02 | text | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | Zoomen ska räknas automatiskt så att intressepunkterna 1–4 i listan ryms i bilden med marginal. Närmaste fiende och uppdragets mål pekas ut av radarns pilar (FX_R08.14). | INT.3 | Stream C: the game has no locked target; the radar's arrows point to the nearest enemy and the goals. |
