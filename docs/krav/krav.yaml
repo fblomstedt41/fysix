@@ -49,7 +49,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R01.08
     text: "Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning."
     prio: Bör
@@ -105,7 +105,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R02.06
     text: "Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller."
     prio: Ska
@@ -366,7 +366,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R04.18
     text: "Inget föremål ska kunna passera genom en vägg eller en fast kropp, oavsett fart upp till det hårda taket och oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget."
     prio: Ska
@@ -396,7 +396,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R04.23
     text: "Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter."
     prio: Ska
@@ -432,7 +432,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R04.29
     text: "Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad."
     prio: Ska
@@ -484,7 +484,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R05.03
     text: "Ett föremål i nivå B som träffar ett föremål i nivå A ska överföra sin rörelsemängd, utöver eventuell skada. Med startvärdena ska en kanonträff ändra en Fighters fart med minst 2 e/s."
     prio: Ska
@@ -508,7 +508,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R05.07
     text: "Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar."
     prio: Bör
@@ -520,7 +520,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R05.09
     text: "En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas."
     prio: Ska
@@ -701,7 +701,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R06.11
     text: "Sköld i riktningar (fram, vänster, bak, höger), vald som regel för matchen, där varje del kan slås ut var för sig."
     prio: Kan
@@ -847,7 +847,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R07.05
     text: "Banans kant ska kunna vara vägg, runtgång (ut på ena sidan, in på andra) eller mjuk gräns, där en växande kraft och en varning för skeppet tillbaka."
     prio: Ska
@@ -926,13 +926,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R08.03
     text: "När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns, inom banans största vy (förval 2 400 e). Ryms inte kroppen gäller FX_R08.07."
     prio: Ska
     vag: W2
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R08.04
     text: "När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns."
     prio: Ska
@@ -1508,7 +1508,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.10
     text: "Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada."
     prio: Bör
@@ -1563,7 +1563,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R11.04
     text: "Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången."
     prio: Ska
@@ -1581,7 +1581,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R11.07
     text: "Gravitationsfältet ska kunna visas ovanpå banan, med räckvidd per källa och den gräns där dragningen är lika med Fighterns acceleration med full tank och utan utrustning."
     prio: Ska
@@ -1605,7 +1605,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R11.11
     text: "Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan."
     prio: Ska
@@ -2095,7 +2095,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (fönstrets storlek, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
@@ -2431,7 +2431,7 @@ krav:
     prio: Bör
     vag: W0
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R18.19
     text: "Simuleringen ska efter varje steg lämna en lista av händelser (föremål skapat, träff, explosion, landning, mål uppfyllt, text att visa). Händelserna och den skrivskyddade vyn ska vara enda vägen ut ur simuleringen."
     prio: Ska
