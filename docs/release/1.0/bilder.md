@@ -283,3 +283,20 @@ All 28 are approved. They are the integrator's files with the SHA-256 values abo
 - **Notering:** the values shown in the visible window (`ship.radius` … `camera.baseView`) are unchanged, so the picture does not show any of the six new rows. That is expected, since they sit at the end of the list below the window.
 - Nothing here can be judged in motion; no moving behaviour is claimed. Whether the six camera values feel right is for a human in play, not this image.
 - The reference may be replaced only in its own commit of type `golden`, after this approval.
+
+## The name Fysix: game-menu.png
+
+2026-12-22, at `f1a9c60c` (`docs/adr/0138`: the game is named Fysix). Reviewer: `bildgranskare`. In a clean worktree, `:client-gdx:renderTest --rerun-tasks` failed on `game-menu.png` alone (1,640 of 921,600 pixels, the test's own count, greatest channel difference 238). All probe pictures were drawn again (`:client-gdx:renderProbe`) and compared byte for byte with their references: the other 56 are identical.
+
+## Verdict
+
+**Approved** for a `golden` commit of `game-menu.png`.
+
+## Checked
+
+- **Looked at both images.** Old: the heading "FYSIX 2", its underline ending in a dot at about x 228. New: "FYSIX", the same yellow segment and blue line, the dot at about x 197: the line follows the text's width, as before. The heading is whole, sharp and at the same place; the panel, the chosen row "SPELA", the other rows, the help line, the planet, its orbits and the ship are unchanged.
+- **Measured.** Every differing pixel lies in x 91–265, y 12–130: the title, its underline and their glow. Under it, at y 112–130, 208 pixels differ by at most 1 in a channel (glow only, invisible). Counting every pixel that differs in any channel gives 10,592, all in that box; the test counts 1,640 with its tolerance.
+
+## Findings
+
+- None that block. Stills only: nothing in motion is judged.
