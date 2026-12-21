@@ -195,6 +195,45 @@ class ArchitectureTest {
     }
   }
 
+  @Test
+  @Krav("FX_R18.02")
+  void theLibGdxModulesReachThePlatformOnlyThroughLibGdx() {
+    for (String root : new String[] {CLIENT_GDX, DESKTOP}) {
+      ArchitectureRules.platformOnlyThroughLibGdx(root).check(production);
+    }
+  }
+
+  @Test
+  @Krav("FX_R18.02")
+  void thePlatformRuleCatchesEveryPlantedWayPastLibGdx() {
+    assertReportsEach(
+        ArchitectureRules.platformOnlyThroughLibGdx(PLANTED + ".gdx"),
+        "usesAwt",
+        "usesSwing",
+        "usesJavaFx",
+        "usesLwjgl",
+        "usesJavaSound",
+        "usesImageIo");
+  }
+
+  @Test
+  @Krav("FX_R18.15")
+  void theEditorsInterfaceIsBuiltWithScene2dAndVisUi() {
+    assertEquals(
+        List.of(), ArchitectureRules.uiLibrariesMissing(production, CLIENT_GDX + ".editor"));
+    ArchitectureRules.editorWidgetsFromVisUi(CLIENT_GDX + ".editor").check(production);
+  }
+
+  @Test
+  @Krav("FX_R18.15")
+  void theEditorRulesCatchAPlantedInterfaceBuiltWithoutVisUi() {
+    assertEquals(
+        List.of("com.kotcrab.vis.ui"),
+        ArchitectureRules.uiLibrariesMissing(planted, PLANTED + ".editor"));
+    assertReportsEach(
+        ArchitectureRules.editorWidgetsFromVisUi(PLANTED + ".editor"), "makesAPlainLabel");
+  }
+
   // The tests below run the same rules against classes that break them on purpose, and require
   // every planted violation to be reported by name. If a rule stops detecting one, or the
   // fixture disappears, they fail.

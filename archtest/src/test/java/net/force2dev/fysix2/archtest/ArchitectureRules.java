@@ -8,6 +8,7 @@ import com.tngtech.archunit.core.domain.AccessTarget;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaAccess;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
@@ -239,6 +240,72 @@ final class ArchitectureRules {
                     "javax.swing",
                     "javax.sound",
                     "javax.imageio")));
+  }
+
+  /**
+   * The libGDX modules reach the platform only through libGDX (FX_R18.02): graphics, sound, input
+   * and the window go through its classes, never straight to AWT, Swing, JavaFX, LWJGL, Java Sound
+   * or ImageIO. LWJGL's backend is reached through libGDX's own classes for it ({@code
+   * com.badlogic.gdx.backends.lwjgl3}), which this rule allows; nothing in the game is exempt.
+   */
+  static ArchRule platformOnlyThroughLibGdx(String root) {
+    return rule(
+        root,
+        "reach the platform past libGDX (FX_R18.02)",
+        access -> false,
+        type ->
+            startsWithAny(
+                type.getBaseComponentType().getPackageName(),
+                List.of(
+                    "java.awt",
+                    "javax.swing",
+                    "javafx",
+                    "org.lwjgl",
+                    "javax.sound",
+                    "javax.imageio")));
+  }
+
+  /**
+   * The editor's interface is built with libGDX's scene2d.ui and VisUI (FX_R18.15): its widgets are
+   * VisUI's, so no widget of scene2d.ui's own is made in it; the skin is scene2d.ui's, which VisUI
+   * loads.
+   */
+  static ArchRule editorWidgetsFromVisUi(String root) {
+    return rule(
+        root,
+        "make a scene2d.ui widget that is not VisUI's (FX_R18.15)",
+        access ->
+            access.getName().equals("<init>")
+                && access.getTargetOwner().getPackageName().equals(SCENE2D_UI)
+                && !access.getTargetOwner().getName().equals(SCENE2D_UI + ".Skin"),
+        type -> false);
+  }
+
+  private static final String SCENE2D_UI = "com.badlogic.gdx.scenes.scene2d.ui";
+
+  /**
+   * Which of the libraries the editor's interface is built with (FX_R18.15) the classes under a
+   * root do not use: VisUI, and scene2d, whose stage holds the widgets.
+   *
+   * @return the packages of the libraries not used, empty when both are
+   */
+  static List<String> uiLibrariesMissing(JavaClasses classes, String root) {
+    List<String> missing = new java.util.ArrayList<>();
+    for (String library : List.of("com.kotcrab.vis.ui", "com.badlogic.gdx.scenes.scene2d")) {
+      boolean used = false;
+      for (JavaClass type : classes) {
+        if (!type.getPackageName().startsWith(root)) {
+          continue;
+        }
+        for (Dependency dependency : type.getDirectDependenciesFromSelf()) {
+          used |= dependency.getTargetClass().getPackageName().startsWith(library);
+        }
+      }
+      if (!used) {
+        missing.add(library);
+      }
+    }
+    return missing;
   }
 
   private static ArchRule rule(
