@@ -1919,7 +1919,7 @@ class GameViewTest {
   }
 
   @Test
-  @Krav("FX_R08.14")
+  @Krav({"FX_R08.14", "FX_R08.02"})
   void anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture() {
     // Four on the twin planets: the nearest enemy of the first player (900, 5000) is the third
     // (900, 1000), straight below; the others are farther.

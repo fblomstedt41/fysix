@@ -178,7 +178,7 @@ class RadarAndMapLookTest {
   }
 
   @Test
-  @Krav("FX_R16.16")
+  @Krav({"FX_R16.16", "FX_R16.08"})
   void theMapIsFramedWithItsNameAndWhatItsMarksMeanUnderIt() {
     GameSessionTest.Game game = duel();
     game.session.input().keyDown("N");

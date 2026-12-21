@@ -76,7 +76,7 @@ class AutoZoomTest {
   }
 
   @Test
-  @Krav("FX_R08.06")
+  @Krav({"FX_R08.06", "FX_R08.02"})
   void theFasterTheShipGoesTheMoreIsShown() {
     // The distance travelled in half a second is added to the view, so every bit of speed shows.
     double still = wanted(10_000, 10_000, 0, 0);
@@ -135,7 +135,7 @@ class AutoZoomTest {
   }
 
   @Test
-  @Krav("FX_R08.02")
+  @Krav({"FX_R08.02", "FX_R08.03"})
   void theViewNeverGrowsBeyondTheLargestTheTuningAllows() {
     // A body so large that it cannot fit: the camera shows as much as it may.
     LevelDef level =

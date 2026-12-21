@@ -147,6 +147,63 @@ class MissionGameTest {
         "the pad's ring in the picture, low on the left, once the camera has come back");
   }
 
+  @Test
+  @Krav({"FX_R08.02", "FX_R08.14"})
+  void anArrowAtTheEdgePointsTowardTheMissionsNearestGoalOutsideThePicture() {
+    GameSessionTest.Game game = toMission();
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    for (int f = 0; f < 100; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    // The mission's camera is on the planet; the pad the ship stands on, the goal nearest it, lies
+    // off the picture to the left: a yellow arrow at the left edge points to it.
+    GamePane pane = game.session.panes(1280, 720).get(0);
+    List<DrawList.Polyline> arrows = new ArrayList<>();
+    for (DrawList.Shape shape : pane.overlay().shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && line.closed()
+          && line.size() == 3
+          && line.colour() == Palette.YELLOW) {
+        arrows.add(line);
+      }
+    }
+    assertEquals(1, arrows.size(), "one arrow to the goal");
+    DrawList.Polyline arrow = arrows.get(0);
+    assertTrue(arrow.x(0) < pane.width() * 0.25, "at the left: " + arrow.x(0));
+    assertTrue(arrow.x(0) < (arrow.x(1) + arrow.x(2)) / 2, "pointing left");
+  }
+
+  @Test
+  @Krav("FX_R02.13")
+  void aPauseStopsTheMissionsTextBeingTypedOut() {
+    GameSessionTest.Game game = toMission();
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String before = missionLine(game);
+    assertTrue(before.length() > 4, "partly typed: " + before);
+    game.press("Escape");
+    for (int f = 0; f < 120; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    game.press("Escape");
+    assertTrue(game.session.matchVisible());
+    // The press that ends the pause plays that frame: a letter at most, not two seconds' worth.
+    String after = missionLine(game);
+    assertTrue(
+        after.startsWith(before) && after.length() <= before.length() + 1,
+        "nothing typed in two seconds of pause: " + before + " | " + after);
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(missionLine(game).length() > before.length(), "and it goes on after the pause");
+  }
+
   /**
    * The seconds left a row of the goal box shows are the match's, rounded to the whole second (the
    * requirements auditor's round 5, F10 and F11).

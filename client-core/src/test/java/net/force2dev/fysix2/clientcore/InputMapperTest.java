@@ -297,7 +297,7 @@ class InputMapperTest {
   }
 
   @Test
-  @Krav("FX_R16.05")
+  @Krav({"FX_R16.05", "FX_R02.05"})
   void theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads() {
     InputMapper mapper = new InputMapper(shipped());
     mapper.keyDown("Down");
@@ -311,6 +311,36 @@ class InputMapperTest {
     mapper.keyDown("Left");
     mapper.clearPresses();
     assertFalse(mapper.takeMenuPress(MenuKey.LEFT));
+  }
+
+  @Test
+  @Krav("FX_R02.05")
+  void theMenuKeysStayFixedWhateverThePlayersBindAndWhereverTheyPlay() {
+    // Player 1 puts its thrust, fire and turns on the menu keys; player 2 plays on a gamepad and
+    // has no keys. Arrows, Enter, space and Esc still reach the menus, each as itself.
+    Map<String, String> taken = new LinkedHashMap<>();
+    taken.put("THRUST", "Escape");
+    taken.put("FIRE", "Space");
+    taken.put("TURN_LEFT", "Enter");
+    taken.put("TURN_RIGHT", "Down");
+    SettingsDef settings =
+        with(
+            with(shipped(), 0, new SettingsDef.PlayerControlsDef("keyboard", "turn", taken)),
+            1,
+            new SettingsDef.PlayerControlsDef("gamepad1", "point", Map.of()));
+    Map<String, MenuKey> fixed = new LinkedHashMap<>();
+    fixed.put("Up", MenuKey.UP);
+    fixed.put("Down", MenuKey.DOWN);
+    fixed.put("Left", MenuKey.LEFT);
+    fixed.put("Right", MenuKey.RIGHT);
+    fixed.put("Enter", MenuKey.CONFIRM);
+    fixed.put("Space", MenuKey.CONFIRM);
+    fixed.put("Escape", MenuKey.BACK);
+    for (Map.Entry<String, MenuKey> key : fixed.entrySet()) {
+      InputMapper mapper = new InputMapper(settings);
+      mapper.keyDown(key.getKey());
+      assertTrue(mapper.takeMenuPress(key.getValue()), key.getKey() + " is " + key.getValue());
+    }
   }
 
   @Test

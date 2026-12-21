@@ -416,7 +416,7 @@ class CameraAndSceneTest {
   }
 
   @Test
-  @Krav("FX_R07.03.04")
+  @Krav({"FX_R07.03.04", "FX_R04.17"})
   void anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle() {
     List<Point> rock = List.of(new Point(9, 0), new Point(-6, 7), new Point(-6, -7));
     LevelDef level =

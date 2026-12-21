@@ -244,25 +244,28 @@ final class ClientFixtures {
 
   /** Ship at (99 000, 50 000) pointing right; a planet below it; a wall and a stone nearby. */
   static Simulation simulation() {
-    LevelDef level =
-        new LevelDef(
-            1,
-            "client",
-            100_000,
-            100_000,
-            List.of(
-                new WallDef(
-                    "block",
-                    List.of(
-                        new Point(99_200, 50_100),
-                        new Point(99_300, 50_100),
-                        new Point(99_300, 50_200)))),
-            List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null, 0)),
-            List.of(new FreeBodyDef("stone", 99_100, 50_050, 0, 0, 8, 100)),
-            List.of(new SpawnDef(99_000, 50_000, 0)),
-            new Point(0, 0),
-            false);
-    return Simulations.create(level, tuning(), 1);
+    return Simulations.create(simulationLevel(), tuning(), 1);
+  }
+
+  /** The level of {@link #simulation()}. */
+  static LevelDef simulationLevel() {
+    return new LevelDef(
+        1,
+        "client",
+        100_000,
+        100_000,
+        List.of(
+            new WallDef(
+                "block",
+                List.of(
+                    new Point(99_200, 50_100),
+                    new Point(99_300, 50_100),
+                    new Point(99_300, 50_200)))),
+        List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null, 0)),
+        List.of(new FreeBodyDef("stone", 99_100, 50_050, 0, 0, 8, 100)),
+        List.of(new SpawnDef(99_000, 50_000, 0)),
+        new Point(0, 0),
+        false);
   }
 
   static void step(Simulation sim, int ticks, PlayerInput input) {

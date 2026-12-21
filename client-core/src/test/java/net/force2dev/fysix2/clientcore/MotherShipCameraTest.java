@@ -173,7 +173,7 @@ class MotherShipCameraTest {
   }
 
   @Test
-  @Krav({"FX_R08.04", "FX_R03.03"})
+  @Krav({"FX_R08.04", "FX_R03.03", "FX_R08.02"})
   void onlyALargeEnemyShipWithinFightingDistanceCounts() {
     WorldView world = carrierWorld();
     // Beyond the fighting distance: the open view.
