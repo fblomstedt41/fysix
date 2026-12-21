@@ -39,7 +39,7 @@ Stream C left them, as the sound's file and the tuning were edited by other stre
 
 ### The camera's values: tuning format 10
 
-- **Four client names in `data/tuning.json`**, read by `ClientTuning` with the camera's others, changed by the lab's panel while it runs as every client value is:
+- **Six client names in `data/tuning.json`**, read by `ClientTuning` with the camera's others, changed by the lab's panel while it runs as every client value is:
 
   | Name | Shipped | Meaning | Was |
   |---|---|---|---|
@@ -47,21 +47,23 @@ Stream C left them, as the sound's file and the tuning were edited by other stre
   | `camera.zoomKeySeconds` | 0.6 | the zoom keys double or halve the zoom in this many seconds (FX_R08.11), in the game and in the lab | `GameView.ZOOM_DOUBLING_SECONDS` and the same number in `LabTuning` |
   | `camera.classicFactor` | 2 | the fixed view of the rules without the automatic zoom, Classic's, as a multiple of `camera.openView` | `fixedHalf`'s `× 2` |
   | `shake.fadeViews` | 2 | an explosion shakes a camera fully within its view, fading beyond it to nothing over this many half widths of the view (FX_R08.15) | the sound's rule (`AudioDirector.reach`) |
+  | `camera.ownMargin` | 1.15 | the room a player's own automatic zoom leaves round what it must show: the view it asks for is multiplied by it (FX_R08.02) | `AutoZoom.MARGIN` |
+  | `camera.wallViewPerFree` | 1.5 | the automatic zoom's view grows by this many e for every e of free space to the nearest wall, between `camera.baseView` and `camera.openView` (FX_R08.05) | `AutoZoom.WALL_VIEW` |
 
-  The shipped values are the numbers the code had, so nothing shown changes and no reference image changes.
+  The last two were not in the re-audit's list; stream G found them while looking for what was left, and the integrator decided on 2026-12-21 to move them in the same version. The shipped values are the numbers the code had, so nothing shown changes and no reference image changes.
 - **`camera.classicFactor` is a multiple of the open view, not a view of its own**, so that Classic's view follows `camera.openView` as it did.
 - **The checks:** each must be in the file and greater than zero (`ClientTuning.problem`), as the camera's other values. None has a ceiling, so the lab's panel steps them as it does any other, and back exactly. `camera.sharedMargin` below 1 would let the ships reach the edge of the shared view; the check allows it, as a value to try in the lab.
-- **Tuning format 10**, with `TuningV9ToV10`: a version 9 file gets the four values the game ships, and keeps its own. The version 9 sample is `format/src/test/resources/data/v9/tuning.json`, the file as it shipped at release 1.0 before this change.
+- **Tuning format 10**, with `TuningV9ToV10`: a version 9 file gets the six values the game ships, and keeps its own. The version 9 sample is `format/src/test/resources/data/v9/tuning.json`, the file as it shipped at release 1.0 before this change.
 
 ## Consequences
 
-- Five more values for the customer to tune by ear, without compiling; the file is still read when the game starts (`0101`). Four more for the eye, which the lab changes while it runs.
-- A tuning file of version 10 without the four names is refused, as one without any other name is (`ClientTuning.check`).
+- Five more values for the customer to tune by ear, without compiling; the file is still read when the game starts (`0101`). Six more for the eye, which the lab changes while it runs.
+- A tuning file of version 10 without the six names is refused, as one without any other name is (`ClientTuning.check`).
 - An audio file of version 2 written by hand without the five names is refused, as one without any other name is.
 - What the engine sounds like, and how far sound should carry, the builder cannot hear; the human check of the sound (`0101`) covers them.
-- Other numbers in `client-core` were looked at and left: the requirements' own numbers (FX_R08.03's three radii, FX_R08.04's five times, FX_R08.16's half speed, FX_R05.01.03's 20,000 particles, FX_R15.08's 32 voices), the ranges of a setting (the player's zoom 0.25 to 8; the sound system's pitch 0.5 to 2), drawing geometry (marks, arrows, the radar's frame) and numerical limits. The automatic zoom's own room round what it frames (`AutoZoom.MARGIN`, 1.15) and how much the view grows with free space to the nearest wall (`AutoZoom.WALL_VIEW`, 1.5) were not in the re-audit's list; they are named in the release's report for the customer to decide.
+- Other numbers in `client-core` were looked at and left: the requirements' own numbers (FX_R08.03's three radii, FX_R08.04's five times, FX_R08.16's half speed, FX_R05.01.03's 20,000 particles, FX_R15.08's 32 voices), the ranges of a setting (the player's zoom 0.25 to 8; the sound system's pitch 0.5 to 2), drawing geometry (marks, arrows, the radar's frame) and numerical limits. `AutoZoom.LEAVE_FARTHER` (1.25) and `LEAVE_WEAKER` (0.8) stay in the code: they are FX_R08.09's rule that the limits for starting and stopping to count a body lie at least 20 % apart, not a value to tune by feel. The racing bot's numbers (`RacingBot`: its cruising speed, correction and lead) stay too: it is the test pilot that shows every race level can be finished (FX_R09.01.02), not an opponent whose flying is part of the game's feel.
 
 ## Tests
 
 - `format`: `FeelValuesFormatTest.anAudioFileOfVersionOneGetsTheEnginesAndTheHearingsValuesTheGameShips` and `aTuningFileOfVersionNineGetsTheCamerasValuesTheGameShips`; `MusicFormatTest`, `LookTuningFormatTest`, `TeamFormatTest` and `FormatVersionRowTest` follow the new versions; `NullsTest` walks the version 1 audio sample and the version 9 tuning sample.
-- `client-core`: `SoundValuesInDataTest`: an idle engine sounds at the file's volume and pitch; the throttle and the afterburner raise it by the file's pitches; a sound carries as far beyond the view as the file says; a file without one of the five names, or with an unusable value, is refused. `CameraValuesInDataTest`: the shared camera leaves as much room round the ships as the file says; the zoom keys zoom as fast as the file says, in the game and in the lab; Classic's fixed view is the file's multiple of the open view; an explosion shakes a camera as far beyond its view as the file says; the four names must be in the file and greater than zero.
+- `client-core`: `SoundValuesInDataTest`: an idle engine sounds at the file's volume and pitch; the throttle and the afterburner raise it by the file's pitches; a sound carries as far beyond the view as the file says; a file without one of the five names, or with an unusable value, is refused. `CameraValuesInDataTest`: the shared camera leaves as much room round the ships as the file says; the zoom keys zoom as fast as the file says, in the game and in the lab; Classic's fixed view is the file's multiple of the open view; an explosion shakes a camera as far beyond its view as the file says; the six names must be in the file and greater than zero. `AutoZoomTest.theOwnViewsMarginAndItsGrowthWithRoomToTheWallFollowTheFile`: the own view's margin and its growth with room to the wall follow the file.

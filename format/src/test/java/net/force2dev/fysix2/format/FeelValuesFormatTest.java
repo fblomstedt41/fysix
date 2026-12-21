@@ -60,6 +60,9 @@ class FeelValuesFormatTest {
     assertEquals(0.6, old.value("camera.zoomKeySeconds"));
     assertEquals(2.0, old.value("camera.classicFactor"));
     assertEquals(2.0, old.value("shake.fadeViews"));
+    // And AutoZoom's, by the integrator's decision of 2026-12-21 (docs/adr/0137).
+    assertEquals(1.15, old.value("camera.ownMargin"));
+    assertEquals(1.5, old.value("camera.wallViewPerFree"));
     TuningSet shipped;
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");

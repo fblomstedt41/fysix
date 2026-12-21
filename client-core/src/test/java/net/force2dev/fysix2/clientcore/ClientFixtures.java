@@ -212,6 +212,8 @@ final class ClientFixtures {
     v.put("camera.zoomKeySeconds", 0.6);
     v.put("camera.classicFactor", 2.0);
     v.put("shake.fadeViews", 2.0);
+    v.put("camera.ownMargin", 1.15);
+    v.put("camera.wallViewPerFree", 1.5);
     v.put("grid.strength", 0.12);
     v.put("dust.strength", 0.45);
     v.put("dust.size", 1.5);

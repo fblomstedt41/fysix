@@ -175,6 +175,8 @@
     "camera.sharedMargin" : 1.2,
     "camera.zoomKeySeconds" : 0.6,
     "camera.classicFactor" : 2,
-    "shake.fadeViews" : 2
+    "shake.fadeViews" : 2,
+    "camera.ownMargin" : 1.15,
+    "camera.wallViewPerFree" : 1.5
   }
 }

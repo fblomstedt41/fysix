@@ -126,7 +126,9 @@ class CameraValuesInDataTest {
             "camera.sharedMargin",
             "camera.zoomKeySeconds",
             "camera.classicFactor",
-            "shake.fadeViews")) {
+            "shake.fadeViews",
+            "camera.ownMargin",
+            "camera.wallViewPerFree")) {
       assertTrue(ClientTuning.names().contains(name), name);
       assertFalse(ClientTuning.problem(name, 0).isEmpty(), name + " at zero");
       java.util.Map<String, Double> values = new java.util.LinkedHashMap<>(shipped().values());

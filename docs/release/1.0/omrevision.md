@@ -141,6 +141,8 @@ Read 2026-12-21. The lab's tunings (`assets/data/tuning.json`) and the sound's (
 
 Moving the six feel values means a tuning format step (version 10 with a migration and an old example file) and two names in `audio.json`, with an ADR. Stream C did not do it: `tuning.json` and `AudioDirector` are edited by other streams in this release, and a format step from two streams at once would collide. **Proposal for the integrator:** move them in one commit after the streams are merged, or reword FX_R01.07 to the values the lab tunes and leave these six as named constants.
 
+**Moved (stream G, 2026-12-21):** the six, the shake's fall-off and `AutoZoom`'s `MARGIN` and `WALL_VIEW` are now named values in `audio.json` (format 2) and `tuning.json` (format 10), with the numbers the code had (`docs/adr/0137`).
+
 ## Proposed `manuell:` lines for `docs/release/1.0/grindrapport.md`
 
 One line each: what a person must judge. FX_R02.04 and FX_R02.06 cannot be judged without a gamepad, which the customer does not have (`docs/adr/0131`).
