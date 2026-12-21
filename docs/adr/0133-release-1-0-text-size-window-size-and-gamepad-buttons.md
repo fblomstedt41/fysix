@@ -1,6 +1,6 @@
 # 0133 Release 1.0: the text size everywhere, the window's size and the gamepad's buttons
 
-**Status:** in force. 2026-12-21, release 1.0, stream B. Written in English, as the release's documents are. It changes `clientcore.api` (`EditorSession`, `LabSession`, `ScreenLayout`, `InputMapper`) and `format.api` (`SettingsDef`, `FormatVersion.SETTINGS`), and grows with the stream's commits.
+**Status:** in force. 2026-12-21, release 1.0, stream B. Written in English, as the release's documents are. It changes `clientcore.api` (`EditorSession`, `LabSession`, `ScreenLayout`, `InputMapper`, `GameSession`) and `format.api` (`SettingsDef`, `FormatVersion.SETTINGS`), and grows with the stream's commits.
 
 ## Context
 
@@ -39,3 +39,15 @@ The two new settings are saved, so the settings' format takes one step, version 
 - `InputMapper.takePadPress(pad)` gives the button pressed last; `InputMapper.holdPads(before)` takes the pads' state over when the controls are made anew after a change, so a button or the stick held through the change is not pressed again. Before, holding the stick on the device's row stepped once for every frame after the first.
 - **Shown by** `PadButtonsTest`: the default layout for a player who chose nothing, a chosen button driving its action alone, the page taking the next button and refusing one in use, Start cancelling, the choice saved per player, and a stick held through a change counting once.
 - **Only with a gamepad in hand:** the customer has none, so no button has been pressed on real hardware (`docs/release/1.0`).
+
+## 5. A duel of bots behind the main menu (FX_R16.13)
+
+The requirement asks for "a recorded match" behind the main menu. A shipped recording is replayed step by step through the simulation, so any change to the tuning, a ship or a level after it was made would replay it into another match; the release would carry a file that has to be made anew at every such change. A duel of two bots played live shows the same, needs no file, and is made by what the game already has: the setup a tournament uses for two bots (`DuelSetup.tournamentMatch`) and `GameMatch`, as the smoke test and the bots' soak play them.
+
+- `internal` `MenuDemo` plays the duel: on the shipped duel levels in turn (never a level of the player's own), the hardest bots, the standard rule set, each level for at most 60 s (`MenuDemo.MOST_SECONDS`) or until the match ends, then the next.
+- It starts on the first frame after the main menu has been drawn (`GameFlow.menuDrawing`), so the menu comes first and the start check's time to the menu is unchanged; any item chosen stops it, and it starts again, on the next level, when the main menu is drawn anew.
+- It is silent: the duel's events never reach the sound. Nothing of it is kept: its recording is never handed on, and no best time, profile, ranking, tournament or progress is written, for only `GameFlow`'s end of a player's match does that. Its input mapper is its own, which no key reaches: the keys steer the menu.
+- `GameSession.demoPanes(width, height)` gives its panes, the world only, without displays and radar; `ScreenPainter` draws them where it draws a match, and the menu over them. `GameSession.menuArt` then lays the ground over the whole window at 60 % (`MenuDemo.DIM`) instead of the line art, and the backdrop round the menu's text it lays over a match.
+- **Fewer flashes:** with fewer flashes on, the menu stays still: no duel, the line art as before. The switch is there for players whom flashes and sudden light bother, and a match nobody asked to watch is the first thing to leave out for them.
+- **Shown by** `MenuDemoTest` (behind the menu once drawn, dimmed, the world only, the bots flying, the keys steering the menu, stopped by a choice and back with the main menu, the same sounds as the menu alone and no file written over 70 s, still with fewer flashes) and `MenuDemoTurnsTest` (the levels in turn, the next after the longest).
+- **Only in the window:** whether the dimmed duel is pleasant behind the menu, and how long the first frame with the duel takes on the customer's Mac. The render probe draws the main menu on its first frame, before the duel starts, so `game-menu.png` is expected not to change.

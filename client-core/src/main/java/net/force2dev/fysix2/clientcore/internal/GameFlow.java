@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.Glow;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
@@ -15,6 +16,7 @@ import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.PadControl;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
@@ -121,6 +123,12 @@ public final class GameFlow {
    */
   private DuelSetup ownSetup;
 
+  /** The duel of bots behind the main menu (FX_R16.13, docs/adr/0133); null without data. */
+  private final MenuDemo demo;
+
+  /** Whether the main menu has been drawn since it was shown: the demo waits for it. */
+  private boolean menuDrawn;
+
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
 
@@ -218,6 +226,7 @@ public final class GameFlow {
       loadOwnShips(data, environment);
     }
     this.setup = data == null ? null : makeSetup(data);
+    this.demo = data == null ? null : new MenuDemo(data, shippedOf(data, "duel"));
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.progress = data == null ? null : new Progress(environment.home(), environment.logger());
@@ -246,7 +255,7 @@ public final class GameFlow {
   }
 
   /** The setup of a match, offering the game's levels and then the player's own. */
-  private static DuelSetup makeSetup(GameData data) {
+  static DuelSetup makeSetup(GameData data) {
     DuelSetup made =
         new DuelSetup(
             data.levelNames("duel"),
@@ -373,6 +382,7 @@ public final class GameFlow {
   }
 
   private void go(State next) {
+    stopDemo();
     if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
@@ -397,6 +407,15 @@ public final class GameFlow {
     if (audio != null && state != State.MATCH) {
       // Outside a match the interface's sounds end too, and give their voices back.
       audio.pass(seconds);
+    }
+    if (demo != null) {
+      // A duel of bots behind the main menu once the menu is drawn, so that the menu comes first;
+      // with fewer flashes the menu stays still (FX_R16.13, docs/adr/0133).
+      if (state == State.MAIN && menuDrawn && !settings.fewerFlashes()) {
+        demo.frame(seconds, settings, environment.build(), texts());
+      } else {
+        demo.stop();
+      }
     }
     if (state == State.EDITOR) {
       // The editor takes its keys and the mouse from the window; the menus' keys wait.
@@ -596,6 +615,8 @@ public final class GameFlow {
   private void choose(int row) {
     switch (state) {
       case MAIN -> {
+        // Any item chosen stops the duel behind the menu, the lab's and the way out's too.
+        stopDemo();
         switch (row) {
           case 0 -> {
             setup.offer(profileNames());
@@ -793,6 +814,28 @@ public final class GameFlow {
       case FAILED -> quit = true;
       default -> {}
     }
+  }
+
+  /**
+   * Stops the duel behind the main menu; it plays again, on the next level, once the main menu is
+   * drawn anew.
+   */
+  private void stopDemo() {
+    if (demo != null) {
+      demo.stop();
+    }
+    menuDrawn = false;
+  }
+
+  /**
+   * The panes of the duel of bots behind the main menu (FX_R16.13, docs/adr/0133).
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the panes, the world only; empty when none is played
+   */
+  public List<GamePane> demoPanes(int width, int height) {
+    return demo == null || state != State.MAIN ? List.of() : demo.panes(width, height);
   }
 
   private void back() {
@@ -1955,18 +1998,28 @@ public final class GameFlow {
   }
 
   /**
-   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), and under a
-   * menu shown over a match, the pause or the results, a backdrop round its text (FX_R16.20,
-   * docs/adr/0103).
+   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), or, while
+   * the duel of bots plays behind it, a dimming of the whole window (docs/adr/0133); and under a
+   * menu shown over a match, the pause or the results, or over that duel, a backdrop round its text
+   * (FX_R16.20, docs/adr/0103).
    *
    * @param width the window's width in pixels
    * @param height the window's height in pixels
    * @return the shapes, in the window's pixels
    */
   public DrawList menuArt(int width, int height) {
-    DrawList art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    boolean behind = state == State.MAIN && demo != null && demo.playing();
+    DrawList art;
+    if (behind) {
+      // The duel behind the menu takes the line art's place, dimmed under the menu so that the
+      // menu stands out over it (docs/adr/0133).
+      art = new DrawList();
+      art.add(new DrawList.Panel(0, 0, width, height, Palette.BACKGROUND, MenuDemo.DIM));
+    } else {
+      art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    }
     InterfaceDrawing drawing = menuDrawing(width, height);
-    if (match != null && drawing != null) {
+    if ((match != null || behind) && drawing != null) {
       art.add(
           Backdrops.menu(drawing, ScreenLayout.scale(height, settings().textScale()), backdrop));
     }
@@ -1983,6 +2036,9 @@ public final class GameFlow {
    */
   public InterfaceDrawing menuDrawing(int width, int height) {
     MenuScreen menu = menu(width, height);
+    if (state == State.MAIN && menu != null) {
+      menuDrawn = true;
+    }
     return menu == null
         ? null
         : MenuLook.draw(menu, width, height, settings().textScale(), preview(menu));
