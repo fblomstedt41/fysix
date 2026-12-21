@@ -58,6 +58,26 @@ class HomeDirectoryTest {
   }
 
   @Test
+  @Krav("FX_R19.10")
+  void aBrokenFileThatCannotBeMovedAsideKeepsItsNameAndTheCallerIsToldSo(@TempDir Path root)
+      throws IOException {
+    HomeDirectory files = new HomeDirectory(root);
+    files.write("rekord.json", new byte[] {1});
+    // A folder nothing can be moved into or out of, as on a locked disk.
+    java.util.Set<java.nio.file.attribute.PosixFilePermission> before =
+        Files.getPosixFilePermissions(root);
+    Files.setPosixFilePermissions(
+        root, java.nio.file.attribute.PosixFilePermissions.fromString("r-xr-xr-x"));
+    try {
+      assertEquals("rekord.json", files.setAside("rekord.json"), "the name it still has");
+    } finally {
+      Files.setPosixFilePermissions(root, before);
+    }
+    assertArrayEquals(new byte[] {1}, Files.readAllBytes(root.resolve("rekord.json")));
+    assertFalse(Files.exists(root.resolve("rekord.json.trasig")));
+  }
+
+  @Test
   @Krav({"FX_R19.09", "FX_R11.02"})
   void aFileThatCannotBeWrittenIsSaidSoAndLeavesNothingBehind(@TempDir Path root)
       throws IOException {

@@ -44,8 +44,9 @@ public interface HomeFiles {
    * look at it (FX_R19.10).
    *
    * @param name the file's name
-   * @return the name it was given. When the move fails, the program around the game logs why, and
-   *     the file stays under its own name: the name returned is then the one it would have had
+   * @return the name the file has now: the new one, or its own name when the move failed and the
+   *     file stayed where it was, so that the caller can tell the two apart; the program around the
+   *     game logs why (docs/adr/0136)
    */
   String setAside(String name);
 

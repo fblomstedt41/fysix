@@ -2089,7 +2089,7 @@ public final class GameFlow {
               texts.get("credits.title"),
               rows,
               selected,
-              creditLines(texts, layout),
+              creditLines(texts, layout, environment.build()),
               help(texts, "help.choose", "help.choose.pad"));
       case RANKING ->
           new MenuScreen(
@@ -2137,22 +2137,40 @@ public final class GameFlow {
     };
   }
 
-  /** The credits' parts, each wrapped to the window and a blank line between them. */
-  private static List<String> creditLines(Texts texts, ScreenLayout.Menu layout) {
-    List<String> lines = new ArrayList<>();
-    for (String key :
+  /**
+   * The credits' parts, each wrapped to the window and a blank line between them: the game, its
+   * version and copyright, then what it is built with.
+   */
+  private static List<String> creditLines(Texts texts, ScreenLayout.Menu layout, String build) {
+    List<String> parts =
         List.of(
-            "credits.game",
-            "credits.font",
-            "credits.libraries",
-            "credits.sound",
-            "credits.freetype")) {
+            texts.get("credits.game"),
+            versionLine(texts, build),
+            texts.get("credits.copyright"),
+            texts.get("credits.font"),
+            texts.get("credits.libraries"),
+            texts.get("credits.sound"),
+            texts.get("credits.freetype"));
+    List<String> lines = new ArrayList<>();
+    for (String part : parts) {
       if (!lines.isEmpty()) {
         lines.add("");
       }
-      lines.addAll(TextFit.wrap(texts.get(key), layout.lineRoom()));
+      lines.addAll(TextFit.wrap(part, layout.lineRoom()));
     }
     return lines;
+  }
+
+  /**
+   * The program's version in the credits (docs/adr/0136): the program version reads {@code
+   * <release>+<build>}, the release version and, after the plus, the commit it was built from.
+   * Without a plus the whole is the build.
+   */
+  private static String versionLine(Texts texts, String build) {
+    int plus = build.indexOf('+');
+    return plus < 0
+        ? texts.format("credits.build", build)
+        : texts.format("credits.version", build.substring(0, plus), build.substring(plus + 1));
   }
 
   /**

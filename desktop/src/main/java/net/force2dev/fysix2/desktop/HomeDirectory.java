@@ -28,7 +28,12 @@ final class HomeDirectory implements HomeFiles {
 
   /** The directory of the user who runs the game. */
   static HomeDirectory ofUser() {
-    return new HomeDirectory(Path.of(System.getProperty("user.home"), ".fysix2"));
+    return new HomeDirectory(userRoot());
+  }
+
+  /** The game's folder in the directory of the user who runs it, {@code ~/.fysix2}. */
+  static Path userRoot() {
+    return Path.of(System.getProperty("user.home"), ".fysix2");
   }
 
   @Override
@@ -97,9 +102,11 @@ final class HomeDirectory implements HomeFiles {
     }
     try {
       Files.move(file, root.resolve(aside));
+      return aside;
     } catch (IOException e) {
+      // The file stays where it was, under its own name, and the caller is told so.
       LOG.log(Level.ERROR, "Filen gick inte att flytta undan: " + file, e);
+      return name;
     }
-    return aside;
   }
 }

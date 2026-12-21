@@ -1201,6 +1201,9 @@ class TextWalkTest {
               // its row in the main menu.
               "credits.title",
               "credits.game",
+              "credits.version",
+              "credits.build",
+              "credits.copyright",
               "credits.font",
               "credits.libraries",
               "credits.sound",

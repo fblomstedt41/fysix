@@ -156,3 +156,30 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | Material | Vad | Källa | Licens |
 |---|---|---|---|
 | Typsnittet i libGDX | Not drawn by the game since W9: Titillium Web and, since `0123`, Audiowide draw all its text, the menus, displays, results, the lab and the editor's panel (`docs/adr/0103`; VisUI's own font definitions are taken out of the editor's skin). The files `lsans-15.fnt` and `lsans-15.png` ("LSans", 15 px) still ship inside libGDX 1.14.2's jar in the package, unused | Följer med libGDX 1.14.2 | **Inte kontrollerad.** Namnet tyder på Liberation Sans, som från version 2 har SIL Open Font License 1.1, men vilket typsnitt och vilken licens libGDX själv anger för filen är inte kontrollerat mot libGDX:s källa. |
+
+## Third-party software in the package
+
+What `Fysix2.app` actually carries, found by building it (`./gradlew :desktop:appImage`, 2026-12-21, at `693c59f2` with release stream D's changes) and listing its jars, its native libraries and the strings in them; and the licence each ships under (`docs/adr/0136`). Every licence text is in `desktop/licenses/`, which the package carries as `Contents/licenses/` and the release zip as `Licenses/`, with an index, `README.txt`. `packageCheck` fails when one is missing. The credits (`credits.libraries`, `credits.freetype`, `credits.copyright`) name each part. This settles question 12.8 of W9's playtest (`docs/waves/W9/spelprov.md`) by fact: the review's assumed list was right, and incomplete.
+
+| Part | What in the package | Licence | Text |
+|---|---|---|---|
+| libGDX 1.14.2 | `gdx`, `gdx-backend-lwjgl3`, `gdx-freetype`, `gdx-jnigen-loader` 2.5.2, the natives `libgdxarm64.dylib` | Apache 2.0 | `Apache-2.0.txt` |
+| gdx-controllers 2.2.4 | `gdx-controllers-core`, `gdx-controllers-desktop` | Apache 2.0 | `Apache-2.0.txt` |
+| Jamepad 2.26.5.0 | `jamepad`, with the native `libjamepadarm64.dylib` | Apache 2.0 | `Apache-2.0.txt` |
+| SDL 2.26.5 | inside `libjamepadarm64.dylib` (its version string reads `SDL-2.26.5`) | zlib | `SDL2-zlib.txt` |
+| SDL_GameControllerDB | `gamecontrollerdb.txt` in `gdx-controllers-desktop` | zlib | `SDL_GameControllerDB-zlib.txt` |
+| VisUI 1.5.9 | `vis-ui` | Apache 2.0 | `Apache-2.0.txt` |
+| Jackson 2.23 | `jackson-core`, `-databind`, `-annotations`, each with its licence and notice inside | Apache 2.0, with the notice | `Apache-2.0.txt`, `Jackson-NOTICE.txt` |
+| FastDoubleParser, Schubfach | shaded inside `jackson-core` | MIT; parts of FastDoubleParser under Boost 1.0 | `FastDoubleParser-MIT.txt`, `FastDoubleParser-ThirdParty.txt`, `Schubfach-MIT.txt` |
+| LWJGL 3.3.3 | `lwjgl`, `-glfw`, `-openal`, `-opengl`, `-jemalloc`, `-stb`, and their macOS arm64 natives | BSD 3-Clause | `LWJGL-BSD-3-Clause.txt` |
+| GLFW 3.4 | `libglfw.dylib` through LWJGL | zlib | `GLFW-zlib.txt` |
+| OpenAL Soft 1.23.1 | `libopenal.dylib` through LWJGL, loaded as a separate library | GNU LGPL 2 (Library GPL); parts BSD 3-Clause | `OpenAL-Soft-LGPL-2.0.txt`, `OpenAL-Soft-BSD-3-Clause.txt` |
+| jemalloc 5.3.0 | `libjemalloc.dylib` through LWJGL | BSD 2-Clause | `jemalloc-BSD-2-Clause.txt` |
+| stb | `liblwjgl_stb.dylib` through LWJGL | MIT or public domain | `stb-MIT-or-public-domain.txt` |
+| FreeType | inside `libgdx-freetypearm64.dylib` | FreeType License (FTL), with its acknowledgement in the credits | `FreeType-FTL.txt` |
+| JLayer 1.0.1 (libGDX's build) | `jlayer`, a separate jar | GNU LGPL 2.1 | `LGPL-2.1.txt` |
+| JOrbis 0.0.17 | `jorbis`, a separate jar | GNU LGPL 2.1 | `LGPL-2.1.txt` |
+| The Java runtime 21.0.11 (Eclipse Temurin), by jlink | `Contents/runtime` | GNU GPL 2 with the Classpath Exception | the runtime's own `legal/` folder, one per module, kept by jlink; `packageCheck` requires `legal/java.base/LICENSE` |
+| The fonts | Audiowide and Titillium Web, above | SIL Open Font License 1.1 | `Contents/fonts/` (`docs/adr/0124`) |
+
+The texts were taken unchanged from each project's own repository at the version shipped, or from the jar itself (Jackson's), on 2026-12-21. The LGPL parts are separate, unchanged files the player can replace; where their source is, is in `README.txt`. JLayer and JOrbis decode MP3 and Ogg, which the game does not use (its sounds are WAV); they come with libGDX's backend and are shipped as they are.

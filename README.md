@@ -1,8 +1,11 @@
-# Fysix 2 (arbetsnamn)
+# Fysix 2
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft i en värld av planeter, månar och väggar, med gravitationen som huvudmekanik. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
 
-Spelet byggs i vågor. **Läget just nu: W1:s grind är passerad 2026-11-28 på beställarens besked "bygg klart allt, detta funkar bra!" (taggen `wave-1`); W0:s grind väntar på att beställaren själv sätter taggen (`docs/waves/W0/grindrapport.md`). Några krav från W1 har sedan gått tillbaka till `pågår` (se nedan). Vågorna W2 till W8 är byggda och granskade och väntar på beställarens spelprov och underskrift: W2 (kamera, landning, fartak, flyghjälp, sandlåda), W3 (duell för två till fyra vid samma dator, kanon, sköld, en enkel bot, menyer, ljud), W4 (allt påverkar allt), W5 (banans värld, lopp, editorn), W6 (föremål, botar, fiender, Vågor), W7 (uppdrag, övning och kampanj) och W8 (lag, lägen och skepp); W9 (ljud, paket, Flykten) och W9b (de åtta Kan-kraven) är byggda och granskade och väntar likaså. Grindrapporterna står i `docs/waves/W2/` till `docs/waves/W9b/`. Ingen människa har sett W2 till W9b i rörelse.**
+Spelet byggdes i vågor, W0 till W9b, och lämnas nu ut som **release 1.0.0**. Vågorna stängs inte var för sig utan av en gemensam releasegrind, `docs/release/1.0/grindrapport.md`, där beställaren spelar releasens paket och skriver under. Releasen är ett paket för macOS på Apple silicon, `Fysix2-1.0.0-macos-arm64.zip`, med spelet, en handbok på svenska och engelska (`docs/handbok/`), licenserna och versionsanteckningarna (`docs/release/1.0/versionsanteckningar.md`). Paketet är signerat ad hoc men inte med ett utvecklarcertifikat och inte notariserat; handboken visar hur man öppnar det första gången. Nätverksspel (W10) och versioner för Windows och Linux kommer efter releasen, på beställarens beslut 2026-12-21. Ingen handkontroll är prövad med riktig hårdvara.
+
+<!-- INTEGRATÖREN: skriv releasens slutliga läge på raden nedan (grindens utfall, underskriften, taggen v1.0.0, zip-filens SHA-256). -->
+**Releasens slutliga läge:** _fylls i vid releasegrinden._
 
 
 ## Det här fungerar
@@ -16,8 +19,8 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
 | W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
-| W1, W4 | Matchslinga i fast takt; inspelning av flyglabbets flygningar och av dueller, som spelas upp till samma slut och vägrar en annan programversion, bana eller data. Programversionen är den commit bygget gjordes från | Testerna i `session`, `client-core` och `desktop` |
-| W1, W5 | Fysiken mätt i uppställda scener mot startvärdena i kapitel 21, nio sedan W1 och elva sedan W5: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
+| W1, W4 | Matchslinga i fast takt; inspelning av flyglabbets flygningar och av dueller, som spelas upp till samma slut och vägrar en annan programversion, bana eller data. Programversionen är releaseversionen och den commit bygget gjordes från, till exempel `1.0.0+693c59f25e5f`, och eftertexterna visar den (`docs/adr/0136`) | Testerna i `session`, `client-core` och `desktop` |
+| W1, W5 | Fysiken mätt i 17 uppställda scener mot startvärdena i kapitel 21 (nio sedan W1, fler i varje våg sedan): alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
 | W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
 | W1 | Flyglabbet i fönster: flugit av beställaren 2026-11-28 | `docs/waves/W1/grindrapport.md`; hur det kändes är till största delen obesvarat |
@@ -54,8 +57,8 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W8 | Skeppsklasserna Scout, Fighter, Bomber och Defender, minst 25 % isär i acceleration eller vridfart; vapnen spridare, raket, målsökande robot och laser; förmågorna hopp och sköldpuls. Varje par av klasser vinner 35–65 % av sina dueller med spelets neutrala bot; för varje namngiven bot gäller det inte | Testerna i `sim` och `ai`; `./gradlew :ai:slowTest`; `./gradlew labb` |
 | W8 | Moderskeppet med delar som slås ut var för sig, torn och hangar; uppdrag för två till fyra spelare; atmosfär runt en kropp | Testerna i `sim`, `format` och `client-core`; bildtesterna i `client-gdx` |
 | W8 | Ranglista, turnering och botarnas personligheter; en handkontroll når varje handling en spelare på tangentbordet har. Handkontroller är inte prövade med riktig hårdvara | Testerna i `format`, `ai` och `client-core` |
-| W9 | Spelet som paket med egen Java för macOS: `Fysix2.app`, 67–72 MB i W9:s mätningar på byggarens Mac (senast 67,1 MB efter att andra systems bibliotek rensats bort, `docs/adr/0102`), varav Java 51 MB. Paketet startar från en tom katalog och når huvudmenyn utan loggade fel (2,9–4,9 s första gången efter bygget i grindens körningar, nära FX_R19.04:s gräns på 5 s; under 2 s sedan, mätt före del A–E). Osignerat. Bara byggt och startat på byggarens Mac; inte prövat på en annan dator, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck` |
-| W9 | Bildtiden i stressbanan i 1920 × 1080: 0,03 % av bildrutorna över 16,7 ms (högst 1 %), 294 bilder per sekund utan bildsynk; mätt på byggarens M1 medan andra byggen belastade datorn, före W9:s glöd, ljus, stjärnstoft och nät. Vid W9:s grind 2026-12-17 låg alla körningar över gränsen (2,1–9,4 % på `226b2d8`) under så hög last att också den tidigare uppmätta versionen `a839665` hamnade över (1,6 %); en mätning på en lugn dator återstår (`docs/waves/W9/grindrapport.md`) | `./gradlew :desktop:frameTime`; `docs/adr/0102` |
+| W9 | Spelet som paket med egen Java för macOS: `Fysix2.app`, cirka 65 MB, varav Java 51 MB, och som zip cirka 47 MB (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19; `docs/adr/0102`). Paketet startar från en tom katalog och når huvudmenyn utan loggade fel, senast 2,95 s efter starten på `76fffde8` (FX_R19.04: högst 5 s); första starten efter ett nytt bygge och en hårt belastad dator kan ge mer. Med release 1.0 har paketet en egen ikon, versionen 1.0.0, tredjepartslicenserna och en logg och inspelningar i `~/.fysix2` (`docs/adr/0136`). Signerat ad hoc, inte notariserat. Bara byggt och startat på byggarens Mac; att det går på en annan dator är releasegrindens kontroll, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
+| W9 | Bildtiden i stressbanan i 1920 × 1080: inom gränsen, 0,04 % av bildrutorna över 16,7 ms (högst 1 %), 4 av 10 174 bildrutor på en minut, 169,5 bilder per sekund utan bildsynk; mätt på byggarens M1 2026-12-19 på `76fffde8`, med W9:s glöd, ljus, stjärnstoft och nät, en körning med editorn öppen (`docs/waves/W9/grindrapport.md`, tillägget 2026-12-19). En mätning, inte ett test | `./gradlew :desktop:frameTime`; `docs/adr/0102` |
 | W9 | En världsvåg som ett uppdrag utlöser och som når hela banan; en tryckvågs knuff dämpas bakom väggar och kroppar; lösa föremål roterar och får vridning av krockar. Uppdraget Flykten sist i Stjärnvägens vajergren: stjärnan exploderar efter 6,5 sekunder och vågen jagar skeppet ut; vunnet av en skriptad pilot med tre stjärnor, och vägen runt utanför stjärnans drag, att vänta och att rida på vågen är prövade och förlorar. Hur vågen ser ut och om Flykten är rättvis och begriplig för en människa är inte prövat | Testerna i `sim` och `client-core`; `docs/adr/0104` |
 | W9 | Det nya utseendet efter beställarens val 2026-12-20 (typsnitt 5 och skiss B, cockpit, `docs/adr/0123`): Audiowide i rubriker, menyrader och visningen, Titillium Web i längre text; menyer i paneler med den valda raden tydligt upplyst (`0125`); visningen med runda mätare för skrov, sköld, energi och bränsle (`0126`), sedan en smal panel med livet som små skepp, en list med ikoner under den och målet en gång i en ruta överst i mitten (`0130`); radarn som rund skärm med svep och kartvyn med ram och teckenförklaring (`0127`); resultat, turnering och ranglista i riktiga kolumner (`0128`); en bild av banan eller skeppet bredvid uppställningen (`0129`). Fit-testet går igenom skärmarna i 1280 × 720 och 1024 × 640 på svenska och engelska vid 100, 150 och 200 % text och finner inget som inte får plats. Med fyra spelare i en gemensam vy i 1024 × 640 vid 200 % text ligger målrutan över en panel (`0130`). Om det är snyggt och lättläst har ingen människa avgjort | Testerna i `client-core`; bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` (`docs/waves/W9/bilder-runda-3.md` till `-8.md`) |
 | W9b | Sidomotorer som skjuter skeppet åt sidan och vrider det som bieffekt (spanaren har dem); regeluppsättningen `Riktad sköld` med sköld i fyra delar som slås ut var för sig; regeluppsättningen `Bara laser` där varje spelares eget skepp bara har laser och en träff förstör det; ett moderskepp och dess torn följer inte regeluppsättningen (`docs/adr/0117`) | Testerna i `format`, `sim` och `client-core`; bildtesterna i `client-gdx`. Hur det känns och syns i spel är inte prövat av någon människa |
@@ -82,11 +85,15 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
                          Flyglabbet nås från huvudmenyn: pilar, Z/X zoomar, H flyghjälp,
                          1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
                          Esc tillbaka till menyn. Varje flygning sparas i flygningar/
+                         (från paketet i ~/.fysix2/flygningar/, med loggen i ~/.fysix2/logs/)
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
 ./gradlew :desktop:appImage      bygg spelet med egen Java för det här systemet i
                          desktop/build/package/image (på macOS Fysix2.app); osignerat
 ./gradlew :desktop:packageCheck  starta paketet och kontrollera att huvudmenyn nås inom 5 s
                          utan loggade fel; rapport i build/package-check/report.md (vaken skärm)
+./gradlew :desktop:releaseZip    gör releasen: desktop/build/release/Fysix2-1.0.0-macos-arm64.zip
+                         med paketet, handboken, licenserna och versionsanteckningarna, och
+                         dess SHA-256 bredvid; packar upp den och startar spelet ur den (vaken skärm)
 ./gradlew :desktop:frameTime     mät bildtiden i stressbanan (FX_R19.01) i 1920 × 1080 en minut;
                          rapport i build/frame-time/report.md (vaken skärm, inget annat igång)
 ./gradlew soak           1 000 botmatcher; rapport i build/soak/rapport.md
@@ -109,6 +116,7 @@ tools/hooks/test-hooks.sh  visa att krokarna avvisar det de ska
 | förstå modulerna och gränssnitten | `docs/arkitektur/` |
 | veta varför något är som det är | `docs/adr/` |
 | se vad som hände i en våg | `docs/waves/W<N>/` |
+| spela spelet, eller se vad release 1.0 innehåller | `docs/handbok/`, `docs/release/1.0/` |
 | arbeta i repot | `CLAUDE.md` |
 
 ## Struktur

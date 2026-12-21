@@ -5,9 +5,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The program's version: the commit it was built from, which the build writes into the program's
- * resources. Every recording carries it, and one made with another version is not played back
- * (FX_R18.23).
+ * The program's version: the release version, a plus and the commit the program was built from, as
+ * {@code 1.0.0+693c59f25e5f}, which the build writes into the program's resources (docs/adr/0136).
+ * Every recording carries it, and one made with another version is not played back (FX_R18.23); the
+ * credits show it.
  */
 final class Version {
 
