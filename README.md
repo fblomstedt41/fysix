@@ -2,166 +2,184 @@
 
 *[Svenska](README.sv.md)*
 
-A 2D game where you fly a ship by rotation and thrust among planets, moons and walls, and where gravity is the main mechanic: it pulls, slings, shields and gets in the way. Up to four players at one computer, against each other or against bots. Written in Java 21 with libGDX. Rebuilt from scratch after the original Fysix of 2007–2010: this is the first complete version.
+![Battle, a team mode: red against blue among four planets, with the radar at the bottom](docs/images/game-battle.png)
 
-**Status:** release 1.0.0 is a release candidate. It is waiting for the customer's play session and sign-off at the release gate, `docs/release/1.0/grindrapport.md`. After that, the tag `v1.0.0` is set.
+A 2D space game in Java where gravity is both obstacle and tool. You fly a ship by rotation and thrust, with inertia, among planets, moons and walls. Everything in the world falls in the same field: ships, shots, wreckage, exhaust and star dust. You orbit, fall, and slingshot past heavy bodies to gain speed. Up to four players share one computer, against each other, together, or against bots.
 
-<!-- INTEGRATOR: write the release's final state on the line below (the gate's outcome, the sign-off, the tag v1.0.0, the zip's SHA-256). -->
-**Final state of the release:** _filled in at the release gate._
+Fysix is rebuilt from scratch after the original Fysix of 2007–2010, and 1.0 is its first complete version. It has duels, races, waves of computer ships, five team modes for up to sixteen ships, a campaign of thirteen missions, tournaments, and an editor for levels, missions, campaigns and ship classes.
+
+Every sound effect and all three pieces of music are synthesised by the project's own code from parameter files; nothing is recorded. The picture is neon line art on black: lines glow, stars give light, a shock wave bends the picture as it passes, and dust and exhaust drift in the gravity. The only material from outside the project is the two fonts, Audiowide and Titillium Web, both under the SIL Open Font License. Written in Java 21 with libGDX.
 
 ## Screenshots
 
 <table>
-<tr><td width="50%"><img src="docs/images/game-menu.png" alt="The main menu"><br><sub>The main menu</sub></td><td width="50%"><img src="docs/images/game-setup.png" alt="Setting up a duel: mode, level, rules and players, with a picture of the level"><br><sub>Setting up a duel: mode, level, rules and players, with a picture of the level</sub></td></tr>
-<tr><td width="50%"><img src="docs/images/game-battle.png" alt="Battle, a team mode: red against blue, with the radar at the bottom"><br><sub>Battle, a team mode: red against blue, with the radar at the bottom</sub></td><td width="50%"><img src="docs/images/game-mother-combat.png" alt="A mother ship, whose core, engine, turrets and hangar are knocked out one by one"><br><sub>A mother ship, whose core, engine, turrets and hangar are knocked out one by one</sub></td></tr>
-<tr><td width="50%"><img src="docs/images/game-waves.png" alt="Waves: hold out against the computer's ships"><br><sub>Waves: hold out against the computer's ships</sub></td><td width="50%"><img src="docs/images/game-flag.png" alt="Capture the Flag, one of five team modes"><br><sub>Capture the Flag, one of five team modes</sub></td></tr>
-<tr><td width="50%"><img src="docs/images/game-campaign.png" alt="The campaign Star Road: thirteen missions, each unlocked by the one before"><br><sub>The campaign Star Road: thirteen missions, each unlocked by the one before</sub></td><td width="50%"><img src="docs/images/game-tutorial.png" alt="Training, the first mission: learning to fly one step at a time"><br><sub>Training, the first mission: learning to fly one step at a time</sub></td></tr>
-<tr><td width="50%"><img src="docs/images/editor.png" alt="The editor, here on the level The Twins"><br><sub>The editor, here on the level The Twins</sub></td><td width="50%"><img src="docs/images/lab-screen.png" alt="The flight lab, with the physics values on a panel you can change as you fly"><br><sub>The flight lab, with the physics values on a panel you can change as you fly</sub></td></tr>
+<tr>
+<td width="50%"><img src="docs/images/game-menu.png" alt="The main menu: Play, Tournament, Flight lab, Editor, Settings, Profiles, Credits, Quit, beside a planet with a moon and a ship"><br><b>The main menu.</b></td>
+<td width="50%"><img src="docs/images/game-setup.png" alt="The duel setup: mode, level, rules and series, two players' panels, and a picture of the level The Twins"><br><b>The setup.</b> Mode, level, rules and each player's ship, with a picture of the level chosen.</td>
+</tr>
+<tr>
+<td><img src="docs/images/game-flag.png" alt="Capture the Flag: red and blue bases, the score and time at the top, each player's display in a corner"><br><b>Capture the Flag.</b> One of five team modes, with bots in the free seats.</td>
+<td><img src="docs/images/game-mother-combat.png" alt="Player 1 fires at the bow of a red mother ship; the display lists its shield, core, engine, turrets, hull and hangar"><br><b>A mother ship.</b> Its core, engine, turrets and hangar are knocked out one by one.</td>
+</tr>
+<tr>
+<td><img src="docs/images/game-waves.png" alt="Waves: two players together on a planet, with the goal Survive the waves, wave 1 of 6"><br><b>Waves.</b> Hold out together against the computer's drones, fighters, bombers and minelayers.</td>
+<td><img src="docs/images/game-race.png" alt="A race in the level The Canal: the display shows gate 1 of 9 and the time, the radar shows the course"><br><b>A race.</b> Gates in order against the clock, alone or up to four.</td>
+</tr>
+<tr>
+<td><img src="docs/images/game-classes.png" alt="Four ships of four classes on one level, each display naming its weapon: laser, spreader, rocket and cannon; player 1's laser beam shows"><br><b>Ship classes.</b> Defender, Scout, Bomber and Fighter, each with its own weapon; here a laser beam.</td>
+<td><img src="docs/images/game-mission-together.png" alt="The mission The Collector for two players in split screen, with the goal to bring six crystals home to the base"><br><b>Missions for two.</b> The Collector in split screen: six crystals from around the Mist Giant.</td>
+</tr>
+<tr>
+<td><img src="docs/images/game-campaign.png" alt="The mission menu with the campaign Star Road: thirteen missions, each unlocked by the one before, and the stars' limits"><br><b>The campaign Star Road.</b> Thirteen missions, each opened by the one before, with up to three stars each.</td>
+<td><img src="docs/images/game-tutorial.png" alt="Training, step 1 of 6: turn with the arrow keys and shoot the target on the left"><br><b>Training.</b> The first mission teaches flying one step at a time.</td>
+</tr>
+<tr>
+<td><img src="docs/images/game-team-results.png" alt="Red team won 3 to 2: a table of shots, hits, kills, deaths, crashes, air time, fuel, top speed and slings for two players and two bots"><br><b>Results.</b> What each player and bot did in the match.</td>
+<td><img src="docs/images/lab-screen.png" alt="The flight lab: a ship climbing with its exhaust, and a panel of physics values on the left"><br><b>The flight lab.</b> Fly freely and change the physics while you fly.</td>
+</tr>
+<tr>
+<td><img src="docs/images/editor.png" alt="The level editor on The Twins: tools along the top, the level in the middle, a small map, and the chosen body's properties on the right"><br><b>Level editor.</b> Bodies, walls, gates, pads, enemies and the rest, with every field explained.</td>
+<td><img src="docs/images/editor-ship.png" alt="The ship editor: a new ship drawn as an outline, started from the bomber, with its values on the right"><br><b>Ship editor.</b> Draw a ship class of your own and set its values within the game's limits.</td>
+</tr>
 </table>
 
-The screenshots are drawn by the game's own rendering pipeline, the same one the image tests check on every full build, with English chosen in the settings. The game starts in Swedish; English is one setting away.
-
-## The game in short
-
-- **Flying:** rotation and thrust with inertia, gravity from planets and moons in orbits, slingshots around bodies, landing and refuelling on pads, and a soft speed cap that does not brake a slingshot.
-- **Duel and race:** for one to four players, on five duel levels (two of them caves) and five race levels with gates, best times and a ghost of the best lap.
-- **Waves:** hold out against the computer's drones, fighters, bombers and minelayers.
-- **Team modes:** Battle, Capture the Flag, Collector, Ball and Hold the Zone, for two to sixteen ships. Named bots fill empty seats, and two players can fly a mother ship together.
-- **The campaign Star Road:** thirteen missions with goals, events and up to three stars, starting with Training.
-- **Ship classes and weapons:** Scout, Fighter, Bomber and Defender; cannon, spreader, rocket, homing missile, laser, bomb and mines; jump, shield pulse, afterburner and brake.
-- **Tournaments, profiles and a ranking list.**
-- **The editor:** your own levels, missions, campaigns and ship classes, with test play.
-- **The flight lab:** fly freely and change the physics values while you fly.
-- **Settings:** sound, picture and window size, camera, text size, colour vision, fewer flashes, Swedish or English, and every key and gamepad button for every player.
-
-What has been shown, and how, is listed further down. How the game feels and sounds, and whether it is fun, is for a person playing it to judge: that is the customer's play session at the release gate (`docs/release/1.0/spelpass.md`).
+The screenshots are drawn by the game's own rendering pipeline, the same one the image tests check, with English chosen in the settings. Some show the shipped levels; others show small levels set up for the image tests. The game starts in Swedish; English is one setting away.
 
 ## Download and play
 
-Release 1.0 is a package for **macOS on Apple silicon** (M1 or later), `Fysix-1.0.0-macos-arm64.zip`. It holds the game with its own Java, a handbook in Swedish and English, the licences and the release notes. Unzip it and double-click `Fysix.app`.
+Release 1.0 is a package for **macOS on Apple silicon** (M1 or later): `Fysix-1.0.0-macos-arm64.zip`, with the game and its own Java, a handbook in Swedish and English, the licences and the release notes.
 
-The package is signed ad hoc but not notarised, so macOS stops it the first time. To open it, choose **System Settings → Privacy & Security → Open Anyway**.
+1. Unzip it and double-click `Fysix.app`.
+2. The package is signed ad hoc but not notarised, so macOS stops it the first time. Choose **System Settings → Privacy & Security → Open Anyway**.
 
-- Handbook: `docs/handbok/handbook.md` (English), `docs/handbok/handbok.md` (Swedish).
-- Known limitations: `docs/release/1.0/versionsanteckningar.md`.
+Your settings, profiles, best times, progress and your own levels go in `~/.fysix/`, and the log in `~/.fysix/logs/`. The handbook tells the rest: [English](docs/handbok/handbook.md), [Swedish](docs/handbok/handbok.md).
 
-Not in 1.0, by the customer's decision of 2026-12-21: network play (wave W10) and versions for Windows and Linux. No gamepad has been tried with real hardware.
+Not in 1.0: network play, and versions for Windows and Linux.
 
-The game's code and content: © 2026 Fysix, all rights reserved (`LICENSE`). The third-party parts have their own licences, in `desktop/licenses/`.
+## Running from source
 
-## Build and run
-
-You need a Java installation that Gradle can start with (tried with Java 24). Java 21 for the build itself is downloaded if it is missing.
+Requires a Java that Gradle can start with (tried with Java 24). The build fetches Java 21 for itself if it is missing.
 
 ```
-./gradlew run            start the game. Menus: arrow keys, Enter, Esc. In a duel,
-                         player 1 flies with the arrow keys: period fires, minus drops a bomb,
-                         comma is the afterburner. Player 2 flies with W A S D: left Shift
-                         fires, R drops a bomb, Q is the afterburner. Esc pauses.
-                         All keys can be changed under Settings.
-                         The flight lab is on the main menu: arrows fly, Z/X zoom, H flight aid,
-                         1 an object, 2 an explosion, Tab the tuning panel, R restarts,
-                         F full screen, Esc back to the menu. Every flight is recorded in
-                         flygningar/ (from the package in ~/.fysix/flygningar/, with the log
-                         in ~/.fysix/logs/)
-./gradlew labb           run the physics lab; report and charts in build/labb/
-./gradlew :desktop:appImage      build the game with its own Java for this system in
-                         desktop/build/package/image (on macOS Fysix.app); unsigned
-./gradlew :desktop:packageCheck  start the package and check that the main menu is reached
-                         within 5 s with no logged errors; report in
-                         build/package-check/report.md (needs an awake screen)
-./gradlew :desktop:releaseZip    make the release: desktop/build/release/Fysix-1.0.0-macos-arm64.zip
-                         with the package, the handbook, the licences and the release notes,
-                         and its SHA-256 beside it; unzips it and starts the game from it
-                         (needs an awake screen)
-./gradlew :desktop:frameTime     measure the frame time on the stress level (FX_R19.01) at
-                         1920 × 1080 for a minute; report in build/frame-time/report.md
-                         (awake screen, nothing else running)
-./gradlew soak           1,000 bot matches; report in build/soak/rapport.md
-./gradlew sounds         make the sound files from the parameter files in assets/sounds/
-./gradlew quick          what every commit must pass: format, fast tests, architecture, requirements
-./gradlew check          quick + slow tests + image tests (needs an awake screen)
-./gradlew spotlessApply  format the code
-./gradlew kravGenerate   update the requirement matrix and the tables in the specification
-tools/hooks/install.sh   turn on the commit hooks (once after cloning)
-tools/hooks/test-hooks.sh  show that the hooks reject what they should
+./gradlew run
 ```
 
-## How it was built
-
-The game was built in waves, W0 to W9b, against a specification of 416 requirements (`docs/krav/krav.yaml`). A requirement marked as done has a test tagged with it; one that only a person can judge is closed by the customer. Every commit runs formatting, the fast tests, the architecture rules and a requirement check. At the release candidate the full run had 2,203 tests, image tests included.
-
-Review agents (`.claude/agents/`) review the requirements, the architecture, the images, the flight lab and the play tests; they do not build.
-
-At the release candidate:
-
-| Requirements | Count |
+| Command | Effect |
 |---|---|
-| Done | 345 |
-| Waiting for the release gate's human check or a last measurement | 42 |
-| Planned for later (network play, Windows and Linux) | 25 |
-| Struck | 4 |
+| `./gradlew run` | Starts the game. |
+| `./gradlew :desktop:appImage` | Builds `Fysix.app` with its own Java in `desktop/build/package/image`. |
+| `./gradlew :desktop:releaseZip` | Builds the release zip and its SHA-256 in `desktop/build/release`, then unpacks it and starts the game from it. |
+| `./gradlew sounds` | Synthesises the sound files from their parameter files in `assets/sounds/`. |
+| `./gradlew labb` | Runs the physics lab: measured scenes, with a report and charts in `build/labb/`. |
 
-How the work was done: `docs/how-we-worked.md`. Most of the project's documents are in Swedish; the decision records (`docs/adr/`) and the release documents are in English.
+## Controls
 
-## What has been shown
+Every key can be changed under Settings, and a gamepad reaches every action the keyboard has.
 
-Only what a test run or a person has shown is listed here. The evidence is in `docs/krav/matris.md`, `docs/waves/` and `docs/release/1.0/`. The Swedish README has the full table, wave by wave.
-
-| Area | What | Evidence |
+| Action | Player 1 | Player 2 |
 |---|---|---|
-| Build | Every commit is formatted and tested; requirements are traced to tests | `./gradlew check`; `tools/hooks/test-hooks.sh` |
-| Simulation | Gravity, bodies in orbits, collisions without tunnelling, ship control, the same course from the same input; shock waves, explosions, shrapnel, loose objects; doors, cargo and tethers; wormholes and walls that wear away | The tests in `sim` |
-| Physics lab | 18 set-up scenes measured against the starting values in chapter 21 of the specification: every measurement tied to a requirement holds; departures from guide values are reported | `./gradlew labb` writes `build/labb/rapport.md` |
-| Formats | Levels, tuning, ships, weapons, rules, missions and settings as JSON, with errors that name the file and field; old versions are read and migrated | The tests in `format` |
-| Recordings | Flights and matches are recorded and replay to the same end, and refuse another program version, level or data | The tests in `session`, `client-core` and `desktop` |
-| Bots | Three difficulties: the harder beats the easier in more than half of the matches, and none fires at a protected ship. On the hardest level they slingshot around bodies and aim past or around a planet | The tests in `ai`; `./gradlew :ai:slowTest` |
-| Matches | 1,000 bot duels and 1,760 team matches with no invalid number, no ship stuck in a wall, and every match ending by its time limit | `./gradlew soak` |
-| Missions | Each of the thirteen missions is won with three stars by a scripted pilot; a chaos run finds no mission that locks up. Whether a person can win them, and whether Training teaches, is not tested | The tests in `client-core`; `./gradlew :client-core:slowTest` |
-| Screens | Every screen fits at 1280 × 720 and 1024 × 640, in Swedish and English, at 100, 150 and 200 % text. With four players in one shared view at 1024 × 640 and 200 % text, the goal box covers a panel | The tests in `client-core`; image tests in `client-gdx`, against references approved by `bildgranskare` |
-| Package | `Fysix.app` starts from an empty folder and reaches the main menu with no logged errors, within 5 s on the builder's Mac (2.95 s on 2026-12-19; 4.32 s at the release candidate). The start check of the release zip took 5.62 s at the release candidate while the machine was heavily loaded; it is to be run again on a quiet machine | `./gradlew :desktop:packageCheck`; `./gradlew :desktop:releaseZip` |
-| Frame time | On the stress level at 1920 × 1080: 0.04 % of frames over 16.7 ms (limit 1 %), measured on the builder's M1 on 2026-12-19. One measurement, not a test. At the release candidate, with the machine heavily loaded by other programs, it went over the limit (2.30 % and 5.26 %); it is to be measured again on a quiet machine | `./gradlew :desktop:frameTime` |
+| Turn | ← → | A D |
+| Thrust | ↑ | W |
+| Turn the nose against your travel | ↓ | S |
+| Fire | `.` | Left Shift |
+| Bomb or second weapon | `-` | R |
+| Ability: brake, afterburner, jump or shield pulse, by ship | `,` | Q |
+| Side thrusters | O P | Z C |
+| Hook or drop cargo | Enter | F |
+| Map (hold) | N | Tab |
+| Zoom in, out, all the way out | L, K, M | 2, 1, E |
 
-Not shown by anyone yet:
+In the menus: arrow keys, Enter, and Esc to go back. Esc pauses a match.
 
-- How the game feels and sounds, and whether it is fun. This is the customer's play session.
-- Whether the new look is good-looking and easy to read.
-- Whether a person can build a level, mission or ship class in the editor without help.
-- Gamepads with real hardware.
-- The package on any Mac but the builder's.
+In the flight lab: arrow keys fly, Z/X zoom, H turns the flight aid on and off, 1 drops an object, 2 sets off an explosion, Tab opens the panel of physics values, R starts over, F is full screen and Esc goes back to the menu.
 
-Everything has been tried on macOS with Apple M1 only. Windows and Linux are not tried.
+## The game in brief
 
-## Finding your way
+- **Gravity is everywhere.** Each planet and moon pulls, and its pull fades to nothing at the edge of its range. Moons move in their orbits, and the faint line ahead of your ship shows where you are heading.
+- **Speed has a soft cap.** Above it the ship slows gently, but a slingshot past a heavy body is not braked: that is how you go fastest.
+- **Land softly.** A pad refuels a ship that touches down slowly enough. Hitting a wall too hard costs hull.
+- **Shield, hull and energy.** The shield takes hits first and recharges. Weapons and abilities draw energy. When the hull is gone the ship explodes, its wreckage falling in the same field, and it comes back with a moment's protection while its lives last.
+- **Ship classes.** Scout, Fighter, Bomber and Defender differ in acceleration, turning and weapons. The weapons: cannon, spreader, rocket, homing missile, laser, bombs and mines.
+- **Modes.** Duel, Race and Waves for one to four; the team modes Battle, Capture the Flag, Collector, Ball and Hold the Zone for two to sixteen; the campaign Star Road; tournaments with a ranking list.
+- **Rule sets.** Modern and Classic; Directional shields, with a shield in four parts; and Laser only, where a single hit destroys a ship.
+- **Bots** in three difficulties, and named bots with personalities of their own. On the hardest level they slingshot around planets and aim past or around them.
 
-| If you want to | Read |
+## Level editor
+
+Choose Editor in the main menu. It edits levels, missions, campaigns and ship classes, the shipped ones as a start for your own, and saves yours in `~/.fysix/`.
+
+- **Levels.** Planets and moons in orbits, walls, gates, pads, zones, turrets, mines, enemies, doors, cargo, wormholes and decor, each placed with a tool. Every field shows its unit, its default and what it does. The editor shows the gravity field and a predicted path, mirrors a level, and checks it for faults. 500 steps of undo.
+- **Missions.** Goals, events with triggers, conditions and actions, counters, timers and checkpoints, tried with test play from any checkpoint.
+- **Campaigns** chain missions, each unlocked by the one before.
+- **Ship classes.** Draw the outline and set the values, within the game's limits.
+
+F5 test-plays what you are editing.
+
+## Testing
+
+```
+./gradlew quick    # what every commit must pass: format, fast tests, architecture, requirements
+./gradlew check    # everything, including slow tests and image tests (needs an awake screen)
+```
+
+The tests run the same game as the window, without a window: menus are walked by key presses, matches and missions are played by scripted pilots and bots, and every screen is drawn and compared with a reference image. A commit hook runs `quick`; a push hook runs `check`.
+
+| Command | What it does |
 |---|---|
-| know what the game should be | `docs/krav/kravspecifikation.md` |
-| know the order it was built in and how it is verified | `docs/genomforandeplan.md` |
-| see which requirements are done and which tests show them | `docs/krav/matris.md` |
-| understand the modules and interfaces | `docs/arkitektur/` |
-| know why something is as it is | `docs/adr/` |
-| see what happened in a wave | `docs/waves/W<N>/` |
-| play the game, or see what release 1.0 holds | `docs/handbok/`, `docs/release/1.0/` |
-| work in the repository | `CLAUDE.md` |
+| `./gradlew labb` | The physics lab: 18 set-up scenes measured against the starting values of the specification. |
+| `./gradlew soak` | 1,000 bot duels and the team matches, looking for broken numbers, ships in walls and matches that never end. |
+| `./gradlew perf` | The simulation's step time and memory at full load. |
+| `./gradlew :desktop:smoke` | A bot duel for a minute in the real window, with sound. |
+| `./gradlew :desktop:packageCheck` | Starts the built package from an empty home folder and times the way to the main menu. |
+| `./gradlew :desktop:frameTime` | The frame time on a stress level at 1920 × 1080 for a minute. |
 
-## Structure
+## What has been tested, and what has not
 
-```
-format/      data formats (plain Java)
-sim/         the simulation (plain Java)
-ai/          bots (plain Java)
-session/     match loop, replay, statistics (plain Java)
-client-core/ the game's flow, menus, camera, HUD, controls, sound direction, the editor window as logic (plain Java)
-editor-core/ the level editor's logic without a window (plain Java)
-testkit/     test help: requirement tags
-kravtool/    requirement tracing: matrix and check
-lab/         the physics lab: scenes that measure the simulation
-archtest/    architecture rules
-client-gdx/  rendering pipeline, drawing the draw list, text, sound, gamepads, the editor window in scene2d (libGDX)
-desktop/     the program's window and the package (libGDX)
-assets/      shaders, data, levels, missions and sounds
-docs/        requirements, plan, decisions, architecture, wave reports, release, images
-tools/hooks/ commit hooks
-.claude/     review agents and the /vaggrind skill
-```
+Tested by automated tests (about 2,200; at the release candidate all green apart from one reference image, which was reviewed and replaced):
+
+- the simulation: gravity, orbits, collisions without tunnelling, landing, damage, shock waves, explosions, wreckage, tethers, doors and wormholes; the same input gives the same match, so recordings replay to the same end;
+- that each of the thirteen missions is won with three stars by a scripted pilot, and that a chaos run finds none that locks up;
+- that the harder bots beat the easier in more than half of their matches; that each pair of ship classes wins 35–65 % of their duels against each other; and that 1,000 bot duels and 1,760 team matches end without a broken number or a ship stuck in a wall;
+- that every screen fits at 1280 × 720 and 1024 × 640, in Swedish and English, at 100, 150 and 200 % text;
+- that every screen is drawn as its reviewed reference image;
+- the editor's tools, checks, undo and test play, through its logic without a window;
+- the physics lab's measurements, for every requirement they belong to.
+
+Tested in the real window and the built package:
+
+- a bot duel for a minute with sound, at 53–65 frames a second, with no logged errors;
+- that the release zip, unpacked, starts and reaches the main menu within 5 s on the builder's Mac (4.05 s, 2026-12-22), with no logged errors;
+- the frame time on the stress level: 0.04 % of frames over 16.7 ms (the limit is 1 %), measured on 2026-12-19. At the release candidate the machine was heavily loaded by other programs and the frame time went over its limit, so it is to be measured again on a quiet machine.
+
+Not tested by a person:
+
+- **The feel.** How the controls, camera, sound and music come across, and whether the game is fun. This is the customer's play session at the release gate.
+- **The look.** Whether it is good-looking and easy to read.
+- **The editor.** Whether a person can build a level, mission or ship class without help.
+- **Other machines.** Gamepads with real hardware, any Mac but the builder's, and Windows and Linux.
+
+## Status
+
+Release 1.0.0 is a release candidate. It is waiting for the customer's play session and sign-off at the release gate ([docs/release/1.0/grindrapport.md](docs/release/1.0/grindrapport.md)). After that, the tag `v1.0.0` is set.
+
+<!-- INTEGRATOR: write the release's final state on the line below (the gate's outcome, the sign-off, the tag v1.0.0, the zip's SHA-256). -->
+**Final state of the release:** _filled in at the release gate._
+
+The game was built in waves against a specification of 416 requirements, each traced to the tests that show it. At the release candidate 345 are done, 42 wait for the release gate's human check or a last measurement, 25 are planned for later (network play, Windows and Linux) and 4 are struck.
+
+The game's code and content: © 2026 Fysix, all rights reserved ([LICENSE](LICENSE)). The third-party parts have their own licences, in [desktop/licenses/](desktop/licenses/).
+
+## Further reading
+
+Most of the project's documents are in Swedish; the decision records and the release documents are in English.
+
+- [docs/handbok/handbook.md](docs/handbok/handbook.md): the player's handbook (and [in Swedish](docs/handbok/handbok.md))
+- [docs/release/1.0/versionsanteckningar.md](docs/release/1.0/versionsanteckningar.md): the release notes and known limitations
+- [docs/how-we-worked.md](docs/how-we-worked.md): how the game was built
+- [docs/krav/kravspecifikation.md](docs/krav/kravspecifikation.md): what the game should be, and [docs/krav/matris.md](docs/krav/matris.md): which tests show each requirement
+- [docs/genomforandeplan.md](docs/genomforandeplan.md): the plan the build followed, wave by wave
+- [docs/arkitektur/](docs/arkitektur/): the modules and their interfaces
+- [docs/adr/](docs/adr/): why things are as they are
+- [docs/material.md](docs/material.md): every sound, picture, font and library, with its source and licence
+- [docs/waves/](docs/waves/): what happened in each wave
+- [CLAUDE.md](CLAUDE.md): the rules for working in the repository

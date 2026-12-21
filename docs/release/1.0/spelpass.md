@@ -4,13 +4,13 @@ For the customer, alone, on the release candidate's package, started from Finder
 
 The game starts in Swedish and stays so until part 6. Words on screen are written `LIKE THIS` (menus show capitals), with the English in brackets.
 
-**Checked against** `main` at `bfc6a2b6`, by reading only: `assets/text/sv.json`, `assets/text/en.json`, `assets/data/settings.json`, the handbook and the menu code. I did not start the game. Release candidate's commit, filled in by the builder before the session: `c64ec9ef`; the package is `build/release-candidate/Fysix2-1.0.0-macos-arm64.zip` in the repository folder (SHA-256 `75fe0650…`), and its credits show the version `1.0.0+c64ec9ef…`.
+**Checked against** `main` at `bfc6a2b6`, by reading only: `assets/text/sv.json`, `assets/text/en.json`, `assets/data/settings.json`, the handbook and the menu code. I did not start the game. Release candidate's commit, filled in by the builder before the session: `9fe3ac84` (the second candidate, after the game was named Fysix, `docs/adr/0138`); the package is `build/release-candidate/Fysix-1.0.0-macos-arm64.zip` in the repository folder (SHA-256 `6a7b55fb…`), and its credits show the version `1.0.0+9fe3ac845f45`. The folder `Fysix2-1.0.0-macos-arm64` beside it is the first candidate's: do not use it.
 
 ## Before you start (4 min)
 
-1. The builder gives you the path of `Fysix2-1.0.0-macos-arm64.zip` (made by `./gradlew :desktop:releaseZip`). Double-click it in Finder.
-2. *Recommended,* so the game starts as for a new player (Swedish, a 1280 × 720 window, 100 % text): in Terminal, `mv ~/.fysix2 ~/.fysix2-before-1.0`. When you are done, with the game closed: `mv ~/.fysix2 ~/.fysix2-session && mv ~/.fysix2-before-1.0 ~/.fysix2`.
-3. Double-click `Fysix2.app`. The first time, macOS refuses it: click **Done**, then **System Settings → Privacy & Security → Open Anyway** (handbook, "Starting the game the first time").
+1. The builder gives you the path of `Fysix-1.0.0-macos-arm64.zip` (made by `./gradlew :desktop:releaseZip`). Double-click it in Finder.
+2. Nothing to do: since the game is named Fysix (`docs/adr/0138`) it keeps your files in `~/.fysix`, which does not exist on your Mac yet, so it starts as for a new player (Swedish, a 1280 × 720 window, 100 % text). The folder `~/.fysix2` from earlier tries is no longer read; you may delete it after the session.
+3. Double-click `Fysix.app`. The first time, macOS refuses it: click **Done**, then **System Settings → Privacy & Security → Open Anyway** (handbook, "Starting the game the first time").
 4. Sound on, at the volume you usually play at.
 
 **Menus:** Up/Down choose a row, Left/Right change its value, Enter selects, Esc goes back. **Flying (player 1):** ← → turn, ↑ thrust, ↓ turns the nose against your travel, `.` fires, `-` drops a bomb, `,` is the ability (brake or afterburner), N (hold) shows the map, M zooms all the way out, L/K zoom in/out. Esc pauses; `AVBRYT MATCHEN` (Quit match) leaves.
