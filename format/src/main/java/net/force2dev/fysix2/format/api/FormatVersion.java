@@ -37,9 +37,10 @@ public final class FormatVersion {
    * those of wave W8: the jump's and the shield pulse's (docs/adr/0080), the team modes'
    * (docs/adr/0081), the camera's distance of a fight (docs/adr/0084) and how long a team mode's
    * ship flies on an empty tank (docs/adr/0090), one version (docs/adr/0083); version 9 those of
-   * W9's glow and light (docs/adr/0100).
+   * W9's glow and light (docs/adr/0100); version 10 the camera's values that were numbers in the
+   * code until release 1.0 (docs/adr/0137).
    */
-  public static final int TUNING = 9;
+  public static final int TUNING = 10;
 
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),
@@ -81,9 +82,10 @@ public final class FormatVersion {
 
   /**
    * The format of the values that decide how the sound behaves, {@code data/audio.json}, which this
-   * build reads (docs/adr/0101).
+   * build reads (docs/adr/0101). Version 2 holds the engine's sound and how far sound carries,
+   * which were numbers in the code (docs/adr/0137).
    */
-  public static final int AUDIO = 1;
+  public static final int AUDIO = 2;
 
   /**
    * The best times format this build writes. Version 2 keeps the ghost of each best time's lap

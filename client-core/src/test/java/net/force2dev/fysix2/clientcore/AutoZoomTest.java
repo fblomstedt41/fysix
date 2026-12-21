@@ -76,6 +76,24 @@ class AutoZoomTest {
   }
 
   @Test
+  @Krav("FX_R01.07")
+  void theOwnViewsMarginAndItsGrowthWithRoomToTheWallFollowTheFile() {
+    ClientTuning roomier = ClientFixtures.clientTuning();
+    roomier.set("camera.ownMargin", 2.3);
+    ClientTuning wider = ClientFixtures.clientTuning();
+    wider.set("camera.wallViewPerFree", 2);
+    ShipState far = at(10_000, 10_000, 0, 0);
+    ShipState byWall = at(5040 + 200, 20_000, 0, 0);
+    assertEquals(480 * 2.3, new AutoZoom().wanted(world(), far, roomier, ASPECT), 1e-9);
+    assertEquals(
+        200 * 2 * 1.15,
+        new AutoZoom().wanted(world(), byWall, wider, ASPECT),
+        1e-9,
+        "200 e from the wall, two e of view for each");
+    assertEquals(200 * 1.5 * 1.15, new AutoZoom().wanted(world(), byWall, TUNING, ASPECT), 1e-9);
+  }
+
+  @Test
   @Krav("FX_R08.06")
   void theFasterTheShipGoesTheMoreIsShown() {
     // The distance travelled in half a second is added to the view, so every bit of speed shows.

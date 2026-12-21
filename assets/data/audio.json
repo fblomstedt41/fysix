@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "values" : {
     "contact.quietSpeed" : 20,
     "landing.againSeconds" : 1,
@@ -22,6 +22,11 @@
     "music.fightNear" : 700,
     "music.tensionHold" : 4,
     "music.battleHold" : 6,
-    "music.fadeSeconds" : 1.5
+    "music.fadeSeconds" : 1.5,
+    "engine.idleVolume" : 0.25,
+    "engine.idlePitch" : 0.8,
+    "engine.throttlePitch" : 0.5,
+    "engine.afterburnerPitch" : 0.3,
+    "hearing.fadeViews" : 2
   }
 }

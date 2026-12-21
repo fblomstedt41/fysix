@@ -88,8 +88,39 @@ class GameViewTest {
 
     private Duel(
         LevelDef map, String rules, List<Integer> who, SettingsDef settings, Ability ability) {
+      this(map, rules, who, settings, ability, read("data/tuning.json", Formats::readTuning));
+    }
+
+    /** A duel of people on a shipped level with tuning values of its own. */
+    Duel(String level, String rules, int players, SettingsDef settings, TuningSet tuning) {
+      this(
+          read("levels/" + level + ".json", Formats::readLevel),
+          rules,
+          java.util.stream.IntStream.range(0, players).boxed().toList(),
+          settings,
+          Ability.AFTERBURNER,
+          tuning);
+    }
+
+    /** The same on any level. */
+    Duel(LevelDef map, String rules, int players, SettingsDef settings, TuningSet tuning) {
+      this(
+          map,
+          rules,
+          java.util.stream.IntStream.range(0, players).boxed().toList(),
+          settings,
+          Ability.AFTERBURNER,
+          tuning);
+    }
+
+    private Duel(
+        LevelDef map,
+        String rules,
+        List<Integer> who,
+        SettingsDef settings,
+        Ability ability,
+        TuningSet tuning) {
       int players = who.size();
-      TuningSet tuning = read("data/tuning.json", Formats::readTuning);
       ShipDef fighter = read("data/ships/fighter.json", Formats::readShip);
       WeaponDef cannon = read("data/weapons/cannon.json", Formats::readWeapon);
       RuleSet set = read("data/rules/" + rules + ".json", Formats::readRules);
@@ -712,7 +743,7 @@ class GameViewTest {
   }
 
   /** An empty level where two ships stand still, far apart, facing each other. */
-  private static LevelDef stillSpace() {
+  static LevelDef stillSpace() {
     return new LevelDef(
         net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
         "still",
@@ -984,7 +1015,7 @@ class GameViewTest {
   }
 
   /** The shipped settings with the screen split from the start, or not. */
-  private static SettingsDef split(boolean on) {
+  static SettingsDef split(boolean on) {
     SettingsDef s = InputMapperTest.shipped();
     return new SettingsDef(
         s.formatVersion(),
@@ -1313,7 +1344,7 @@ class GameViewTest {
   }
 
   /** Sets off an explosion in a duel, as the sandbox would, and carries the picture a frame on. */
-  private static void explode(Duel duel, double x, double y, double impulse) {
+  static void explode(Duel duel, double x, double y, double impulse) {
     List<net.force2dev.fysix2.sim.api.SimEvent> events = new ArrayList<>();
     duel.sim.step(
         new TickInput(

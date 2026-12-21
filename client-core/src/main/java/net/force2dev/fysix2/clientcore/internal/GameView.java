@@ -45,13 +45,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class GameView {
 
-  /** How much room the shared camera leaves around the ships. */
-  static final double MARGIN = 1.2;
-
   /** How many lines after the name {@link #hud} writes of a ship in play: what its dials say. */
   private static final int HUD_GAUGE_LINES = 5;
 
-  private static final double ZOOM_DOUBLING_SECONDS = 0.6;
   private static final int MAX_PARTICLES = 20_000;
   private static final int PATH_POINTS = 60;
 
@@ -313,7 +309,7 @@ public final class GameView {
 
   /** The view of the classic rules, which have no automatic zoom: a fixed scale. */
   private double fixedHalf() {
-    return tuning.cameraOpenView() * 2;
+    return tuning.cameraOpenView() * tuning.cameraClassicFactor();
   }
 
   /**
@@ -520,7 +516,9 @@ public final class GameView {
             Math.max(
                 0.25,
                 Math.min(
-                    8, factor[slot] * Math.pow(2, direction * seconds / ZOOM_DOUBLING_SECONDS)));
+                    8,
+                    factor[slot]
+                        * Math.pow(2, direction * seconds / tuning.cameraZoomKeySeconds())));
       }
       // While the player fires, the zoom changes at most half as fast (FX_R08.16).
       boolean firing = person && input.isHeld(player, Action.FIRE);
@@ -708,10 +706,11 @@ public final class GameView {
         tuning.explosionSmokeSpeed() * size,
         tuning.explosionSmokeLife());
     // Each camera shakes by how near the explosion is to what it shows: fully within its view,
-    // fading to nothing at three times as far, as the sound does (FX_R15.03).
+    // fading beyond it to nothing over shake.fadeViews half widths: at the shipped 2, nothing at
+    // three times as far, as the sound (FX_R15.03).
     List<AudioDirector.Listener> cameras = listeners(view);
     for (int pane = 0; pane < cameras.size(); pane++) {
-      double near = AudioDirector.reach(x, y, List.of(cameras.get(pane)));
+      double near = AudioDirector.fade(x, y, List.of(cameras.get(pane)), tuning.shakeFadeViews());
       shake[pane] = Math.max(shake[pane], tuning.shakeAmplitude() * size * near * shakeShare);
     }
   }
@@ -883,7 +882,8 @@ public final class GameView {
       // or the largest one before there was any.
       return shared > 0 ? shared : tuning.cameraMaxView();
     }
-    double spread = Math.max((maxY - minY) / 2, (maxX - minX) / 2 / aspect) * MARGIN;
+    double spread =
+        Math.max((maxY - minY) / 2, (maxX - minX) / 2 / aspect) * tuning.cameraSharedMargin();
     return Math.max(largest, spread);
   }
 

@@ -174,11 +174,11 @@ class MusicFormatTest {
     assertEquals(120, values.value("gravity.fullPull"));
     assertRejected(
         json -> Formats.readAudio(text(json), "data/audio.json"),
-        "{ \"formatVersion\" : 1, \"values\" : { } }",
+        "{ \"formatVersion\" : 2, \"values\" : { } }",
         "values");
     assertRejected(
         json -> Formats.readAudio(text(json), "data/audio.json"),
-        "{ \"formatVersion\" : 2, \"values\" : { \"a\" : 1 } }",
+        "{ \"formatVersion\" : 3, \"values\" : { \"a\" : 1 } }",
         "version");
   }
 }

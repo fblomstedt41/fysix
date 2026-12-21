@@ -103,6 +103,13 @@ public final class ClientTuning {
   /** How long a ship's display tells that it was brought back for running dry (docs/adr/0090). */
   private double dryNoticeSeconds;
 
+  private double cameraSharedMargin;
+  private double cameraZoomKeySeconds;
+  private double cameraClassicFactor;
+  private double shakeFadeViews;
+  private double cameraOwnMargin;
+  private double cameraWallViewPerFree;
+
   /**
    * The names of the values the client uses.
    *
@@ -198,7 +205,13 @@ public final class ClientTuning {
         "speedLines.strength",
         "speedLines.length",
         "backdrop.strength",
-        "dry.noticeSeconds");
+        "dry.noticeSeconds",
+        "camera.sharedMargin",
+        "camera.zoomKeySeconds",
+        "camera.classicFactor",
+        "shake.fadeViews",
+        "camera.ownMargin",
+        "camera.wallViewPerFree");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -232,7 +245,13 @@ public final class ClientTuning {
           "dust.size",
           "glow.tightSpread",
           "glow.wideSpread",
-          "dry.noticeSeconds");
+          "dry.noticeSeconds",
+          "camera.sharedMargin",
+          "camera.zoomKeySeconds",
+          "camera.classicFactor",
+          "shake.fadeViews",
+          "camera.ownMargin",
+          "camera.wallViewPerFree");
 
   /** The values that are shares of a whole and so may not be more than 1 (FX_R19.05). */
   private static final List<String> AT_MOST_WHOLE =
@@ -468,6 +487,12 @@ public final class ClientTuning {
     speedLinesLength = set.value("speedLines.length");
     backdropStrength = set.value("backdrop.strength");
     dryNoticeSeconds = set.value("dry.noticeSeconds");
+    cameraSharedMargin = set.value("camera.sharedMargin");
+    cameraZoomKeySeconds = set.value("camera.zoomKeySeconds");
+    cameraClassicFactor = set.value("camera.classicFactor");
+    shakeFadeViews = set.value("shake.fadeViews");
+    cameraOwnMargin = set.value("camera.ownMargin");
+    cameraWallViewPerFree = set.value("camera.wallViewPerFree");
   }
 
   /**
@@ -568,6 +593,12 @@ public final class ClientTuning {
       case "speedLines.length" -> speedLinesLength = value;
       case "backdrop.strength" -> backdropStrength = value;
       case "dry.noticeSeconds" -> dryNoticeSeconds = value;
+      case "camera.sharedMargin" -> cameraSharedMargin = value;
+      case "camera.zoomKeySeconds" -> cameraZoomKeySeconds = value;
+      case "camera.classicFactor" -> cameraClassicFactor = value;
+      case "shake.fadeViews" -> shakeFadeViews = value;
+      case "camera.ownMargin" -> cameraOwnMargin = value;
+      case "camera.wallViewPerFree" -> cameraWallViewPerFree = value;
       default -> {
         return false;
       }
@@ -602,6 +633,66 @@ public final class ClientTuning {
    */
   public double cameraOpenView() {
     return cameraOpenView;
+  }
+
+  /**
+   * How much room the shared camera leaves round the ships: the ships' spread is multiplied by it
+   * (FX_R08.12, docs/adr/0137).
+   *
+   * @return a factor; 1 frames the ships edge to edge
+   */
+  public double cameraSharedMargin() {
+    return cameraSharedMargin;
+  }
+
+  /**
+   * How fast the zoom keys zoom, in the game and in the lab: a doubling or halving in this many
+   * seconds (FX_R08.11, docs/adr/0137).
+   *
+   * @return seconds
+   */
+  public double cameraZoomKeySeconds() {
+    return cameraZoomKeySeconds;
+  }
+
+  /**
+   * The fixed view of the rules without the automatic zoom, Classic's, as a multiple of {@link
+   * #cameraOpenView()} (docs/adr/0137).
+   *
+   * @return a factor
+   */
+  public double cameraClassicFactor() {
+    return cameraClassicFactor;
+  }
+
+  /**
+   * Over how many half widths beyond a camera's view an explosion's shake of it fades to nothing:
+   * full within the view (FX_R08.15, docs/adr/0137).
+   *
+   * @return half widths of the view
+   */
+  public double shakeFadeViews() {
+    return shakeFadeViews;
+  }
+
+  /**
+   * How much room a player's own automatic zoom leaves round what it must show: the view it asks
+   * for is multiplied by it (FX_R08.02, docs/adr/0137).
+   *
+   * @return a factor
+   */
+  public double cameraOwnMargin() {
+    return cameraOwnMargin;
+  }
+
+  /**
+   * How much the automatic zoom's view grows for every unit of free space to the nearest wall,
+   * between {@link #cameraBaseView()} and {@link #cameraOpenView()} (FX_R08.05, docs/adr/0137).
+   *
+   * @return e of view per e of free space
+   */
+  public double cameraWallViewPerFree() {
+    return cameraWallViewPerFree;
   }
 
   /**

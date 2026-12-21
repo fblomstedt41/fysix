@@ -216,8 +216,9 @@ class TeamFormatTest {
       old = Formats.readTuning(in, "data/v7/tuning.json");
     }
     assertEquals(FormatVersion.TUNING, old.formatVersion());
-    // Version 9 added W9's glow and light (docs/adr/0100); a file of W7 passes through 8 to it.
-    assertEquals(9, FormatVersion.TUNING);
+    // Version 9 added W9's glow and light (docs/adr/0100), version 10 the camera's values of
+    // release 1.0 (docs/adr/0137); a file of W7 passes through 8 and 9 to it.
+    assertEquals(10, FormatVersion.TUNING);
     assertEquals(4.0, old.value("mode.reach"));
     assertEquals(3.0, old.value("collect.carry"));
     assertEquals(10.0, old.value("mode.dryTime"));

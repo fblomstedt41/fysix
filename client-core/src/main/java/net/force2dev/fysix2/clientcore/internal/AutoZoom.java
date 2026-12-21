@@ -33,12 +33,6 @@ public final class AutoZoom {
 
   private static final double LEAVE_WEAKER = 0.8;
 
-  /** Room left around what must be seen. */
-  private static final double MARGIN = 1.15;
-
-  /** The view grows by this much for every unit of free space to the nearest wall. */
-  private static final double WALL_VIEW = 1.5;
-
   /** After this many time constants a change is done to within one percent. */
   private static final double DONE = Math.log(100);
 
@@ -175,7 +169,9 @@ public final class AutoZoom {
         distanceToNearestWall(
             WornMarks.standing(world), ship.x(), ship.y(), tuning.cameraOpenView());
     double need =
-        Math.max(tuning.cameraBaseView(), Math.min(tuning.cameraOpenView(), free * WALL_VIEW));
+        Math.max(
+            tuning.cameraBaseView(),
+            Math.min(tuning.cameraOpenView(), free * tuning.cameraWallViewPerFree()));
     // Speed: the faster, the more is shown (FX_R08.06). The distance travelled in a set time is
     // added to the view, so that every bit of speed shows, not only speeds beyond what the view
     // already holds.
@@ -202,7 +198,7 @@ public final class AutoZoom {
     }
     return Math.min(
         tuning.cameraMaxView(),
-        Math.max(need, largeShips(world, ship, team, tuning, aspect)) * MARGIN);
+        Math.max(need, largeShips(world, ship, team, tuning, aspect)) * tuning.cameraOwnMargin());
   }
 
   /**

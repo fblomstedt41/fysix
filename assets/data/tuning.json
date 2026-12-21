@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 9,
+  "formatVersion" : 10,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -171,6 +171,12 @@
     "speedLines.strength" : 0.55,
     "speedLines.length" : 46,
     "backdrop.strength" : 0.9,
-    "dry.noticeSeconds" : 4
+    "dry.noticeSeconds" : 4,
+    "camera.sharedMargin" : 1.2,
+    "camera.zoomKeySeconds" : 0.6,
+    "camera.classicFactor" : 2,
+    "shake.fadeViews" : 2,
+    "camera.ownMargin" : 1.15,
+    "camera.wallViewPerFree" : 1.5
   }
 }

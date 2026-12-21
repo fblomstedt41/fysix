@@ -39,7 +39,7 @@ Action: a test or a fix (stream C; FX_R02.13 in A).
 
 | Req. | Prio | Wave | Requirement | Why open |
 |---|---|---|---|---|
-| FX_R01.07 | Ska | W1 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvec… | Tuning numbers in code (GameView, Blasts, AudioDirector) |
+| FX_R01.07 | Ska | W1 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvec… | Moved to `audio.json` and `tuning.json` by stream G (`docs/adr/0137`); awaits the integrator's status |
 | FX_R01.08 | Bör | W5 | Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i bana… | Levels' roles; levels not tried in play |
 | FX_R02.13 | Ska | W3 | Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka. | GameMatch.overFor counts real time → game time (A) |
 | FX_R08.02 | Ska | W2 | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | A locked target and mission points in the zoom |

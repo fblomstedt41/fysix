@@ -3,6 +3,7 @@ package net.force2dev.fysix2.format.api;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import net.force2dev.fysix2.format.internal.AudioV1ToV2;
 import net.force2dev.fysix2.format.internal.BotsV1ToV2;
 import net.force2dev.fysix2.format.internal.BotsV2ToV3;
 import net.force2dev.fysix2.format.internal.BotsV3ToV4;
@@ -40,6 +41,7 @@ import net.force2dev.fysix2.format.internal.TuningV5ToV6;
 import net.force2dev.fysix2.format.internal.TuningV6ToV7;
 import net.force2dev.fysix2.format.internal.TuningV7ToV8;
 import net.force2dev.fysix2.format.internal.TuningV8ToV9;
+import net.force2dev.fysix2.format.internal.TuningV9ToV10;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
 import net.force2dev.fysix2.format.internal.WeaponV3ToV4;
@@ -61,6 +63,9 @@ public final class Formats {
 
   private static final List<Migration> NO_MIGRATIONS = List.of();
 
+  /** Audio format 1 to 2: the engine's sound and how far sound carries (docs/adr/0137). */
+  private static final List<Migration> AUDIO_MIGRATIONS = List.of(new AudioV1ToV2());
+
   /** Tuning format 1 to 2: the values that wave W2 added; 2 to 3: those of wave W3. */
   private static final List<Migration> TUNING_MIGRATIONS =
       List.of(
@@ -71,7 +76,8 @@ public final class Formats {
           new TuningV5ToV6(),
           new TuningV6ToV7(),
           new TuningV7ToV8(),
-          new TuningV8ToV9());
+          new TuningV8ToV9(),
+          new TuningV9ToV10());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
@@ -564,7 +570,7 @@ public final class Formats {
    */
   public static TuningSet readAudio(InputStream in, String source) {
     return DataChecks.audio(
-        JsonCodec.read(in, source, TuningSet.class, NO_MIGRATIONS, FormatVersion.AUDIO), source);
+        JsonCodec.read(in, source, TuningSet.class, AUDIO_MIGRATIONS, FormatVersion.AUDIO), source);
   }
 
   /**
