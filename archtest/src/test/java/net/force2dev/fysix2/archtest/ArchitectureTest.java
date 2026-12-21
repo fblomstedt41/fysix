@@ -234,6 +234,15 @@ class ArchitectureTest {
         ArchitectureRules.editorWidgetsFromVisUi(PLANTED + ".editor"), "makesAPlainLabel");
   }
 
+  @Test
+  @Krav("FX_R18.15")
+  void theEditorRulesCatchAPlantedInterfaceBuiltWithoutScene2d() {
+    assertEquals(
+        List.of("com.badlogic.gdx.scenes.scene2d"),
+        ArchitectureRules.uiLibrariesMissing(planted, PLANTED + ".visonlyeditor"),
+        "the planted VisOnlyEditor uses VisUI and no scene2d");
+  }
+
   // The tests below run the same rules against classes that break them on purpose, and require
   // every planted violation to be reported by name. If a rule stops detecting one, or the
   // fixture disappears, they fail.
