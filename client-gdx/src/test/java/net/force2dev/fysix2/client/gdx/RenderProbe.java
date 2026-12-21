@@ -211,6 +211,12 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       colour and the ring explosion, beside player 2 in the standard looks (FX_R13.12)
  *   <li>{@code game-joined.png}: two players' split panes joined into one as they came close
  *       (FX_R08.17)
+ *   <li>{@code distorted-eight.png}: world and distortion with eight fronts at once, without glow
+ *       (FX_R14.03, FX_R14.04)
+ *   <li>{@code game-eight-rings.png}, {@code game-no-rings.png}: a shared pane of a duel in Grottan
+ *       painted by the program's painter with eight fronts in the pane, and the same pane without
+ *       them: the fronts reach the image chain only through the painter's hand-off of the pane
+ *       (FX_R14.04; the W4 requirement review's C8)
  * </ul>
  *
  * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
@@ -292,6 +298,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderGhost();
       renderLooks();
       renderJoined();
+      renderEightRings();
       Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
@@ -309,6 +316,10 @@ public final class RenderProbe extends ApplicationAdapter {
     save("world.png", calm, List.of(new WorldStage(new ProbeScene())));
     save("norings.png", calm, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
     save("distorted.png", wave, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
+    save(
+        "distorted-eight.png",
+        new FrameContext(WIDTH, HEIGHT, EIGHT_RINGS),
+        List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
     // W9's light and glow (FX_R14.12), each stage alone on the fixed scene: one white light, and
     // the glow's tight step and its wide step each by itself.
     save(
@@ -548,6 +559,41 @@ public final class RenderProbe extends ApplicationAdapter {
 
   static final int RING_Y = HEIGHT * 3 / 5;
   static final int RING_RADIUS = HEIGHT / 3;
+
+  /**
+   * The eight fronts of {@code distorted-eight.png}, the most the chain takes at once (FX_R14.04):
+   * two rows of four over the fixed scene, none touching another, each over the grid's lines. Their
+   * centres are given with the origin at the bottom left.
+   */
+  static final List<Ring> EIGHT_RINGS = eightRings(WIDTH, HEIGHT, 50f, 18f, 10f);
+
+  /** The pane of {@code game-eight-rings.png}. */
+  static final int GAME_WIDTH = 1280;
+
+  static final int GAME_HEIGHT = 720;
+
+  /**
+   * The eight fronts of {@code game-eight-rings.png}, as {@link #EIGHT_RINGS} in a larger image.
+   */
+  static final List<Ring> GAME_RINGS = eightRings(GAME_WIDTH, GAME_HEIGHT, 100f, 24f, 16f);
+
+  /** Eight fronts in two rows of four, each in the middle of its eighth of the image. */
+  private static List<Ring> eightRings(
+      int width, int height, float radius, float frontWidth, float strength) {
+    List<Ring> rings = new ArrayList<>();
+    for (int row = 0; row < 2; row++) {
+      for (int column = 0; column < 4; column++) {
+        rings.add(
+            new Ring(
+                width * (2 * column + 1) / 8f,
+                height * (2 * row + 1) / 4f,
+                radius,
+                frontWidth,
+                strength));
+      }
+    }
+    return List.copyOf(rings);
+  }
 
   /** Where the interface marker is drawn: on the shockwave front, where distortion is largest. */
   static final int MARKER_SIZE = 40;
@@ -2485,6 +2531,72 @@ public final class RenderProbe extends ApplicationAdapter {
       Files.writeString(outputDir.resolve(file), lines);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * A shared pane of a duel in Grottan with eight fronts in it, and the same pane without them,
+   * each painted as the program paints a match: the pane goes to the painter, which hands its
+   * frame, fronts and all, to the pane's image chain (FX_R14.04; the W4 requirement review's C8).
+   */
+  private void renderEightRings() {
+    GameSession cave = openGame();
+    press(cave, "Enter");
+    select(cave, "Bana");
+    press(cave, "Right");
+    select(cave, "Starta");
+    press(cave, "Enter");
+    for (int f = 0; f < 90; f++) {
+      cave.frame(1.0 / 60);
+    }
+    List<GamePane> panes = cave.panes(GAME_WIDTH, GAME_HEIGHT);
+    if (panes.size() != 1) {
+      throw new IllegalStateException("Grottan's duel is not one shared pane: " + panes.size());
+    }
+    GamePane pane = panes.get(0);
+    renderPanes(List.of(withRings(pane, GAME_RINGS)), "game-eight-rings.png");
+    renderPanes(List.of(withRings(pane, List.of())), "game-no-rings.png");
+  }
+
+  /** A pane as it is, with other fronts. */
+  private static GamePane withRings(GamePane pane, List<Ring> rings) {
+    return new GamePane(
+        pane.x(),
+        pane.y(),
+        pane.width(),
+        pane.height(),
+        pane.scene(),
+        rings,
+        pane.lights(),
+        pane.glow(),
+        pane.colours(),
+        pane.overlay(),
+        pane.hud(),
+        pane.display());
+  }
+
+  /** Paints panes of a match as the program does, through the painter's {@code paintMatch}. */
+  private void renderPanes(List<GamePane> panes, String file) {
+    ScreenPainter painter = new ScreenPainter();
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, GAME_WIDTH, GAME_HEIGHT, false);
+    try {
+      screen.bind();
+      Gdx.gl.glViewport(0, 0, GAME_WIDTH, GAME_HEIGHT);
+      Palette ground = Palette.BACKGROUND;
+      Gdx.gl.glClearColor(ground.red(), ground.green(), ground.blue(), 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      painter.paintMatch(panes, GAME_WIDTH, GAME_HEIGHT, screen::bind);
+      screen.begin();
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, GAME_WIDTH, GAME_HEIGHT);
+      screen.end();
+      ByteBuffer bytes = pixels.getPixels();
+      for (int i = 3; i < bytes.limit(); i += 4) {
+        bytes.put(i, (byte) 0xFF);
+      }
+      write(file, pixels);
+    } finally {
+      screen.dispose();
+      painter.dispose();
     }
   }
 

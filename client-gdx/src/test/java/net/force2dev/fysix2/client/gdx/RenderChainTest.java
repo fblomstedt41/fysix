@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Properties;
 import javax.imageio.ImageIO;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
+import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -253,5 +254,134 @@ class RenderChainTest {
     // The 60 fps target (FX_R19.01) is judged at the W4 and W9 gates; this only catches a chain
     // that has become absurdly slow.
     assertTrue(meanMillis < 100.0, "full chain takes " + meanMillis + " ms per frame");
+  }
+
+  /** Whether two colours differ by more than the drivers' tolerance in a channel. */
+  private static boolean differs(int a, int b) {
+    for (int shift = 0; shift <= 16; shift += 8) {
+      if (Math.abs(((a >> shift) & 0xFF) - ((b >> shift) & 0xFF)) > CHANNEL_TOLERANCE) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * How many pixels differ by more than the tolerance between two images of the same size in each
+   * front's band: the front's width and its largest displacement on either side of its radius.
+   */
+  private static int[] differingByFront(
+      BufferedImage before, BufferedImage after, java.util.List<Ring> rings) {
+    int[] counts = new int[rings.size()];
+    int height = before.getHeight();
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < before.getWidth(); x++) {
+        if (!differs(before.getRGB(x, y), after.getRGB(x, y))) {
+          continue;
+        }
+        // Image rows run top to bottom; the fronts are given with the origin at the bottom.
+        int bottomUpY = height - 1 - y;
+        for (int r = 0; r < rings.size(); r++) {
+          Ring ring = rings.get(r);
+          double off =
+              Math.abs(Math.hypot(x - ring.centerX(), bottomUpY - ring.centerY()) - ring.radius());
+          if (off <= ring.width() + ring.strength()) {
+            counts[r]++;
+          }
+        }
+      }
+    }
+    return counts;
+  }
+
+  @Test
+  @Krav({"FX_R14.03", "FX_R14.04"})
+  void eightShockwavesAtOnceMatchTheirReference() {
+    // New with release 1.0 (docs/release/1.0/stream-f.md): the reference is the integrator's to
+    // review and install; until then this fails for want of it.
+    assertMatchesReference("distorted-eight.png");
+  }
+
+  @Test
+  @Krav({"FX_R14.03", "FX_R14.04"})
+  void eachOfEightShockwavesAtOnceBendsTheImageAroundItsOwnCentre() {
+    // As theShockwaveBendsTheImageAroundItsOwnCentre for one front: each changed pixel belongs to
+    // the nearest front's centre, and each front's pixels centre on it.
+    BufferedImage world = rendered("world.png");
+    BufferedImage bent = rendered("distorted-eight.png");
+    java.util.List<Ring> rings = RenderProbe.EIGHT_RINGS;
+    long[] count = new long[rings.size()];
+    double[] sumX = new double[rings.size()];
+    double[] sumY = new double[rings.size()];
+    int height = world.getHeight();
+    for (int y = 0; y < height; y++) {
+      for (int x = 0; x < world.getWidth(); x++) {
+        if (world.getRGB(x, y) == bent.getRGB(x, y)) {
+          continue;
+        }
+        int bottomUpY = height - 1 - y;
+        int nearest = 0;
+        for (int r = 1; r < rings.size(); r++) {
+          Ring ring = rings.get(r);
+          Ring best = rings.get(nearest);
+          if (Math.hypot(x - ring.centerX(), bottomUpY - ring.centerY())
+              < Math.hypot(x - best.centerX(), bottomUpY - best.centerY())) {
+            nearest = r;
+          }
+        }
+        count[nearest]++;
+        sumX[nearest] += x;
+        sumY[nearest] += bottomUpY;
+      }
+    }
+    for (int r = 0; r < rings.size(); r++) {
+      Ring ring = rings.get(r);
+      assertTrue(
+          count[r] > 100,
+          "front "
+              + (r + 1)
+              + " of eight changed only "
+              + count[r]
+              + " pixels: "
+              + java.util.Arrays.toString(count));
+      double cx = sumX[r] / count[r];
+      double cy = sumY[r] / count[r];
+      assertTrue(
+          Math.hypot(cx - ring.centerX(), cy - ring.centerY()) < 12,
+          "front "
+              + (r + 1)
+              + "'s changed pixels centre on ("
+              + cx
+              + ", "
+              + cy
+              + "), not on ("
+              + ring.centerX()
+              + ", "
+              + ring.centerY()
+              + ")");
+    }
+  }
+
+  @Test
+  @Krav("FX_R14.04")
+  void theGamesPainterHandsEachOfEightFrontsInAPaneToItsImageChain() {
+    // The W4 requirement review's C8: the window's line that hands a pane's fronts to the image
+    // chain. The probe paints a pane of a duel through the program's painter with eight fronts and
+    // without; each front bends the picture at its own place.
+    int[] counts =
+        differingByFront(
+            rendered("game-no-rings.png"),
+            rendered("game-eight-rings.png"),
+            RenderProbe.GAME_RINGS);
+    for (int r = 0; r < RenderProbe.GAME_RINGS.size(); r++) {
+      assertTrue(
+          counts[r] > 100,
+          "front "
+              + (r + 1)
+              + " of eight bent only "
+              + counts[r]
+              + " pixels: "
+              + java.util.Arrays.toString(counts));
+    }
   }
 }
