@@ -179,7 +179,8 @@ val hostTarget =
 // neither the game nor its libraries call (docs/material.md, FX_R15.12). Left out of the package.
 val unusedEntries = setOf("com/badlogic/gdx/utils/lsans-15.fnt", "com/badlogic/gdx/utils/lsans-15.png")
 
-fun hasNatives(jar: File) =
+// Whether a jar must be copied trimmed into the package: it carries native code, or an unused entry.
+fun needsTrimming(jar: File) =
     ZipFile(jar).use { zip ->
       zip.entries().toList().any { nativeTarget(it.name) != null || it.name in unusedEntries }
     }
@@ -215,7 +216,7 @@ val nativesForThisSystem by
         val dir = out.get().asFile
         dir.deleteRecursively()
         dir.mkdirs()
-        for (jar in runtime.get().files.filter { it.name.endsWith(".jar") && hasNatives(it) }) {
+        for (jar in runtime.get().files.filter { it.name.endsWith(".jar") && needsTrimming(it) }) {
           ZipFile(jar).use { zip ->
             val kept =
                 zip.entries().toList().filter { entry ->
@@ -242,7 +243,7 @@ val packageInput by
     tasks.registering(Sync::class) {
       description = "Gathers the jars of the program for jpackage."
       from(tasks.jar)
-      from(configurations.runtimeClasspath) { exclude { hasNatives(it.file) } }
+      from(configurations.runtimeClasspath) { exclude { needsTrimming(it.file) } }
       from(nativesForThisSystem)
       into(packageDir.map { it.dir("input") })
     }
@@ -268,6 +269,17 @@ val requiredLicences =
     listOf("fonts/TitilliumWeb-OFL.txt", "fonts/Audiowide-OFL.txt") +
         layout.projectDirectory.dir("licenses").asFile.list()!!.sorted().map { "licenses/$it" }
 
+// Every unused entry in the jars of a folder and below, as "jar!entry".
+fun unusedInJars(dir: File): List<String> =
+    dir.walkTopDown()
+        .filter { it.isFile && it.name.endsWith(".jar") }
+        .flatMap { jar ->
+          ZipFile(jar).use { zip ->
+            zip.entries().toList().filter { it.name in unusedEntries }.map { "${jar.name}!${it.name}" }
+          }
+        }
+        .toList()
+
 /**
  * What the package must hold besides the program (docs/adr/0136): the licences, the Java runtime's
  * legal folder, and on macOS the icon and the release version in its Info.plist. Returns what is
@@ -285,14 +297,8 @@ fun missingFromPackage(app: File): List<String> {
     missing += "the Java runtime's legal/java.base/LICENSE"
   }
   // Not a lack but a surplus: a file the game never loads, with no licence beside it.
-  for (jar in contents.walkTopDown().filter { it.isFile && it.name.endsWith(".jar") }) {
-    ZipFile(jar).use { zip ->
-      for (entry in zip.entries()) {
-        if (entry.name in unusedEntries) {
-          missing += "${jar.name}!${entry.name} left out (unused, no licence; docs/material.md)"
-        }
-      }
-    }
+  for (unused in unusedInJars(contents)) {
+    missing += "$unused left out (unused, no licence; docs/material.md)"
   }
   if (os.isMacOsX) {
     val plist = contents.resolve("Info.plist").readText()
@@ -627,13 +633,29 @@ tasks.register("packageCheck") {
     // The licences beside the program, where the credits say they are, the icon and the version
     // (docs/adr/0103, docs/adr/0124, docs/adr/0136).
     val app = image.get().asFile.listFiles()!!.single()
+    // The check of unused entries is first shown to name libGDX's default font, planted by its own
+    // names in a jar, and to pass a font of another name beside it.
+    val unusedPlants = listOf("com/badlogic/gdx/utils/lsans-15.fnt", "com/badlogic/gdx/utils/lsans-15.png")
+    val unusedDir = work.get().asFile.resolve("planted-unused").apply { deleteRecursively(); mkdirs() }
+    ZipOutputStream(unusedDir.resolve("planted-gdx.jar").outputStream()).use { jar ->
+      for (plant in unusedPlants + "com/badlogic/gdx/utils/arial-15.fnt") {
+        jar.putNextEntry(ZipEntry(plant))
+        jar.closeEntry()
+      }
+    }
+    val unusedNamed = unusedInJars(unusedDir)
+    if (unusedNamed != unusedPlants.map { "planted-gdx.jar!$it" }) {
+      throw GradleException(
+          "The check of unused entries does not name the planted $unusedPlants alone: $unusedNamed")
+    }
     val missing = missingFromPackage(app)
     if (missing.isNotEmpty()) {
       throw GradleException("The package lacks:\n" + missing.joinToString("\n"))
     }
     logger.lifecycle(
         "The package holds the ${requiredLicences.size} licences, the runtime's legal folder" +
-            if (os.isMacOsX) ", the icon and the version $releaseVersion" else "")
+            (if (os.isMacOsX) ", the icon and the version $releaseVersion" else "") +
+            ", and no unused entry; the check named both planted")
     // Only this system's native code in the package's jars (docs/adr/0102, addendum 2026-12-11).
     // The rule is first shown to name planted libraries of every other system and architecture, in
     // both ways of naming them, and to pass this system's own.
