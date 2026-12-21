@@ -15,3 +15,6 @@ out/
 
 # Recordings of flights made with ./gradlew run
 flygningar/
+
+# Eclipse and VS Code Java output in a module
+/*/bin/

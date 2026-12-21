@@ -368,6 +368,12 @@ Sköld i riktningar, förstörbar terräng, maskhål och sidomotorer ändrar sim
 
 **Mänsklig kontroll.** Två personer flyger ett moderskepp tillsammans. En spelare provar sidomotorerna, den riktade skölden, maskhålen och den förstörbara terrängen i en duell, och läget med bara laser. En skeppsform byggs i skeppseditorn och flygs. En match spelas mot botarna på högsta nivån.
 
+### Release 1.0
+
+Release 1.0.0 är punkten där W0 till W9b stängs, inte var för sig utan av en gemensam releasegrind, `docs/release/1.0/grindrapport.md`, som ersätter underskrifterna för W0 och W2–W9b. Varje vågs grindrapport pekar dit. Releasen lämnas ut som ett paket för macOS på Apple silicon, `Fysix2-1.0.0-macos-arm64.zip` (`./gradlew :desktop:releaseZip`), med handbok, licenser och versionsanteckningar (`docs/release/1.0/`, `docs/adr/0136`). Taggen är `v1.0.0`; inga vågtaggar sätts i efterhand.
+
+**Efter releasen**, på beställarens beslut 2026-12-21: W10 (nätverket) och versioner för Windows och Linux. Paketet signeras och notariseras först när det finns ett utvecklarkonto hos Apple.
+
 ### W10 Nätverk (22 krav)
 
 **Mål.** Spel över nätverk med servern som ägare av simuleringen.
