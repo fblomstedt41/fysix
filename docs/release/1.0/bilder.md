@@ -254,3 +254,32 @@ All 28 are approved. They are the integrator's files with the SHA-256 values abo
 - **Not explained by the list:** `game-flag`'s whole match. It is shown to come from stream A's `damage.wallThreshold` (N38).
 - **New notes:** N38 to N41, all Notering.
 - **No Hinder and no Brist.**
+
+
+## Release candidate: lab-screen.png
+
+
+`main` at `0216bdc0`, clean worktree run by the integrator. One reference changes: `lab-screen.png`.
+
+- old: `/private/tmp/claude-501/s/847755036103/scratchpad/bild-lab/old-lab-screen.png`
+- new: `/private/tmp/claude-501/s/847755036103/scratchpad/bild-lab/new-lab-screen.png`
+- SHA-256 of new (checked with `shasum -a 256`): `8acea81572e2200f60f74dd747e0d887bbc1028371e2d0acefa5e5b90d506e8d`
+
+## Verdict
+
+| Image | Verdict | Reason |
+|---|---|---|
+| lab-screen.png | Approved | The only visible change is "(147 till nedanför)" → "(153 till nedanför)", the intended one. |
+
+## Checked
+
+- **Looked at both images** (Read). Upright, whole, no black or broken areas. The ship, its green outline and velocity arrow, the exhaust, the stars, the HUD lines, the 24 panel rows and the bottom help line are the same in both. Text is whole, inside the picture and readable. I did not measure pixels myself; "nothing else differs" is by eye, and the integrator's diff (127 pixels, x 37–52, y 592–603) is taken as given and fits what I saw.
+- **Where the number comes from:** `sv.json:340` `lab.below` = "({0} till nedanför)". `LabHud.panel` (`LabHud.java:109`) fills it with `panel.size() - last`, where `last = first + PANEL_ROWS` and `PANEL_ROWS` = 24. `LabTuning.java:43` builds the `TuningPanel` from the tuning values.
+- **The arithmetic:** `assets/data/tuning.json` has 177 values now, and 171 before `80b8172b`, the first of the two stream G commits. 171 − 24 = 147 (old picture), 177 − 24 = 153 (new picture). I counted the 24 rows shown in the picture; there are 24.
+- **The six added names**, from the diffs of `80b8172b` and `037d7dba`: `camera.sharedMargin`, `camera.zoomKeySeconds`, `camera.classicFactor`, `shake.fadeViews` (`80b8172b`), `camera.ownMargin`, `camera.wallViewPerFree` (`037d7dba`). 153 − 147 = 6 matches.
+
+## Findings
+
+- **Notering:** the values shown in the visible window (`ship.radius` … `camera.baseView`) are unchanged, so the picture does not show any of the six new rows. That is expected, since they sit at the end of the list below the window.
+- Nothing here can be judged in motion; no moving behaviour is claimed. Whether the six camera values feel right is for a human in play, not this image.
+- The reference may be replaced only in its own commit of type `golden`, after this approval.
