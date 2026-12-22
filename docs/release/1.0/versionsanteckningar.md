@@ -52,7 +52,7 @@ Known and accepted for 1.0 (`docs/adr/0131`). None stops a match or loses a file
 - **The setup** offers bombs under the rule set Bara laser, where they do nothing.
 - **Hold the zone:** the starting side wins somewhat more often (62–74 % on four of six measured setups).
 - **Not judged by a person.** The customer approved the release without playing it (`docs/release/1.0/beslut.md`). How the ships feel in the hand, how the sounds and the music sound, how the game looks and reads, the editor, the tutorial for a beginner, several people playing together and gamepads: none of it has been tried by a person for this release. It is accepted on the tests and the reviews.
-- **Built and tested on one Mac.** Every check of the release was run on the builder's Mac. A workflow on GitHub also runs the quick checks on macOS, Linux and Windows; on Windows it failed until after the release, because the requirement matrix came out in another order there (fixed on `main`).
+- **Built and tested on one Mac.** Every check of the release was run on the builder's Mac. A workflow on GitHub also runs the quick checks on macOS and Linux. Windows is left out of it until the Windows version is built: its run failed in tests never run there.
 
 There was no play session before the release; what players find is fixed in a later version.
 

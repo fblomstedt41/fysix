@@ -1,5 +1,7 @@
 # Runs the same Gradle tasks as the local hooks, and builds the package on each system (job
-# package). Runs on GitHub since 2026-12-21; the job quick passes on Linux and macOS.
+# package). Runs on GitHub since 2026-12-21; the job quick passes on Linux.
+# Windows is left out until the Windows version is built after 1.0 (FX_R18.26, `Senare`): its
+# quick job failed in tests that have never been run there.
 # Known gaps, not yet settled (see docs/genomforandeplan.md, section 9):
 #  - render tests need a display; on Linux they are expected to need xvfb and software OpenGL,
 #    and reference images per platform. Until that is proven the render job may fail.
@@ -14,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
