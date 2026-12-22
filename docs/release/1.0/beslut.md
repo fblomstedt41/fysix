@@ -132,4 +132,4 @@ The options offered were "Godkänner, utan spelpass" ("Hela listan stängs ”ut
 
 > Godkänner, utan spelpass
 
-So every line of part (b) is accepted **utan egen kontroll**: the customer has not played, heard or looked at any of it for this release. The lines that rest on a measurement (FX_R19.01 and FX_R05.01 with its three parts: the frame time) become `klar` only if that measurement passes on a quiet machine; the approval accepts the measurement as the proof, not a result it has not given.
+So every line of part (b) is accepted **utan egen kontroll**: the customer has not played, heard or looked at any of it for this release. The lines that rest on a measurement (FX_R19.01 and FX_R05.01 with its three parts: the frame time) become `klar` only if that measurement passes; the approval accepts the measurement as the proof, not a result it has not given. Run 2 of the frame time passed under load, not with nothing else running, and the customer accepted it in a third question, quoted in the release gate ("Ja, körning 2 räknas").

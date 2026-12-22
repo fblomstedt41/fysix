@@ -54,7 +54,7 @@ Run by the integrator in a clean worktree at `f45614ea`. The customer closed the
 | The frame time, run 1 (FX_R19.01) | `./gradlew :desktop:frameTime` | `f45614ea` | 13:17, load 13.9–16.0, on the external display: **over the limit**, 2.06 % of frames over 16.7 ms (at most 1 %), 111.8 frames a second, the full load held |
 | The frame time, run 2 (FX_R19.01, FX_R05.01) | `./gradlew :desktop:frameTime` | `f45614ea` | 15:43, after the two programs were stopped, load 23.2 at the start and 11.4 at the end, on the built-in display, 1,920 × 1,080 pixels: **within the limit**, 0.18 % of frames over 16.7 ms (15 of 8,311), 138.5 frames a second, the longest 27.3 ms; level A 200 ships and rocks, level B 2,008–2,047 shots, level C 20,000 particles, 8 live waves; warnings and errors 0 |
 
-The frame time counts run 2 as the proof, as the closing list accepts (`docs/adr/0131`, REL.17); run 1 is written here because it failed, not left out. Its report is kept at `docs/release/1.0/frame-time.md`.
+The frame time counts run 2 as the proof: REL.17 (`docs/adr/0131`) asked for a run with nothing else running, and the customer accepted run 2 though it was taken under load (answer 3 below). Run 1 is written here because it failed, not left out. Run 2's report is kept at `docs/release/1.0/frame-time.md`.
 
 ## The reviews
 
@@ -93,16 +93,14 @@ The rule (`docs/adr/0009`): an approval given in the chat may be written in by t
 
 Silence, a general "go on", or the builder's own judgement is never an approval.
 
-| | |
-|---|---|
-The customer wrote "kör release" in the chat on 2026-12-22. Two questions followed, asked with fixed options in the chat.
+The customer wrote "kör release" in the chat on 2026-12-22. Three questions followed, asked with fixed options in the chat.
 
 | | |
 |---|---|
-| The question put to the customer, word for word | 1. "Releasen kräver ditt uttryckliga godkännande av stängningslistan docs/release/1.0/beslut.md: cirka 50 krav och omdömen som bara en människa kan avgöra (känsla, ljud, utseende, handkontroll med mera). Jag får inte godkänna den åt dig. Godkänner du listan?" (options: "Godkänner, utan spelpass", "Jag spelar först", "Nej")<br>2. "Kravet FX_R19.04 ("Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s") står inte på stängningslistan och har inget test som visar det. Mätningarna: packageCheck i dag 13:16, menyn efter 4,24 s från tom hemkatalog (belastning cirka 11); röktestet 22 dec 00:06, duellen ritad 0,05 s efter tangenten. Godkänner du att FX_R19.04 stängs på de mätningarna, utan egen kontroll?" (options: "Ja, stäng den", "Nej, låt den stå") |
-| The customer's answer, word for word | 1. "Godkänner, utan spelpass"<br>2. "Ja, stäng den" |
-| Approved without own check (`utan egen kontroll`) | Every line of the closing list's part (b), `docs/release/1.0/beslut.md`; FX_R19.04 on its measurements |
-| Not covered by the answer (unconfirmed) | Everything the play session would have judged: how the game feels, sounds and looks to a person, the editor and the tutorial in a person's hands, several people at one computer, gamepads with real hardware. The release notes say so. The frame time and the start time are accepted as measured above, not as run with nothing else running |
+| The question put to the customer, word for word | 1. "Releasen kräver ditt uttryckliga godkännande av stängningslistan docs/release/1.0/beslut.md: cirka 50 krav och omdömen som bara en människa kan avgöra (känsla, ljud, utseende, handkontroll med mera). Jag får inte godkänna den åt dig. Godkänner du listan?" (options: "Godkänner, utan spelpass", "Jag spelar först", "Nej")<br>2. "Kravet FX_R19.04 ("Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s") står inte på stängningslistan och har inget test som visar det. Mätningarna: packageCheck i dag 13:16, menyn efter 4,24 s från tom hemkatalog (belastning cirka 11); röktestet 22 dec 00:06, duellen ritad 0,05 s efter tangenten. Godkänner du att FX_R19.04 stängs på de mätningarna, utan egen kontroll?" (options: "Ja, stäng den", "Nej, låt den stå")<br>3. "Bildtidskravet FX_R19.01 (och FX_R05.01 med delar) skulle visas av en mätning "med inget annat igång". Körning 2 i dag 15:43 gjordes med VS Codes Java-server igång (120–200 % CPU), belastning 23→11, och klarade ändå gränsen: 0,18 % långa bildrutor (gräns 1 %). Körning 1 vid 13:17 föll på 2,06 %. Godkänner du att körning 2 räknas som beviset, fast den gjordes under belastning?" (options: "Ja, körning 2 räknas", "Nej, mät på lugn dator"; asked after the requirement auditor found that run 2 was not run with nothing else running) |
+| The customer's answer, word for word | 1. "Godkänner, utan spelpass"<br>2. "Ja, stäng den"<br>3. "Ja, körning 2 räknas" |
+| Approved without own check (`utan egen kontroll`) | Every line of the closing list's part (b), `docs/release/1.0/beslut.md`; FX_R19.04 on its measurements; the frame time's run 2, taken under load, as the proof of FX_R19.01 and FX_R05.01 |
+| Not covered by the answer (unconfirmed) | Everything the play session would have judged: how the game feels, sounds and looks to a person, the editor and the tutorial in a person's hands, several people at one computer, gamepads with real hardware. The release notes say so. The start time was taken at load 11–14, and the customer accepted FX_R19.04 on that measurement; that 60 fps holds with nothing else running is not measured |
 | Played by | No one; the play session was not played |
 | Date | 2026-12-22 |
 | Build (commit, tag) | Measured at `f45614ea`; the tag `v1.0.0` is set on the commit that writes this approval in |
@@ -120,10 +118,10 @@ The customer wrote "kör release" in the chat on 2026-12-22. Two questions follo
 - FX_R02.06: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R02.16: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R03.13: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
-- FX_R05.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %)
-- FX_R05.01.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %)
-- FX_R05.01.02: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %)
-- FX_R05.01.03: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %)
+- FX_R05.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %, accepted under load by answer 3)
+- FX_R05.01.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %, accepted under load by answer 3)
+- FX_R05.01.02: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %, accepted under load by answer 3)
+- FX_R05.01.03: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %, accepted under load by answer 3)
 - FX_R05.13: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R07.02: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R07.03.15: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
@@ -148,7 +146,7 @@ The customer wrote "kör release" in the chat on 2026-12-22. Two questions follo
 - FX_R16.20: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R16.21: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 - FX_R18.11: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
-- FX_R19.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %)
+- FX_R19.01: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the frame time of run 2 above, 0.18 %, accepted under load by answer 3)
 - FX_R19.04: godkänt av Fredrik Blomstedt 2026-12-22 (utan egen kontroll; the start check above, 4.24 s, and the duel drawn 0.05 s after its key in the smoke run of the second candidate)
 - FX_R19.08: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 
