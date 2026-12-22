@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -70,7 +71,9 @@ final class TestScanner {
               // Hidden folders, such as .git, .gradle and the agents' worktrees in .claude, hold
               // copies and tools, never the repository's own tests.
               .filter(path -> !hidden(root.relativize(path)))
-              .sorted()
+              // By the path's text, not by Path's own order: Windows compares paths without regard
+              // to case, so the matrix would come out in another order there.
+              .sorted(Comparator.comparing((Path path) -> slashed(root.relativize(path))))
               .toList();
       for (Path source : sources) {
         scanFile(slashed(root.relativize(source)), Files.readString(source), byId);

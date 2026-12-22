@@ -160,6 +160,21 @@ class KravToolTest {
     assertTrue(matrix.contains("| FX_R01.04 | Ska | planerad | – |"), matrix);
   }
 
+  // Windows compares paths without regard to case, macOS and Linux with it; the matrix must come
+  // out the same on each, so the files are read in the order of their path's text. "LookW" comes
+  // before "Looks" by text ('W' before 's'), and after it when case is ignored.
+  @Test
+  void theMatrixListsTestsInTheTextOrderOfTheirPathsOnEverySystem() throws IOException {
+    registry(entry("FX_R01.01", "klar"));
+    testSource("LooksTest", citing("\"FX_R01.01\""));
+    testSource("LookWordsTest", citing("\"FX_R01.01\""));
+    KravTool.generate(root);
+    String matrix = Files.readString(root.resolve(KravTool.MATRIX));
+    assertTrue(
+        matrix.contains("| FX_R01.01 | Ska | klar | `LookWordsTest.works`, `LooksTest.works` |"),
+        matrix);
+  }
+
   @Test
   void aHumanCheckThatPointsToAMissingFileFails() throws IOException {
     registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/saknas.md\n");
