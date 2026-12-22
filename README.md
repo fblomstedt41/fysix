@@ -47,7 +47,7 @@ The screenshots are drawn by the game's own rendering pipeline, the same one the
 
 ## Download and play
 
-Release 1.0 is a package for **macOS on Apple silicon** (M1 or later): `Fysix-1.0.0-macos-arm64.zip`, with the game and its own Java, a handbook in Swedish and English, the licences and the release notes.
+Release 1.0 is a package for **macOS on Apple silicon** (M1 or later): `Fysix-1.0.0-macos-arm64.zip`, with the game and its own Java, a handbook in Swedish and English, the licences and the release notes. There is no download page yet; build it from the tag with `git checkout v1.0.0` and `./gradlew :desktop:releaseZip` (a zip built again holds the same program, but its SHA-256 can differ from the released one's).
 
 1. Unzip it and double-click `Fysix.app`.
 2. The package is signed ad hoc but not notarised, so macOS stops it the first time. Choose **System Settings → Privacy & Security → Open Anyway**.
@@ -162,8 +162,7 @@ Not tested by a person:
 
 Release 1.0.0 passed its gate on 2026-12-22 ([docs/release/1.0/grindrapport.md](docs/release/1.0/grindrapport.md)). The customer approved what only a person can judge without a play session, "utan egen kontroll" ([docs/release/1.0/beslut.md](docs/release/1.0/beslut.md)).
 
-<!-- INTEGRATOR: write the release's final state on the line below (the gate's outcome, the sign-off, the tag v1.0.0, the zip's SHA-256). -->
-**Final state of the release:** _filled in at the release gate._
+**Final state of the release:** the gate passed on 2026-12-22, approved by the customer without a play session, "utan egen kontroll". Tagged `v1.0.0` (`f6493eb0`). `Fysix-1.0.0-macos-arm64.zip`, built from the tag: 47.3 MB, SHA-256 `402d228fb603fbaa0075c9f933d22502af979ed3bdbc5fe70894b8878359650b`; its own start check from the unpacked zip passed, the main menu at 4.73 s.
 
 The game was built in waves against a specification of 416 requirements, each traced to the tests that show it. At the release 387 are done (41 of them on the customer's approval at the gate), 25 are planned for later (network play, Windows and Linux) and 4 are struck.
 

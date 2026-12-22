@@ -60,6 +60,8 @@ There was no play session before the release; what players find is fixed in a la
 
 The release is `Fysix-1.0.0-macos-arm64.zip`, built from the tag `v1.0.0`. Its SHA-256 cannot be written inside the zip itself; it is in the file `Fysix-1.0.0-macos-arm64.zip.sha256` beside it and in the README's final state of the release.
 
+SHA-256 of the released zip (written after the tag, so not in the copy inside the zip): `402d228fb603fbaa0075c9f933d22502af979ed3bdbc5fe70894b8878359650b`
+
 The zip holds `Fysix.app`, the handbook in Swedish and English, the game's licence (`LICENSE.txt`), the licences of the third-party software it is built with (`Licenses/`) and these notes.
 
 © 2026 Fysix. All rights reserved. The third-party parts are under their own licences, listed in the package's licence folder.

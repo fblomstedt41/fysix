@@ -4,7 +4,7 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft bland planeter, månar och väggar, och där gravitationen är huvudmekaniken: den drar, slungar, skyddar och står i vägen. Upp till fyra spelare vid samma dator, mot varandra eller mot botar. Skrivet i Java 21 med libGDX. Byggt på nytt efter det ursprungliga Fysix från 2007–2010: det här är den första kompletta versionen.
 
-**Läge:** release 1.0.0 passerade releasegrinden 2026-12-22, `docs/release/1.0/grindrapport.md`. Beställaren godkände det bara en människa kan avgöra utan spelpass, "utan egen kontroll" (`docs/release/1.0/beslut.md`).
+**Läge:** release 1.0.0 passerade releasegrinden 2026-12-22, `docs/release/1.0/grindrapport.md`, och taggen `v1.0.0` sitter på `f6493eb0`. Zip-filen `Fysix-1.0.0-macos-arm64.zip`, byggd från taggen, har SHA-256 `402d228fb603fbaa0075c9f933d22502af979ed3bdbc5fe70894b8878359650b`. Beställaren godkände det bara en människa kan avgöra utan spelpass, "utan egen kontroll" (`docs/release/1.0/beslut.md`).
 
 <!-- INTEGRATÖREN: skriv releasens slutliga läge på raden nedan (grindens utfall, underskriften, taggen v1.0.0, zip-filens SHA-256). -->
 **Releasens slutliga läge:** _fylls i vid releasegrinden._

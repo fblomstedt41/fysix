@@ -151,3 +151,7 @@ The customer wrote "kör release" in the chat on 2026-12-22. Three questions fol
 - FX_R19.08: godkänt av Fredrik Blomstedt 2026-12-22 (på byggarens redovisning, utan egen kontroll; the closing list, part (b))
 
 FX_R07.03, the umbrella of the level's objects, is `klar` with its last part FX_R07.03.15 (`docs/adr/0131`, REL.29).
+
+## The release
+
+The tag `v1.0.0` is set on `f6493eb0`. `./gradlew :desktop:releaseZip` from the tag, 2026-12-22 19:26: `Fysix-1.0.0-macos-arm64.zip`, 47.3 MB, SHA-256 `402d228fb603fbaa0075c9f933d22502af979ed3bdbc5fe70894b8878359650b`; the program reports `Fysix 1.0.0+f6493eb05a51`; its own start check from the unpacked zip **passed**, the main menu at 4.73 s, warnings and errors 0.
