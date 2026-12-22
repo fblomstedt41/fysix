@@ -148,24 +148,24 @@ Tested by automated tests (about 2,200; at the release candidate all green apart
 Tested in the real window and the built package:
 
 - a bot duel for a minute with sound, at 53–65 frames a second, with no logged errors;
-- that the release zip, unpacked, starts and reaches the main menu within 5 s on the builder's Mac (4.05 s, 2026-12-22), with no logged errors;
-- the frame time on the stress level: 0.04 % of frames over 16.7 ms (the limit is 1 %), measured on 2026-12-19. At the release candidate the machine was heavily loaded by other programs and the frame time went over its limit, so it is to be measured again on a quiet machine.
+- that the game starts from an empty home folder and reaches the main menu within 5 s on the builder's Mac (4.24 s, 2026-12-22), with no logged errors;
+- the frame time on the stress level: 0.18 % of frames over 16.7 ms (the limit is 1 %), measured on 2026-12-22 on the M1 with other programs running. A run minutes before, at a higher load, went over the limit (2.06 %); both are in the gate report.
 
 Not tested by a person:
 
-- **The feel.** How the controls, camera, sound and music come across, and whether the game is fun. This is the customer's play session at the release gate.
+- **The feel.** How the controls, camera, sound and music come across, and whether the game is fun. The customer approved the release without playing it, on the builder's account.
 - **The look.** Whether it is good-looking and easy to read.
 - **The editor.** Whether a person can build a level, mission or ship class without help.
 - **Other machines.** Gamepads with real hardware, any Mac but the builder's, and Windows and Linux.
 
 ## Status
 
-Release 1.0.0 is a release candidate. It is waiting for the customer's play session and sign-off at the release gate ([docs/release/1.0/grindrapport.md](docs/release/1.0/grindrapport.md)). After that, the tag `v1.0.0` is set.
+Release 1.0.0 passed its gate on 2026-12-22 ([docs/release/1.0/grindrapport.md](docs/release/1.0/grindrapport.md)). The customer approved what only a person can judge without a play session, "utan egen kontroll" ([docs/release/1.0/beslut.md](docs/release/1.0/beslut.md)).
 
 <!-- INTEGRATOR: write the release's final state on the line below (the gate's outcome, the sign-off, the tag v1.0.0, the zip's SHA-256). -->
 **Final state of the release:** _filled in at the release gate._
 
-The game was built in waves against a specification of 416 requirements, each traced to the tests that show it. At the release candidate 345 are done, 42 wait for the release gate's human check or a last measurement, 25 are planned for later (network play, Windows and Linux) and 4 are struck.
+The game was built in waves against a specification of 416 requirements, each traced to the tests that show it. At the release 387 are done (41 of them on the customer's approval at the gate), 25 are planned for later (network play, Windows and Linux) and 4 are struck.
 
 The game's code and content: © 2026 Fysix, all rights reserved ([LICENSE](LICENSE)). The third-party parts have their own licences, in [desktop/licenses/](desktop/licenses/).
 

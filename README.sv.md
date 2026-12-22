@@ -4,7 +4,7 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft bland planeter, månar och väggar, och där gravitationen är huvudmekaniken: den drar, slungar, skyddar och står i vägen. Upp till fyra spelare vid samma dator, mot varandra eller mot botar. Skrivet i Java 21 med libGDX. Byggt på nytt efter det ursprungliga Fysix från 2007–2010: det här är den första kompletta versionen.
 
-**Läge:** release 1.0.0 är en releasekandidat. Den väntar på beställarens spelpass och underskrift i releasegrinden, `docs/release/1.0/grindrapport.md`. Därefter sätts taggen `v1.0.0`.
+**Läge:** release 1.0.0 passerade releasegrinden 2026-12-22, `docs/release/1.0/grindrapport.md`. Beställaren godkände det bara en människa kan avgöra utan spelpass, "utan egen kontroll" (`docs/release/1.0/beslut.md`).
 
 <!-- INTEGRATÖREN: skriv releasens slutliga läge på raden nedan (grindens utfall, underskriften, taggen v1.0.0, zip-filens SHA-256). -->
 **Releasens slutliga läge:** _fylls i vid releasegrinden._
@@ -33,7 +33,7 @@ Bilderna ritas av spelets egen ritkedja, i de bildtester som varje bygge jämfö
 - **Flyglabbet:** flyg fritt och ändra fysikens värden medan du flyger.
 - **Inställningar:** ljud, bild och fönsterstorlek, kamera, textstorlek, färgseende, färre blixtar, svenska eller engelska, och varje tangent och handkontrollsknapp för varje spelare.
 
-Vad som är visat och hur står längre ned. Hur spelet känns, låter och om det är roligt avgörs av en människa som spelar: det är beställarens spelpass i releasegrinden (`docs/release/1.0/spelpass.md`).
+Vad som är visat och hur står längre ned. Hur spelet känns, låter och om det är roligt avgörs av en människa som spelar. Det har ingen gjort för den här releasen: beställaren godkände den utan spelpass.
 
 ## Ladda ner och spela
 
@@ -80,7 +80,7 @@ tools/hooks/test-hooks.sh  visa att krokarna avvisar det de ska
 
 ## Hur det är byggt
 
-Spelet byggdes i vågor, W0 till W9b, mot en kravspecifikation med 416 krav (`docs/krav/krav.yaml`). Varje krav som står som klart har ett test märkt med kravet, och ett krav som bara en människa kan avgöra stängs av beställaren. Varje commit kör formatering, snabba tester, arkitekturregler och kravkontroll; den fulla körningen har 2 203 tester, bildtesterna med. Granskningsagenter (`.claude/agents/`) granskar krav, arkitektur, bilder, flyglabbet och spelproven; de bygger inte. Vid releasekandidaten är 345 krav klara, 42 väntar på releasegrindens mänskliga kontroll eller en sista mätning, 25 är planerade för senare och 4 strukna. Arbetssättet: `docs/how-we-worked.md`.
+Spelet byggdes i vågor, W0 till W9b, mot en kravspecifikation med 416 krav (`docs/krav/krav.yaml`). Varje krav som står som klart har ett test märkt med kravet, och ett krav som bara en människa kan avgöra stängs av beställaren. Varje commit kör formatering, snabba tester, arkitekturregler och kravkontroll; den fulla körningen har 2 203 tester, bildtesterna med. Granskningsagenter (`.claude/agents/`) granskar krav, arkitektur, bilder, flyglabbet och spelproven; de bygger inte. Vid releasen är 387 krav klara (41 av dem på beställarens godkännande i grinden), 25 är planerade för senare och 4 strukna. Arbetssättet: `docs/how-we-worked.md`.
 
 ## Det här är visat
 

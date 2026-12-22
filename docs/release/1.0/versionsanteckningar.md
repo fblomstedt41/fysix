@@ -51,16 +51,14 @@ Known and accepted for 1.0 (`docs/adr/0131`). None stops a match or loses a file
   - Bots do not attack a mother ship that no one crews.
 - **The setup** offers bombs under the rule set Bara laser, where they do nothing.
 - **Hold the zone:** the starting side wins somewhat more often (62–74 % on four of six measured setups).
-- **Not judged by a person:** how the scout's side thrusters feel in the hand.
-- **Built and tested on one Mac.** There is no remote repository and no continuous integration; every check was run locally.
+- **Not judged by a person.** The customer approved the release without playing it (`docs/release/1.0/beslut.md`). How the ships feel in the hand, how the sounds and the music sound, how the game looks and reads, the editor, the tutorial for a beginner, several people playing together and gamepads: none of it has been tried by a person for this release. It is accepted on the tests and the reviews.
+- **Built and tested on one Mac.** The code is on GitHub, but there is no continuous integration; every check was run locally.
 
-What the customer's play session finds is added here before the release.
+There was no play session before the release; what players find is fixed in a later version.
 
 ## Download
 
-| File | SHA-256 |
-|---|---|
-| `Fysix-1.0.0-macos-arm64.zip` | `<SHA-256 of the released zip>` |
+The release is `Fysix-1.0.0-macos-arm64.zip`, built from the tag `v1.0.0`. Its SHA-256 cannot be written inside the zip itself; it is in the file `Fysix-1.0.0-macos-arm64.zip.sha256` beside it and in the README's final state of the release.
 
 The zip holds `Fysix.app`, the handbook in Swedish and English, the game's licence (`LICENSE.txt`), the licences of the third-party software it is built with (`Licenses/`) and these notes.
 

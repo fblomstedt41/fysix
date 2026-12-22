@@ -8,14 +8,14 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R01.02
     text: "Gravitation från kroppar i världen ska vara den mekanik som mest påverkar hur man flyger, och ska kunna utnyttjas för att vinna fart och ändra kurs."
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R01.03
     text: "Allt som syns i spelvärlden och rör sig ska ha massa och hastighet och kunna påverka annat enligt kapitel 5, utom partiklarna i nivå C, som är bild."
@@ -28,21 +28,21 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R01.05
     text: "Banor ska kunna byggas i en inbyggd editor utan programmering."
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R01.06
     text: "Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig."
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R01.07
     text: "Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering."
@@ -73,7 +73,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R02.01
     text: "Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval; den vridning som sidomotorerna ger (FX_R03.14) får klinga av under skeppsklassens tid."
@@ -98,7 +98,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R02.05
     text: "Alla tangenter och knappar för spelet ska gå att ändra i inställningarna, per spelare. Menyernas tangenter (pilarna, Enter, mellanslag och Esc) är fasta, så att ingen inställning kan stänga ute en spelare."
@@ -111,7 +111,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R02.07
     text: "Menyerna ska visa de tangenter som faktiskt gäller."
@@ -172,7 +172,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R03.01
     text: "Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass."
@@ -251,7 +251,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R03.14
     text: "Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt."
@@ -456,28 +456,28 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R05.01.01
     text: "Nivå A (skepp, last, asteroider, minor, skeppsdelar) ska klara 200 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R05.01.02
     text: "Nivå B (skott, missiler, skrot, splitter) ska klara 2 000 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R05.01.03
     text: "Nivå C (motorstoft, gnistor, rök, stjärnstoft) ska klara 20 000 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R05.02
     text: "Nivåerna A och B ska påverkas av gravitation (med sin gravitationsfaktor), tryckvågor och zoners motstånd. Nivå C är bild: den påverkas av gravitation och av väggar och kroppar (FX_R05.07), men inte av tryckvågor."
@@ -550,7 +550,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R05.14
     text: "När antalet partiklar når taket ska de äldsta partiklarna tas bort först. Föremål i nivå A och B får aldrig tas bort av prestandaskäl."
@@ -725,14 +725,14 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R07.03
     text: "Föremålen i tabellen ska finnas, i de milstolpar som anges."
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R07.03.01
     text: "Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär."
     prio: Ska
@@ -822,7 +822,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R07.03.16
     text: "Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning."
@@ -865,7 +865,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: Förebild
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R07.08
     text: "Plattor ska kunna tillhöra ett lag eller vara öppna för alla."
@@ -1550,7 +1550,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R11.02
     text: "Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01."
@@ -1665,7 +1665,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R11.21
     text: "Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand."
@@ -1744,7 +1744,7 @@ krav:
     prio: Kan
     vag: W9b
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R12.06
     text: "Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas."
@@ -1865,7 +1865,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Granskning
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R14.01
     text: "En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion."
@@ -1926,7 +1926,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R14.11
     text: "Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar."
@@ -1957,14 +1957,14 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R14.16
     text: "Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R14.17
     text: "Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter."
@@ -1983,7 +1983,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R14.20
     text: "En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag."
@@ -2014,21 +2014,21 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R15.05
     text: "När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund."
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R15.06
     text: "Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik."
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R15.07
     text: "Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt."
@@ -2101,14 +2101,14 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.07
     text: "Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning."
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.08
     text: "En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen, inom en ram och med en teckenförklaring."
@@ -2127,7 +2127,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.11
     text: "I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden."
@@ -2164,21 +2164,21 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.17
     text: "Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna."
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.18
     text: "Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken."
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.19
     text: "Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll."
@@ -2191,14 +2191,14 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R16.21
     text: "Menyerna ska visa den valda raden tydligt, dela uppställningen i matchen och ett kort per spelare, visa tabeller i kolumner och visa en bild av vald bana eller valt skepp."
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R17.01
     text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
@@ -2386,7 +2386,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R18.12
     text: "Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe."
@@ -2487,7 +2487,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R19.02
     text: "Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last som FX_R19.01: 200 föremål i nivå A, 2 000 i nivå B och åtta levande tryckvågor."
@@ -2506,7 +2506,8 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
+    manuell: docs/release/1.0/grindrapport.md
   - id: FX_R19.05
     text: "Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch."
     prio: Ska
@@ -2530,7 +2531,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/release/1.0/grindrapport.md
   - id: FX_R19.09
     text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."

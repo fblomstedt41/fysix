@@ -2,11 +2,13 @@
 
 What the customer approves at the end of the release (the plan's step 6). About ten minutes to read. Written in English at the customer's request; requirement IDs refer to `docs/krav/krav.yaml`.
 
-**Nothing on this list is approved yet.** The builder has decided every open question on the customer's mandate of 2026-12-21 (`docs/adr/0131`). What only a person can judge is not decided there; it is here. Each line is either answered by the customer in the play session (part a) or accepted by the customer "utan egen kontroll", on the builder's account (part b). The customer's approval of this list is quoted word for word in the release gate, `docs/release/1.0/grindrapport.md` (`docs/adr/0009`). Only then do the requirements below become `klar`.
+**Approved by the customer on 2026-12-22, without a play session: every line of part (b) "utan egen kontroll".** The question and the answer are quoted word for word below and in the release gate. What follows was written before the approval and is unchanged.
+
+Before the approval, nothing on this list was approved. The builder has decided every open question on the customer's mandate of 2026-12-21 (`docs/adr/0131`). What only a person can judge is not decided there; it is here. Each line is either answered by the customer in the play session (part a) or accepted by the customer "utan egen kontroll", on the builder's account (part b). The customer's approval of this list is quoted word for word in the release gate, `docs/release/1.0/grindrapport.md` (`docs/adr/0009`). Only then do the requirements below become `klar`.
 
 ## (a) Answered in the play session
 
-*Written when the play session is written (`docs/release/1.0/spelpass.md`) and filled in from the customer's answers. Placeholder.*
+**Not played.** The customer chose to approve the list without the play session (answer below), so no line was answered here and every requirement stays in part (b).
 
 | Session part | Question | Customer's answer, word for word | Requirements |
 |---|---|---|---|
@@ -119,3 +121,15 @@ Not requirements of their own; each is a row of `docs/adr/0131`.
 | W9b.L1 | Shield arcs, wormhole mouths and the exit flash read in play. | – |
 | PLAN.8e | A beginner understands the game; no beginner has tried. | 4 |
 | Image notes | The 14 image notes named in `docs/adr/0131` ("Image-review notes"); the other 264 are accepted there as a group. | 1, 3, 5 |
+
+## The customer's approval
+
+Asked in the chat on 2026-12-22, after the customer wrote "kör release". The question, word for word:
+
+> Releasen kräver ditt uttryckliga godkännande av stängningslistan docs/release/1.0/beslut.md: cirka 50 krav och omdömen som bara en människa kan avgöra (känsla, ljud, utseende, handkontroll med mera). Jag får inte godkänna den åt dig. Godkänner du listan?
+
+The options offered were "Godkänner, utan spelpass" ("Hela listan stängs ”utan egen kontroll”, på min redovisning. Din fråga och ditt svar citeras ordagrant i grindrapporten och versionsanteckningarna säger att ingen människa provat det."), "Jag spelar först" and "Nej". The customer's answer, word for word:
+
+> Godkänner, utan spelpass
+
+So every line of part (b) is accepted **utan egen kontroll**: the customer has not played, heard or looked at any of it for this release. The lines that rest on a measurement (FX_R19.01 and FX_R05.01 with its three parts: the frame time) become `klar` only if that measurement passes on a quiet machine; the approval accepts the measurement as the proof, not a result it has not given.
